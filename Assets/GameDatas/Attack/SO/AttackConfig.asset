@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: AttackConfig
   m_EditorClassIdentifier: 
   baseAttack: 10
-  attackMultiplier: 1.15
+  attackMultiplier: 1.08
   baseUpgradeCost: 10
   upgradeCostMultiplier: 1.2

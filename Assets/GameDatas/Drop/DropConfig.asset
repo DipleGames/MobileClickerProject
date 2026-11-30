@@ -15,4 +15,4 @@ MonoBehaviour:
   baseProb: 1
   dropProbBonus: 0.1
   baseUpgradeCost: 10
-  upgradeCostMultiplier: 1.25
+  upgradeCostMultiplier: 1.3
