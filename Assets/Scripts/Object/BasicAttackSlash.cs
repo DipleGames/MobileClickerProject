@@ -16,6 +16,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     private RectTransform _rect; // 검기의 RectTransform
     private Vector2 _startPosition; // 프리팹에 설정된 발사 위치
     private float _targetYOffset; // 이번 검기의 높이 오프셋
+    private double _damage; // 검기 데미지
 
 
     /// <summary>
@@ -66,6 +67,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
         if ((targetPosition - nextPosition).sqrMagnitude <= _arrivalDistance * _arrivalDistance)
         {
             BasicAttackImpact basicAttackImpact = PoolManager.Instance.Get<BasicAttackImpact>();
+            StageManager.Instance.CurrentMonster.TakeDamage(false, _damage);
             basicAttackImpact.InitImpact(_rect.position);
             PoolManager.Instance.Return(this);
         }
@@ -74,11 +76,12 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     /// <summary>
     /// 검기를 발사 위치로 되돌리고 이번 공격의 목표를 설정한다.
     /// </summary>
-    public void InitSlash(RectTransform targetRT)
+    public void InitSlash(RectTransform targetRT, double damage)
     {
         _rect.anchoredPosition = _startPosition;
         _targetRT = targetRT;
         _targetYOffset = Random.Range(-_targetYOffsetRange, _targetYOffsetRange);
+        _damage = damage;
     }
 
 

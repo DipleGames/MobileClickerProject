@@ -36,6 +36,14 @@ public class MenuView : MonoBehaviour
 
     
 
+    /// <summary>
+    /// 개인정보 처리방침 페이지를 연다.
+    /// </summary>
+    public void OpenPrivacyPolicy()
+    {
+        Application.OpenURL("https://sites.google.com/view/slashmonster-privacy");
+    }
+
     // 공격력 업그레이드 시 UI변경
     public void UpdateAttackLevelUpgradeUI()
     {

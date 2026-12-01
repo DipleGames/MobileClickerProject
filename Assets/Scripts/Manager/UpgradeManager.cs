@@ -3,10 +3,8 @@ using UnityEngine.Serialization;
 using System;
 public class UpgradeManager : SingleTon<UpgradeManager>
 {
-    [FormerlySerializedAs("_upgrade_Fail")]
     [Header("업그레이드 사운드 SFX")]
     [SerializeField] private AudioClip _upgradeFail;
-    [FormerlySerializedAs("_upgrade_Success")]
     [SerializeField] private AudioClip _upgradeSuccess;
 
     public double AttackPowerUpgradeCost
