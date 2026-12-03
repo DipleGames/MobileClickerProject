@@ -19,6 +19,16 @@
 
 ## 진행 상황 스냅샷
 
+- 사용자 보고로 GPGS Android Setup 완료 및 Android 빌드 시도까지 진행했다. 빌드는 GPGS `play-services-games-v2:22.1.0`의 최소 API 24 요구와 프로젝트 API 23의 충돌로 실패했다. `AndroidMinSdkVersion`을 24(Android 7.0)로 변경했다. 다음 확인은 Unity Player Settings에 24가 반영됐는지 확인 후 재빌드이며, 인증·랭킹 실기기 검증은 아직 남아 있다. 아래 XML 미적용 설명은 Setup 완료 이전의 스냅샷이다.
+
+- 사용자 제공 GPGS Android XML을 바탕으로 Android 패키지명을 `com.diplegames.slashmonster`, 리더보드 ID를 `CgkI-ZyA-50FEAIQAQ`로 반영했다. 앱 ID는 `179841273465`이며 Unity GPGS Android Setup에서 XML 적용이 남아 있다. 현재 SDK가 생성한 앱 ID 설정은 비어 있고, 인증·점수 제출의 기기 검증은 미수행이다.
+
+- GPGS 공식 v2.3.0 Unity 패키지의 SDK·EDM4U 파일을 추가하고 Android 심볼에 `GOOGLE_PLAY_GAMES`를 설정했다(2026-12-04). Editor 임포트·컴파일·Android 의존성 해결은 미확인이다. Play Console 접근 도구가 없어 리더보드 생성은 진행하지 못했으며, Android 리소스 XML·리더보드 ID·최종 패키지명 확보가 다음 단계다. 아래 초기 연결 설명의 SDK 미설치 상태는 이 항목으로 갱신한다.
+
+- GPGS 작업 현황·스크립트 역할·남은 구현 및 설정 항목은 [Google Play Games Services 연동](GOOGLE_PLAY_SERVICES.md)에 정리했다(2026-12-04). 다음 확인은 SDK·콘솔 설정 및 기기 인증이며, 랭킹 최고값 영구 저장·제출 재시도·계정 보호·클라우드 저장은 후속 작업이다.
+
+- GPGS v2 연결 기반을 추가했다. `GooglePlayManager`는 런타임에 생성되어 자동 인증을 시도하고, 게임 초기화 이후 현재 최고 스테이지와 이후 도달 스테이지를 `LeaderboardService`로 제출하도록 구성했다. `SaveManager`는 JSON 파일 처리를 `LocalSaveService`에 위임하며, 로컬 저장·복구 구조는 유지한다. GPGS 플러그인, `GOOGLE_PLAY_GAMES` 스크립팅 심볼, Play Console 리더보드 ID는 아직 설정되지 않아 온라인 인증·랭킹은 검증되지 않았다. 다음 작업은 공식 플러그인 설치와 Android 설정, 리더보드 ID 반영, 기기에서 자동 인증 및 점수 제출 확인이다. 클라우드 저장과 계정별 로컬 데이터 보호는 아직 구현하지 않았다.
+
 - 정령 스프라이트와 UI Image용 Idle·Attack 클립을 제작했다. PoolManager가 정령 투사체 풀을 등록하며, 투사체가 몬스터에 도착하면 피해를 준다. 정령 공격력·공격 간격 강화는 각각 첫 비용 100, 레벨당 비용 1.2배로 계산하고 골드를 차감한다. 메뉴의 기존 비용 텍스트와 버튼을 연결했다. Unity에서 강화·저장·복원 흐름과 화면 배치, Device Simulator 및 실기기 확인이 필요하다.
 - 정령 공격 간격용 모래시계 아이콘을 `Assets/GameDatas/UI/Sprites/UI_02/icon_attack_interval.png`에 만들었고, 사용자가 정령 메뉴 행에 연결했다.
 - 정령 프로필을 고정하고 강화 행을 세로 Scroll View의 Content 아래에 배치했다. 항목 추가 시 세로로 확장된다. 에디터 화면, Device Simulator, 실기기에서 배치와 스크롤 동작을 확인해야 한다.

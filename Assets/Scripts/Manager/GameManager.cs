@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using System.IO;
 using System.Collections;
 
 public class GameManager : SingleTon<GameManager>
@@ -49,13 +48,7 @@ public class GameManager : SingleTon<GameManager>
     {
         _offlineReward = 0;
         _offlineElapsed = TimeSpan.Zero;
-        SaveData saveData = new SaveData();
-        SaveManager.Instance.RecoverSaveFile();
-        if (File.Exists(SaveManager.Instance.savePath))
-        {
-            string json = File.ReadAllText(SaveManager.Instance.savePath);
-            saveData = JsonUtility.FromJson<SaveData>(json) ?? new SaveData();
-        }
+        SaveData saveData = SaveManager.Instance.LoadSaveData();
         SetInfo(saveData);
 
         // 종료 시간을 불러와 리워드 적용
