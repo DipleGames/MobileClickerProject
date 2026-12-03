@@ -41,7 +41,7 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void OpenPrivacyPolicy()
     {
-        Application.OpenURL("https://sites.google.com/view/slashmonster-privacy");
+        PrivacyPolicyService.Open();
     }
 
     // 공격력 업그레이드 시 UI변경

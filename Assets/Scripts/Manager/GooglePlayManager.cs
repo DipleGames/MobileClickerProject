@@ -9,15 +9,18 @@ using GooglePlayGames.BasicApi;
 /// <summary>
 /// Google Play Games 자동 인증을 관리하고 온라인 기능에 접근점을 제공한다.
 /// </summary>
-public class GooglePlayManager : MonoBehaviour
+public class GooglePlayManager : SingleTon<GooglePlayManager>
 {
     private const string _stageLeaderboardId = "CgkI-ZyA-50FEAIQAQ"; // Play Console에서 생성한 최고 스테이지 리더보드 ID
-    private static GooglePlayManager _instance; // 런타임 GPGS 매니저 인스턴스
+    private const float _authenticationDebugDisplayDuration = 3f; // 인증 성공 디버그 표시 시간(초)
     private LeaderboardService _leaderboardService; // 최고 스테이지 랭킹 서비스
     private int _highestStageToSubmit; // 인증 후 제출할 최고 스테이지
+    private string _authenticationDebugMessage; // 화면에 잠시 표시할 인증 성공 메시지
+    private float _authenticationDebugExpiresAt; // 인증 성공 메시지가 사라질 시각
+    private GUIStyle _authenticationDebugStyle; // 인증 성공 디버그 메시지 스타일
 
-    public static GooglePlayManager Instance => _instance;
     public bool IsAuthenticated { get; private set; }
+    public bool IsAuthenticationComplete { get; private set; }
     public event Action<bool> OnAuthenticationChanged;
 
     /// <summary>
@@ -26,35 +29,26 @@ public class GooglePlayManager : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void CreateManager()
     {
-        if (_instance != null)
+        if (Instance != null)
         {
-            return;
-        }
-
-        GooglePlayManager existingManager = FindFirstObjectByType<GooglePlayManager>();
-        if (existingManager != null)
-        {
-            _instance = existingManager;
             return;
         }
 
         GameObject managerObject = new GameObject(nameof(GooglePlayManager));
-        _instance = managerObject.AddComponent<GooglePlayManager>();
-        DontDestroyOnLoad(managerObject);
+        managerObject.AddComponent<GooglePlayManager>();
     }
 
     /// <summary>
     /// 중복 매니저를 제거하고 리더보드 서비스를 초기화한다.
     /// </summary>
-    private void Awake()
+    protected override void Awake()
     {
-        if (_instance != null && _instance != this)
+        base.Awake();
+        if (Instance != this)
         {
-            Destroy(gameObject);
             return;
         }
 
-        _instance = this;
         DontDestroyOnLoad(gameObject);
         _leaderboardService = new LeaderboardService(_stageLeaderboardId, () => IsAuthenticated);
     }
@@ -89,16 +83,18 @@ public class GooglePlayManager : MonoBehaviour
 #endif
 
         IsAuthenticated = false;
+        IsAuthenticationComplete = true;
         Debug.Log("Google Play Games 인증은 Android 기기와 플러그인 설정이 완료된 경우에만 시작됩니다.");
     }
 
 #if GOOGLE_PLAY_GAMES
     /// <summary>
-    /// 인증 결과를 저장하고 대기 중인 최고 스테이지 점수를 제출한다.
+    /// 인증 결과를 저장하고 성공 메시지를 표시하며 대기 중인 최고 스테이지 점수를 제출한다.
     /// </summary>
     private void HandleAuthenticationResult(SignInStatus status)
     {
         IsAuthenticated = status == SignInStatus.Success;
+        IsAuthenticationComplete = true;
         OnAuthenticationChanged?.Invoke(IsAuthenticated);
 
         if (IsAuthenticated && _highestStageToSubmit > 0)
@@ -113,9 +109,41 @@ public class GooglePlayManager : MonoBehaviour
         else
         {
             Debug.Log("Google Play Games 자동 인증에 성공했습니다.");
+            ShowAuthenticationDebugMessage("Google Play Games 인증 성공");
         }
     }
 #endif
+
+    /// <summary>
+    /// 인증 성공 디버그 메시지를 화면 상단에 잠시 표시한다.
+    /// </summary>
+    private void ShowAuthenticationDebugMessage(string message)
+    {
+        _authenticationDebugMessage = message;
+        _authenticationDebugExpiresAt = Time.unscaledTime + _authenticationDebugDisplayDuration;
+    }
+
+    /// <summary>
+    /// 인증 성공 메시지가 표시 시간 안에 있을 때 화면에 그린다.
+    /// </summary>
+    private void OnGUI()
+    {
+        if (string.IsNullOrEmpty(_authenticationDebugMessage) || Time.unscaledTime >= _authenticationDebugExpiresAt)
+        {
+            return;
+        }
+
+        Rect safeArea = Screen.safeArea;
+        float width = Mathf.Max(0f, Mathf.Min(safeArea.width - 48f, 760f));
+        float height = 88f;
+        float topInset = Screen.height - safeArea.yMax;
+        Rect messageRect = new Rect(safeArea.x + (safeArea.width - width) * 0.5f, topInset + safeArea.height * 0.08f, width, height);
+        _authenticationDebugStyle ??= new GUIStyle(GUI.skin.box);
+        _authenticationDebugStyle.alignment = TextAnchor.MiddleCenter;
+        _authenticationDebugStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(width / 20f), 16, 36);
+        _authenticationDebugStyle.normal.textColor = Color.white;
+        GUI.Box(messageRect, _authenticationDebugMessage, _authenticationDebugStyle);
+    }
 
     /// <summary>
     /// 새 스테이지 도달 정보를 기록하고 인증된 경우 최고 점수를 제출한다.
@@ -138,18 +166,14 @@ public class GooglePlayManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 스테이지 변경 이벤트 구독을 해제하고 인스턴스를 정리한다.
+    /// 스테이지 변경 이벤트 구독을 해제한다.
     /// </summary>
     private void OnDestroy()
     {
-        if (StageManager.Instance != null)
+        if (Instance == this && StageManager.Instance != null)
         {
             StageManager.Instance.OnChangedStage -= HandleStageChanged;
         }
-
-        if (_instance == this)
-        {
-            _instance = null;
-        }
     }
+
 }
