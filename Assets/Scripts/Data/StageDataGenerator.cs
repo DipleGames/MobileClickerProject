@@ -18,19 +18,13 @@ public class StageDataGenerator
     /// </summary>
     public StageData Generate(int stage)
     {
-        bool isbossStage = stage % _config.bossInterval == 0;
+        int regionIndex = ((stage - 1) / 10) % _config.regions.Length;
+        int stageInRegion = (stage - 1) % 10;
+        bool isbossStage = (stageInRegion + 1) % 5 == 0;
+        MonsterRegion region = _config.regions[regionIndex];
+        int monsterIndex = isbossStage ? stageInRegion / 5 : stageInRegion - stageInRegion / 5;
+        MonsterData baseMonster = isbossStage ? region.bossMonsters[monsterIndex] : region.normalMonsters[monsterIndex];
 
-        // 몬스터 종류 결정
-        MonsterData[] monsters = isbossStage
-            ? _config.bossMonsters
-            : _config.normalMonsters;
-
-        // 스테이지에 따라 몬스터 선택
-        int index = (stage - 1) % monsters.Length;
-
-        MonsterData baseMonster = monsters[index];
-
-        // 스테이지에 따른 HP 계산
         double hp = baseMonster.monsterHP * Math.Pow(_config.hpMultiplier, stage - 1);
 
         if (isbossStage)

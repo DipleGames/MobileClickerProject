@@ -7,7 +7,7 @@ public class AttackConfig : ScriptableObject
     public float baseAttack = 10f;
 
     [Min(1)]
-    public float attackMultiplier = 1.15f;
+    public float attackMultiplier = 1.08f;
 
     [Min(0)]
     public float baseUpgradeCost = 10f;

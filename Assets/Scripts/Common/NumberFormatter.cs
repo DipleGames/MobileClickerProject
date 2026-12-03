@@ -2,40 +2,41 @@ using System;
 
 public static class NumberFormatter
 {
-    private static readonly string[] _suffixes =
-    {
-        "", "K", "M", "B", "T",
-        "Qa", "Qi", "Sx", "Sp", "Oc", "No"
-    };
+    private static readonly string[] _suffixes = { "", "K", "M", "B", "T" };
 
-    /// <summary>
-    /// 숫자 크기에 맞는 단위를 붙여 표시 문자열을 만든다.
-    /// </summary>
     public static string Format(double value)
     {
         if (double.IsNaN(value) || double.IsInfinity(value))
-        {
             return value.ToString();
-        }
-
-        double absValue = Math.Abs(value);
-
-        if (absValue < 1000)
-        {
-            return Math.Floor(value).ToString("N0");
-        }
 
         int index = 0;
 
-        while (absValue >= 1000 && index < _suffixes.Length - 1)
+        while (Math.Abs(value) >= 1000)
         {
-            absValue /= 1000;
+            value /= 1000;
             index++;
         }
 
-        double shortened = Math.Floor(absValue * 10) / 10;
+        string suffix = index < _suffixes.Length
+            ? _suffixes[index]
+            : GetAlphabetSuffix(index - _suffixes.Length);
 
-        return $"{(value < 0 ? "-" : "")}{shortened:0.#}{_suffixes[index]}";
+        return $"{value:0.#}{suffix}";
+    }
+
+    private static string GetAlphabetSuffix(int index)
+    {
+        index += 26;
+        string suffix = "";
+
+        do
+        {
+            suffix = (char)('a' + index % 26) + suffix;
+            index = index / 26 - 1;
+        }
+        while (index >= 0);
+
+        return suffix;
     }
 
     public static string FormatPercent(double value)

@@ -1,18 +1,18 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
 
 public class HUDManager : SingleTon<HUDManager>
 {
     [SerializeField] private RectTransform _contentUIContainer;
 
-    [FormerlySerializedAs("_score_text")]
     [Header("UI")]
     [SerializeField] private TextMeshProUGUI _scoreText;
-    [FormerlySerializedAs("_stage_text")]
     [SerializeField] private TextMeshProUGUI _stageText;
-    [FormerlySerializedAs("_boss_timer")]
     [SerializeField] private GameObject _bossTimer;
+    [SerializeField] private Image _background;
+    [SerializeField] private Image _ground;
     public TextMeshProUGUI boss_timer_text;
 
     /// <summary>
@@ -40,6 +40,12 @@ public class HUDManager : SingleTon<HUDManager>
             _stageText.color = Color.yellow;
             _bossTimer.SetActive(false);
         }
+
+        StageRegion[] stageRegions = StageManager.Instance.StageConfig.stageRegions;
+        int regionIndex = ((currentStage - 1) / 10) % stageRegions.Length;
+
+        _background.sprite = stageRegions[regionIndex].background;
+        _ground.sprite = stageRegions[regionIndex].ground;
     }
 
     /// <summary>

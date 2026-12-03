@@ -25,6 +25,7 @@ public class StageManager : SingleTon<StageManager>
     public int CurrentStage => _currentStage;
     public bool IsClear => _isClear;
     public Monster CurrentMonster => _currentMonster;
+    public StageConfig StageConfig => _stageConfig;
 
     
     private StageDataGenerator _generator;
@@ -71,7 +72,6 @@ public class StageManager : SingleTon<StageManager>
         _currentStage = stage;
         _isClear = false;
 
-        SpawnMonster(stage);
         OnChangedStage?.Invoke(stage);
 
         if (_currentMonster.currentMonsterData.isBoss)
