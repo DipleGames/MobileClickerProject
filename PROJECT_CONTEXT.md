@@ -19,6 +19,12 @@
 
 ## 진행 상황 스냅샷
 
+- 저장 구조를 `SaveManager → LocalSaveService / CloudSaveService`로 정리했다. 두 서비스는 `Assets/Scripts/Services/Save/`에 있으며 별도 CloudSaveSession은 제거했다. SaveManager는 로비 진입 전에 생성되어 씬 간 유지되고, 종료·백그라운드 전환·기존 명시 저장 호출에서 같은 데이터를 로컬에 기록하고 클라우드 업로드를 요청한다. 60초 주기 저장은 제거했다. 로비 게임 시작 시 클라우드와 로컬 진행을 비교해 선택·복원하며 서버 저장 간 충돌도 선택받는다. 실패·시간 초과·다른 기기의 변경 발견 시 로컬을 유지하고 업로드를 중단한다. 로컬 삭제는 클라우드를 삭제하지 않는다. 사용자 요청에 따라 MCP·Unity 컴파일·실행 검증은 하지 않았다. 다음 확인: Unity 컴파일, 로비→게임 씬에서 SaveManager 중복 제거와 유지, 저장 비교 창, Android Saved Games 활성화 후 두 기기 복원·충돌 및 백그라운드·종료 저장 확인.
+
+- `Lobby`를 빌드 시작 씬으로 등록하고 게임 시작·GPGS 기본 랭킹 화면·개인정보 처리방침 버튼을 씬에 배치했다. 기존 버튼 이미지와 폰트를 사용하며 `LobbySafeArea`가 화면 안전 영역과 비율을 반영한다. Unity 에디터에서 컴파일과 게임 시작 버튼의 씬 전환을 확인했다. Device Simulator 및 Android 실기기에서 화면 배치와 랭킹 인증·표시 확인이 남아 있다.
+
+- GooglePlayManager는 공통 `SingleTon<T>`을 사용하며 씬 로드 전에 생성되어 씬 이동 후에도 유지된다. GPGS 인증 성공 콜백은 화면 상단에 3초간 디버그 메시지를 표시한다. 내부 테스트 AAB에서 인증과 메시지 표시를 확인해야 한다.
+
 - Android 빌드 전처리에서 `AndroidBundleVersionIncrementer`가 Bundle Version Code를 1 증가시키도록 추가했다. Android 빌드마다 증가하며 다른 플랫폼 빌드에는 적용되지 않는다. 다음 확인은 Unity에서 Android 빌드를 한 번 실행해 빌드 로그의 증가 메시지와 Player Settings 저장값을 확인하는 것이다. 빌드가 시작된 뒤 실패해도 코드 값은 증가할 수 있다.
 
 - 1구간의 현재 씬 배경과 바닥을 기준으로 2~5구간의 얼음·고대 숲·사막 유적·심연 테마 배경 및 바닥 PNG를 `Assets/Resources/Background/Region{2~5}_Background.png`, `Region{2~5}_Ground.png`에 제작했다. 배경은 1024×1536, 바닥은 1536×1024이며 Unity에서 스프라이트 임포트 설정, 씬 연결 및 화면별 배치·가독성 확인이 필요하다.

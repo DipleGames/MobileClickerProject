@@ -6,15 +6,39 @@ public class SaveManager : SingleTon<SaveManager>
 {
     public string savePath; // 로컬 저장 파일 경로
     private LocalSaveService _localSaveService; // 로컬 JSON 저장을 담당하는 서비스
+    private CloudSaveService _cloudSaveService; // 클라우드 저장 및 동기화를 담당하는 서비스
+
+    public LocalSaveService LocalSaveService => _localSaveService;
+    public CloudSaveService CloudSaveService => _cloudSaveService;
 
     /// <summary>
-    /// 로컬 저장 경로와 저장 서비스를 초기화한다.
+    /// 로비 진입 전 저장 매니저를 준비한다.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void CreateManager()
+    {
+        if (Instance != null)
+        {
+            return;
+        }
+        GameObject managerObject = new GameObject(nameof(SaveManager));
+        managerObject.AddComponent<SaveManager>();
+    }
+
+    /// <summary>
+    /// 로컬 및 클라우드 저장 서비스를 초기화하고 씬 이동 후에도 유지한다.
     /// </summary>
     protected override void Awake()
     {
         base.Awake();
+        if (Instance != this)
+        {
+            return;
+        }
         savePath = Path.Combine(Application.persistentDataPath, "save.json");
         _localSaveService = new LocalSaveService(savePath);
+        _cloudSaveService = new CloudSaveService(() => GooglePlayManager.Instance != null && GooglePlayManager.Instance.IsAuthenticated);
+        DontDestroyOnLoad(gameObject);
     }
 
     /// <summary>
@@ -37,11 +61,12 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 저장 데이터를 로컬 JSON 파일에 기록한다.
+    /// 같은 진행 데이터를 로컬에 기록하고 클라우드 저장을 요청한다.
     /// </summary>
     public void Save(SaveData saveData)
     {
         _localSaveService.Save(saveData);
+        _cloudSaveService.Save(saveData);
     }
 
     /// <summary>
@@ -61,11 +86,11 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 초기화가 끝난 게임 상태를 로컬 저장 파일에 기록한다.
+    /// 초기화가 끝난 게임 상태를 만들어 로컬 및 클라우드 저장 서비스에 전달한다.
     /// </summary>
     public void SaveData()
     {
-        if (GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
+        if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
         {
             return;
         }
@@ -88,11 +113,20 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 본 저장 파일과 복구용 임시 파일 및 백업을 삭제한다.
+    /// 클라우드 업로드를 중단하고 로컬 저장 파일과 복구용 파일을 삭제한다.
     /// </summary>
     public void DeleteSave()
     {
+        _cloudSaveService.DisableUploads();
         _localSaveService.DeleteSave();
+    }
+
+    /// <summary>
+    /// 진행 중인 클라우드 업로드의 응답 제한 시간만 확인한다.
+    /// </summary>
+    private void Update()
+    {
+        _cloudSaveService?.Tick();
     }
 
     /// <summary>
