@@ -110,6 +110,10 @@ public class GooglePlayManager : MonoBehaviour
         {
             Debug.LogWarning($"Google Play Games 자동 인증에 실패했습니다: {status}. 로컬 게임 진행은 계속합니다.");
         }
+        else
+        {
+            Debug.Log("Google Play Games 자동 인증에 성공했습니다.");
+        }
     }
 #endif
 

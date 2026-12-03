@@ -19,6 +19,8 @@
 
 ## 진행 상황 스냅샷
 
+- Android 빌드 전처리에서 `AndroidBundleVersionIncrementer`가 Bundle Version Code를 1 증가시키도록 추가했다. Android 빌드마다 증가하며 다른 플랫폼 빌드에는 적용되지 않는다. 다음 확인은 Unity에서 Android 빌드를 한 번 실행해 빌드 로그의 증가 메시지와 Player Settings 저장값을 확인하는 것이다. 빌드가 시작된 뒤 실패해도 코드 값은 증가할 수 있다.
+
 - 1구간의 현재 씬 배경과 바닥을 기준으로 2~5구간의 얼음·고대 숲·사막 유적·심연 테마 배경 및 바닥 PNG를 `Assets/Resources/Background/Region{2~5}_Background.png`, `Region{2~5}_Ground.png`에 제작했다. 배경은 1024×1536, 바닥은 1536×1024이며 Unity에서 스프라이트 임포트 설정, 씬 연결 및 화면별 배치·가독성 확인이 필요하다.
 
 - 502번 Hit 6프레임을 머리가 젖고 촉수가 말리는 동작으로 다시 제작했다. 연타 시 0.12초 간격으로 애니메이션이 재시작될 수 있어 초반 두 프레임에 뚜렷한 반응을 배치했다. 프레임 경계와 클립 GUID 참조를 파일에서 확인했으며 Unity에서 연타 시 자연스러움과 실제 크기 확인은 남았다.
