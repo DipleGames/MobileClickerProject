@@ -7,9 +7,9 @@ using UnityEngine;
 [RequireComponent(typeof(RectTransform))]
 public class CoinEffect : MonoBehaviour, IPoolable
 {
-    [SerializeField, Min(0f)] private float _spreadDistance = 80f; // 부모 UI 좌표계에서 바닥에 흩어지는 가로 범위다.
-    [SerializeField, Min(0f)] private float _jumpHeight = 45f; // 드롭 시 바닥 위로 튀어 오르는 높이다.
-    [SerializeField, Min(0.01f)] private float _dropDuration = 0.25f; // 바닥에 내려앉는 시간이다.
+    [SerializeField, Min(0f)] private float _spreadDistance = 120f; // 부모 UI 좌표계에서 바닥에 흩어지는 가로 범위다.
+    [SerializeField, Min(0f)] private float _jumpHeight = 80f; // 생성 위치보다 위로 튀어 오르는 정점 높이의 기준값이다.
+    [SerializeField, Min(0.01f)] private float _dropDuration = 0.65f; // 위로 튀어 오른 뒤 바닥에 착지하기까지 걸리는 기준 시간이다.
     [SerializeField, Min(0f)] private float _idleFloatHeight = 4f; // 내려앉은 위치에서 대기 중 위로 떠오르는 높이다.
     [SerializeField, Min(0.01f)] private float _idleFloatDuration = 0.6f; // 대기 중 위나 아래로 편도 이동하는 기본 시간이다.
     [SerializeField, Min(0.01f)] private float _collectionDuration = 0.4f; // 플레이어에게 가속하며 빨려 들어가는 시간이다.
@@ -29,18 +29,37 @@ public class CoinEffect : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// 바닥 위치에서 가로로 흩어지며 내려앉은 뒤 상하로 움직이며 정산을 기다린다.
+    /// 생성 위치에서 위와 옆으로 튀어 오른 뒤 중력으로 가속하는 포물선을 따라 바닥에 착지한다.
     /// </summary>
-    public void PlayDrop(Vector3 groundPosition)
+    public void PlayDrop(Vector3 spawnPosition, Vector3 groundPosition)
     {
         _sequence?.Kill();
         StopIdleMotion();
-        _rect.position = groundPosition;
-        Vector3 landingPosition = _rect.localPosition;
+        Vector3 landingPosition = _rect.parent != null ? _rect.parent.InverseTransformPoint(groundPosition) : groundPosition;
         landingPosition.x += Random.Range(-_spreadDistance, _spreadDistance);
+        _rect.position = spawnPosition;
 
-        _sequence = _rect.DOLocalJump(landingPosition, _jumpHeight, 1, _dropDuration).SetLink(gameObject);
-        _sequence.OnComplete(PlayIdleMotion);
+        Vector3 startPosition = _rect.localPosition;
+        float jumpHeight = Mathf.Max(_jumpHeight * Random.Range(0.85f, 1.15f), landingPosition.y - startPosition.y + 0.01f);
+        float duration = Mathf.Max(0.01f, _dropDuration * Random.Range(0.85f, 1.15f));
+        float flightFactor = Mathf.Sqrt(jumpHeight) + Mathf.Sqrt(jumpHeight + startPosition.y - landingPosition.y);
+        float gravity = 2f * flightFactor * flightFactor / (duration * duration);
+        float upwardSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
+        float elapsed = 0f;
+
+        _sequence = DOTween.Sequence().SetLink(gameObject);
+        _sequence.Append(DOTween.To(() => elapsed, value =>
+        {
+            elapsed = value;
+            Vector3 position = Vector3.Lerp(startPosition, landingPosition, value / duration);
+            position.y = startPosition.y + upwardSpeed * value - 0.5f * gravity * value * value;
+            _rect.localPosition = position;
+        }, duration, duration).SetEase(Ease.Linear));
+        _sequence.OnComplete(() =>
+        {
+            _rect.localPosition = landingPosition;
+            PlayIdleMotion();
+        });
     }
 
     /// <summary>

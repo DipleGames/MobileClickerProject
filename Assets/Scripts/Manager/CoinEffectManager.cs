@@ -9,6 +9,7 @@ public class CoinEffectManager : MonoBehaviour
     [SerializeField] private DropManager _dropManager; // 임시 골드 드롭 이벤트를 전달하는 매니저다.
     [SerializeField] private StageManager _stageManager; // 골드 정산 이벤트를 전달하는 매니저다.
     [SerializeField] private RectTransform _dropPoint; // 전투 캔버스에서 동전이 쌓일 바닥 위치다.
+    [SerializeField, Range(0f, 1f)] private float _spawnHeightRatio = 0.5f; // 몬스터 영역의 아래부터 위까지 중 동전이 생성될 높이 비율이다.
     [SerializeField] private RectTransform _collectionTarget; // 같은 캔버스에 있는 플레이어의 흡수 위치다.
     [SerializeField, Min(1)] private int _maxGroundCoins = 32; // 골드 누적량과 별개로 표시할 바닥 동전의 최대 수다.
     [SerializeField, Min(0f)] private float _collectionStagger = 0.015f; // 동전이 차례로 흡수되기 시작하는 간격이다.
@@ -31,11 +32,16 @@ public class CoinEffectManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 동전 풀이 연결되어 있으면 드롭 위치에 동전을 꺼내 바닥에 쌓는다.
+    /// 현재 몬스터의 지정 높이에서 동전을 생성해 바닥 드롭 위치로 떨어뜨린다.
     /// </summary>
     private void HandleGoldDropped()
     {
         if (_dropPoint == null || _collectionTarget == null || _groundCoins.Count >= _maxGroundCoins)
+        {
+            return;
+        }
+
+        if (_stageManager == null || _stageManager.CurrentMonster == null)
         {
             return;
         }
@@ -46,8 +52,12 @@ public class CoinEffectManager : MonoBehaviour
             return;
         }
 
+        RectTransform monsterRect = (RectTransform)_stageManager.CurrentMonster.transform;
+        Rect bounds = monsterRect.rect;
+        Vector3 spawnPosition = monsterRect.TransformPoint(new Vector3(bounds.center.x, Mathf.Lerp(bounds.yMin, bounds.yMax, _spawnHeightRatio), 0f));
+        Vector3 groundPosition = _dropPoint.TransformPoint(_dropPoint.rect.center);
         CoinEffect coin = poolManager.Get<CoinEffect>();
-        coin.PlayDrop(_dropPoint.TransformPoint(_dropPoint.rect.center));
+        coin.PlayDrop(spawnPosition, groundPosition);
         _groundCoins.Add(coin);
     }
 
