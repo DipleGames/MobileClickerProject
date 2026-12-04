@@ -108,7 +108,7 @@ public class SkillManager : SingleTon<SkillManager>
     }
 
     /// <summary>
-    /// 조건을 충족하면 골드를 차감하고 스킬을 해금한다.
+    /// 조건을 충족하면 골드를 차감하고 스킬 해금 후 저장 변경을 알린다.
     /// </summary>
     public bool TryUnlockSkill(int skillID)
     {
@@ -137,6 +137,7 @@ public class SkillManager : SingleTon<SkillManager>
         }
 
         skill.Data.isUnlocked = true;
+        SaveDataChanges.Notify();
 
         return true;
     }

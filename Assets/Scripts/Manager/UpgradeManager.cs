@@ -42,16 +42,7 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// </summary>
     public void OnClickedAttackLevelUpgradeBtn()
     {
-        double cost = AttackPowerUpgradeCost;
-        // 골드 부족 시 업그레이드 중단
-        if (!ScoreManager.Instance.TrySubtractScore(cost))
-        {
-            AudioManager.Instance.PlaySFX(_upgradeFail);
-            return;
-        }
-
-        AudioManager.Instance.PlaySFX(_upgradeSuccess);
-        AttackManager.Instance.UpgradeAttack();
+        TryUpgrade(AttackPowerUpgradeCost, AttackManager.Instance.UpgradeAttack, true);
     }
 
     /// <summary>
@@ -59,16 +50,7 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// </summary>
     public void OnClickedAbilityLevelUpgradeBtn()
     {
-        double cost = AbilityPowerUpgradeCost;
-        // 골드 부족 시 업그레이드 중단
-        if (!ScoreManager.Instance.TrySubtractScore(cost))
-        {
-            AudioManager.Instance.PlaySFX(_upgradeFail);
-            return;
-        }
-
-        AudioManager.Instance.PlaySFX(_upgradeSuccess);
-        AbilityManager.Instance.UpgradeAbility();
+        TryUpgrade(AbilityPowerUpgradeCost, AbilityManager.Instance.UpgradeAbility, true);
     }
 
     /// <summary>
@@ -76,16 +58,29 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// </summary>
     public void OnClickedDropLevelUpgradeBtn()
     {
-        double cost = DropProbUpgradeCost;
-        // 골드 부족 시 업그레이드 중단
+        TryUpgrade(DropProbUpgradeCost, DropManager.Instance.UpgradeDropProb, true);
+    }
+
+    /// <summary>
+    /// 비용 차감과 강화 적용이 모두 끝난 경우에만 공통 저장 변경을 알린다.
+    /// </summary>
+    public bool TryUpgrade(double cost, Action applyUpgrade, bool playSound = false)
+    {
         if (!ScoreManager.Instance.TrySubtractScore(cost))
         {
-            AudioManager.Instance.PlaySFX(_upgradeFail);
-            return;
+            if (playSound)
+            {
+                AudioManager.Instance.PlaySFX(_upgradeFail);
+            }
+            return false;
         }
-
-        AudioManager.Instance.PlaySFX(_upgradeSuccess);
-        DropManager.Instance.UpgradeDropProb();
+        if (playSound)
+        {
+            AudioManager.Instance.PlaySFX(_upgradeSuccess);
+        }
+        applyUpgrade();
+        SaveDataChanges.Notify();
+        return true;
     }
 }
 

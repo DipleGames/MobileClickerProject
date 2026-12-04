@@ -120,7 +120,7 @@ public class SkillExecutor : MonoBehaviour
     }
 
     /// <summary>
-    /// 슬롯의 스킬을 해제하고 빈 슬롯 상태로 되돌린다.
+    /// 슬롯의 스킬을 해제하고 저장 변경을 알린다.
     /// </summary>
     public void RemoveSkill()
     {
@@ -130,6 +130,7 @@ public class SkillExecutor : MonoBehaviour
         }
 
         SetSkill(null);
+        SaveDataChanges.Notify();
     }
 
     /// <summary>

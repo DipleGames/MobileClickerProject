@@ -56,7 +56,13 @@ public class EquipSkillBtn : MonoBehaviour
                 return; 
             }
         }
-        SkillManagement.Instance.SkillExecutors[currentIndex].SetSkill(_skill);
+        SkillExecutor executor = SkillManagement.Instance.SkillExecutors[currentIndex];
+        bool changed = executor.Skill != _skill;
+        executor.SetSkill(_skill);
         SkillManagement.Instance.skillManagement_ScrollView.SetActive(false);
+        if (changed)
+        {
+            SaveDataChanges.Notify();
+        }
     }
 }

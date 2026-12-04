@@ -73,13 +73,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// </summary>
     public void UpgradeSpiritAttackPower()
     {
-        if (!ScoreManager.Instance.TrySubtractScore(SpiritAttackPowerUpgradeCost))
-        {
-            return;
-        }
-
-        SpiritAttackPowerLevel++;
-        OnSpiritAttackPowerChange?.Invoke();
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackPowerUpgradeCost, ApplySpiritAttackPowerUpgrade);
     }
 
     /// <summary>
@@ -87,11 +81,27 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// </summary>
     public void UpgradeSpiritAttackInterval()
     {
-        if (IsSpiritAttackIntervalMax || !ScoreManager.Instance.TrySubtractScore(SpiritAttackIntervalUpgradeCost))
+        if (IsSpiritAttackIntervalMax)
         {
             return;
         }
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackIntervalUpgradeCost, ApplySpiritAttackIntervalUpgrade);
+    }
 
+    /// <summary>
+    /// 정령 공격력 레벨을 올리고 UI에 반영한다.
+    /// </summary>
+    private void ApplySpiritAttackPowerUpgrade()
+    {
+        SpiritAttackPowerLevel++;
+        OnSpiritAttackPowerChange?.Invoke();
+    }
+
+    /// <summary>
+    /// 정령 공격 간격 레벨을 올리고 UI에 반영한다.
+    /// </summary>
+    private void ApplySpiritAttackIntervalUpgrade()
+    {
         SpiritAttackIntervalLevel++;
         OnSpiritAttackIntervalChange?.Invoke();
     }
