@@ -20,8 +20,14 @@
 
 ## 진행 상황 스냅샷
 
-- UMP 연결(2026-12-05): build_release에서 AdConsentService를 추가해 앱 실행당 동의 갱신과 필요한 폼 표시, 광고 허용 검사, SDK 단일 초기화를 연결했다. 실패해도 UMP 기존 동의를 확인하고 광고만 제한한다. 로비의 별도 광고 개인정보 설정 버튼은 LobbyView Inspector 연결이 필요하다. 설정 변경 중 캐시 광고를 폐기하고 완료 후 권한을 재확인한다. 테스트 광고 ID·SDK 버전·프로젝트 설정·보상·저장 로직은 변경하지 않았다. 실제 Android의 온라인/오프라인·동의 폼·설정 변경·광고 지급 및 AdMob 콘솔 메시지 설정 검증은 남아 있다.
-- 확인 범위: Unity Editor.log에서 AdConsentService를 포함한 Assembly-CSharp Csc 빌드 성공을 확인했고 git diff --check를 통과했다. 이후 도메인 재로드 중 MCP 세션 연결이 끊겨 Play 동작·폼 표시·Mock 회귀는 이번 작업에서 검증하지 못했다. 앱 ID는 Google 테스트 앱 ID이므로 본인 콘솔 메시지 검증에는 해당 앱과 연결된 앱 ID가 필요하다(이번에는 변경하지 않음).
+- 연령 작업 롤백(2026-12-05): 사용자 요청으로 연령 선택 UI·로컬 연령 저장·서비스 연령 제한·로컬 전용 복원 분기·GPGS 빌드 후처리·광고 콘텐츠 등급 변경을 제거했다. 기존 UMP 복구 개선과 기존 로그인/저장 흐름은 유지한다. 연령 UI는 보류하고 Age Signals API·모든 사용자 보호 광고·기존 GPGS 유지 방식을 분석만 진행한다. 실제 게임 저장과 PlayerPrefs에는 값을 쓰지 않았다. 잔여 연령 코드 참조 없음과 기존 로그인/저장 스크립트의 변경 전 내용 복원을 확인했으며, 롤백 후 Unity 재컴파일·실기기는 미검증이다.
+
+- 로비 배치 수정(2026-12-05): 사용자 참고 이미지에 맞춰 Lobby.unity의 GooglePlayAuthenticationStatus 내부 상태/클라우드 문구/수동 로그인 버튼 앵커와 크기를 정렬했다. 랭킹 → 상태 패널 → 개인정보 처리방침 → 조건부 광고 개인정보 설정 순으로 간격을 확보했다. 사용자 연결 광고 설정 버튼 참조·비활성을 유지했고 스크립트는 변경하지 않았다. 에디터 1080×1920 렌더 프리뷰 및 기존 참조를 확인했다. 로그인 성공/실패 전환의 Play·Device Simulator·Android 시각 검증은 미수행이다.
+
+- UMP 검토·복구(2026-12-05): build_release에서 동의 확인/폼 처리/SDK 초기화/실제 제한을 구분했다. SDK 초기화는 진행·성공·실패를 구분하고 실패만 5초 후 사용자 요청으로 최초 포함 최대 3회 시도한다. 재초기화로 네이티브 상태가 리셋된다고 가정하지 않는다. 초기화 콜백이 오지 않는 경우에는 중첩 호출을 하지 않으며, 3회 실패 후에는 재실행 및 SDK 로그 확인이 필요하다. UMP 실패로 광고가 제한된 경우 사용자 요청으로 갱신을 재시도하되 정상 완료 후에는 실행당 1회 확인을 유지한다. 개인정보 설정 중 광고 폐기와 _loadVersion 무효화를 유지했다.
+- 확인 범위: 실제 설치 SDK 참조로 Unity 컴파일 및 신규 상태 타입 로드를 확인했다. Unity/SDK 대체물을 사용하는 격리 검사 44개에서 중복 요청·초기화 실패/예외 복구·시도 상한·기존 동의 fallback·네트워크 복구·폼 중 광고 제한·권한 복구 후 지연 로드 무효화·null SynchronizationContext와 작업 스레드 콜백 전달·이전 세션 콜백 무시를 확인했다. 실제 네이티브 폼/콜백·Android/Play·Mock 회귀는 미검증이다. 씬·프리팹·테스트 ID·SDK/빌드 설정·보상·저장은 수정하지 않았다.
+- 다음 연결·검증: 저장된 Lobby.unity의 LobbyView에는 _adPrivacyOptionsButton 참조가 없으므로 별도 버튼을 Inspector에서 연결해야 한다(코드의 이벤트 구독/해제와 필수 상태 표시 연결 확인). Android에서 오프라인 첫 실행→연결 복구→재시도, 기존 동의 fallback, 정상 완료 뒤 씬 왕복 시 Update 중복 없음, 설정 변경/실패 후 재로드, 보상 지급을 확인한다. 현재 앱 ID는 Google 테스트 ID라 본인 콘솔 메시지 검증에는 해당 앱 ID 연결이 필요하다.
+- 미성년 설정 검토: 현재 사용자 연령 판별 정보가 없어 임의의 성인/아동 태그를 추가하지 않았다. 혼합 연령 서비스라면 연령 판별 후 UMP ConsentRequestParameters.TagForUnderAgeOfConsent와 광고 RequestConfiguration.AgeRestrictedTreatment를 초기화 전에 각각 적용해야 한다. 설치 SDK에서 AgeRestrictedTreatment 지원을 확인했으며 UMP 태그는 광고 요청에 자동 전달되지 않는다. [공식 GDPR 안내](https://developers.google.com/admob/unity/privacy/gdpr), [설치 버전 초기화 실패 처리 샘플](https://github.com/googleads/googleads-mobile-unity/blob/v11.7.0/samples/HelloWorld/Assets/Scripts/GoogleMobileAdsController.cs)을 참고한다.
 
 - 폰트 방향 결정(2026-12-05): [리소스 스타일 및 제작 규칙](RESOURCE_STYLE_GUIDE.md#ui-폰트)에 사용자 결정을 기록했다. 이번에는 문서만 갱신했으며 폰트 에셋·씬·프리팹·UI 참조는 변경하지 않았다. 실제 통일 작업은 후속 적용 요청 시 진행한다.
 

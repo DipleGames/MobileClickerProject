@@ -11,6 +11,8 @@ public class AdManager : SingleTon<AdManager>
     private bool _requestInProgress; // 동시에 여러 보상 요청을 받지 않는다.
     public AdState State => _service?.State ?? AdState.Uninitialized;
     public bool CanShowAd => !_requestInProgress && State == AdState.Ready;
+    public bool CanRetryPreparation => !_requestInProgress && (_service is AdMobService adMob
+        ? adMob.CanRetryPreparation : State == AdState.Failed);
     public event Action<AdState> OnAdStateChanged; // 패널이 광고 준비 상태를 표시한다.
 
     /// <summary>
@@ -59,11 +61,19 @@ public class AdManager : SingleTon<AdManager>
     }
 
     /// <summary>
-    /// 실패한 광고를 사용자 요청으로 다시 불러온다.
+    /// 실패한 동의·SDK 준비 또는 광고 로드를 사용자 요청으로 다시 시도한다.
     /// </summary>
     public void RequestReload()
     {
-        if (!_requestInProgress && State == AdState.Failed)
+        if (!CanRetryPreparation)
+        {
+            return;
+        }
+        if (_service is AdMobService adMob)
+        {
+            adMob.RequestRetry();
+        }
+        else
         {
             _service.LoadRewardedAd();
         }

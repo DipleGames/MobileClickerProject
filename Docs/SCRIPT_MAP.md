@@ -49,15 +49,17 @@
 | 메뉴·골드 표시 | [MenuUIContainer.cs](../Assets/Scripts/UI/MenuUIContainer.cs): `HandleMenuButtonClicked`; [MenuView.cs](../Assets/Scripts/View/MenuView.cs): `CreateSkillButtons`; [HUDManager.cs](../Assets/Scripts/Manager/HUDManager.cs): `UpdateGoldUI` | 메뉴 인덱스 전달·스킬 목록 버튼 생성·보유 골드 표시. |
 | 오디오 | [AudioManager.cs](../Assets/Scripts/Manager/AudioManager.cs): `PlaySoundEffect`, `PlayBackgroundMusic` | 효과음 1회 재생 및 배경 음악 시작. |
 | 로비 입력 | [LobbyView.cs](../Assets/Scripts/View/LobbyView.cs): `RequestStartGame`, `RequestPrivacyPolicy`; [LobbyController.cs](../Assets/Scripts/Lobby/LobbyController.cs): `StartGameAfterSavePreparationRoutine` | 화면 요청 이벤트 → 컨트롤러 처리 → 저장 준비 후 게임 씬 진입. |
+| 로비 상태 배치 (2026-12-05) | `Assets/Scenes/Lobby.unity`의 `SafeArea/GooglePlayAuthenticationStatus` | StatusText·CloudSaveStatusText·ManualGooglePlayLoginButton을 패널 안에 정렬. 기존 LobbyView 참조와 로그인 표시 로직 유지. 별도 광고 개인정보 설정 버튼은 사용자 연결 상태 유지. |
 | 로비 저장 준비 | [LobbyCloudSaveFlow.cs](../Assets/Scripts/Lobby/LobbyCloudSaveFlow.cs): `PrepareSaveDataRoutine`, `HandleCloudReadCompleted`, `HandleServerConflict`, `CompletePreparation` | 클라우드·계정 백업 비교 및 복원 선택. 백업 사용 시 `ContinueWithBackupRoutine`. |
 | 저장 선택·보상 팝업 | [CloudSaveChoiceView.cs](../Assets/Scripts/View/CloudSaveChoiceView.cs): `HandleFirstOptionClicked`, `HandleSecondOptionClicked`, `CompleteChoice`; [OfflineRewardPopup.cs](../Assets/Scripts/View/OfflineRewardPopup.cs): `Show`, `Hide` | 선택 결과 콜백 전달 및 오프라인 보상 안내 표시. |
 | 수동 인증 | [GooglePlayManager.cs](../Assets/Scripts/Manager/GooglePlayManager.cs): `RequestManualAuthentication` | 외부 SDK의 `ManuallyAuthenticate`를 호출하고 인증 결과 이벤트 전달. |
 
 ## 광고·축복
 
-- UMP 연결(2026-12-05): `Services/Ads/AdConsentService.cs`가 기기 첫 씬 로드 후 앱 실행당 Update → 필요한 동의 폼 → CanRequestAds 검사 → MobileAds 초기화를 한 번 처리한다. 오류 시 기존 UMP 동의로 재평가한다. SynchronizationContext로 메인 스레드에 전달한다. 개인정보 설정 폼을 여는 동안 광고 캐시와 로드 결과를 폐기하고 완료 후 재평가한다.
+
+- UMP 연결·복구(2026-12-05): `Services/Ads/AdConsentService.cs`가 앱 단위 Update → 필요한 동의 폼 → CanRequestAds → SDK 초기화를 관리한다. ConsentState는 확인/폼/완료, SdkState는 미시작/진행/성공/실패를 구분한다. 실패 시 기존 동의를 평가한다. 동의 실패로 요청이 막힌 경우만 사용자 요청으로 Update를 재시도하며, 정상 완료 후에는 반복하지 않는다. SDK 실패 재시도는 최초 포함 3회·5초 간격·명시적 요청으로 제한한다. 성공/진행 중 재초기화와 자동 반복은 없다. 콜백은 최초 UMP 요청 전에 준비한 MobileAdsEventExecutor에 전달하므로 SynchronizationContext에 의존하지 않는다.
 - `LobbyController`는 동의 상태를 구독하고 `LobbyView._adPrivacyOptionsButton`에 필요할 때만 설정 진입점을 표시한다. 이 별도 버튼은 Inspector 연결 필요. 기존 정책 링크·저장 준비·로그인 흐름은 유지한다.
-- `AdMobService`는 동의 상태를 구독하고 SDK 준비 이후에만 로드한다. `AdState.ConsentRequired`이면 BuffView 버튼을 잠근다. IAdService·MockAdService·보상 콜백 계약은 유지한다.
+- `AdMobService`는 동의 상태를 구독하고 SDK 준비 이후에만 로드한다. 설정 변경 중 캐시를 폐기하고 `_loadVersion`으로 이전 로드 콜백을 무효화한다. CheckingConsent/ProcessingConsentForm/Initializing은 준비 중, ConsentRequired는 요청 제한, InitializationFailed는 SDK 실패, 기존 Failed는 광고 로드 실패다. `AdManager.RequestReload` → `AdMobService.RequestRetry`가 실패 종류에 맞춰 복구한다. BuffView는 0.1초 타이머에서 재시도 대기 종료만 비교해 버튼을 갱신한다. IAdService·MockAdService·보상 계약은 유지한다.
 
 마지막 코드 확인: 2026-12-05. 모의 광고 Play 모드·임시 로컬 파일 저장 및 BuffView 이벤트/코루틴 수명 주기를 확인했다. 실제 AdMob·Android·클라우드는 미검증이다.
 

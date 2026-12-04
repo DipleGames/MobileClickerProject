@@ -6,5 +6,8 @@ public enum AdState
     Ready,
     Showing,
     Failed,
-    ConsentRequired
+    ConsentRequired,
+    CheckingConsent,
+    ProcessingConsentForm,
+    InitializationFailed
 }

@@ -20,6 +20,7 @@ public class BuffView : MonoBehaviour
     private AdManager _adManager; // 표시 중 이벤트를 구독하는 광고 매니저다.
     private Coroutine _timerRoutine; // 패널이 열려 있는 동안 남은 시간을 확인하는 코루틴이다.
     private int[] _displayedSeconds; // 행별 마지막 표시 초이며 비활성은 -1로 구분한다.
+    private bool _lastCanRetryPreparation; // 재시도 대기 종료 시 버튼 상태를 한 번 갱신한다.
 
     /// <summary>
     /// 각 행의 버튼을 해당 축복 시청 요청에 연결한다.
@@ -72,7 +73,7 @@ public class BuffView : MonoBehaviour
     }
 
     /// <summary>
-    /// 광고 보상 획득 후 선택한 축복을 활성화한다.
+    /// 실패 상태에서는 준비를 재시도하고 광고 보상 획득 후 선택한 축복을 활성화한다.
     /// </summary>
     public void HandleAdButtonClicked(BuffType buffType)
     {
@@ -81,7 +82,7 @@ public class BuffView : MonoBehaviour
         {
             return;
         }
-        if (AdManager.Instance.State == AdState.Failed)
+        if (AdManager.Instance.CanRetryPreparation)
         {
             AdManager.Instance.RequestReload();
             return;
@@ -104,18 +105,19 @@ public class BuffView : MonoBehaviour
     {
         AdState state = _adManager.State;
         bool canShowAd = _adManager.CanShowAd;
+        _lastCanRetryPreparation = _adManager.CanRetryPreparation;
         foreach (BuffRow row in _rows)
         {
             BuffRuntime buff = _buffManager.GetBuff(row.config.buffType);
             bool active = buff != null && buff.IsActive;
-            row.adButton.interactable = !active && (canShowAd || state == AdState.Failed);
-            row.buttonText.text = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed ? "다시 준비" : state == AdState.ConsentRequired ? "광고 이용 제한" : "준비 중";
+            row.adButton.interactable = !active && (canShowAd || _lastCanRetryPreparation);
+            row.buttonText.text = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed || state == AdState.InitializationFailed ? "다시 준비" : state == AdState.ConsentRequired ? (_lastCanRetryPreparation ? "다시 준비" : "광고 이용 제한") : "준비 중";
         }
         UpdateRemainingTime();
     }
 
     /// <summary>
-    /// 시간 배율과 관계없이 0.1초마다 남은 시간을 확인한다.
+    /// 시간 배율과 관계없이 0.1초마다 남은 시간과 재시도 대기 종료를 확인한다.
     /// </summary>
     private IEnumerator UpdateRemainingTimeRoutine()
     {
@@ -123,6 +125,10 @@ public class BuffView : MonoBehaviour
         while (true)
         {
             yield return interval;
+            if (_lastCanRetryPreparation != _adManager.CanRetryPreparation)
+            {
+                UpdateBuffUI();
+            }
             UpdateRemainingTime();
         }
     }

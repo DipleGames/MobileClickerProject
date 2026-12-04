@@ -12,6 +12,7 @@ public sealed class AdMobService : IAdService
     public event Action<AdState> StateChanged; // 광고 상태 변경 알림이다.
     private bool _subscribed; // 동의 이벤트 중복 구독을 막는다.
     private int _loadVersion; // 권한 변경 이전 로드 결과를 폐기한다.
+    public bool CanRetryPreparation => State == AdState.Failed || AdConsentService.CanRetryPreparation;
 
     /// <summary>
     /// 표시할 보상형 광고 단위 ID를 지정한다.
@@ -49,10 +50,51 @@ public sealed class AdMobService : IAdService
             _loadVersion++;
             _rewardedAd?.Destroy();
             _rewardedAd = null;
-            SetState(AdState.ConsentRequired);
+            SetState(GetPreparationState());
+            return;
+        }
+        if (!AdConsentService.IsSdkInitialized)
+        {
+            SetState(GetPreparationState());
             return;
         }
         if (AdConsentService.IsSdkInitialized && State != AdState.Ready && State != AdState.Loading)
+        {
+            LoadRewardedAd();
+        }
+    }
+
+    /// <summary>동의 확인·폼·SDK 초기화와 실제 요청 제한을 구분한다.</summary>
+    private AdState GetPreparationState()
+    {
+        if (AdConsentService.ConsentState == AdConsentService.ConsentCheckState.Checking)
+        {
+            return AdState.CheckingConsent;
+        }
+        if (AdConsentService.ConsentState == AdConsentService.ConsentCheckState.ProcessingForm)
+        {
+            return AdState.ProcessingConsentForm;
+        }
+        if (!AdConsentService.CanRequestAds)
+        {
+            return AdState.ConsentRequired;
+        }
+        return AdConsentService.SdkState == AdConsentService.SdkInitializationState.Failed
+            ? AdState.InitializationFailed : AdState.Initializing;
+    }
+
+    /// <summary>실패 종류에 맞춰 동의·SDK 준비 또는 광고 로드만 다시 요청한다.</summary>
+    public void RequestRetry()
+    {
+        if (_disposed || State == AdState.Showing)
+        {
+            return;
+        }
+        if (AdConsentService.TryRetryPreparation())
+        {
+            return;
+        }
+        if (State == AdState.Failed)
         {
             LoadRewardedAd();
         }
@@ -69,7 +111,7 @@ public sealed class AdMobService : IAdService
         }
         if (!AdConsentService.CanRequestAds || !AdConsentService.IsSdkInitialized)
         {
-            SetState(AdState.ConsentRequired);
+            HandleConsentChanged();
             return;
         }
         if (State == AdState.Loading)
