@@ -5,5 +5,6 @@ public enum AdState
     Loading,
     Ready,
     Showing,
-    Failed
+    Failed,
+    ConsentRequired
 }

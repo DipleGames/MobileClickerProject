@@ -109,7 +109,7 @@ public class BuffView : MonoBehaviour
             BuffRuntime buff = _buffManager.GetBuff(row.config.buffType);
             bool active = buff != null && buff.IsActive;
             row.adButton.interactable = !active && (canShowAd || state == AdState.Failed);
-            row.buttonText.text = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed ? "다시 준비" : "준비 중";
+            row.buttonText.text = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed ? "다시 준비" : state == AdState.ConsentRequired ? "광고 이용 제한" : "준비 중";
         }
         UpdateRemainingTime();
     }

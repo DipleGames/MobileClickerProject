@@ -8,6 +8,8 @@ using UnityEngine.UI;
 /// </summary>
 public sealed class LobbyView : MonoBehaviour
 {
+    [SerializeField] private Button _adPrivacyOptionsButton; // UMP 개인정보 설정을 여는 별도 버튼이다.
+    public event Action AdPrivacyOptionsRequested; // 광고 개인정보 설정 요청이다.
     [SerializeField] private Button _startButton; // 게임 시작 버튼
     [SerializeField] private Button _leaderboardButton; // 순위표 버튼
     [SerializeField] private Button _privacyButton; // 개인정보 처리방침 버튼
@@ -28,11 +30,32 @@ public sealed class LobbyView : MonoBehaviour
     /// </summary>
     private void Awake()
     {
+        if (_adPrivacyOptionsButton != null)
+        {
+            _adPrivacyOptionsButton.onClick.AddListener(RequestAdPrivacyOptions);
+            _adPrivacyOptionsButton.gameObject.SetActive(false);
+        }
         _startButton.onClick.AddListener(RequestStartGame);
         _leaderboardButton.onClick.AddListener(RequestLeaderboard);
         _privacyButton.onClick.AddListener(RequestPrivacyPolicy);
         _manualLoginButton.onClick.AddListener(RequestManualAuthentication);
         _feedbackText.gameObject.SetActive(false);
+    }
+
+    /// <summary>광고 개인정보 설정 요청을 컨트롤러에 전달한다.</summary>
+    private void RequestAdPrivacyOptions()
+    {
+        AdPrivacyOptionsRequested?.Invoke();
+    }
+
+    /// <summary>UMP가 요구할 때만 개인정보 설정 버튼을 표시하고 폼 처리 중에는 잠근다.</summary>
+    public void SetAdPrivacyOptionsAvailable(bool required, bool interactable)
+    {
+        if (_adPrivacyOptionsButton != null)
+        {
+            _adPrivacyOptionsButton.gameObject.SetActive(required);
+            _adPrivacyOptionsButton.interactable = interactable;
+        }
     }
 
     /// <summary>

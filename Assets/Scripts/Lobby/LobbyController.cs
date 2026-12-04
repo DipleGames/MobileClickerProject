@@ -29,6 +29,9 @@ public sealed class LobbyController : MonoBehaviour
         }
 
         _lobbyView.StartGameRequested += HandleStartGameRequested;
+        _lobbyView.AdPrivacyOptionsRequested += HandleAdPrivacyOptionsRequested;
+        AdConsentService.StateChanged += UpdateAdPrivacyOptionsUI;
+        UpdateAdPrivacyOptionsUI();
         _lobbyView.LeaderboardRequested += HandleLeaderboardRequested;
         _lobbyView.PrivacyPolicyRequested += HandlePrivacyPolicyRequested;
         _lobbyView.ManualAuthenticationRequested += HandleManualAuthenticationRequested;
@@ -44,12 +47,14 @@ public sealed class LobbyController : MonoBehaviour
     private void OnDisable()
     {
         _cloudSaveFlow?.Cancel();
+        AdConsentService.StateChanged -= UpdateAdPrivacyOptionsUI;
         if (_lobbyView == null)
         {
             return;
         }
 
         _lobbyView.StartGameRequested -= HandleStartGameRequested;
+        _lobbyView.AdPrivacyOptionsRequested -= HandleAdPrivacyOptionsRequested;
         _lobbyView.LeaderboardRequested -= HandleLeaderboardRequested;
         _lobbyView.PrivacyPolicyRequested -= HandlePrivacyPolicyRequested;
         _lobbyView.ManualAuthenticationRequested -= HandleManualAuthenticationRequested;
@@ -62,6 +67,18 @@ public sealed class LobbyController : MonoBehaviour
             GooglePlayManager.Instance.OnAuthenticationChanged -= HandleAuthenticationChanged;
             GooglePlayManager.Instance.OnManualAuthenticationCompleted -= HandleManualAuthenticationCompleted;
         }
+    }
+
+    /// <summary>동의 상태에 맞춰 광고 개인정보 설정 진입점을 갱신한다.</summary>
+    private void UpdateAdPrivacyOptionsUI()
+    {
+        _lobbyView.SetAdPrivacyOptionsAvailable(AdConsentService.IsPrivacyOptionsRequired, AdConsentService.CanShowPrivacyOptions);
+    }
+
+    /// <summary>정책 링크와 별도로 UMP 개인정보 설정 폼을 연다.</summary>
+    private void HandleAdPrivacyOptionsRequested()
+    {
+        AdConsentService.ShowPrivacyOptions();
     }
 
     /// <summary>

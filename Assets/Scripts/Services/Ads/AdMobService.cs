@@ -10,6 +10,8 @@ public sealed class AdMobService : IAdService
     private bool _disposed; // 종료 후 도착한 SDK 콜백을 무시한다.
     public AdState State { get; private set; }
     public event Action<AdState> StateChanged; // 광고 상태 변경 알림이다.
+    private bool _subscribed; // 동의 이벤트 중복 구독을 막는다.
+    private int _loadVersion; // 권한 변경 이전 로드 결과를 폐기한다.
 
     /// <summary>
     /// 표시할 보상형 광고 단위 ID를 지정한다.
@@ -20,28 +22,44 @@ public sealed class AdMobService : IAdService
     }
 
     /// <summary>
-    /// AdMob SDK를 초기화하고 메인 스레드에서 첫 광고를 준비한다.
+    /// 앱 단위 동의 및 SDK 초기화 결과를 구독하고 첫 광고를 준비한다.
     /// </summary>
     public void Initialize()
     {
-        SetState(AdState.Initializing);
-        MobileAds.Initialize(status => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        if (_disposed || _subscribed)
         {
-            if (_disposed)
-            {
-                return;
-            }
-            if (status == null)
-            {
-                SetState(AdState.Failed);
-                return;
-            }
+            return;
+        }
+        _subscribed = true;
+        AdConsentService.StateChanged += HandleConsentChanged;
+        SetState(AdState.Initializing);
+        AdConsentService.Initialize();
+        HandleConsentChanged();
+    }
+
+    /// <summary>동의가 변경되면 캐시를 폐기하거나 허용된 광고를 준비한다.</summary>
+    private void HandleConsentChanged()
+    {
+        if (_disposed || State == AdState.Showing)
+        {
+            return;
+        }
+        if (!AdConsentService.CanRequestAds)
+        {
+            _loadVersion++;
+            _rewardedAd?.Destroy();
+            _rewardedAd = null;
+            SetState(AdState.ConsentRequired);
+            return;
+        }
+        if (AdConsentService.IsSdkInitialized && State != AdState.Ready && State != AdState.Loading)
+        {
             LoadRewardedAd();
-        }));
+        }
     }
 
     /// <summary>
-    /// 사용한 광고를 정리하고 다음 광고를 비동기로 불러온다.
+    /// 동의와 SDK 준비 상태를 확인하고 다음 광고를 중복 없이 불러온다.
     /// </summary>
     public void LoadRewardedAd()
     {
@@ -49,12 +67,22 @@ public sealed class AdMobService : IAdService
         {
             return;
         }
+        if (!AdConsentService.CanRequestAds || !AdConsentService.IsSdkInitialized)
+        {
+            SetState(AdState.ConsentRequired);
+            return;
+        }
+        if (State == AdState.Loading)
+        {
+            return;
+        }
+        int version = ++_loadVersion;
         _rewardedAd?.Destroy();
         _rewardedAd = null;
         SetState(AdState.Loading);
         RewardedAd.Load(_adUnitId, new AdRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
-            if (_disposed)
+            if (_disposed || version != _loadVersion || !AdConsentService.CanRequestAds)
             {
                 ad?.Destroy();
                 return;
@@ -72,11 +100,11 @@ public sealed class AdMobService : IAdService
     }
 
     /// <summary>
-    /// 광고를 표시하며 SDK의 보상 획득 콜백에서만 보상을 전달한다.
+    /// 현재 동의가 광고 요청을 허용할 때 표시하고 SDK 보상 콜백만 전달한다.
     /// </summary>
     public bool TryShowRewardedAd(Action onRewardEarned, Action onClosed)
     {
-        if (_disposed || State != AdState.Ready || _rewardedAd == null || !_rewardedAd.CanShowAd())
+        if (_disposed || !AdConsentService.CanRequestAds || State != AdState.Ready || _rewardedAd == null || !_rewardedAd.CanShowAd())
         {
             return false;
         }
@@ -120,6 +148,7 @@ public sealed class AdMobService : IAdService
     public void Dispose()
     {
         _disposed = true;
+        AdConsentService.StateChanged -= HandleConsentChanged;
         _rewardedAd?.Destroy();
         _rewardedAd = null;
         StateChanged = null;

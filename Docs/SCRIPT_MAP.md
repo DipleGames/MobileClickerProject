@@ -55,6 +55,10 @@
 
 ## 광고·축복
 
+- UMP 연결(2026-12-05): `Services/Ads/AdConsentService.cs`가 기기 첫 씬 로드 후 앱 실행당 Update → 필요한 동의 폼 → CanRequestAds 검사 → MobileAds 초기화를 한 번 처리한다. 오류 시 기존 UMP 동의로 재평가한다. SynchronizationContext로 메인 스레드에 전달한다. 개인정보 설정 폼을 여는 동안 광고 캐시와 로드 결과를 폐기하고 완료 후 재평가한다.
+- `LobbyController`는 동의 상태를 구독하고 `LobbyView._adPrivacyOptionsButton`에 필요할 때만 설정 진입점을 표시한다. 이 별도 버튼은 Inspector 연결 필요. 기존 정책 링크·저장 준비·로그인 흐름은 유지한다.
+- `AdMobService`는 동의 상태를 구독하고 SDK 준비 이후에만 로드한다. `AdState.ConsentRequired`이면 BuffView 버튼을 잠근다. IAdService·MockAdService·보상 콜백 계약은 유지한다.
+
 마지막 코드 확인: 2026-12-05. 모의 광고 Play 모드·임시 로컬 파일 저장 및 BuffView 이벤트/코루틴 수명 주기를 확인했다. 실제 AdMob·Android·클라우드는 미검증이다.
 
 | 경로 | 역할과 진입점 | 연결 관계 |
