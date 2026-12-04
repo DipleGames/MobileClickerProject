@@ -69,7 +69,7 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장 데이터 또는 기본값을 각 게임 매니저와 스킬 UI에 적용한다.
+    /// 저장 데이터 또는 기본값과 광고 축복을 각 매니저와 스킬 UI에 적용한다.
     /// </summary>
     void ApplySaveData(SaveData saveData)
     {
@@ -87,6 +87,7 @@ public class GameManager : SingleTon<GameManager>
 
         // 정령 공격력, 공격속도 레벨 적용
         SpiritManager.Instance.SetSpiritUpgradeLevels(saveData.currentSpritAttackPowerLevel, saveData.currentSpritAttackIntervalLevel);
+        BuffManager.Instance.InitializeBuffs(saveData.buffDatas);
 
         // 스킬 상태 불러오기
         SkillManager.Instance.InitializeSkills(saveData.skillDatas);

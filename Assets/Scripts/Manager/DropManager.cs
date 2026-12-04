@@ -11,6 +11,8 @@ public class DropManager : SingleTon<DropManager>
     public DropConfig DropConfig => _config;
 
     private double _pendingGold; // 현재 몬스터에서 드롭되어 아직 정산되지 않은 골드다.
+    private float _buffGoldMultiplier = 1f; // 드롭 순간 획득량에 적용하는 축복 배율이다.
+    private float _buffProbabilityMultiplier = 1f; // 드롭 확률에 적용하는 축복 배율이다.
 
     public double PendingGold => _pendingGold;
     public event Action OnGoldDropped; // 임시 골드 누적 후 바닥 동전 연출을 요청한다.
@@ -26,9 +28,19 @@ public class DropManager : SingleTon<DropManager>
         get
         {
             double upgradePower = _config.baseProb + _config.dropProbBonus * DropLevel;
-            _currentDropProb = upgradePower;
+            _currentDropProb = Math.Min(100d, upgradePower * _buffProbabilityMultiplier);
             return _currentDropProb;
         }
+    }
+
+    /// <summary>
+    /// 축복의 획득량과 확률 배율을 적용하고 표시를 갱신한다.
+    /// </summary>
+    public void SetBuffMultipliers(float goldMultiplier, float probabilityMultiplier)
+    {
+        _buffGoldMultiplier = goldMultiplier;
+        _buffProbabilityMultiplier = probabilityMultiplier;
+        OnDropProbChanged?.Invoke();
     }
 
     /// <summary>
@@ -49,7 +61,7 @@ public class DropManager : SingleTon<DropManager>
     }
 
     /// <summary>
-    /// 기존 타격 드롭 확률로 골드를 임시 누적하고 동전 생성 이벤트를 보낸다.
+    /// 축복을 반영한 확률과 획득량으로 골드를 임시 누적하고 동전 생성을 알린다.
     /// </summary>
     public void DropGold(double damage)
     {
@@ -62,7 +74,7 @@ public class DropManager : SingleTon<DropManager>
 
         if (isSuccess)
         {
-            _pendingGold += damage;
+            _pendingGold += damage * _buffGoldMultiplier;
             OnGoldDropped?.Invoke();
         }
     }

@@ -1,55 +1,108 @@
-using System.Collections;
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BuffManager : SingleTon<BuffManager>
 {
-    private Coroutine _attackBuffRoutine; // 공격력 버프 종료 대기 코루틴
+    [SerializeField] private List<BuffConfig> _buffConfigs = new(); // 광고 보상 축복 설정이다.
+    private readonly Dictionary<BuffType, BuffRuntime> _buffs = new(); // 종류별 런타임 상태다.
+    public IReadOnlyList<BuffConfig> BuffConfigs => _buffConfigs;
+    public event Action OnBuffChanged; // 축복 적용과 만료 알림이다.
 
     /// <summary>
-    /// 공격력 버프를 적용하고 재사용 시 배율과 지속시간을 갱신한다.
+    /// 저장된 만료 시각을 복원하고 유효한 축복의 능력치를 적용한다.
     /// </summary>
-    public void ApplyAttackBuff(float multiplier, float duration)
+    public void InitializeBuffs(List<BuffData> savedBuffs)
     {
-        if (multiplier <= 0f || duration <= 0f)
+        _buffs.Clear();
+        foreach (BuffConfig config in _buffConfigs)
         {
-            Debug.LogWarning("공격력 버프의 배율과 지속시간은 0보다 커야 합니다.");
-            return;
+            BuffData saved = savedBuffs?.Find(data => data != null && data.buffType == config.buffType);
+            _buffs[config.buffType] = new BuffRuntime(config, saved?.expiresAtUtcTicks ?? 0);
         }
-
-        if (_attackBuffRoutine != null)
-        {
-            StopCoroutine(_attackBuffRoutine);
-        }
-
-        AttackManager.Instance.SetBuffMultiplier(multiplier);
-        _attackBuffRoutine = StartCoroutine(ExpireAttackBuff(duration));
+        ApplyBuffMultipliers();
+        OnBuffChanged?.Invoke();
     }
 
     /// <summary>
-    /// 지속시간이 끝나면 공격력 버프 배율을 해제한다.
+    /// 광고 보상으로 비활성 축복을 적용하고 저장을 요청한다.
     /// </summary>
-    private IEnumerator ExpireAttackBuff(float duration)
+    public bool TryActivateBuff(BuffType buffType)
     {
-        yield return new WaitForSeconds(duration);
-        _attackBuffRoutine = null;
-        AttackManager.Instance.SetBuffMultiplier(1.0);
+        BuffRuntime buff = GetBuff(buffType);
+        if (buff == null || buff.IsActive)
+        {
+            return false;
+        }
+        buff.Activate();
+        ApplyBuffMultipliers();
+        OnBuffChanged?.Invoke();
+        SaveDataChanges.Notify();
+        return true;
     }
 
     /// <summary>
-    /// 매니저가 비활성화되면 진행 중인 공격력 버프를 해제한다.
+    /// 지정한 축복의 런타임을 반환한다.
     /// </summary>
-    private void OnDisable()
+    public BuffRuntime GetBuff(BuffType buffType)
     {
-        if (_attackBuffRoutine == null)
-        {
-            return;
-        }
+        return _buffs.TryGetValue(buffType, out BuffRuntime buff) ? buff : null;
+    }
 
-        StopCoroutine(_attackBuffRoutine);
-        _attackBuffRoutine = null;
-        if (AttackManager.Instance != null)
+    /// <summary>
+    /// 활성 축복의 배율 또는 기본 배율을 반환한다.
+    /// </summary>
+    public float GetMultiplier(BuffType buffType)
+    {
+        BuffRuntime buff = GetBuff(buffType);
+        return buff != null && buff.IsActive ? buff.Config.multiplier : 1f;
+    }
+
+    /// <summary>
+    /// 활성 축복만 저장용 데이터로 복제한다.
+    /// </summary>
+    public List<BuffData> GetBuffSaveData()
+    {
+        List<BuffData> result = new();
+        foreach (BuffRuntime buff in _buffs.Values)
         {
-            AttackManager.Instance.SetBuffMultiplier(1.0);
+            if (buff.IsActive)
+            {
+                result.Add(buff.GetSaveData());
+            }
         }
+        return result;
+    }
+
+    /// <summary>
+    /// 실제 시각으로 만료를 감지하고 능력치와 저장을 갱신한다.
+    /// </summary>
+    private void Update()
+    {
+        bool expired = false;
+        foreach (BuffRuntime buff in _buffs.Values)
+        {
+            if (buff.ExpiresAtUtcTicks != 0 && !buff.IsActive)
+            {
+                buff.ClearExpiration();
+                expired = true;
+            }
+        }
+        if (expired)
+        {
+            ApplyBuffMultipliers();
+            OnBuffChanged?.Invoke();
+            SaveDataChanges.Notify();
+        }
+    }
+
+    /// <summary>
+    /// 능력치 담당 매니저에 축복 배율을 전달한다.
+    /// </summary>
+    private void ApplyBuffMultipliers()
+    {
+        AttackManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.AttackPower));
+        SpiritManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.SpiritAttackPower), GetMultiplier(BuffType.SpiritAttackSpeed));
+        DropManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.GoldAmount), GetMultiplier(BuffType.GoldDropProbability));
     }
 }

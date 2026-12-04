@@ -74,7 +74,7 @@ public class SkillManager : SingleTon<SkillManager>
     }
 
     /// <summary>
-    /// 사용 가능한 스킬을 실행하고 이펙트와 사운드를 재생한다.
+    /// 축복의 쿨타임 배율로 액티브 스킬을 실행하고 이펙트와 사운드를 재생한다.
     /// </summary>
     public void UseSkill(int skillID)
     {
@@ -88,14 +88,14 @@ public class SkillManager : SingleTon<SkillManager>
             return;
         }
 
-        if (!skill.TryUse())
+        if (!skill.TryUse(BuffManager.Instance.GetMultiplier(BuffType.SkillCooldown)))
         {
             return;
         }
 
         SkillEffect effect = skill.Config.skillEffect;
         effect.Execute(skill);
-        Player.Instance.PlaySkillAnimation(skill.Config.skillType);
+        Player.Instance.PlaySkillAnimation();
         if (effect.effectClip != null)
         {
             PoolManager.Instance.Get<SkillEffectPlayer>().Play(effect);

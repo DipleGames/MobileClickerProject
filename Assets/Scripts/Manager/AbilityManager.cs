@@ -10,8 +10,6 @@ public class AbilityManager : SingleTon<AbilityManager>
     public int AbilityLevel { get; private set; } = 1;
     public AbilityConfig AbilityConfig => _config;
 
-    private double _weaponMultiplier = 1.0;
-    private double _rebirthMultiplier = 1.0;
 
     protected override void Awake()
     {
@@ -37,16 +35,6 @@ public class AbilityManager : SingleTon<AbilityManager>
         OnAbilityChanged?.Invoke();
     }
 
-
-    /// <summary>
-    /// 환생 배율을 설정하고 능력치 변경을 알린다.
-    /// </summary>
-    public void SetRebirthMultiplier(double multiplier)
-    {
-        _rebirthMultiplier = multiplier;
-
-        OnAbilityChanged?.Invoke();
-    }
 
     public void SetAbilityLevel(int level)
     {

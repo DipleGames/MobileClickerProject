@@ -4,7 +4,7 @@
 
 ## 골드 드롭·정산·동전 연출
 
-마지막 코드 확인: 2026-12-04. 이 세션에서 확인한 범위다. 실제 DOTween 재생·기기 검증은 별도다.
+마지막 코드 확인: 2026-12-05. 몬스터 중앙에서 위·옆으로 튀어 오른 뒤 바닥에 착지하는 포물선으로 변경했다. 격리한 에디터 프리뷰에서 실제 트윈을 수동 시킹해 상승·정점·하강 가속·착지를 확인했으며 실제 Play 재생·기기 검증은 별도다.
 
 | 스크립트 | 역할과 주요 진입점 | 연결 관계 |
 | --- | --- | --- |
@@ -12,11 +12,11 @@
 | [DropManager.cs](../Assets/Scripts/Manager/DropManager.cs) | 드롭 확률·레벨 관리. `DropGold`로 `PendingGold` 누적, `CollectPendingGold`로 누적량 반환 및 초기화. | `OnGoldDropped`로 동전 생성을 알린다. 보유 골드를 직접 변경하지 않는다. |
 | [StageManager.cs](../Assets/Scripts/Manager/StageManager.cs) | `HandleMonsterDied`와 `RunBossTimerRoutine`에서 스테이지 이동. `ChangeStage`에서 실제 이동 전 `SettleGold` 호출. | 임시 골드 회수 → `ScoreManager.AddGold` → `OnGoldSettled` 및 획득량 표시 → 스테이지 변경·`OnChangedStage`. |
 | [ScoreManager.cs](../Assets/Scripts/Manager/ScoreManager.cs) | 정산된 보유 골드 관리. `AddGold`, `TrySubtractGold`, `ApplyOfflineGoldReward`. | `CurrentScore` 변경 시 HUD·최고 보유량 갱신. 저장은 `SaveManager`가 담당한다. |
-| [CoinEffectManager.cs](../Assets/Scripts/Manager/CoinEffectManager.cs) | `HandleGoldDropped`·`HandleGoldSettled`로 드롭·정산 이벤트 처리 및 바닥 동전 목록 관리. | `OnGoldDropped` → 풀에서 동전 표시, `OnGoldSettled` → 플레이어 흡수. 표시 상한은 골드 누적량과 별개다. |
-| [CoinEffect.cs](../Assets/Scripts/Object/CoinEffect.cs) | `PlayDrop` 착지 후 `PlayIdleMotion`으로 작게 상하 반복 이동하고 `PlayCollection`으로 플레이어에게 가속 이동·축소한다. | `IPoolable` 구현. 대기 트윈은 재드롭·흡수·풀 반환 시 중단한다. 흡수 완료 시 `PoolManager.Return`으로 반환한다. |
+| [CoinEffectManager.cs](../Assets/Scripts/Manager/CoinEffectManager.cs) | `HandleGoldDropped`·`HandleGoldSettled`로 드롭·정산 이벤트 및 바닥 동전 목록 관리. `_spawnHeightRatio` 기본 0.5로 현재 몬스터 Rect 내부의 생성 높이를 계산한다. | `OnGoldDropped` → 몬스터 중앙 생성·`_dropPoint` 착지, `OnGoldSettled` → 플레이어 흡수. 표시 상한은 골드 누적량과 별개다. |
+| [CoinEffect.cs](../Assets/Scripts/Object/CoinEffect.cs) | `PlayDrop(spawnPosition, groundPosition)`은 생성 위치 위에 정점이 생기도록 초기 상승 속도·중력을 계산한다. 가로는 등속, 세로는 등가속도로 움직인다. 착지 후 `PlayIdleMotion`, 정산 시 `PlayCollection`. | 월드 착지점을 부모 로컬 좌표로 변환한다. 프리팹 기준 좌우 범위 120·상승 높이 80·비행시간 0.65초, 높이·시간은 코인마다 ±15%. `IPoolable` 구현, 재드롭·흡수·풀 반환 시 기존 트윈 종료. |
 | [PoolManager.cs](../Assets/Scripts/Manager/PoolManager.cs) | 타입별 풀 등록·조회·반환. `HasPool`, `Get`, `Return`. | [ObjectPool.cs](../Assets/Scripts/Common/ObjectPool.cs) 사용. 동전 프리팹이 연결된 경우에만 동전 풀 등록. |
 
-임시 골드는 몬스터 처치 및 보스 시간 초과에 따른 스테이지 이동 시 모두 정산한다. 정산 전에는 사용할 수 없으며 저장에도 포함하지 않는다. 앱 종료 후 바닥 골드는 사라진다. 동전 프리팹은 아직 생성하지 않았으며 씬의 매니저·드롭 위치·흡수 대상·풀 부모 참조는 연결되어 있다.
+임시 골드는 몬스터 처치 및 보스 시간 초과에 따른 스테이지 이동 시 모두 정산한다. 정산 전에는 사용할 수 없으며 저장에도 포함하지 않는다. 앱 종료 후 바닥 골드는 사라진다. 사용자 제작 프리팹은 `Assets/GameDatas/Coin/Prefabs/Coin.prefab`이다. 현재 에디터의 착지점은 `HUDCanvas/Bottom_Panel/Monster/CoinDropPoint`, 코인 부모는 `HUDCanvas/Bottom_Panel/CoinParents`이며 Canvas 아래에 유지한다. 2026-12-05 확인 시 씬에는 저장 전 사용자 변경이 있어 씬 저장·재배치를 하지 않았다.
 
 ## 저장·복원 연결
 
@@ -52,5 +52,21 @@
 | 로비 저장 준비 | [LobbyCloudSaveFlow.cs](../Assets/Scripts/Lobby/LobbyCloudSaveFlow.cs): `PrepareSaveDataRoutine`, `HandleCloudReadCompleted`, `HandleServerConflict`, `CompletePreparation` | 클라우드·계정 백업 비교 및 복원 선택. 백업 사용 시 `ContinueWithBackupRoutine`. |
 | 저장 선택·보상 팝업 | [CloudSaveChoiceView.cs](../Assets/Scripts/View/CloudSaveChoiceView.cs): `HandleFirstOptionClicked`, `HandleSecondOptionClicked`, `CompleteChoice`; [OfflineRewardPopup.cs](../Assets/Scripts/View/OfflineRewardPopup.cs): `Show`, `Hide` | 선택 결과 콜백 전달 및 오프라인 보상 안내 표시. |
 | 수동 인증 | [GooglePlayManager.cs](../Assets/Scripts/Manager/GooglePlayManager.cs): `RequestManualAuthentication` | 외부 SDK의 `ManuallyAuthenticate`를 호출하고 인증 결과 이벤트 전달. |
+
+## 광고·축복
+
+마지막 코드 확인: 2026-12-05. 모의 광고 Play 모드·임시 로컬 파일 저장 및 BuffView 이벤트/코루틴 수명 주기를 확인했다. 실제 AdMob·Android·클라우드는 미검증이다.
+
+| 경로 | 역할과 진입점 | 연결 관계 |
+| --- | --- | --- |
+| [AdManager.cs](../Assets/Scripts/Manager/AdManager.cs) | `TryShowRewardedAd`, `RequestReload`. 상태·중복 요청·보상 콜백 1회 전달. | 에디터는 Mock, 기기는 AdMob. 서비스가 보상 획득을 알려야 호출자 보상을 실행한다. |
+| [IAdService.cs](../Assets/Scripts/Services/Ads/IAdService.cs), [AdState.cs](../Assets/Scripts/Services/Ads/AdState.cs) | 초기화·로드·표시·해제 계약과 광고 상태. | `AdManager`는 SDK를 직접 호출하지 않는다. |
+| [AdMobService.cs](../Assets/Scripts/Services/Ads/AdMobService.cs) | SDK 초기화·`RewardedAd.Load`·`Show`·`Destroy`. | SDK 콜백을 메인 스레드에 전달하고 종료 후 다음 광고 로드. |
+| [MockAdService.cs](../Assets/Scripts/Services/Ads/MockAdService.cs) | 1초 모의 시청과 성공/미획득 선택. | `AdManager`의 에디터 테스트 옵션으로 설정한다. |
+| [BuffManager.cs](../Assets/Scripts/Manager/BuffManager.cs) | `InitializeBuffs`, `TryActivateBuff`, `GetMultiplier`, `GetBuffSaveData`. | Attack·Spirit·Drop 배율 갱신, 적용·만료 후 저장 알림. |
+| [BuffConfig.cs](../Assets/Scripts/Buff/BuffConfig.cs), [BuffType.cs](../Assets/Scripts/Buff/BuffType.cs) | 축복 종류·이름·효과·배율·10분 지속시간 설정. | 에셋은 `Assets/GameDatas/Buff/Configs/`. |
+| [BuffRuntime.cs](../Assets/Scripts/Buff/BuffRuntime.cs), [BuffData.cs](../Assets/Scripts/Buff/BuffData.cs) | 실시간 상태와 UTC 만료 시각 저장. | `GameManager.ApplySaveData` 복원 → `SaveManager.SaveCurrentProgress` 수집. |
+| [BuffView.cs](../Assets/Scripts/View/BuffView.cs) | `HandleAdButtonClicked`, `UpdateBuffUI`, `UpdateRemainingTimeRoutine`. 버튼은 버프·광고 이벤트로 즉시 갱신하고 시간은 패널 표시 중 0.1초마다 확인한다. | `OnEnable` 구독·즉시 표시·코루틴 시작, `OnDisable` 구독 해제·중단. 행별 표시 초를 캐시해 변경 시에만 문자열 생성·대입. 광고 보상 → `BuffManager.TryActivateBuff`. |
+| [SkillRuntime.cs](../Assets/Scripts/SkillRuntime.cs) | `TryUse(cooldownMultiplier)`에서 새 쿨타임에 축복 배율 적용. | `SkillManager.UseSkill`이 쿨타임 배율 전달. 기존 버프 스킬 `AttackPowerIncrease`는 코드·에셋·씬 목록에서 제거했다. |
 
 추가 세부 흐름은 해당 작업에서 실제 연결을 확인할 때 확장한다. 전체 시스템의 위치 요약은 [프로젝트 현재 상태](PROJECT_CONTEXT.md)를 참고한다.

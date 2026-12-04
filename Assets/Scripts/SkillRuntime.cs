@@ -23,16 +23,16 @@ public class SkillRuntime
     }
 
     /// <summary>
-    /// 사용 가능한 스킬의 쿨타임을 시작하고 사용 성공 여부를 반환한다.
+    /// 사용 가능한 스킬에 지정한 배율의 쿨타임을 시작하고 성공 여부를 반환한다.
     /// </summary>
-    public bool TryUse()
+    public bool TryUse(float cooldownMultiplier = 1f)
     {
         if (!CanUse())
         {
             return false;
         }
 
-        RemainingCoolTime = Config.skillCoolTime;
+        RemainingCoolTime = Config.skillCoolTime * cooldownMultiplier;
         return true;
     }
     public void Tick(float deltaTime)

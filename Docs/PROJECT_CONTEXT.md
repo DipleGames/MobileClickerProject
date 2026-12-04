@@ -1,6 +1,6 @@
 # MobileClickerProject 현재 상태
 
-> 마지막 확인: 2026-12-04. 이 문서는 세션 시작을 돕는 요약이며, 실제 작업 전 브랜치·Git 상태와 관련 코드를 다시 확인한다.
+> 마지막 확인: 2026-12-05. 이 문서는 세션 시작을 돕는 요약이며, 실제 작업 전 브랜치·Git 상태와 관련 코드를 다시 확인한다.
 
 ## 프로젝트 개요
 
@@ -19,6 +19,22 @@
 - 데이터·풀: `Assets/Scripts/Data/`, `PoolManager.cs`, `ObjectPool.cs`
 
 ## 진행 상황 스냅샷
+
+- 폰트 방향 결정(2026-12-05): [리소스 스타일 및 제작 규칙](RESOURCE_STYLE_GUIDE.md#ui-폰트)에 사용자 결정을 기록했다. 이번에는 문서만 갱신했으며 폰트 에셋·씬·프리팹·UI 참조는 변경하지 않았다. 실제 통일 작업은 후속 적용 요청 시 진행한다.
+
+- BuffView 갱신 개선(2026-12-05): 매 프레임 `Update`를 제거했다. 버튼 상태·문구는 `BuffManager.OnBuffChanged`와 `AdManager.OnAdStateChanged` 이벤트로 즉시 갱신한다. 남은 시간은 패널 활성 중 `WaitForSecondsRealtime(0.1f)` 코루틴으로 확인하고 행별 표시 초가 바뀔 때만 시간 문자열을 생성·대입한다. 패널을 열면 캐시 초기화·즉시 갱신·구독·코루틴 시작, 닫거나 컴포넌트를 끄면 구독 해제·코루틴 중단을 처리한다. Unity 컴파일, 저장 초기화를 차단한 Play 모드의 반복 열기·구독 중복 방지·컴포넌트 비활성화·시간 배율 0에서의 시간 갱신·모의 광고 보상·닫힌 동안 만료 후 재표시를 확인했다. 격리 프리뷰에서 같은 초의 텍스트 대입 생략과 초 변경 시 갱신도 확인했다. 테스트 후 게임 초기화 활성 상태를 복원했고 씬·실제 저장 데이터는 저장하거나 변경하지 않았다. Android 실기기·Profiler 성능 수치는 미검증이다.
+
+- 동전 포물선 연출(2026-12-05): `CoinEffect.PlayDrop`의 기존 점프 트윈을 초기 상승 속도·중력을 계산하는 포물선으로 바꿨다. 몬스터 중앙에서 위·옆으로 튀어 나와 정점에서 느려지고 바닥으로 가속 낙하한다. `Assets/GameDatas/Coin/Prefabs/Coin.prefab`과 코드 기본값은 `Spread Distance=120`, `Jump Height=80`, `Drop Duration=0.65`이며 높이·시간에 ±15% 변화를 준다. 착지 위치·대기·흡수 동작은 유지했다. Unity 컴파일과 격리 프리뷰 수동 시킹에서 생성점·초기 상승·정점·하강 가속·등속 가로 이동·착지·시간 범위 7개 검사를 통과했다. 저장 전 사용자 씬은 저장·재배치하지 않았다. 실제 Play 시각·Device Simulator·Android 검증은 남아 있으며 필요하면 프리팹의 높이·시간·좌우 범위를 조절한다.
+
+- 동전 생성·착지 분리(2026-12-05): `CoinEffectManager`가 현재 몬스터 Rect의 중앙에서 코인을 생성한다. `Spawn Height Ratio` 기본 0.5로 생성 높이를 조절하며 `CoinDropPoint`는 바닥 착지점만 담당한다. `CoinEffect.PlayDrop`은 생성·착지 월드 좌표를 따로 받아 부모 로컬 좌표로 변환한 착지점 주변에 흩어져 떨어진다. 기존 대기·흡수 연출은 유지했다. 사용자 제작 프리팹은 `Assets/GameDatas/Coin/Prefabs/Coin.prefab`이며, 씬의 저장 전 사용자 변경을 보존하기 위해 씬·프리팹은 수정하거나 저장하지 않았다. Unity 컴파일 오류 없음, 격리한 에디터 프리뷰에서 시작·중간·착지, 변형된 부모 좌표, 좌우 범위·착지 높이 및 기본 생성 비율을 확인했다. 실제 Play 모드 연출·재드롭/풀 반환 시 트윈 종료·Device Simulator·Android는 미검증이다. 다음 확인: 화면에서 중앙 생성과 바닥 착지를 확인하고 필요하면 `Spawn Height Ratio`, `CoinDropPoint`, 프리팹의 `Drop Duration`을 조절한다.
+
+- 광고 축복 구현(2026-12-04): 사용자 요청에 따라 이번 작업은 `build_release`에서 진행했다. 기존 `AttackPowerIncrease` 스킬 코드·Config·Effect 에셋과 씬 등록을 제거했고 액티브 스킬 2종을 유지한다. 사용자가 진행 중인 스킬·플레이어 모션 변경은 보존했다.
+- `AdManager` → `IAdService` → `MockAdService`/`AdMobService`로 광고 요청을 분리했다. 에디터는 기본 모의 광고(1초 후 보상), Android는 AdMob 보상형 테스트 광고를 사용한다. 광고 보상 콜백에서만 선택한 축복을 한 번 적용한다. 기본 중복 요청 차단·미획득 시 미지급·실패 후 수동 재로드만 포함하며 상세 예외·자동 재시도·동의 흐름은 후속 작업이다. 오프라인 보상 배수·무료 골드 광고는 구현하지 않았다.
+- `BuffConfig` 6종은 `Assets/GameDatas/Buff/Configs/`에서 편집한다. 기본 10분, 공격력 ×2·드롭 골드 획득량 ×2·정령 공격력 ×2·정령 공격속도 ×1.5·스킬 쿨타임 ×0.7·드롭 확률 ×1.5(최대 100%)다. 활성 중 재시청과 중첩은 막는다. 쿨타임은 새 시전부터 반영하며 이미 시작한 쿨타임은 변경하지 않는다. 골드 축복은 드롭 시 누적량에 적용하며 기존 오프라인 보상 계산은 유지한다.
+- `BuffRuntime`/`BuffData`는 UTC 만료 시각을 저장한다. 오프라인·광고 시청 중에도 실제 시간이 경과하며 복원 시 남아 있는 축복만 적용한다. 적용·만료 시 `SaveDataChanges.Notify()`로 기존 로컬·클라우드 저장 경로에 연결했다. 이전 저장의 버프 목록 누락을 허용한다.
+- `GameScene` 네 번째 메뉴는 `BuffMenu_Btn` → `Buff_Panel`/`BuffView`를 연다. 기존 강화 패널의 제목·스크롤·행 스타일을 재사용하고 6개 행과 참조를 씬에 배치했다. Content는 위쪽 앵커·피벗으로 첫 행에서 시작하며 에디터에서 배치·설정을 수정할 수 있다.
+- AdMob Unity SDK `11.7.0`을 OpenUPM으로 설치하고 Android Target API를 35로 지정했다(최소 API 24 유지). SDK 의존성·Gradle 설정은 기존 GPGS 의존성을 보존해 갱신했다. 기존 EDM과 함께 설치된 Unity EDM은 `UNITY_EDM_DISABLED`로 비활성 상태다. `Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset`의 앱 ID와 씬 `AdManager`의 광고 단위 ID는 Google 공식 테스트 값이며 출시 전 운영 값으로 교체해야 한다. 폰트 SDF에는 새 축복 문구의 글리프가 자동 추가되었다.
+- 검증: Unity 컴파일 오류 없음, 격리한 Play 모드에서 네 번째 메뉴·스크롤 마지막 행 접근·모의 보상 지급/미지급·중복 요청/중첩 차단·6종 효과·만료·기존 저장·JSON 및 임시 로컬 파일 복원을 확인했다. 실제 사용자 저장을 초기화하거나 클라우드 업로드하지 않았다. 기본 세로 Game View만 확인했으며 Device Simulator·Android 빌드·실기기 광고·실제 클라우드 동기화는 미검증이다. 다음 확인: 운영 ID, 상세 광고 예외 처리, 동의 정책, 기기별 UI 및 Android 광고 재생을 검증한다.
 
 - [메서드 작명 규칙](METHOD_NAMING_GUIDE.md)을 추가하고 `AGENTS.md`에서 참조한다. 프로젝트 런타임 스크립트 79개와 에디터 빌드 콜백을 검토해 64개 메서드의 이름을 변경하고 C# 파일 35개의 선언·호출·메서드 그룹 및 `GameScene`의 UnityEvent 연결 13곳을 갱신했다. 예: `SetGame` → `InitializeGame`, `SetInfo` → `ApplySaveData`, `DropScore` → `DropGold`, `AddScore` → `AddGold`, `SaveManager.SaveData` → `SaveCurrentProgress`. Unity·인터페이스·외부 SDK 지정 이름과 이벤트·필드·저장 키는 유지했다. 타입 정보를 사용한 이름 변경 전후 토큰 비교에서 메서드 이름·참조 외의 실행 코드 변경이 없음을 확인했다. GPGS 심볼 포함·제외 C# 컴파일, 씬 연결·객체 ID·인자 보존 검사, 골드·저장 격리 동작 검사 24개와 문서 상대 링크 검사를 통과했다. 실제 Unity 버튼 입력·전투·애니메이션·Android·클라우드 검증은 수행하지 않았다. 다음 확인: 엔진 실행 가능 시 메뉴·강화·스킬 선택 버튼, 보스 실패 정산, 로비 수동 로그인과 저장 요청을 확인한다.
 

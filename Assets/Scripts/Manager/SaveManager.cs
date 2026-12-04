@@ -158,6 +158,7 @@ public class SaveManager : SingleTon<SaveManager>
             currentSpritAttackIntervalLevel = SpiritManager.Instance.SpiritAttackIntervalLevel,
             lastSaveTime = DateTime.UtcNow.ToString("O"),
             skillDatas = SkillManager.Instance.GetSkillSaveData(),
+            buffDatas = BuffManager.Instance.GetBuffSaveData(),
             equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 
