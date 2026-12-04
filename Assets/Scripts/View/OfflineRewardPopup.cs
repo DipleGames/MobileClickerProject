@@ -15,7 +15,7 @@ public class OfflineRewardPopup : MonoBehaviour
     /// </summary>
     private void Awake()
     {
-        _confirmButton.onClick.AddListener(Close);
+        _confirmButton.onClick.AddListener(Hide);
         _panel.SetActive(false);
     }
 
@@ -34,7 +34,7 @@ public class OfflineRewardPopup : MonoBehaviour
     /// <summary>
     /// 오프라인 보상 팝업을 닫는다.
     /// </summary>
-    private void Close()
+    private void Hide()
     {
         _panel.SetActive(false);
     }

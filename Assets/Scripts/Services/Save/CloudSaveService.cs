@@ -46,7 +46,7 @@ public sealed class CloudSaveService
     /// <summary>
     /// 클라우드 저장을 읽으며 서버에서 발생한 충돌은 사용자에게 전달한다.
     /// </summary>
-    public void Read(Action<bool, string> completed, Action<string, string, Action<bool>> chooseConflict)
+    public void RequestLoad(Action<bool, string> completed, Action<string, string, Action<bool>> chooseConflict)
     {
         DisableUploads();
         SetStatus("클라우드 저장 확인 중");
@@ -108,7 +108,7 @@ public sealed class CloudSaveService
     /// <summary>
     /// 최신 로컬 백업을 대기열에 넣고 확인된 계정에만 업로드한다.
     /// </summary>
-    public void Save(SaveData saveData)
+    public void RequestSave(SaveData saveData)
     {
         if (!_canUpload)
         {

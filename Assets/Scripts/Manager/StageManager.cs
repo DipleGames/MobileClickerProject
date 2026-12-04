@@ -8,6 +8,7 @@ public class StageManager : SingleTon<StageManager>
 {
     // 나중에 이벤트 처리 용
     public event Action<int> OnChangedStage;
+    public event Action OnGoldSettled; // 보유 골드 반영 후 바닥 동전의 흡수 연출을 요청한다.
     [SerializeField] private List<StageData> _stageDatas = new List<StageData>();
 
     [FormerlySerializedAs("stageConfig")]
@@ -38,14 +39,14 @@ public class StageManager : SingleTon<StageManager>
 
         OnChangedStage += SpawnMonster;
         OnChangedStage += HUDManager.Instance.UpdateStageUI;
-        OnChangedStage += Player.Instance.spirit.SetTarget;
+        OnChangedStage += Player.Instance.spirit.HandleStageChanged;
         _generator = new StageDataGenerator(_stageConfig);
     }
 
     /// <summary>
     /// 몬스터 처치를 처리하고 다음 스테이지로 이동한다.
     /// </summary>
-    public void OnMonsterDied(bool isDie)
+    public void HandleMonsterDied(bool isDie)
     {
         if (!isDie || _isClear)
         {
@@ -59,7 +60,7 @@ public class StageManager : SingleTon<StageManager>
     }
 
     /// <summary>
-    /// 스테이지를 변경하고 몬스터와 보스 제한시간을 설정한다.
+    /// 실제 스테이지 이동 전 골드를 정산하고 몬스터와 보스 제한시간을 설정한다.
     /// </summary>
     public void ChangeStage(int stage)
     {
@@ -69,6 +70,11 @@ public class StageManager : SingleTon<StageManager>
             _bossRoutine = null;
         }
 
+        if (_currentStage != stage)
+        {
+            SettleGold();
+        }
+
         _currentStage = stage;
         _isClear = false;
 
@@ -76,9 +82,26 @@ public class StageManager : SingleTon<StageManager>
 
         if (_currentMonster.currentMonsterData.isBoss)
         {
-            _bossRoutine = StartCoroutine(BossRoutine(stage));
+            _bossRoutine = StartCoroutine(RunBossTimerRoutine(stage));
         }
     }
+
+    /// <summary>
+    /// 처치 또는 보스 실패로 이동할 때 누적 골드를 한 번에 지급하고 연출을 요청한다.
+    /// </summary>
+    private void SettleGold()
+    {
+        double gold = DropManager.Instance.CollectPendingGold();
+        if (gold <= 0)
+        {
+            return;
+        }
+
+        ScoreManager.Instance.AddGold(gold);
+        OnGoldSettled?.Invoke();
+        ViewManager.Instance.gameView.ShowAdditionScoreText(gold);
+    }
+
     /// <summary>
     /// 스테이지 데이터를 생성해 현재 몬스터를 초기화한다.
     /// </summary>
@@ -86,7 +109,7 @@ public class StageManager : SingleTon<StageManager>
     {
         StageData stageData = _generator.Generate(stage);
         MonsterData monsterData = stageData.monsterData;
-        _currentMonster.InitMonster(monsterData);
+        _currentMonster.InitializeMonster(monsterData);
     }
 
     private Coroutine _bossRoutine;
@@ -96,7 +119,7 @@ public class StageManager : SingleTon<StageManager>
     /// <summary>
     /// 보스 제한시간을 갱신하고 만료 시 이전 일반 스테이지로 이동한다.
     /// </summary>
-    IEnumerator BossRoutine(int bossStage)
+    IEnumerator RunBossTimerRoutine(int bossStage)
     {
         float remainingTime = _bossTimeLimit;
 

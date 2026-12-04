@@ -21,8 +21,8 @@ public sealed class CloudSaveChoiceView : MonoBehaviour
     /// </summary>
     private void Awake()
     {
-        _firstButton.onClick.AddListener(ChooseFirst);
-        _secondButton.onClick.AddListener(ChooseSecond);
+        _firstButton.onClick.AddListener(HandleFirstOptionClicked);
+        _secondButton.onClick.AddListener(HandleSecondOptionClicked);
         Hide();
     }
 
@@ -50,23 +50,23 @@ public sealed class CloudSaveChoiceView : MonoBehaviour
     /// <summary>
     /// 첫 번째 선택을 전달한다.
     /// </summary>
-    private void ChooseFirst()
+    private void HandleFirstOptionClicked()
     {
-        Complete(true);
+        CompleteChoice(true);
     }
 
     /// <summary>
     /// 두 번째 선택을 전달한다.
     /// </summary>
-    private void ChooseSecond()
+    private void HandleSecondOptionClicked()
     {
-        Complete(false);
+        CompleteChoice(false);
     }
 
     /// <summary>
     /// 중복 입력을 막도록 창을 숨긴 뒤 선택 결과를 전달한다.
     /// </summary>
-    private void Complete(bool first)
+    private void CompleteChoice(bool first)
     {
         Action<bool> completed = _completed;
         Hide();

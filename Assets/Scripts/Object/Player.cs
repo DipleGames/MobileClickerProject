@@ -25,7 +25,7 @@ public class Player : SingleTon<Player>
         int attackHash = _useFirstAttack ? _attack1Hash : _attack2Hash;
 
         _anim.Play(attackHash, 0, 0f);
-        ShowBasicAttackSlash(target, damage);
+        LaunchBasicAttackSlash(target, damage);
 
         _useFirstAttack = !_useFirstAttack;
     }
@@ -33,7 +33,7 @@ public class Player : SingleTon<Player>
     /// <summary>
     /// 스킬 모션 실행
     /// </summary>
-    public void PlayerSkill(SkillType skillType)
+    public void PlaySkillAnimation(SkillType skillType)
     {
         int skillHash = skillType == SkillType.Active ? _playerSkillAttackHash : _playerSkillBuffHash;
 
@@ -43,9 +43,9 @@ public class Player : SingleTon<Player>
     /// <summary>
     /// 플레이어의 칼 휘두름 위치에서 몬스터 몸통 방향으로 검기를 날린다.
     /// </summary>
-    private void ShowBasicAttackSlash(RectTransform target, double damage)
+    private void LaunchBasicAttackSlash(RectTransform target, double damage)
     {
         BasicAttackSlash slash = PoolManager.Instance.Get<BasicAttackSlash>();
-        slash.InitSlash(target, damage);
+        slash.Launch(target, damage);
     }
 }

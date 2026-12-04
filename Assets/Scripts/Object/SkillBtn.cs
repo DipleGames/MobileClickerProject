@@ -10,9 +10,12 @@ public class SkillBtn : MonoBehaviour
     public GameObject lockOverlay;
     public TextMeshProUGUI unlockCondition_text;
 
+    /// <summary>
+    /// 스킬 버튼 클릭 시 해금 시도를 처리하도록 연결한다.
+    /// </summary>
     void Awake()
     {
-        _skillBtn.onClick.AddListener(OnClickedSkillBtn);
+        _skillBtn.onClick.AddListener(HandleSkillButtonClicked);
     }
 
     public void SetSkill(SkillRuntime skill)
@@ -23,7 +26,7 @@ public class SkillBtn : MonoBehaviour
     /// <summary>
     /// 스킬 해금을 시도하고 버튼 표시를 갱신한다.
     /// </summary>
-    public void OnClickedSkillBtn()
+    public void HandleSkillButtonClicked()
     {
         if (_skill == null)
         {

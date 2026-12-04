@@ -95,14 +95,14 @@ public class SkillManager : SingleTon<SkillManager>
 
         SkillEffect effect = skill.Config.skillEffect;
         effect.Execute(skill);
-        Player.Instance.PlayerSkill(skill.Config.skillType);
+        Player.Instance.PlaySkillAnimation(skill.Config.skillType);
         if (effect.effectClip != null)
         {
             PoolManager.Instance.Get<SkillEffectPlayer>().Play(effect);
         }
         if (skill.Config.skill_SFX != null)
         {
-            AudioManager.Instance.PlaySFX(skill.Config.skill_SFX);
+            AudioManager.Instance.PlaySoundEffect(skill.Config.skill_SFX);
         }
         Debug.Log($"{skill.Config.skillName} 사용!");
     }
@@ -131,7 +131,7 @@ public class SkillManager : SingleTon<SkillManager>
             return false;
         }
 
-        if (!ScoreManager.Instance.TrySubtractScore(condition.requiredGold))
+        if (!ScoreManager.Instance.TrySubtractGold(condition.requiredGold))
         {
             return false;
         }
@@ -142,8 +142,10 @@ public class SkillManager : SingleTon<SkillManager>
         return true;
     }
 
-    // 스킬데이터 리스트 얻는 메서드
-   public List<SkillData> GetSaveSkillDatas()
+    /// <summary>
+    /// 각 스킬의 현재 성장 상태를 저장용 데이터 목록으로 복제해 반환한다.
+    /// </summary>
+    public List<SkillData> GetSkillSaveData()
     {
         List<SkillData> result = new();
 

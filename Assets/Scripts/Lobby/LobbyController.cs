@@ -35,7 +35,7 @@ public sealed class LobbyController : MonoBehaviour
         GooglePlayManager.Instance.OnAuthenticationChanged += HandleAuthenticationChanged;
         SaveManager.Instance.CloudSaveService.OnStatusChanged += HandleCloudSaveStatusChanged;
         _lobbyView.SetCloudSaveStatus(SaveManager.Instance.CloudSaveService.StatusMessage);
-        UpdateAuthenticationUi(GooglePlayManager.Instance.IsAuthenticated, GooglePlayManager.Instance.IsAuthenticationComplete);
+        UpdateAuthenticationUI(GooglePlayManager.Instance.IsAuthenticated, GooglePlayManager.Instance.IsAuthenticationComplete);
     }
 
     /// <summary>
@@ -73,13 +73,13 @@ public sealed class LobbyController : MonoBehaviour
         {
             return;
         }
-        StartCoroutine(StartAfterSavePreparation());
+        StartCoroutine(StartGameAfterSavePreparationRoutine());
     }
 
     /// <summary>
     /// 클라우드 저장 선택이 끝날 때까지 기다리고 게임 씬을 연다.
     /// </summary>
-    private IEnumerator StartAfterSavePreparation()
+    private IEnumerator StartGameAfterSavePreparationRoutine()
     {
         _isStarting = true;
         _lobbyView.SetBusy(true);
@@ -92,7 +92,7 @@ public sealed class LobbyController : MonoBehaviour
         {
             _cloudSaveFlow = new LobbyCloudSaveFlow(_lobbyView, manager,
                 GooglePlayManager.Instance.GetAuthenticatedPlayerId, () => GooglePlayManager.Instance.IsAuthenticationComplete);
-            yield return _cloudSaveFlow.Prepare(() => SceneManager.LoadScene(_gameSceneName));
+            yield return _cloudSaveFlow.PrepareSaveDataRoutine(() => SceneManager.LoadScene(_gameSceneName));
         }
         if (this != null && isActiveAndEnabled)
         {
@@ -130,7 +130,7 @@ public sealed class LobbyController : MonoBehaviour
     private void HandleAuthenticationChanged(bool isAuthenticated)
     {
         GooglePlayManager manager = GooglePlayManager.Instance;
-        UpdateAuthenticationUi(isAuthenticated, manager != null && manager.IsAuthenticationComplete);
+        UpdateAuthenticationUI(isAuthenticated, manager != null && manager.IsAuthenticationComplete);
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ public sealed class LobbyController : MonoBehaviour
     /// <summary>
     /// 인증 상태를 표시하고 미인증 상태에서는 수동 로그인 버튼을 유지한다.
     /// </summary>
-    private void UpdateAuthenticationUi(bool isAuthenticated, bool isAuthenticationComplete)
+    private void UpdateAuthenticationUI(bool isAuthenticated, bool isAuthenticationComplete)
     {
         _lobbyView.SetAuthenticationStatus(isAuthenticated
             ? "Google Play Games 로그인됨"
@@ -168,7 +168,7 @@ public sealed class LobbyController : MonoBehaviour
         _lobbyView.SetManualLoginBusy(true);
         _lobbyView.SetAuthenticationStatus("Google Play Games 수동 로그인 진행 중…");
         manager.OnManualAuthenticationCompleted += HandleManualAuthenticationCompleted;
-        manager.ManuallyAuthenticate();
+        manager.RequestManualAuthentication();
     }
 
     /// <summary>

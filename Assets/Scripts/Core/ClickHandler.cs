@@ -12,9 +12,9 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
         double damage = DamageCalcurator.CalculateDamage(AttackManager.Instance.CurrentAttackPower, 1f);
 
         Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, damage);
-        RageClickManager.Instance.OnClick();
+        RageClickManager.Instance.HandleAttackClicked();
         // StageManager.Instance.CurrentMonster.TakeDamage(false, damage);
-        DropManager.Instance.DropScore(damage);
+        DropManager.Instance.DropGold(damage);
         ViewManager.Instance.gameView.ShowTouchEffect();
     }
 }

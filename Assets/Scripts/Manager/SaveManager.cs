@@ -86,7 +86,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     private void OnApplicationQuit()
     {
-        SaveData();
+        SaveCurrentProgress();
     }
 
     /// <summary>
@@ -96,7 +96,7 @@ public class SaveManager : SingleTon<SaveManager>
     {
         if (isPaused)
         {
-            SaveData();
+            SaveCurrentProgress();
         }
         else
         {
@@ -110,7 +110,7 @@ public class SaveManager : SingleTon<SaveManager>
     public void Save(SaveData saveData)
     {
         _localSaveService.Save(saveData);
-        _cloudSaveService.Save(saveData);
+        _cloudSaveService.RequestSave(saveData);
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// <summary>
     /// 복구 검사를 거친 로컬 저장 데이터를 반환한다.
     /// </summary>
-    public SaveData LoadSaveData()
+    public SaveData LoadLocalSaveData()
     {
         return _localSaveService.Load();
     }
@@ -132,7 +132,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// <summary>
     /// 초기화가 끝난 게임 상태를 만들어 로컬 및 클라우드 저장 서비스에 전달한다.
     /// </summary>
-    public void SaveData()
+    public void SaveCurrentProgress()
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
         {
@@ -149,8 +149,8 @@ public class SaveManager : SingleTon<SaveManager>
             currentSpritAttackPowerLevel = SpiritManager.Instance.SpiritAttackPowerLevel,
             currentSpritAttackIntervalLevel = SpiritManager.Instance.SpiritAttackIntervalLevel,
             lastSaveTime = DateTime.UtcNow.ToString("O"),
-            skillDatas = SkillManager.Instance.GetSaveSkillDatas(),
-            equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIDs()
+            skillDatas = SkillManager.Instance.GetSkillSaveData(),
+            equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 
         Save(saveData);
@@ -240,7 +240,7 @@ public class SaveManager : SingleTon<SaveManager>
         _pendingProgressSave = null;
         if (_trackedStageManager != null && _trackedStageManager == StageManager.Instance)
         {
-            SaveData();
+            SaveCurrentProgress();
         }
     }
 

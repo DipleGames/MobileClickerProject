@@ -67,8 +67,8 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
         if ((targetPosition - nextPosition).sqrMagnitude <= _arrivalDistance * _arrivalDistance)
         {
             BasicAttackImpact basicAttackImpact = PoolManager.Instance.Get<BasicAttackImpact>();
-            StageManager.Instance.CurrentMonster.TakeDamage(false, _damage);
-            basicAttackImpact.InitImpact(_rect.position);
+            StageManager.Instance.CurrentMonster.ApplyDamage(false, _damage);
+            basicAttackImpact.PlayImpact(_rect.position);
             PoolManager.Instance.Return(this);
         }
     }
@@ -76,7 +76,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     /// <summary>
     /// 검기를 발사 위치로 되돌리고 이번 공격의 목표를 설정한다.
     /// </summary>
-    public void InitSlash(RectTransform targetRT, double damage)
+    public void Launch(RectTransform targetRT, double damage)
     {
         _rect.anchoredPosition = _startPosition;
         _targetRT = targetRT;

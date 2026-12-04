@@ -67,7 +67,7 @@ public class Monster : MonoBehaviour
 
             if (_isDie)
             {
-                StageManager.Instance.OnMonsterDied(true);
+                StageManager.Instance.HandleMonsterDied(true);
             }
         }
     }
@@ -75,7 +75,7 @@ public class Monster : MonoBehaviour
     /// <summary>
     /// 몬스터 데이터로 체력과 애니메이션을 초기화하고 HUD를 갱신한다.
     /// </summary>
-    public void InitMonster(MonsterData monsterData)
+    public void InitializeMonster(MonsterData monsterData)
     {
         ResetHitReaction();
         currentMonsterData = monsterData;
@@ -103,7 +103,7 @@ public class Monster : MonoBehaviour
     /// <summary>
     /// 피해를 적용하고 피격 애니메이션, 체력 UI, 데미지 텍스트를 갱신한다.
     /// </summary>
-    public void TakeDamage(bool isSkill, double damage)
+    public void ApplyDamage(bool isSkill, double damage)
     {
         if (IsDie)
         {

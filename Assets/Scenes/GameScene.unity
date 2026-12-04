@@ -922,7 +922,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 670192454}
         m_TargetAssemblyTypeName: MenuUIContainer, Assembly-CSharp
-        m_MethodName: OnClickedMenuBtn
+        m_MethodName: HandleMenuButtonClicked
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1534,7 +1534,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 356227454}
         m_TargetAssemblyTypeName: SkillManagement, Assembly-CSharp
-        m_MethodName: OnSkillManagementPanel
+        m_MethodName: ShowSkillSelectionPanel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2620,7 +2620,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2045095730}
         m_TargetAssemblyTypeName: UpgradeManager, Assembly-CSharp
-        m_MethodName: OnClickedAbilityLevelUpgradeBtn
+        m_MethodName: HandleAbilityUpgradeButtonClicked
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4094,7 +4094,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 670192454}
         m_TargetAssemblyTypeName: MenuUIContainer, Assembly-CSharp
-        m_MethodName: OnClickedMenuBtn
+        m_MethodName: HandleMenuButtonClicked
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5226,7 +5226,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 670192454}
         m_TargetAssemblyTypeName: MenuUIContainer, Assembly-CSharp
-        m_MethodName: OnClickedMenuBtn
+        m_MethodName: HandleMenuButtonClicked
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -6566,7 +6566,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2045095730}
         m_TargetAssemblyTypeName: UpgradeManager, Assembly-CSharp
-        m_MethodName: OnClickedAttackLevelUpgradeBtn
+        m_MethodName: HandleAttackUpgradeButtonClicked
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -6649,6 +6649,7 @@ RectTransform:
   - {fileID: 670192453}
   - {fileID: 1345990886}
   - {fileID: 366966644}
+  - {fileID: 1906400101}
   m_Father: {fileID: 271805966}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -8442,7 +8443,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 356227454}
         m_TargetAssemblyTypeName: SkillManagement, Assembly-CSharp
-        m_MethodName: OnSkillManagementPanel
+        m_MethodName: ShowSkillSelectionPanel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -10861,7 +10862,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1906400111}
   m_Father: {fileID: 874384778}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
@@ -11171,7 +11173,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2045095730}
         m_TargetAssemblyTypeName: UpgradeManager, Assembly-CSharp
-        m_MethodName: OnClickedDropLevelUpgradeBtn
+        m_MethodName: HandleDropUpgradeButtonClicked
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -12241,7 +12243,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 670192454}
         m_TargetAssemblyTypeName: MenuUIContainer, Assembly-CSharp
-        m_MethodName: OnClickedMenuBtn
+        m_MethodName: HandleMenuButtonClicked
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -12601,7 +12603,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 356227454}
         m_TargetAssemblyTypeName: SkillManagement, Assembly-CSharp
-        m_MethodName: OnSkillManagementPanel
+        m_MethodName: ShowSkillSelectionPanel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -12696,6 +12698,9 @@ MonoBehaviour:
   _spiritProjectilePrefab: {fileID: 8469095013963455441, guid: 0ef99de9159c49818488f49753fb28f3, type: 3}
   _spiritProjectileParent: {fileID: 402768195}
   _spiritProjectilePoolSize: 12
+  _coinEffectPrefab: {fileID: 0}
+  _coinEffectParent: {fileID: 1906400101}
+  _coinEffectPoolSize: 32
 --- !u!4 &1627860790
 Transform:
   m_ObjectHideFlags: 0
@@ -13253,7 +13258,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 356227454}
         m_TargetAssemblyTypeName: SkillManagement, Assembly-CSharp
-        m_MethodName: OnSkillManagementPanel
+        m_MethodName: ShowSkillSelectionPanel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -14823,7 +14828,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 356227454}
         m_TargetAssemblyTypeName: SkillManagement, Assembly-CSharp
-        m_MethodName: OnSkillManagementPanel
+        m_MethodName: ShowSkillSelectionPanel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -14956,7 +14961,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 356227454}
         m_TargetAssemblyTypeName: SkillManagement, Assembly-CSharp
-        m_MethodName: OnSkillManagementPanel
+        m_MethodName: ShowSkillSelectionPanel
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -16267,6 +16272,95 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b915ca36ed084c143b67969a32f17d93, type: 3}
+--- !u!1 &1906400100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1906400101}
+  - component: {fileID: 1906400102}
+  m_Layer: 5
+  m_Name: CoinEffectManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1906400101
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906400100}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 874384778}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1906400102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906400100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d31db37814714e5ab38fd693a1df550f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _dropManager: {fileID: 1318002741}
+  _stageManager: {fileID: 1472959955}
+  _dropPoint: {fileID: 1906400111}
+  _collectionTarget: {fileID: 366966644}
+  _maxGroundCoins: 32
+  _collectionStagger: 0.015
+--- !u!1 &1906400110
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1906400111}
+  m_Layer: 5
+  m_Name: CoinDropPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1906400111
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1906400110}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1345990886}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

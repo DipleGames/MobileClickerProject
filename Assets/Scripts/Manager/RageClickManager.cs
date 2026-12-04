@@ -24,7 +24,7 @@ public class RageClickManager : SingleTon<RageClickManager>
     /// <summary>
     /// 빠른 터치에는 게이지를 더하고 느린 터치에는 게이지를 낮춘다.
     /// </summary>
-    public void OnClick()
+    public void HandleAttackClicked()
     {
         float now = Time.time;
 

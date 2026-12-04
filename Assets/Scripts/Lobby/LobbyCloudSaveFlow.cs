@@ -37,7 +37,7 @@ public sealed class LobbyCloudSaveFlow
     /// <summary>
     /// 인증 계정의 클라우드를 확인한 뒤 해당 계정으로만 게임을 시작한다.
     /// </summary>
-    public IEnumerator Prepare(Action ready)
+    public IEnumerator PrepareSaveDataRoutine(Action ready)
     {
         _cloud.DisableUploads();
         float authenticationDeadline = Time.realtimeSinceStartup + 10f;
@@ -55,7 +55,7 @@ public sealed class LobbyCloudSaveFlow
         _local = _manager.LocalSaveService;
         if (string.IsNullOrEmpty(_playerId))
         {
-            yield return ContinueWithBackup("로그인 계정을 확인하지 못했습니다.\n계정별 백업은 보호됩니다. 게스트로 진행할까요?", ready);
+            yield return ContinueWithBackupRoutine("로그인 계정을 확인하지 못했습니다.\n계정별 백업은 보호됩니다. 게스트로 진행할까요?", ready);
             yield break;
         }
 
@@ -64,7 +64,7 @@ public sealed class LobbyCloudSaveFlow
             _readFinished = false;
             _readSuccess = false;
             _deadline = Time.realtimeSinceStartup + 30f;
-            _cloud.Read(ReadCompleted, ChooseServerConflict);
+            _cloud.RequestLoad(HandleCloudReadCompleted, HandleServerConflict);
             while (_active && !_readFinished && (_choosing || Time.realtimeSinceStartup < _deadline))
             {
                 yield return null;
@@ -97,14 +97,14 @@ public sealed class LobbyCloudSaveFlow
                 {
                     continue;
                 }
-                yield return ContinueWithBackup("현재 계정의 백업으로 임시 플레이합니다.\n백업이 없으면 새 진행으로 시작합니다.", ready);
+                yield return ContinueWithBackupRoutine("현재 계정의 백업으로 임시 플레이합니다.\n백업이 없으면 새 진행으로 시작합니다.", ready);
                 yield break;
             }
 
             SaveData cloud = null;
             if (_cloudJson != null && !SaveDataComparison.TryRead(_cloudJson, out cloud))
             {
-                yield return ContinueWithBackup("클라우드 저장 형식을 읽지 못했습니다.\n클라우드를 보존하고 이 계정의 백업으로 진행할까요?", ready);
+                yield return ContinueWithBackupRoutine("클라우드 저장 형식을 읽지 못했습니다.\n클라우드를 보존하고 이 계정의 백업으로 진행할까요?", ready);
                 yield break;
             }
             if (!TryLoadBackup(out SaveData local))
@@ -170,9 +170,9 @@ public sealed class LobbyCloudSaveFlow
             _cloud.EnableUploads();
             if (restoreBackup)
             {
-                _cloud.Save(selected);
+                _cloud.RequestSave(selected);
             }
-            Finish(ready);
+            CompletePreparation(ready);
             yield break;
         }
     }
@@ -180,7 +180,7 @@ public sealed class LobbyCloudSaveFlow
     /// <summary>
     /// 클라우드 원문을 변경하지 않고 게임 스레드의 준비 흐름에 전달한다.
     /// </summary>
-    private void ReadCompleted(bool success, string json)
+    private void HandleCloudReadCompleted(bool success, string json)
     {
         if (_active)
         {
@@ -287,7 +287,7 @@ public sealed class LobbyCloudSaveFlow
     /// <summary>
     /// 서버에 충돌한 두 클라우드 저장 중 사용할 진행을 선택받는다.
     /// </summary>
-    private void ChooseServerConflict(string original, string other, Action<bool> resolved)
+    private void HandleServerConflict(string original, string other, Action<bool> resolved)
     {
         if (!_active)
         {
@@ -296,7 +296,7 @@ public sealed class LobbyCloudSaveFlow
         if (!SaveDataComparison.TryRead(original, out SaveData originalData) ||
             !SaveDataComparison.TryRead(other, out SaveData otherData))
         {
-            ReadCompleted(false, null);
+            HandleCloudReadCompleted(false, null);
             return;
         }
         _choosing = true;
@@ -316,7 +316,7 @@ public sealed class LobbyCloudSaveFlow
     /// <summary>
     /// 계정별 백업 또는 게스트 진행으로 시작하되 클라우드 업로드는 허용하지 않는다.
     /// </summary>
-    private IEnumerator ContinueWithBackup(string message, Action ready)
+    private IEnumerator ContinueWithBackupRoutine(string message, Action ready)
     {
         _cloud.UseBackupOnly();
         bool? start = null;
@@ -327,7 +327,7 @@ public sealed class LobbyCloudSaveFlow
         }
         if (_active && start == true && IsSameAccount() && TryLoadBackup(out _))
         {
-            Finish(ready);
+            CompletePreparation(ready);
         }
     }
 
@@ -355,7 +355,7 @@ public sealed class LobbyCloudSaveFlow
     /// <summary>
     /// 확인한 진행으로 게임을 시작하고 저장 계정 선택을 유지한다.
     /// </summary>
-    private void Finish(Action ready)
+    private void CompletePreparation(Action ready)
     {
         _completed = true;
         ready();

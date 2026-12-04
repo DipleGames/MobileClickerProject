@@ -7,10 +7,11 @@
 - Unity 6000.0.61f1, C#, Android 대상 2D 방치형 클리커 RPG.
 - 터치 공격과 스킬로 몬스터를 처치하고 골드로 성장하며 무한 스테이지를 진행한다.
 - 주요 설계는 매니저 중심 시스템, ScriptableObject 설정 데이터, JSON 로컬 저장, 오브젝트 풀링이다.
-- 개요와 구현 의도는 [README.md](README.md), 개발 규칙은 [AGENTS.md](AGENTS.md)를 참고한다.
+- 개요와 구현 의도는 [README.md](README.md), 개발 규칙은 [AGENTS.md](../AGENTS.md)를 참고한다.
 
 ## 주요 시스템 위치
 
+- 기능별 진입점·역할·연결 관계는 [기능별 스크립트 맵](SCRIPT_MAP.md)을 먼저 참고한다. 골드·동전·저장과 메서드 작명 검토에서 확인한 전투·성장·스킬·로비·UI 연결을 정리했으며, 세부 흐름은 작업 중 확인한 범위부터 확장한다.
 - 진행·저장: `Assets/Scripts/Manager/GameManager.cs`, `SaveManager.cs`, `StageManager.cs`, `SaveData.cs`
 - 전투·성장: `AttackManager.cs`, `Monster.cs`, `Player.cs`, `UpgradeManager.cs`, `AbilityManager.cs`
 - 스킬·버프: `SkillManager.cs`, `SkillManagement.cs`, `SkillRuntime.cs`, `BuffManager.cs`, `Assets/Scripts/Skill/`
@@ -18,6 +19,19 @@
 - 데이터·풀: `Assets/Scripts/Data/`, `PoolManager.cs`, `ObjectPool.cs`
 
 ## 진행 상황 스냅샷
+
+- [메서드 작명 규칙](METHOD_NAMING_GUIDE.md)을 추가하고 `AGENTS.md`에서 참조한다. 프로젝트 런타임 스크립트 79개와 에디터 빌드 콜백을 검토해 64개 메서드의 이름을 변경하고 C# 파일 35개의 선언·호출·메서드 그룹 및 `GameScene`의 UnityEvent 연결 13곳을 갱신했다. 예: `SetGame` → `InitializeGame`, `SetInfo` → `ApplySaveData`, `DropScore` → `DropGold`, `AddScore` → `AddGold`, `SaveManager.SaveData` → `SaveCurrentProgress`. Unity·인터페이스·외부 SDK 지정 이름과 이벤트·필드·저장 키는 유지했다. 타입 정보를 사용한 이름 변경 전후 토큰 비교에서 메서드 이름·참조 외의 실행 코드 변경이 없음을 확인했다. GPGS 심볼 포함·제외 C# 컴파일, 씬 연결·객체 ID·인자 보존 검사, 골드·저장 격리 동작 검사 24개와 문서 상대 링크 검사를 통과했다. 실제 Unity 버튼 입력·전투·애니메이션·Android·클라우드 검증은 수행하지 않았다. 다음 확인: 엔진 실행 가능 시 메뉴·강화·스킬 선택 버튼, 보스 실패 정산, 로비 수동 로그인과 저장 요청을 확인한다.
+
+- 동전은 드롭 착지 후 기본 4 UI 단위 높이로 부드럽게 상하 이동하며 대기한다. 편도 시간은 0.6초 기준으로 동전마다 ±15%를 주고, 재드롭·흡수·풀 반환 시 대기 트윈을 종료한다. `CoinEffect`의 직렬화 필드로 높이와 속도를 조절하며 높이 0이면 대기 움직임을 끈다. 실제 화면에서의 강도·재생 및 풀 재사용 확인은 Unity 실행 가능 시 진행한다.
+
+- 코인 프리팹용 신규 이미지 [coin_pickup.png](../Assets/GameDatas/UI/Sprites/Coin/coin_pickup.png)를 제작했다. 기존 금화 아이콘을 스타일 참고로 사용한 64×64 투명 배경 픽셀 아트이며, 생성 프롬프트와 Sprite(Single)·Point 필터·밉맵 없음·비압축 임포트 설정을 함께 보관한다. 프리팹 생성과 씬 연결은 하지 않았다. 이미지 크기·알파·가장자리 여백을 파일에서 확인했으며 Unity 임포트·실제 화면 크기·흡수 연출은 엔진 실행 가능 시 확인한다.
+
+- `AGENTS.md`에는 공통 작업·코드·협업 규칙과 작업별 가이드 참조를 유지한다. 몬스터 세부 검토 기준과 크기 규격은 `MONSTER_RESOURCE_GUIDE.md`에 통합하고, Unity 씬·UI·싱글톤 규칙은 [Unity 작업 가이드](UNITY_WORK_GUIDE.md), 저장 책임·계정 백업 정책은 [저장 시스템 가이드](SAVE_SYSTEM_GUIDE.md)로 옮겼다. 이후 분야별 교훈과 세부 기준은 해당 가이드에서 갱신한다.
+
+- 프로젝트 Markdown 문서 6개를 `Docs/`에 모았다. 작업 규칙을 찾기 위한 `AGENTS.md`는 루트에 유지하며 문서 간 링크와 소스·에셋 상대 링크를 새 위치에 맞췄다.
+
+- 골드는 기존 타격 드롭 확률을 유지하면서 `DropManager.PendingGold`에 임시 누적하고, `StageManager.ChangeStage`에서 실제 스테이지가 바뀌기 전에 한 번에 정산한다. 일반·보스 처치뿐 아니라 보스 제한시간 초과로 이전 스테이지로 돌아갈 때도 바닥 골드를 전부 지급한다. `ScoreManager`는 정산된 보유 골드만 관리하고 기존 `SaveManager`·`SaveDataChanges`의 스테이지 변경 저장 흐름을 그대로 사용한다. 정산 전 바닥 골드는 저장하지 않으며 앱 종료 후 사라지는 정책을 사용자와 확인했다.
+- `CoinEffectManager`·`CoinEffect`를 추가해 기존 풀에서 바닥 동전을 생성하고 정산 시 DOTween으로 플레이어에게 가속 이동·축소 후 반환하도록 구현했다. 표시 상한은 기본 32개이며 실제 골드 누적량은 제한하지 않는다. `GameScene`에 매니저, 몬스터 하단 `CoinDropPoint`, 플레이어 흡수 대상과 풀 부모 참조를 연결했다. 요청에 따라 동전 프리팹은 생성하지 않았고 프리팹 미연결 상태에서도 골드 정산은 동작한다. Unity 참조 기반 C# 컴파일, Unity·풀·트윈을 대체한 격리 동작 검사 24개, 씬 ID·직렬화 참조·GUID 및 기존 저장 연결 검사를 통과했다. 다음 확인: `CoinEffect`와 제작된 `coin_pickup.png`를 사용하는 UI Image 프리팹을 준비해 `PoolManager`의 Coin Effect Prefab에 연결한 뒤 바닥 위치·플레이어 흡수·풀 재사용과 보스 실패 저장을 확인한다. Unity Play 모드·Device Simulator·Android 실기기 및 실제 클라우드 저장 검증은 수행하지 않았다.
 
 - Lobby 랭킹 버튼에 Google 공식 Play Games 컨트롤러 아이콘을 하이라키 자식으로 배치했다. 원본은 `Assets/GameDatas/UI/Sprites/GooglePlay/ic_play_games_badge_green.png`이며 Google의 Play Games 브랜딩 가이드에서 제공한 이미지다. 씬 참조 검사는 통과했으며 Android 실기기 화면과 랭킹 버튼 동작 확인이 필요하다.
 
@@ -73,7 +87,7 @@
 
 ## 빌드 저장 및 스킬 초기화 (2026-11-29)
 
-- 저장 파일이 없는 첫 실행에도 `GameManager.LoadData()`가 기본 상태로 매니저들을 초기화하고 스킬 목록 UI를 구성하도록 수정했다. 스테이지 기본 진입값은 1이다.
+- 저장 파일이 없는 첫 실행에도 `GameManager.LoadGameData()`가 기본 상태로 매니저들을 초기화하고 스킬 목록 UI를 구성하도록 수정했다. 스테이지 기본 진입값은 1이다.
 - `SaveManager`는 게임 초기화 완료 후 앱이 백그라운드로 전환될 때와 종료될 때 진행 상태를 저장한다. 스킬 해금 직후에도 저장한다.
 - 확인 필요: Unity 에디터에서 컴파일 및 새 저장 데이터 흐름 확인, Android 빌드에서 첫 실행 스킬 메뉴 표시, 스킬 해금 후 백그라운드 복귀 및 재실행 시 저장 유지 확인. 이번 변경에서는 에디터/Android 실행 검증을 하지 않았다.
 
@@ -105,7 +119,7 @@
 
 ## 다음 세션 시작 순서
 
-1. `AGENTS.md`와 이 문서를 읽는다.
+1. 루트의 [AGENTS.md](../AGENTS.md)와 이 문서를 읽는다.
 2. 현재 브랜치와 변경 사항을 확인하고, 기존 사용자 작업을 보존한다.
 3. 이어서 할 기능과 직접 관련된 코드·씬만 살펴 문서의 상태를 확인한다.
 4. 기능을 마친 뒤 진행 상태, 다음 확인 항목, 검증 여부를 이 문서에 짧게 갱신한다. 세부 기록은 사용자가 요청한 경우에만 `DEVELOPMENT_LOG.md`에 남긴다.

@@ -28,9 +28,9 @@ public sealed class LobbyView : MonoBehaviour
     /// </summary>
     private void Awake()
     {
-        _startButton.onClick.AddListener(RequestStart);
+        _startButton.onClick.AddListener(RequestStartGame);
         _leaderboardButton.onClick.AddListener(RequestLeaderboard);
-        _privacyButton.onClick.AddListener(RequestPrivacy);
+        _privacyButton.onClick.AddListener(RequestPrivacyPolicy);
         _manualLoginButton.onClick.AddListener(RequestManualAuthentication);
         _feedbackText.gameObject.SetActive(false);
     }
@@ -38,7 +38,7 @@ public sealed class LobbyView : MonoBehaviour
     /// <summary>
     /// 게임 시작 요청을 전달한다.
     /// </summary>
-    private void RequestStart()
+    private void RequestStartGame()
     {
         StartGameRequested?.Invoke();
     }
@@ -54,7 +54,7 @@ public sealed class LobbyView : MonoBehaviour
     /// <summary>
     /// 개인정보 처리방침 표시 요청을 전달한다.
     /// </summary>
-    private void RequestPrivacy()
+    private void RequestPrivacyPolicy()
     {
         PrivacyPolicyRequested?.Invoke();
     }

@@ -28,23 +28,23 @@ public class SkillManagement : SingleTon<SkillManagement>
     protected override void Awake()
     {
         base.Awake();
-        _skillManagementBtn.onClick.AddListener(OnClickedSkillManagementBtn);
+        _skillManagementBtn.onClick.AddListener(HandleManagementButtonClicked);
     }
 
     /// <summary>
     /// 스킬 관리 모드를 전환하고 화면에 반영한다.
     /// </summary>
-    void OnClickedSkillManagementBtn()
+    void HandleManagementButtonClicked()
     {
         _isSkillManagementMode = _isSkillManagementMode ? false : true;
 
-        OnSkillManagementMode(_isSkillManagementMode);
+        UpdateManagementModeUI(_isSkillManagementMode);
     }
 
     /// <summary>
     /// 스킬 관리 모드에 맞춰 버튼과 패널의 표시 상태를 변경한다.
     /// </summary>
-    void OnSkillManagementMode(bool isSkillManagementMode)
+    void UpdateManagementModeUI(bool isSkillManagementMode)
     {
         Image image = _skillManagementBtn.GetComponent<Image>();
         Color color = image.color;
@@ -69,16 +69,19 @@ public class SkillManagement : SingleTon<SkillManagement>
         }
     }
 
-    public void OnSkillManagementPanel(int index)
+    /// <summary>
+    /// 지정한 슬롯에 장착할 스킬 선택 버튼을 구성하고 선택 패널을 표시한다.
+    /// </summary>
+    public void ShowSkillSelectionPanel(int index)
     {
-        SetSkillManagementPanel(index);
+        RebuildSkillSelectionButtons(index);
         skillManagement_ScrollView.SetActive(true);
     }
 
     /// <summary>
     /// 지정한 슬롯에 장착할 수 있는 해금 스킬 버튼을 구성한다.
     /// </summary>
-    public void SetSkillManagementPanel(int index)
+    public void RebuildSkillSelectionButtons(int index)
     {
         foreach (Transform child in _skillManagementPanel.transform)
         {
@@ -102,12 +105,14 @@ public class SkillManagement : SingleTon<SkillManagement>
 
             obj.transform.GetChild(2).GetComponent<TextMeshProUGUI>().text = skill.Value.Config.skillDesc;
 
-            obj.GetComponent<EquipSkillBtn>().SetEquipSkillBtn(skill.Value, index);
+            obj.GetComponent<EquipSkillBtn>().SetSkillAndSlot(skill.Value, index);
         }
     }
 
-    // 스킬 장착상태 저장을 하기위해 필요한 로직
-    public int[] GetEquippedSkillIDs()
+    /// <summary>
+    /// 슬롯별 장착 스킬 ID를 반환하고 빈 슬롯은 -1로 표시한다.
+    /// </summary>
+    public int[] GetEquippedSkillIds()
     {
         int[] equippedIDs = new int[_skillExecutors.Count];
 
@@ -130,7 +135,7 @@ public class SkillManagement : SingleTon<SkillManagement>
     /// <summary>
     /// 저장된 스킬 ID를 읽어 각 슬롯의 장착 상태를 복원한다.
     /// </summary>
-    public void LoadEquippedSkills(int[] equippedIDs)
+    public void RestoreEquippedSkills(int[] equippedIDs)
     {
         if (equippedIDs == null)
         {
@@ -157,4 +162,3 @@ public class SkillManagement : SingleTon<SkillManagement>
         }
     }
 }
-    

@@ -40,7 +40,7 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// <summary>
     /// 골드를 지불해 공격력 레벨을 올리고 결과 사운드를 재생한다.
     /// </summary>
-    public void OnClickedAttackLevelUpgradeBtn()
+    public void HandleAttackUpgradeButtonClicked()
     {
         TryUpgrade(AttackPowerUpgradeCost, AttackManager.Instance.UpgradeAttack, true);
     }
@@ -48,7 +48,7 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// <summary>
     /// 골드를 지불해 능력 레벨을 올리고 결과 사운드를 재생한다.
     /// </summary>
-    public void OnClickedAbilityLevelUpgradeBtn()
+    public void HandleAbilityUpgradeButtonClicked()
     {
         TryUpgrade(AbilityPowerUpgradeCost, AbilityManager.Instance.UpgradeAbility, true);
     }
@@ -56,9 +56,9 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// <summary>
     /// 골드를 지불해 드롭 레벨을 올리고 결과 사운드를 재생한다.
     /// </summary>
-    public void OnClickedDropLevelUpgradeBtn()
+    public void HandleDropUpgradeButtonClicked()
     {
-        TryUpgrade(DropProbUpgradeCost, DropManager.Instance.UpgradeDropProb, true);
+        TryUpgrade(DropProbUpgradeCost, DropManager.Instance.UpgradeDropProbability, true);
     }
 
     /// <summary>
@@ -66,17 +66,17 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// </summary>
     public bool TryUpgrade(double cost, Action applyUpgrade, bool playSound = false)
     {
-        if (!ScoreManager.Instance.TrySubtractScore(cost))
+        if (!ScoreManager.Instance.TrySubtractGold(cost))
         {
             if (playSound)
             {
-                AudioManager.Instance.PlaySFX(_upgradeFail);
+                AudioManager.Instance.PlaySoundEffect(_upgradeFail);
             }
             return false;
         }
         if (playSound)
         {
-            AudioManager.Instance.PlaySFX(_upgradeSuccess);
+            AudioManager.Instance.PlaySoundEffect(_upgradeSuccess);
         }
         applyUpgrade();
         SaveDataChanges.Notify();

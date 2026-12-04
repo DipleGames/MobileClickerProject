@@ -65,7 +65,7 @@ Assets/Scripts/
 
 ### Google Play 연결
 
-**[GooglePlayManager.cs](Assets/Scripts/Manager/GooglePlayManager.cs)**
+**[GooglePlayManager.cs](../Assets/Scripts/Manager/GooglePlayManager.cs)**
 
 - 씬 로드 전에 자동 생성되고 씬 전환에도 유지됩니다.
 - Android 자동 인증을 시작하고 `IsAuthenticated`에 결과를 보관합니다.
@@ -73,7 +73,7 @@ Assets/Scripts/
 - 게임 초기화 후 스테이지 변경을 구독하고 세션 최고값을 랭킹 서비스에 전달합니다.
 - `ShowHighestStageLeaderboard()`로 랭킹 화면 열기를 요청합니다.
 
-**[LeaderboardService.cs](Assets/Scripts/Services/GooglePlay/LeaderboardService.cs)**
+**[LeaderboardService.cs](../Assets/Scripts/Services/GooglePlay/LeaderboardService.cs)**
 
 - 인증 상태와 리더보드 ID를 검사합니다.
 - `SubmitScore()`에서 GPGS 점수 제출 API를 호출합니다.
@@ -82,20 +82,20 @@ Assets/Scripts/
 
 ### 저장 처리
 
-**[SaveManager.cs](Assets/Scripts/Manager/SaveManager.cs)**
+**[SaveManager.cs](../Assets/Scripts/Manager/SaveManager.cs)**
 
 - 게임 매니저들의 상태를 `SaveData`로 모읍니다.
 - 로드·저장·복구·삭제를 `LocalSaveService`에 요청합니다.
 - 게임 초기화 후 앱이 백그라운드로 가거나 종료될 때 저장합니다.
 
-**[LocalSaveService.cs](Assets/Scripts/Services/Save/LocalSaveService.cs)**
+**[LocalSaveService.cs](../Assets/Scripts/Services/Save/LocalSaveService.cs)**
 
 - `JsonUtility`로 JSON을 읽고 씁니다.
 - `.tmp`에 기록·flush한 뒤 본 파일을 교체하고 `.bak`을 보존합니다.
 - 본 파일 → 임시 파일 → 백업 순서로 복구 후보를 확인합니다.
 - 복구 불가 본 파일은 `.corrupt`로 보존합니다.
 
-**[SaveData.cs](Assets/Scripts/Data/SaveData.cs)**
+**[SaveData.cs](../Assets/Scripts/Data/SaveData.cs)**
 
 - 현재 스테이지·골드·강화 레벨·스킬 성장 및 장착 상태·저장 시각을 보관합니다.
 - 최고 도달 스테이지와 계정·동기화 정보는 아직 없습니다.
@@ -109,9 +109,9 @@ Assets/Scripts/
 
 | 스크립트 | 역할 |
 | --- | --- |
-| [GameManager.cs](Assets/Scripts/Manager/GameManager.cs) | 저장 데이터 적용·스킬 UI 초기화·오프라인 보상 계산·게임 시작 |
-| [StageManager.cs](Assets/Scripts/Manager/StageManager.cs) | 현재 스테이지 관리·변경 이벤트 발생 |
-| [ScoreManager.cs](Assets/Scripts/Manager/ScoreManager.cs) | 골드 관리·저장 데이터에 오프라인 보상 반영 |
+| [GameManager.cs](../Assets/Scripts/Manager/GameManager.cs) | 저장 데이터 적용·스킬 UI 초기화·오프라인 보상 계산·게임 시작 |
+| [StageManager.cs](../Assets/Scripts/Manager/StageManager.cs) | 현재 스테이지 관리·변경 이벤트 발생 |
+| [ScoreManager.cs](../Assets/Scripts/Manager/ScoreManager.cs) | 골드 관리·저장 데이터에 오프라인 보상 반영 |
 
 ## 5. 현재 실행 흐름
 

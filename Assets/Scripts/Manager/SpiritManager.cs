@@ -60,7 +60,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// <summary>
     /// 저장된 정령 강화 레벨을 적용하고 능력치와 비용 UI를 갱신한다.
     /// </summary>
-    public void SetSpiritUpgradeLevel(int attackPowerLevel, int attackIntervalLevel)
+    public void SetSpiritUpgradeLevels(int attackPowerLevel, int attackIntervalLevel)
     {
         SpiritAttackPowerLevel = Math.Max(1, attackPowerLevel);
         SpiritAttackIntervalLevel = Math.Max(1, attackIntervalLevel);

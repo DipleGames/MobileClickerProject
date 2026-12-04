@@ -109,7 +109,7 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     /// <summary>
     /// 자동 인증에 실패한 경우 사용자가 요청한 수동 인증을 시작한다.
     /// </summary>
-    public void ManuallyAuthenticate()
+    public void RequestManualAuthentication()
     {
 #if GOOGLE_PLAY_GAMES
         if (Application.platform != RuntimePlatform.Android)

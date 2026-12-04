@@ -67,7 +67,7 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
             Monster target = _target;
             double damage = _damage;
             PoolManager.Instance.Return(this);
-            target.TakeDamage(false, damage);
+            target.ApplyDamage(false, damage);
         }
     }
 
