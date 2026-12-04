@@ -109,7 +109,15 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public void Save(SaveData saveData)
     {
-        _localSaveService.Save(saveData);
+        try
+        {
+            _localSaveService.Save(saveData);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError($"로컬 백업 저장 실패: {exception}");
+        }
+
         _cloudSaveService.RequestSave(saveData);
     }
 
