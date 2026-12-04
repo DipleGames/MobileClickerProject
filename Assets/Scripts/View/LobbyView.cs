@@ -12,10 +12,16 @@ public sealed class LobbyView : MonoBehaviour
     [SerializeField] private Button _leaderboardButton; // 순위표 버튼
     [SerializeField] private Button _privacyButton; // 개인정보 처리방침 버튼
     [SerializeField] private TextMeshProUGUI _feedbackText; // 인증 상태 안내 문구
+    [SerializeField] private TextMeshProUGUI _authenticationStatusText; // 하이라키에 배치한 상시 인증 상태 문구
+    [SerializeField] private Button _manualLoginButton; // 하이라키에 배치한 Google Play Games 수동 로그인 버튼
+    [SerializeField] private CloudSaveChoiceView _saveChoiceView; // 씬에 배치한 클라우드 및 백업 선택 창
+    [SerializeField] private TextMeshProUGUI _cloudStatusText; // 현재 클라우드 저장 처리 상태
+    private bool _isManualLoginBusy; // 수동 로그인이 진행 중인지 여부
 
     public event Action StartGameRequested;
     public event Action LeaderboardRequested;
     public event Action PrivacyPolicyRequested;
+    public event Action ManualAuthenticationRequested;
 
     /// <summary>
     /// 버튼 입력을 로비 이벤트에 연결한다.
@@ -25,6 +31,7 @@ public sealed class LobbyView : MonoBehaviour
         _startButton.onClick.AddListener(RequestStart);
         _leaderboardButton.onClick.AddListener(RequestLeaderboard);
         _privacyButton.onClick.AddListener(RequestPrivacy);
+        _manualLoginButton.onClick.AddListener(RequestManualAuthentication);
         _feedbackText.gameObject.SetActive(false);
     }
 
@@ -50,6 +57,48 @@ public sealed class LobbyView : MonoBehaviour
     private void RequestPrivacy()
     {
         PrivacyPolicyRequested?.Invoke();
+    }
+
+    /// <summary>
+    /// 수동 로그인 요청을 컨트롤러에 전달한다.
+    /// </summary>
+    private void RequestManualAuthentication()
+    {
+        ManualAuthenticationRequested?.Invoke();
+    }
+
+    /// <summary>
+    /// Google Play Games 인증 상태를 로비에 계속 표시한다.
+    /// </summary>
+    public void SetAuthenticationStatus(string message)
+    {
+        _authenticationStatusText.text = message;
+    }
+
+    /// <summary>
+    /// 클라우드 저장 처리 상태를 배치된 문구에 표시한다.
+    /// </summary>
+    public void SetCloudSaveStatus(string message)
+    {
+        _cloudStatusText.text = message;
+    }
+
+    /// <summary>
+    /// 인증되지 않은 동안 수동 로그인 버튼을 표시한다.
+    /// </summary>
+    public void SetManualLoginAvailable(bool available)
+    {
+        _manualLoginButton.gameObject.SetActive(available);
+        _manualLoginButton.interactable = available && !_isManualLoginBusy;
+    }
+
+    /// <summary>
+    /// 수동 로그인 요청 중 버튼을 잠그고 결과에 따라 다시 표시한다.
+    /// </summary>
+    public void SetManualLoginBusy(bool busy)
+    {
+        _isManualLoginBusy = busy;
+        _manualLoginButton.interactable = !_isManualLoginBusy;
     }
 
     /// <summary>
@@ -79,18 +128,25 @@ public sealed class LobbyView : MonoBehaviour
         _startButton.interactable = !busy;
         _leaderboardButton.interactable = !busy;
         _privacyButton.interactable = !busy;
+        if (_manualLoginButton != null)
+        {
+            _manualLoginButton.interactable = !busy && !_isManualLoginBusy;
+        }
     }
 
     /// <summary>
-    /// 로비의 버튼 스타일로 저장 비교 및 동기화 안내를 표시한다.
+    /// 씬에 배치된 창으로 클라우드 확인과 백업 복원을 선택받는다.
     /// </summary>
     public void ShowSaveChoice(string message, string firstLabel, string secondLabel, Action<bool> completed)
     {
-        CloudSaveChoiceView choice = GetComponent<CloudSaveChoiceView>();
-        if (choice == null)
-        {
-            choice = gameObject.AddComponent<CloudSaveChoiceView>();
-        }
-        choice.Show(_startButton, message, firstLabel, secondLabel, completed);
+        _saveChoiceView.Show(message, firstLabel, secondLabel, completed);
+    }
+
+    /// <summary>
+    /// 진행 중인 저장 확인 선택 창을 닫는다.
+    /// </summary>
+    public void HideSaveChoice()
+    {
+        _saveChoiceView.Hide();
     }
 }

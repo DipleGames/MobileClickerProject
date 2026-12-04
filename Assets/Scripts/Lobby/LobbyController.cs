@@ -31,6 +31,11 @@ public sealed class LobbyController : MonoBehaviour
         _lobbyView.StartGameRequested += HandleStartGameRequested;
         _lobbyView.LeaderboardRequested += HandleLeaderboardRequested;
         _lobbyView.PrivacyPolicyRequested += HandlePrivacyPolicyRequested;
+        _lobbyView.ManualAuthenticationRequested += HandleManualAuthenticationRequested;
+        GooglePlayManager.Instance.OnAuthenticationChanged += HandleAuthenticationChanged;
+        SaveManager.Instance.CloudSaveService.OnStatusChanged += HandleCloudSaveStatusChanged;
+        _lobbyView.SetCloudSaveStatus(SaveManager.Instance.CloudSaveService.StatusMessage);
+        UpdateAuthenticationUi(GooglePlayManager.Instance.IsAuthenticated, GooglePlayManager.Instance.IsAuthenticationComplete);
     }
 
     /// <summary>
@@ -47,6 +52,16 @@ public sealed class LobbyController : MonoBehaviour
         _lobbyView.StartGameRequested -= HandleStartGameRequested;
         _lobbyView.LeaderboardRequested -= HandleLeaderboardRequested;
         _lobbyView.PrivacyPolicyRequested -= HandlePrivacyPolicyRequested;
+        _lobbyView.ManualAuthenticationRequested -= HandleManualAuthenticationRequested;
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.CloudSaveService.OnStatusChanged -= HandleCloudSaveStatusChanged;
+        }
+        if (GooglePlayManager.Instance != null)
+        {
+            GooglePlayManager.Instance.OnAuthenticationChanged -= HandleAuthenticationChanged;
+            GooglePlayManager.Instance.OnManualAuthenticationCompleted -= HandleManualAuthenticationCompleted;
+        }
     }
 
     /// <summary>
@@ -75,7 +90,8 @@ public sealed class LobbyController : MonoBehaviour
         }
         else
         {
-            _cloudSaveFlow = new LobbyCloudSaveFlow(_lobbyView, manager.LocalSaveService, manager.CloudSaveService);
+            _cloudSaveFlow = new LobbyCloudSaveFlow(_lobbyView, manager,
+                GooglePlayManager.Instance.GetAuthenticatedPlayerId, () => GooglePlayManager.Instance.IsAuthenticationComplete);
             yield return _cloudSaveFlow.Prepare(() => SceneManager.LoadScene(_gameSceneName));
         }
         if (this != null && isActiveAndEnabled)
@@ -106,5 +122,70 @@ public sealed class LobbyController : MonoBehaviour
     private void HandlePrivacyPolicyRequested()
     {
         PrivacyPolicyService.Open();
+    }
+
+    /// <summary>
+    /// 인증 결과에 맞춰 상태 문구와 수동 로그인 버튼을 갱신한다.
+    /// </summary>
+    private void HandleAuthenticationChanged(bool isAuthenticated)
+    {
+        GooglePlayManager manager = GooglePlayManager.Instance;
+        UpdateAuthenticationUi(isAuthenticated, manager != null && manager.IsAuthenticationComplete);
+    }
+
+    /// <summary>
+    /// 저장 확인과 업로드 상태를 로비의 상태 문구에 전달한다.
+    /// </summary>
+    private void HandleCloudSaveStatusChanged(string message)
+    {
+        _lobbyView.SetCloudSaveStatus(message);
+    }
+
+    /// <summary>
+    /// 인증 상태를 표시하고 미인증 상태에서는 수동 로그인 버튼을 유지한다.
+    /// </summary>
+    private void UpdateAuthenticationUi(bool isAuthenticated, bool isAuthenticationComplete)
+    {
+        _lobbyView.SetAuthenticationStatus(isAuthenticated
+            ? "Google Play Games 로그인됨"
+            : isAuthenticationComplete
+                ? "Google Play Games 로그인 안 됨"
+                : "Google Play Games 로그인 확인 중…");
+        _lobbyView.SetManualLoginAvailable(!isAuthenticated);
+    }
+
+    /// <summary>
+    /// 사용자가 요청한 수동 Google Play Games 로그인을 시작한다.
+    /// </summary>
+    private void HandleManualAuthenticationRequested()
+    {
+        GooglePlayManager manager = GooglePlayManager.Instance;
+        if (manager == null)
+        {
+            _lobbyView.ShowFeedbackMessage("Google Play Games 매니저를 찾을 수 없습니다.");
+            return;
+        }
+        _lobbyView.SetManualLoginBusy(true);
+        _lobbyView.SetAuthenticationStatus("Google Play Games 수동 로그인 진행 중…");
+        manager.OnManualAuthenticationCompleted += HandleManualAuthenticationCompleted;
+        manager.ManuallyAuthenticate();
+    }
+
+    /// <summary>
+    /// 수동 로그인 상태를 화면에 보여주고 성공 여부에 맞춰 버튼을 갱신한다.
+    /// </summary>
+    private void HandleManualAuthenticationCompleted(string result, bool isAuthenticated)
+    {
+        GooglePlayManager manager = GooglePlayManager.Instance;
+        if (manager != null)
+        {
+            manager.OnManualAuthenticationCompleted -= HandleManualAuthenticationCompleted;
+        }
+        _lobbyView.SetManualLoginBusy(false);
+        _lobbyView.SetManualLoginAvailable(!isAuthenticated);
+        _lobbyView.SetAuthenticationStatus(isAuthenticated
+            ? "Google Play Games 로그인됨"
+            : $"Google Play Games 로그인 안 됨 ({result})");
+        _lobbyView.ShowFeedbackMessage($"Google Play Games {result}");
     }
 }

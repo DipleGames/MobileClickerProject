@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
 using UnityEngine;
+using System.Security.Cryptography;
+using System.Text;
 
 /// <summary>
 /// 클라우드 저장의 기본 형식을 검사하고 비교 화면에 표시할 정보를 만든다.
@@ -36,11 +38,28 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 포맷 차이를 제외한 게임 저장 내용이 같은지 확인한다.
+    /// 저장 시각과 포맷 차이를 제외한 게임 진행이 같은지 확인한다.
     /// </summary>
     public static bool AreEqual(SaveData first, SaveData second)
     {
-        return JsonUtility.ToJson(first) == JsonUtility.ToJson(second);
+        return GetContentHash(first) == GetContentHash(second);
+    }
+
+    /// <summary>
+    /// 저장 데이터를 복제하고 시각을 제외해 진행 비교에 사용할 해시를 만든다.
+    /// </summary>
+    public static string GetContentHash(SaveData data)
+    {
+        if (data == null)
+        {
+            return string.Empty;
+        }
+        SaveData copy = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(data));
+        copy.lastSaveTime = null;
+        using (SHA256 algorithm = SHA256.Create())
+        {
+            return BitConverter.ToString(algorithm.ComputeHash(Encoding.UTF8.GetBytes(JsonUtility.ToJson(copy)))).Replace("-", string.Empty);
+        }
     }
 
     /// <summary>

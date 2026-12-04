@@ -9,6 +9,8 @@ public class LocalSaveService
 {
     private readonly string _savePath; // 로컬 저장 파일 경로
 
+    public string SavePath => _savePath;
+
     /// <summary>
     /// 로컬 저장 파일 경로를 지정해 저장 서비스를 만든다.
     /// </summary>
@@ -44,62 +46,61 @@ public class LocalSaveService
     /// </summary>
     public void Save(SaveData saveData)
     {
-        string json = JsonUtility.ToJson(saveData, true);
-        string temporaryPath = _savePath + ".tmp";
-        string backupPath = _savePath + ".bak";
-        Directory.CreateDirectory(Path.GetDirectoryName(_savePath));
-
-        using (FileStream stream = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
-        using (StreamWriter writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
-        {
-            writer.Write(json);
-            writer.Flush();
-            stream.Flush(true);
-        }
-
-        if (File.Exists(_savePath))
-        {
-            ReplaceSaveFile(temporaryPath, backupPath);
-        }
-        else
-        {
-            File.Move(temporaryPath, _savePath);
-        }
-
-        Debug.Log($"저장완료 {_savePath}");
+        SaveFileStorage.Write(_savePath, JsonUtility.ToJson(saveData, true));
+        Debug.Log($"로컬 백업 저장 완료: {_savePath}");
     }
 
     /// <summary>
-    /// 파일 교체 기능을 지원하지 않는 환경에서 백업을 보존하며 저장 파일을 교체한다.
+    /// 교체할 진행을 별도 파일로 보존해 복구할 수 있게 한다.
     /// </summary>
-    private void ReplaceSaveFile(string temporaryPath, string backupPath)
+    public void Archive()
     {
+        RecoverSaveFile();
+        if (HasSaveData())
+        {
+            string historyPath = _savePath + ".history/" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + "_" + Guid.NewGuid().ToString("N") + ".json";
+            SaveFileStorage.Write(historyPath, File.ReadAllText(_savePath));
+        }
+    }
+
+    /// <summary>
+    /// 마지막으로 확인하거나 저장한 클라우드 진행의 비교 기준을 기록한다.
+    /// </summary>
+    public void RecordCloudSnapshot(SaveData data)
+    {
+        CloudSaveCheckpoint checkpoint = new CloudSaveCheckpoint
+        {
+            contentHash = SaveDataComparison.GetContentHash(data)
+        };
+        SaveFileStorage.Write(_savePath + ".sync", JsonUtility.ToJson(checkpoint));
+    }
+
+    /// <summary>
+    /// 로컬 진행이 마지막 클라우드 확인 이후 변경되었는지 검사한다.
+    /// </summary>
+    public bool HasPendingChanges(SaveData data)
+    {
+        if (data == null)
+        {
+            return false;
+        }
+        string checkpointPath = _savePath + ".sync";
         try
         {
-            File.Replace(temporaryPath, _savePath, backupPath);
+            if (File.Exists(checkpointPath))
+            {
+                CloudSaveCheckpoint checkpoint = JsonUtility.FromJson<CloudSaveCheckpoint>(File.ReadAllText(checkpointPath));
+                if (checkpoint != null && checkpoint.contentHash != null)
+                {
+                    return checkpoint.contentHash != SaveDataComparison.GetContentHash(data);
+                }
+            }
         }
-        catch (PlatformNotSupportedException)
+        catch (Exception exception)
         {
-            ReplaceSaveFileWithBackup(temporaryPath, backupPath);
+            Debug.LogWarning($"클라우드 동기화 기준을 읽지 못했습니다: {exception.Message}");
         }
-        catch (NotSupportedException)
-        {
-            ReplaceSaveFileWithBackup(temporaryPath, backupPath);
-        }
-        catch (IOException)
-        {
-            ReplaceSaveFileWithBackup(temporaryPath, backupPath);
-        }
-    }
-
-    /// <summary>
-    /// 파일 교체를 지원하지 않는 환경에서 백업 후 저장 파일을 교체한다.
-    /// </summary>
-    private void ReplaceSaveFileWithBackup(string temporaryPath, string backupPath)
-    {
-        File.Copy(_savePath, backupPath, true);
-        File.Delete(_savePath);
-        File.Move(temporaryPath, _savePath);
+        return true;
     }
 
     /// <summary>

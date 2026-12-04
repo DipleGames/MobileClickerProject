@@ -22,6 +22,21 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     public bool IsAuthenticated { get; private set; }
     public bool IsAuthenticationComplete { get; private set; }
     public event Action<bool> OnAuthenticationChanged;
+    public event Action<string, bool> OnManualAuthenticationCompleted;
+
+    /// <summary>
+    /// SDK에서 현재 인증된 계정의 식별자를 읽어 저장 계정 변경을 확인한다.
+    /// </summary>
+    public string GetAuthenticatedPlayerId()
+    {
+#if GOOGLE_PLAY_GAMES
+        if (Application.platform == RuntimePlatform.Android && PlayGamesPlatform.Instance.IsAuthenticated())
+        {
+            return PlayGamesPlatform.Instance.GetUserId();
+        }
+#endif
+        return null;
+    }
 
     /// <summary>
     /// 씬 로드 전에 GPGS 매니저 오브젝트를 준비한다.
@@ -50,6 +65,10 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
         }
 
         DontDestroyOnLoad(gameObject);
+#if GOOGLE_PLAY_GAMES
+        PlayGamesPlatform.DebugLogEnabled = true;
+        Debug.Log("Google Play Games SDK 상세 디버그 로그를 활성화했습니다.");
+#endif
         _leaderboardService = new LeaderboardService(_stageLeaderboardId, () => IsAuthenticated);
     }
 
@@ -85,6 +104,50 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
         IsAuthenticated = false;
         IsAuthenticationComplete = true;
         Debug.Log("Google Play Games 인증은 Android 기기와 플러그인 설정이 완료된 경우에만 시작됩니다.");
+    }
+
+    /// <summary>
+    /// 자동 인증에 실패한 경우 사용자가 요청한 수동 인증을 시작한다.
+    /// </summary>
+    public void ManuallyAuthenticate()
+    {
+#if GOOGLE_PLAY_GAMES
+        if (Application.platform != RuntimePlatform.Android)
+        {
+            CompleteManualAuthentication("Android 기기에서만 Google Play Games 로그인을 사용할 수 있습니다.", false);
+            return;
+        }
+
+        PlayGamesPlatform.Instance.ManuallyAuthenticate(status =>
+        {
+            bool isAuthenticated = status == SignInStatus.Success;
+            IsAuthenticated = isAuthenticated;
+            IsAuthenticationComplete = true;
+            OnAuthenticationChanged?.Invoke(isAuthenticated);
+            string result = $"수동 로그인 결과: {status}";
+            Debug.Log($"Google Play Games {result}");
+            if (isAuthenticated && _highestStageToSubmit > 0)
+            {
+                _leaderboardService.SubmitScore(_highestStageToSubmit);
+            }
+            if (isAuthenticated)
+            {
+                ShowAuthenticationDebugMessage("Google Play Games 로그인 성공");
+            }
+            OnManualAuthenticationCompleted?.Invoke(result, isAuthenticated);
+        });
+#else
+        CompleteManualAuthentication("Google Play Games 플러그인 컴파일 설정이 없습니다.", false);
+#endif
+    }
+
+    /// <summary>
+    /// 수동 로그인 실패 정보를 Logcat과 연결된 화면에 전달한다.
+    /// </summary>
+    private void CompleteManualAuthentication(string result, bool isAuthenticated)
+    {
+        Debug.LogWarning($"Google Play Games 수동 {result}");
+        OnManualAuthenticationCompleted?.Invoke(result, isAuthenticated);
     }
 
 #if GOOGLE_PLAY_GAMES

@@ -25,7 +25,7 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장된 게임 상태와 보상을 적용하고 게임 진행을 시작한다.
+    /// 저장된 게임 상태와 보상을 적용하고 게임 진행 및 저장 감시를 시작한다.
     /// </summary>
     void SetGame()
     {
@@ -39,6 +39,7 @@ public class GameManager : SingleTon<GameManager>
         }
 
         IsGameInitialized = true;
+        SaveManager.Instance.StartTrackingProgress(StageManager.Instance);
     }
 
     /// <summary>
