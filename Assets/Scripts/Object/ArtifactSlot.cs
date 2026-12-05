@@ -13,10 +13,15 @@ public class ArtifactSlot : MonoBehaviour
     [SerializeField] private ArtifactRuntime _artifactRuntime;
     public ArtifactRuntime ArtifactRuntime => _artifactRuntime;
 
-    public void SetArtifact(ArtifactRuntime artifactRuntime)
+    public void SetArtifactSlot(ArtifactRuntime artifactRuntime)
     {
         _artifactRuntime = artifactRuntime; 
         _artifactConfig = _artifactRuntime.Config;
         icon.GetComponent<Image>().sprite = artifactRuntime.Config.icon;
+
+        GetComponent<Button>().onClick.AddListener
+        (
+            () => ViewManager.Instance.artifactView.ShowArtifactInfoPanel(_artifactConfig.artifactId)
+        );
     }
 }

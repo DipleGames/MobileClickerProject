@@ -5,8 +5,11 @@ using UnityEngine.Events;
 
 public class ArtifactView : MonoBehaviour
 {
+    [Header("UI")]
     [SerializeField] private Transform _artifactSlotParent; // 아티팩트 슬롯의 부모 오브젝트이다.
     [SerializeField] private GameObject _artifactSlot; // 아티팩트 슬롯 프리팹.
+    [SerializeField] private ArtifactUnlockPopup _artifactUnlockPopup; // 아티팩트 해금 시 나타나는 팝업 창이다.
+    [SerializeField] private ArtifactInfoPanel _artifactInfoPanel; // 슬롯을 클릭하면 나타나는 정보 패널이다.
     private ArtifactManager _artifactManager; // 구독 중인 유물 매니저다.
     private List<ArtifactSlot> _artifactSlots = new(); // 아티팩트 슬롯이 담길 리스트다.
 
@@ -22,6 +25,7 @@ public class ArtifactView : MonoBehaviour
         {
             _artifactManager.OnArtifactsInitialized += CreateArtifactSlots;
             _artifactManager.OnArtifactChanged += HandleArtifactChanged;
+            _artifactManager.OnArtifactUnlocked += ShowArtifactUnlockPopup;
         }
     }
 
@@ -34,6 +38,7 @@ public class ArtifactView : MonoBehaviour
         {
             _artifactManager.OnArtifactsInitialized -= CreateArtifactSlots;
             _artifactManager.OnArtifactChanged -= HandleArtifactChanged;
+            _artifactManager.OnArtifactUnlocked -= ShowArtifactUnlockPopup;
         }
     }
 
@@ -46,6 +51,24 @@ public class ArtifactView : MonoBehaviour
     }
 
     /// <summary>
+    /// 유물 해금 시 아티팩트 팝업창을 띄운다.
+    /// </summary>
+    public void ShowArtifactUnlockPopup(int artifactId)
+    {
+        _artifactUnlockPopup.SetArtifactUnlockPopup(artifactId);
+        _artifactUnlockPopup.Overlay.SetActive(true);
+    }
+
+    /// <summary>
+    /// 유물 슬롯 클릭 시 아티팩트 정보창을 띄운다.
+    /// </summary>
+    public void ShowArtifactInfoPanel(int artifactId)
+    {
+        _artifactInfoPanel.SetArtifactInfoPanel(artifactId);
+        _artifactInfoPanel.gameObject.SetActive(true);
+    }
+
+    /// <summary>
     /// 슬롯을 생성한다.
     /// </summary>
     public void CreateArtifactSlots()
@@ -55,7 +78,7 @@ public class ArtifactView : MonoBehaviour
             GameObject slotObject = Instantiate(_artifactSlot, _artifactSlotParent);
             ArtifactSlot artifactSlot = slotObject.GetComponent<ArtifactSlot>();
 
-            artifactSlot.SetArtifact(artifact.Value);
+            artifactSlot.SetArtifactSlot(artifact.Value);
             _artifactSlots.Add(artifactSlot);
         }
     }
