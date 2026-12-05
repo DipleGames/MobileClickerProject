@@ -32,7 +32,10 @@ public class MenuUIContainer : MonoBehaviour
         _gridLayoutGroup.cellSize = new Vector2(_width / transform.childCount, _height);
     }
 
-    public void OnClickedMenuBtn(int index)
+    /// <summary>
+    /// 클릭한 메뉴 인덱스에 해당하는 콘텐츠 패널을 표시한다.
+    /// </summary>
+    public void HandleMenuButtonClicked(int index)
     {
         HUDManager.Instance.ShowContentPanelUI(index);
     }

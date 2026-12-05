@@ -189,8 +189,8 @@ MonoBehaviour:
   m_text: "\uAE09\uC18C\uB97C \uAC15\uD0C0\uD558\uC5EC \uD070 \uB370\uBBF8\uC9C0\uB97C
     \uC90D\uB2C8\uB2E4."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f0436930afba61e4dac5cb61ff0aac81, type: 2}
-  m_sharedMaterial: {fileID: 7866797681043462183, guid: f0436930afba61e4dac5cb61ff0aac81, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

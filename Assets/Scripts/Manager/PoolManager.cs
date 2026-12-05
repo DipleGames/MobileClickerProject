@@ -35,6 +35,11 @@ public class PoolManager : SingleTon<PoolManager>
     [SerializeField] private Transform _spiritProjectileParent; // 정령 투사체를 생성할 정령 오브젝트다.
     [SerializeField] private int _spiritProjectilePoolSize = 4; // 미리 생성할 정령 투사체 수다.
 
+    [Header("동전 연출 (프리팹 연결 후 사용)")]
+    [SerializeField] private CoinEffect _coinEffectPrefab; // 바닥 드롭과 흡수 연출에 사용할 동전 프리팹이다.
+    [SerializeField] private Transform _coinEffectParent; // 전투 캔버스에서 동전을 표시할 부모다.
+    [SerializeField, Min(1)] private int _coinEffectPoolSize = 32; // 미리 생성할 동전 수다.
+
 
     private readonly Dictionary<Type, object> _pools = new();
     /// <summary>
@@ -50,6 +55,10 @@ public class PoolManager : SingleTon<PoolManager>
         Register(_basicAttackSlash_Prefab, _basicAttackSlashParent, _basicAttackSlashPoolSize);
         Register(_basicAttackImpact_Prefab, _basicAttackImpactParent, _basicAttackImpactPoolSize);
         Register(_spiritProjectilePrefab, _spiritProjectileParent, _spiritProjectilePoolSize);
+        if (_coinEffectPrefab != null)
+        {
+            Register(_coinEffectPrefab, _coinEffectParent, _coinEffectPoolSize);
+        }
     }
 
     /// <summary>
@@ -74,6 +83,14 @@ public class PoolManager : SingleTon<PoolManager>
         ObjectPool<T> pool = new ObjectPool<T>(prefab, parent, poolSize);
 
         _pools.Add(type, pool);
+    }
+
+    /// <summary>
+    /// 선택적으로 연결하는 연출의 풀이 준비되었는지 확인한다.
+    /// </summary>
+    public bool HasPool<T>() where T : MonoBehaviour, IPoolable
+    {
+        return _pools.ContainsKey(typeof(T));
     }
 
     public T Get<T>() where T : MonoBehaviour, IPoolable

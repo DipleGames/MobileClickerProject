@@ -41,7 +41,7 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void OpenPrivacyPolicy()
     {
-        Application.OpenURL("https://sites.google.com/view/slashmonster-privacy");
+        PrivacyPolicyService.Open();
     }
 
     // 공격력 업그레이드 시 UI변경
@@ -72,7 +72,7 @@ public class MenuView : MonoBehaviour
     /// <summary>
     /// 스킬 설정을 읽어 패널에 스킬 버튼을 생성한다.
     /// </summary>
-    public void SetSkillPanelUI()
+    public void CreateSkillButtons()
     {
         foreach (SkillConfig config in SkillManager.Instance.SkillConfigs)
         {

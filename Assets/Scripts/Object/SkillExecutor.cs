@@ -25,7 +25,7 @@ public class SkillExecutor : MonoBehaviour
     /// </summary>
     void Awake()
     {
-        _skillBtn.onClick.AddListener(OnClickedSkillExecutor);
+        _skillBtn.onClick.AddListener(HandleSkillSlotClicked);
 
         _cooldownSlider.minValue = 0f;
         _cooldownSlider.maxValue = 1f;
@@ -120,9 +120,9 @@ public class SkillExecutor : MonoBehaviour
     }
 
     /// <summary>
-    /// 슬롯의 스킬을 해제하고 빈 슬롯 상태로 되돌린다.
+    /// 슬롯의 스킬을 해제하고 저장 변경을 알린다.
     /// </summary>
-    public void RemoveSkill()
+    public void UnequipSkill()
     {
         if (_skill == null || _skill.RemainingCoolTime > 0f)
         {
@@ -130,6 +130,7 @@ public class SkillExecutor : MonoBehaviour
         }
 
         SetSkill(null);
+        SaveDataChanges.Notify();
     }
 
     /// <summary>
@@ -159,7 +160,7 @@ public class SkillExecutor : MonoBehaviour
     /// <summary>
     /// 슬롯 클릭 시 관리 모드에 따라 스킬을 사용하거나 장착을 해제한다.
     /// </summary>
-    public void OnClickedSkillExecutor()
+    public void HandleSkillSlotClicked()
     {
         if (_skill == null || _skill.Config == null)
         {
@@ -172,7 +173,7 @@ public class SkillExecutor : MonoBehaviour
         }
         else // 스킬 관리 모드면
         {
-            RemoveSkill();
+            UnequipSkill();
         }
     }
 }

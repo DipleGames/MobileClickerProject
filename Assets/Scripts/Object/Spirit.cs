@@ -22,7 +22,7 @@ public class Spirit : MonoBehaviour
     /// <summary>
     /// 스테이지 변경 시 현재 몬스터를 공격 대상으로 설정한다.
     /// </summary>
-    public void SetTarget(int stage)
+    public void HandleStageChanged(int stage)
     {
         _target = StageManager.Instance.CurrentMonster;
     }

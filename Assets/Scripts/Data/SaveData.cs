@@ -14,6 +14,7 @@ public class SaveData
 
     // 스킬 성장 데이터
     public List<SkillData> skillDatas = new();
+    public List<BuffData> buffDatas = new(); // 광고 축복의 종류와 UTC 만료 시각이다.
 
     // 스킬 장착 정보 (슬롯 6개)
     public int[] equippedSkillIDs = { -1, -1, -1, -1, -1, -1 };

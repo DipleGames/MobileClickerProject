@@ -40,52 +40,47 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     /// <summary>
     /// 골드를 지불해 공격력 레벨을 올리고 결과 사운드를 재생한다.
     /// </summary>
-    public void OnClickedAttackLevelUpgradeBtn()
+    public void HandleAttackUpgradeButtonClicked()
     {
-        double cost = AttackPowerUpgradeCost;
-        // 골드 부족 시 업그레이드 중단
-        if (!ScoreManager.Instance.TrySubtractScore(cost))
-        {
-            AudioManager.Instance.PlaySFX(_upgradeFail);
-            return;
-        }
-
-        AudioManager.Instance.PlaySFX(_upgradeSuccess);
-        AttackManager.Instance.UpgradeAttack();
+        TryUpgrade(AttackPowerUpgradeCost, AttackManager.Instance.UpgradeAttack, true);
     }
 
     /// <summary>
     /// 골드를 지불해 능력 레벨을 올리고 결과 사운드를 재생한다.
     /// </summary>
-    public void OnClickedAbilityLevelUpgradeBtn()
+    public void HandleAbilityUpgradeButtonClicked()
     {
-        double cost = AbilityPowerUpgradeCost;
-        // 골드 부족 시 업그레이드 중단
-        if (!ScoreManager.Instance.TrySubtractScore(cost))
-        {
-            AudioManager.Instance.PlaySFX(_upgradeFail);
-            return;
-        }
-
-        AudioManager.Instance.PlaySFX(_upgradeSuccess);
-        AbilityManager.Instance.UpgradeAbility();
+        TryUpgrade(AbilityPowerUpgradeCost, AbilityManager.Instance.UpgradeAbility, true);
     }
 
     /// <summary>
     /// 골드를 지불해 드롭 레벨을 올리고 결과 사운드를 재생한다.
     /// </summary>
-    public void OnClickedDropLevelUpgradeBtn()
+    public void HandleDropUpgradeButtonClicked()
     {
-        double cost = DropProbUpgradeCost;
-        // 골드 부족 시 업그레이드 중단
-        if (!ScoreManager.Instance.TrySubtractScore(cost))
-        {
-            AudioManager.Instance.PlaySFX(_upgradeFail);
-            return;
-        }
+        TryUpgrade(DropProbUpgradeCost, DropManager.Instance.UpgradeDropProbability, true);
+    }
 
-        AudioManager.Instance.PlaySFX(_upgradeSuccess);
-        DropManager.Instance.UpgradeDropProb();
+    /// <summary>
+    /// 비용 차감과 강화 적용이 모두 끝난 경우에만 공통 저장 변경을 알린다.
+    /// </summary>
+    public bool TryUpgrade(double cost, Action applyUpgrade, bool playSound = false)
+    {
+        if (!ScoreManager.Instance.TrySubtractGold(cost))
+        {
+            if (playSound)
+            {
+                AudioManager.Instance.PlaySoundEffect(_upgradeFail);
+            }
+            return false;
+        }
+        if (playSound)
+        {
+            AudioManager.Instance.PlaySoundEffect(_upgradeSuccess);
+        }
+        applyUpgrade();
+        SaveDataChanges.Notify();
+        return true;
     }
 }
 

@@ -14,10 +14,13 @@ public class EquipSkillBtn : MonoBehaviour
     /// </summary>
     void Awake()
     {
-        _equipBtn.onClick.AddListener(OnClickedEquipBtn);
+        _equipBtn.onClick.AddListener(HandleEquipButtonClicked);
     }
 
-    public void SetEquipSkillBtn(SkillRuntime skill, int index)
+    /// <summary>
+    /// 장착 버튼이 선택할 스킬과 대상 슬롯 번호를 지정한다.
+    /// </summary>
+    public void SetSkillAndSlot(SkillRuntime skill, int index)
     {
         _skill = skill;
         currentIndex = index;
@@ -26,7 +29,7 @@ public class EquipSkillBtn : MonoBehaviour
     /// <summary>
     /// 중복 장착 여부를 확인한 뒤 선택한 슬롯에 스킬을 장착한다.
     /// </summary>
-    void OnClickedEquipBtn()
+    void HandleEquipButtonClicked()
     {
         for (int i = 0; i < 6; i++)
         {
@@ -56,7 +59,13 @@ public class EquipSkillBtn : MonoBehaviour
                 return; 
             }
         }
-        SkillManagement.Instance.SkillExecutors[currentIndex].SetSkill(_skill);
+        SkillExecutor executor = SkillManagement.Instance.SkillExecutors[currentIndex];
+        bool changed = executor.Skill != _skill;
+        executor.SetSkill(_skill);
         SkillManagement.Instance.skillManagement_ScrollView.SetActive(false);
+        if (changed)
+        {
+            SaveDataChanges.Notify();
+        }
     }
 }

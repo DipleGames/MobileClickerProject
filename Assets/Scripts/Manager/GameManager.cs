@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using System.IO;
 using System.Collections;
 
 public class GameManager : SingleTon<GameManager>
@@ -22,41 +21,36 @@ public class GameManager : SingleTon<GameManager>
             Application.targetFrameRate = 60;
         }
 
-        SetGame();
+        InitializeGame();
     }
 
     /// <summary>
-    /// 저장된 게임 상태와 보상을 적용하고 게임 진행을 시작한다.
+    /// 저장된 게임 상태와 보상을 적용하고 게임 진행 및 저장 감시를 시작한다.
     /// </summary>
-    void SetGame()
+    void InitializeGame()
     {
-        _saveData = LoadData(); // 데이터를 로드하고
+        _saveData = LoadGameData(); // 데이터를 로드하고
         ScoreManager.Instance.CurrentScore = _saveData.currentScore;
-        HUDManager.Instance.UpdateScoreUI(_saveData.currentScore);
-        _gameCoroutine = StartCoroutine(StartGameRoutine(StageManager.Instance.CurrentStage));
+        HUDManager.Instance.UpdateGoldUI(_saveData.currentScore);
+        _gameCoroutine = StartCoroutine(RunStageProgressionRoutine(StageManager.Instance.CurrentStage));
         if (_offlineReward > 0 && _offlineRewardPopup != null)
         {
             _offlineRewardPopup.Show(_offlineReward, _offlineElapsed);
         }
 
         IsGameInitialized = true;
+        SaveManager.Instance.StartTrackingProgress(StageManager.Instance);
     }
 
     /// <summary>
     /// 저장 데이터를 복원하고 경과 시간에 따른 오프라인 보상을 지급한다.
     /// </summary>
-    public SaveData LoadData()
+    public SaveData LoadGameData()
     {
         _offlineReward = 0;
         _offlineElapsed = TimeSpan.Zero;
-        SaveData saveData = new SaveData();
-        SaveManager.Instance.RecoverSaveFile();
-        if (File.Exists(SaveManager.Instance.savePath))
-        {
-            string json = File.ReadAllText(SaveManager.Instance.savePath);
-            saveData = JsonUtility.FromJson<SaveData>(json) ?? new SaveData();
-        }
-        SetInfo(saveData);
+        SaveData saveData = SaveManager.Instance.LoadLocalSaveData();
+        ApplySaveData(saveData);
 
         // 종료 시간을 불러와 리워드 적용
         if (!string.IsNullOrEmpty(saveData.lastSaveTime) && DateTime.TryParse(saveData.lastSaveTime, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime lastSaveTime))
@@ -66,7 +60,7 @@ public class GameManager : SingleTon<GameManager>
             {
                 _offlineElapsed = elapsed;
                 _offlineReward = (long)elapsed.TotalSeconds;
-                ScoreManager.Instance.GiveOfflineReward(saveData, _offlineReward);
+                ScoreManager.Instance.ApplyOfflineGoldReward(saveData, _offlineReward);
             }
         }
 
@@ -75,9 +69,9 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장 데이터 또는 기본값을 각 게임 매니저와 스킬 UI에 적용한다.
+    /// 저장 데이터 또는 기본값과 광고 축복을 각 매니저와 스킬 UI에 적용한다.
     /// </summary>
-    void SetInfo(SaveData saveData)
+    void ApplySaveData(SaveData saveData)
     {
         // 스테이지 적용
         StageManager.Instance.ChangeStage(Mathf.Max(1, saveData.currentStage));
@@ -92,23 +86,24 @@ public class GameManager : SingleTon<GameManager>
         DropManager.Instance.SetDropLevel(saveData.currentDropLevel);
 
         // 정령 공격력, 공격속도 레벨 적용
-        SpiritManager.Instance.SetSpiritUpgradeLevel(saveData.currentSpritAttackPowerLevel, saveData.currentSpritAttackIntervalLevel);
+        SpiritManager.Instance.SetSpiritUpgradeLevels(saveData.currentSpritAttackPowerLevel, saveData.currentSpritAttackIntervalLevel);
+        BuffManager.Instance.InitializeBuffs(saveData.buffDatas);
 
         // 스킬 상태 불러오기
         SkillManager.Instance.InitializeSkills(saveData.skillDatas);
 
         // 스킬 패널 세팅
-        ViewManager.Instance.menuView.SetSkillPanelUI(); 
+        ViewManager.Instance.menuView.CreateSkillButtons();
 
         // 스킬 장착 상태 불러오기
-        SkillManagement.Instance.LoadEquippedSkills(saveData.equippedSkillIDs);
+        SkillManagement.Instance.RestoreEquippedSkills(saveData.equippedSkillIDs);
     }
 
 
     /// <summary>
     /// 스테이지를 시작하고 클리어를 기다리는 게임 진행 루틴을 실행한다.
     /// </summary>
-    IEnumerator StartGameRoutine(int stage)
+    IEnumerator RunStageProgressionRoutine(int stage)
     {
         Debug.Log("루틴");
         while (true)
@@ -119,7 +114,10 @@ public class GameManager : SingleTon<GameManager>
         }
     }
 
-    private void StopGameRoutine()
+    /// <summary>
+    /// 실행 중인 스테이지 진행 코루틴을 중단하고 참조를 비운다.
+    /// </summary>
+    private void StopStageProgressionRoutine()
     {
         if (_gameCoroutine != null)
         {

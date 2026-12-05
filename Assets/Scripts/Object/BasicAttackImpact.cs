@@ -21,7 +21,7 @@ public class BasicAttackImpact : MonoBehaviour, IPoolable
     /// <summary>
     /// 지정한 위치에 섬광을 표시하고 확대와 페이드 연출을 재생한다.
     /// </summary>
-    public void InitImpact(Vector3 worldPosition)
+    public void PlayImpact(Vector3 worldPosition)
     {
         _impactSequence?.Kill();
         _rect.position = worldPosition;

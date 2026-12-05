@@ -22,6 +22,8 @@ public class SpiritManager : SingleTon<SpiritManager>
     public int SpiritAttackPowerLevel { get; private set; } = 1;
     public int SpiritAttackIntervalLevel { get; private set; } = 1;
     public bool IsSpiritAttackIntervalMax => SpiritAttackIntervalLevel >= _maxSpiritAttackIntervalLevel;
+    private float _buffAttackMultiplier = 1f; // 축복의 정령 공격력 배율이다.
+    private float _buffSpeedMultiplier = 1f; // 축복의 정령 공격속도 배율이다.
 
     public event Action OnSpiritAttackPowerChange;
     public event Action OnSpiritAttackIntervalChange;
@@ -34,7 +36,7 @@ public class SpiritManager : SingleTon<SpiritManager>
         get
         {
             double upgradePower = _baseSpiritAttackPower * Math.Pow(1.05f, SpiritAttackPowerLevel - 1);
-            _currentSpritAttackPower = upgradePower;
+            _currentSpritAttackPower = upgradePower * _buffAttackMultiplier;
             return _currentSpritAttackPower;
         }
 
@@ -45,9 +47,20 @@ public class SpiritManager : SingleTon<SpiritManager>
         get
         {
             double interval = _baseSpiritAttackInterval * Math.Pow(0.98f, SpiritAttackIntervalLevel - 1);
-            _currentSpritAttackInterval = Mathf.Max(_minimumAttackInterval, (float)interval);
+            _currentSpritAttackInterval = Mathf.Max(_minimumAttackInterval, (float)interval / _buffSpeedMultiplier);
             return _currentSpritAttackInterval;
         }
+    }
+
+    /// <summary>
+    /// 축복의 정령 공격력과 공격속도 배율을 적용하고 표시를 갱신한다.
+    /// </summary>
+    public void SetBuffMultipliers(float attackMultiplier, float speedMultiplier)
+    {
+        _buffAttackMultiplier = attackMultiplier;
+        _buffSpeedMultiplier = speedMultiplier;
+        OnSpiritAttackPowerChange?.Invoke();
+        OnSpiritAttackIntervalChange?.Invoke();
     }
 
     protected override void Awake()
@@ -60,7 +73,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// <summary>
     /// 저장된 정령 강화 레벨을 적용하고 능력치와 비용 UI를 갱신한다.
     /// </summary>
-    public void SetSpiritUpgradeLevel(int attackPowerLevel, int attackIntervalLevel)
+    public void SetSpiritUpgradeLevels(int attackPowerLevel, int attackIntervalLevel)
     {
         SpiritAttackPowerLevel = Math.Max(1, attackPowerLevel);
         SpiritAttackIntervalLevel = Math.Max(1, attackIntervalLevel);
@@ -73,13 +86,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// </summary>
     public void UpgradeSpiritAttackPower()
     {
-        if (!ScoreManager.Instance.TrySubtractScore(SpiritAttackPowerUpgradeCost))
-        {
-            return;
-        }
-
-        SpiritAttackPowerLevel++;
-        OnSpiritAttackPowerChange?.Invoke();
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackPowerUpgradeCost, ApplySpiritAttackPowerUpgrade);
     }
 
     /// <summary>
@@ -87,11 +94,27 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// </summary>
     public void UpgradeSpiritAttackInterval()
     {
-        if (IsSpiritAttackIntervalMax || !ScoreManager.Instance.TrySubtractScore(SpiritAttackIntervalUpgradeCost))
+        if (IsSpiritAttackIntervalMax)
         {
             return;
         }
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackIntervalUpgradeCost, ApplySpiritAttackIntervalUpgrade);
+    }
 
+    /// <summary>
+    /// 정령 공격력 레벨을 올리고 UI에 반영한다.
+    /// </summary>
+    private void ApplySpiritAttackPowerUpgrade()
+    {
+        SpiritAttackPowerLevel++;
+        OnSpiritAttackPowerChange?.Invoke();
+    }
+
+    /// <summary>
+    /// 정령 공격 간격 레벨을 올리고 UI에 반영한다.
+    /// </summary>
+    private void ApplySpiritAttackIntervalUpgrade()
+    {
         SpiritAttackIntervalLevel++;
         OnSpiritAttackIntervalChange?.Invoke();
     }

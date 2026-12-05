@@ -18,7 +18,7 @@ public class HUDManager : SingleTon<HUDManager>
     /// <summary>
     /// 현재 골드를 포맷하여 HUD에 표시한다.
     /// </summary>
-    public void UpdateScoreUI(double currentScore)
+    public void UpdateGoldUI(double currentScore)
     {
         _scoreText.text = $"{NumberFormatter.Format(currentScore)}";
     }
