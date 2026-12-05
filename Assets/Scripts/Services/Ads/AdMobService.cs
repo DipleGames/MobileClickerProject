@@ -5,6 +5,8 @@ using UnityEngine;
 
 public sealed class AdMobService : IAdService
 {
+    private const double AdLifetimeSeconds = 3600d; // SDK 안내에 따른 캐시 광고의 최대 보관 시간이다.
+    private double _loadedAt; // 광고 로드 완료 시점의 실제 경과 시간이다.
     private readonly string _adUnitId; // 플랫폼별 보상형 광고 단위 ID다.
     private RewardedAd _rewardedAd; // 한 번만 표시할 수 있는 광고 객체다.
     private bool _disposed; // 종료 후 도착한 SDK 콜백을 무시한다.
@@ -101,7 +103,7 @@ public sealed class AdMobService : IAdService
     }
 
     /// <summary>
-    /// 동의와 SDK 준비 상태를 확인하고 다음 광고를 중복 없이 불러온다.
+    /// 광고를 중복 없이 불러오고 동기 예외가 발생하면 재시도 가능한 실패 상태로 전환한다.
     /// </summary>
     public void LoadRewardedAd()
     {
@@ -119,38 +121,50 @@ public sealed class AdMobService : IAdService
             return;
         }
         int version = ++_loadVersion;
-        _rewardedAd?.Destroy();
+        RewardedAd previous = _rewardedAd;
         _rewardedAd = null;
-        SetState(AdState.Loading);
-        RewardedAd.Load(_adUnitId, new AdRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        DestroyAd(previous);
+        try
         {
-            if (_disposed || version != _loadVersion || !AdConsentService.CanRequestAds)
+            SetState(AdState.Loading);
+            RewardedAd.Load(_adUnitId, new AdRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
-                ad?.Destroy();
-                return;
-            }
-            if (error != null || ad == null)
-            {
-                ad?.Destroy();
-                Debug.LogWarning($"보상형 광고 로드 실패: {error}");
-                SetState(AdState.Failed);
-                return;
-            }
-            _rewardedAd = ad;
-            SetState(AdState.Ready);
-        }));
+                if (_disposed || version != _loadVersion || !AdConsentService.CanRequestAds)
+                {
+                    DestroyAd(ad);
+                    return;
+                }
+                if (error != null || ad == null)
+                {
+                    DestroyAd(ad);
+                    Debug.LogWarning($"보상형 광고 로드 실패: {error}");
+                    SetState(AdState.Failed);
+                    return;
+                }
+                _rewardedAd = ad;
+                _loadedAt = Time.realtimeSinceStartupAsDouble;
+                SetState(AdState.Ready);
+            }));
+        }
+        catch (Exception exception)
+        {
+            _loadVersion++;
+            SetState(AdState.Failed);
+            Debug.LogWarning($"보상형 광고 Load 호출 예외: {exception.Message}");
+        }
     }
 
     /// <summary>
-    /// 현재 동의가 광고 요청을 허용할 때 표시하고 SDK 보상 콜백만 전달한다.
+    /// 만료 광고는 다시 로드하고 표시 호출 예외는 종료 이벤트를 기다리지 않고 실패로 처리한다.
     /// </summary>
     public bool TryShowRewardedAd(Action onRewardEarned, Action onClosed)
     {
-        if (_disposed || !AdConsentService.CanRequestAds || State != AdState.Ready || _rewardedAd == null || !_rewardedAd.CanShowAd())
+        if (_disposed || !AdConsentService.CanRequestAds || State != AdState.Ready)
         {
             return false;
         }
         bool closed = false;
+        bool showFailed = false;
         Action finish = () => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
             if (_disposed || closed)
@@ -162,17 +176,49 @@ public sealed class AdMobService : IAdService
             SetState(AdState.Uninitialized);
             LoadRewardedAd();
         });
-        _rewardedAd.OnAdFullScreenContentClosed += finish;
-        _rewardedAd.OnAdFullScreenContentFailed += error => finish();
-        SetState(AdState.Showing);
-        _rewardedAd.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        try
         {
-            if (!_disposed)
+            if (_rewardedAd == null || Time.realtimeSinceStartupAsDouble - _loadedAt >= AdLifetimeSeconds || !_rewardedAd.CanShowAd())
             {
-                onRewardEarned?.Invoke();
+                LoadRewardedAd();
+                return false;
             }
-        }));
-        return true;
+            _rewardedAd.OnAdFullScreenContentClosed += finish;
+            _rewardedAd.OnAdFullScreenContentFailed += error => finish();
+            SetState(AdState.Showing);
+            _rewardedAd.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            {
+                if (!_disposed && !showFailed)
+                {
+                    onRewardEarned?.Invoke();
+                }
+            }));
+            return true;
+        }
+        catch (Exception exception)
+        {
+            showFailed = true;
+            closed = true;
+            RewardedAd failedAd = _rewardedAd;
+            _rewardedAd = null;
+            DestroyAd(failedAd);
+            SetState(AdState.Failed);
+            Debug.LogWarning($"보상형 광고 Show 호출 예외: {exception.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>네이티브 광고 해제 실패가 상태 복구와 다음 광고 요청을 막지 않도록 처리한다.</summary>
+    private static void DestroyAd(RewardedAd ad)
+    {
+        try
+        {
+            ad?.Destroy();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"보상형 광고 해제 예외: {exception.Message}");
+        }
     }
 
     /// <summary>

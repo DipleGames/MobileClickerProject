@@ -56,6 +56,8 @@
 
 ## 광고·축복
 
+- 광고 만료·예외 복구(2026-12-05): AdMobService.TryShowRewardedAd가 CanShowAd 및 로드 후 1시간 경과를 검사하고 재생 불가 캐시를 폐기·재로드한다. Load 호출 예외 시 Failed 및 _loadVersion 무효화, Show 호출 예외 시 Failed 및 실패 요청 콜백 무효화. AdManager.TryShowRewardedAd는 finally에서 거절·예외 요청 잠금을 해제한다. 기존 보상 1회 전달·UMP 게이트·닫힘 후 다음 광고 준비는 유지한다. 실제 SDK 참조 컴파일 및 격리 검사 33개 통과, 네이티브 실기기는 미검증.
+
 
 - UMP 연결·복구(2026-12-05): `Services/Ads/AdConsentService.cs`가 앱 단위 Update → 필요한 동의 폼 → CanRequestAds → SDK 초기화를 관리한다. ConsentState는 확인/폼/완료, SdkState는 미시작/진행/성공/실패를 구분한다. 실패 시 기존 동의를 평가한다. 동의 실패로 요청이 막힌 경우만 사용자 요청으로 Update를 재시도하며, 정상 완료 후에는 반복하지 않는다. SDK 실패 재시도는 최초 포함 3회·5초 간격·명시적 요청으로 제한한다. 성공/진행 중 재초기화와 자동 반복은 없다. 콜백은 최초 UMP 요청 전에 준비한 MobileAdsEventExecutor에 전달하므로 SynchronizationContext에 의존하지 않는다.
 - `LobbyController`는 동의 상태를 구독하고 `LobbyView._adPrivacyOptionsButton`에 필요할 때만 설정 진입점을 표시한다. 이 별도 버튼은 Inspector 연결 필요. 기존 정책 링크·저장 준비·로그인 흐름은 유지한다.

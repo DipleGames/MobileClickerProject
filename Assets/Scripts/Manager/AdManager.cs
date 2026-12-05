@@ -34,7 +34,7 @@ public class AdManager : SingleTon<AdManager>
     }
 
     /// <summary>
-    /// 요청 중복을 막고 보상 획득 콜백을 한 번만 호출한다.
+    /// 요청 중복과 보상 중복을 막고 거절되거나 동기 예외가 난 요청의 잠금을 해제한다.
     /// </summary>
     public bool TryShowRewardedAd(Action onRewardEarned)
     {
@@ -44,20 +44,32 @@ public class AdManager : SingleTon<AdManager>
         }
         _requestInProgress = true;
         bool rewarded = false;
-        bool accepted = _service.TryShowRewardedAd(() =>
+        bool accepted = false;
+        try
         {
-            if (rewarded)
+            accepted = _service.TryShowRewardedAd(() =>
             {
-                return;
-            }
-            rewarded = true;
-            onRewardEarned?.Invoke();
-        }, () => _requestInProgress = false);
-        if (!accepted)
-        {
-            _requestInProgress = false;
+                if (rewarded)
+                {
+                    return;
+                }
+                rewarded = true;
+                onRewardEarned?.Invoke();
+            }, () => _requestInProgress = false);
+            return accepted;
         }
-        return accepted;
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"보상형 광고 요청 예외: {exception.Message}");
+            return false;
+        }
+        finally
+        {
+            if (!accepted)
+            {
+                _requestInProgress = false;
+            }
+        }
     }
 
     /// <summary>
