@@ -47,7 +47,7 @@ public class LocalSaveService
     public void Save(SaveData saveData)
     {
         SaveFileStorage.Write(_savePath, JsonUtility.ToJson(saveData, true));
-        Debug.Log($"로컬 백업 저장 완료: {_savePath}");
+        //Debug.Log($"로컬 백업 저장 완료: {_savePath}");
     }
 
     /// <summary>

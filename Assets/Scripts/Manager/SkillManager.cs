@@ -74,7 +74,7 @@ public class SkillManager : SingleTon<SkillManager>
     }
 
     /// <summary>
-    /// 축복의 쿨타임 배율로 액티브 스킬을 실행하고 이펙트와 사운드를 재생한다.
+    /// 축복·유물 쿨타임 배율로 스킬을 실행하고 이펙트와 사운드를 재생한다.
     /// </summary>
     public void UseSkill(int skillID)
     {
@@ -88,7 +88,9 @@ public class SkillManager : SingleTon<SkillManager>
             return;
         }
 
-        if (!skill.TryUse(BuffManager.Instance.GetMultiplier(BuffType.SkillCooldown)))
+        double cooldownReduction = ArtifactManager.Instance.EffectSummary.SkillCooldownReduction;
+        float cooldownMultiplier = (float)System.Math.Max(0d, 1d - cooldownReduction) * BuffManager.Instance.GetMultiplier(BuffType.SkillCooldown);
+        if (!skill.TryUse(cooldownMultiplier))
         {
             return;
         }
@@ -96,6 +98,7 @@ public class SkillManager : SingleTon<SkillManager>
         SkillEffect effect = skill.Config.skillEffect;
         effect.Execute(skill);
         Player.Instance.PlaySkillAnimation();
+        ArtifactProgressTracker.Instance.AddSkillUseCount(); // 유물 진행도 갱신
         if (effect.effectClip != null)
         {
             PoolManager.Instance.Get<SkillEffectPlayer>().Play(effect);

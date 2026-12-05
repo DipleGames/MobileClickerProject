@@ -20,6 +20,10 @@ public sealed class CloudSaveService
     private float _uploadStartedAt; // 업로드 시작 시각
 
     public string StatusMessage { get; private set; } = "클라우드 저장 확인 전";
+    /// <summary>
+    /// 현재 계정의 클라우드 저장이 활성화되어 있고 재시도 대기 중이 아닌지 반환한다.
+    /// </summary>
+    public bool IsCloudSaveEnabled => _canUpload && !_retryRequired && IsSameAccount();
     public event Action<string> OnStatusChanged;
     public event Action<string, string> OnSaved;
 

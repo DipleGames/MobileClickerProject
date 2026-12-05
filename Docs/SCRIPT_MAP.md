@@ -2,6 +2,26 @@
 
 작업할 기능의 진입점을 찾고 호출·이벤트·데이터 연결을 따라가기 위한 문서다. 작업 중 확인한 범위부터 갱신하며, 구현 전에는 관련 코드로 현재 동작을 확인한다. 아래 경로는 이 문서 기준 상대 링크다.
 
+## 유물 상태 알림
+
+마지막 코드 확인: 2026-12-06. `ArtifactProgressTracker`가 진행도를 보관하고 `OnProgressChanged`로 변경된 조건 종류를 알린다. `ArtifactManager`는 조건 맵으로 해당 유물을 검사해 해금·저장·UI 이벤트를 보낸다. `ArtifactView`는 Awake에서 초기화·변경 이벤트를 구독하고 OnDestroy에서 해제하며, 초기화 시 슬롯을 생성하고 변경 시 슬롯 표시를 직접 갱신한다. 팝업 구독과 확률형 치명타 판정은 별도 작업이다.
+
+- 터치: `ClickHandler.OnPointerDown`의 공격 요청 후 기록. 스킬: `SkillManager.UseSkill`의 사용 검사·효과 실행 후 기록.
+- 보스 처치: `Monster.IsDie`에서 죽은 몬스터의 보스 여부로 기록한 뒤 `HandleMonsterDied`를 호출한다. 이 호출은 즉시 다음 몬스터 데이터로 교체하므로 이후 데이터를 기준으로 보스 여부를 판단하면 안 된다.
+- 광고: `AdManager.TryShowRewardedAd`의 중복 차단된 보상 콜백에서 보상 전달 후 시청 횟수를 기록한다.
+- 최고 스테이지: `StageManager.OnChangedStage` 구독. `GameManager.InitializeGame`의 코루틴 첫 실행에서도 현재 스테이지 이벤트가 발생하므로 Tracker 복원 이후 시작 기록이 반영된다.
+- 저장: `SaveManager.SaveCurrentProgress`에서 Tracker의 `GetSaveData`와 유물 상태를 수집한다. 매 터치마다 저장하지 않는다. 호출 순서 격리 검사 8개 통과, Unity Play·실기기 검증은 별도다.
+
+### 유물 효과 합산과 스탯 적용
+
+- [ArtifactEffectSummary.cs](../Assets/Scripts/Artifact/ArtifactEffectSummary.cs)는 종류별 추가 효과 합계를 읽기 전용으로 보관한다. 매니저의 `EffectSummary` 또는 `GetEffectBonus`로 조회하며 기본 합계는 0이다. 이전 미구현 `GetTotalEffect`는 `GetEffectBonus`로 교체했다.
+- `ArtifactManager.RecalculateEffects`는 초기화·해금 성공·테스트 잠금 때 해금된 유물만 처음부터 합산한다. 수령은 효과를 중복 적용하지 않는다. `ArtifactEffect.value`는 0.1=10% 증가/감소이며 치명타 확률은 10%p 추가를 의미한다. 음수·비정상 수치·알 수 없는 종류는 제외하고 경고한다.
+- `AttackManager.SetArtifactMultiplier`, `SpiritManager.SetArtifactMultiplier`, `DropManager.SetArtifactGoldMultiplier`로 별도 유물 배율을 교체한다. 기존 강화·환생·축복 계산과 독립적으로 곱한다. 사용자 요청에 따라 사용하지 않는 무기 배율 설정 메서드는 제거했다.
+- `CriticalHit.Execute`와 `ThunderBolt.Execute`는 주문력 기반 스킬 피해에 유물 배율을 한 번 반영한다. 확률형 치명타 효과는 합계만 제공하며 실제 판정은 미구현이다.
+- `SkillManager.UseSkill`은 축복 배율과 `max(0, 1 - 유물 쿨타임 감소율)`을 합성해 새 시전에 적용한다. 감소율 100% 이상이면 쿨타임은 0이며, 별도의 밸런스 상한은 설정하지 않았다. 이미 진행 중인 쿨타임은 유지한다.
+- `GameManager.LoadGameData`는 복원된 유물 효과를 오프라인 골드 계산에 반영한 뒤 정수로 변환한다. Summary 자체는 저장하지 않으며 재접속 시 해금 상태와 Config로 재계산한다.
+- 검증: Unity·SDK 실제 참조의 별도 C# 컴파일, 실제 코드와 일부 메서드 추출을 사용한 격리 검사 26개 통과. Unity Play·실기기·실제 클라우드는 미검증이며 실제 사용자 저장은 변경하지 않았다.
+
 ## 골드 드롭·정산·동전 연출
 
 마지막 코드 확인: 2026-12-05. 몬스터 중앙에서 위·옆으로 튀어 오른 뒤 바닥에 착지하는 포물선으로 변경했다. 격리한 에디터 프리뷰에서 실제 트윈을 수동 시킹해 상승·정점·하강 가속·착지를 확인했으며 실제 Play 재생·기기 검증은 별도다.
@@ -50,6 +70,7 @@
 | 오디오 | [AudioManager.cs](../Assets/Scripts/Manager/AudioManager.cs): `PlaySoundEffect`, `PlayBackgroundMusic` | 효과음 1회 재생 및 배경 음악 시작. |
 | 로비 입력 | [LobbyView.cs](../Assets/Scripts/View/LobbyView.cs): `RequestStartGame`, `RequestPrivacyPolicy`; [LobbyController.cs](../Assets/Scripts/Lobby/LobbyController.cs): `StartGameAfterSavePreparationRoutine` | 화면 요청 이벤트 → 컨트롤러 처리 → 저장 준비 후 게임 씬 진입. |
 | 로비 상태 배치 (2026-12-05) | `Assets/Scenes/Lobby.unity`의 `SafeArea/GooglePlayAuthenticationStatus` | StatusText·CloudSaveStatusText·ManualGooglePlayLoginButton을 패널 안에 정렬. 기존 LobbyView 참조와 로그인 표시 로직 유지. 별도 광고 개인정보 설정 버튼은 사용자 연결 상태 유지. |
+| 로비 로그인 성공 표시 (2026-12-06) | `LobbyView.SetSignedInPresentation`, `LobbyController.UpdateAuthenticationUI`·`HandleCloudSaveStatusChanged`; `Lobby.unity`의 `SignedInPanel` | 인증 성공 시 녹색 패널·실제 계정명 표시 및 수동 로그인 숨김. `GooglePlayManager.GetAuthenticatedDisplayName`으로 SDK 표시 이름 조회. `CloudSaveService.IsCloudSaveEnabled`가 업로드 허용·계정 일치·재시도 대기 여부를 확인해 ON 표시를 결정하며 확인 전·실패 안내를 유지한다. 에디터 상태 전환 및 두 세로 해상도 렌더 확인, 실기기 미검증. |
 | 로비 저장 준비 | [LobbyCloudSaveFlow.cs](../Assets/Scripts/Lobby/LobbyCloudSaveFlow.cs): `PrepareSaveDataRoutine`, `HandleCloudReadCompleted`, `HandleServerConflict`, `CompletePreparation` | 클라우드·계정 백업 비교 및 복원 선택. 백업 사용 시 `ContinueWithBackupRoutine`. |
 | 저장 선택·보상 팝업 | [CloudSaveChoiceView.cs](../Assets/Scripts/View/CloudSaveChoiceView.cs): `HandleFirstOptionClicked`, `HandleSecondOptionClicked`, `CompleteChoice`; [OfflineRewardPopup.cs](../Assets/Scripts/View/OfflineRewardPopup.cs): `Show`, `Hide` | 선택 결과 콜백 전달 및 오프라인 보상 안내 표시. |
 | 수동 인증 | [GooglePlayManager.cs](../Assets/Scripts/Manager/GooglePlayManager.cs): `RequestManualAuthentication` | 외부 SDK의 `ManuallyAuthenticate`를 호출하고 인증 결과 이벤트 전달. |

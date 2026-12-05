@@ -40,6 +40,8 @@ public class StageManager : SingleTon<StageManager>
         OnChangedStage += SpawnMonster;
         OnChangedStage += HUDManager.Instance.UpdateStageUI;
         OnChangedStage += Player.Instance.spirit.HandleStageChanged;
+        OnChangedStage += ArtifactProgressTracker.Instance.UpdateHighestStage;
+
         _generator = new StageDataGenerator(_stageConfig);
     }
 

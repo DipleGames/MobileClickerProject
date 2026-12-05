@@ -12,9 +12,10 @@ public class SaveData
     public int currentSpritAttackIntervalLevel; // 현재 정력 공격속도 레벨
     public string lastSaveTime; // 마지막 끌떄 시간
 
-    // 스킬 성장 데이터
     public List<SkillData> skillDatas = new();
     public List<BuffData> buffDatas = new(); // 광고 축복의 종류와 UTC 만료 시각이다.
+    public List<ArtifactData> artifactDatas = new();
+    public ArtifactProgressData artifactProgressData = new();
 
     // 스킬 장착 정보 (슬롯 6개)
     public int[] equippedSkillIDs = { -1, -1, -1, -1, -1, -1 };

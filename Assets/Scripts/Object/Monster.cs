@@ -53,6 +53,9 @@ public class Monster : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 사망 상태가 바뀌면 보스 처치를 기록한 뒤 다음 스테이지로 이동한다.
+    /// </summary>
     public bool IsDie
     {
         get => _isDie;
@@ -67,6 +70,10 @@ public class Monster : MonoBehaviour
 
             if (_isDie)
             {
+                if (currentMonsterData.isBoss)
+                {
+                    ArtifactProgressTracker.Instance.AddBossKillCount(); // 유물 진행도 갱신
+                }
                 StageManager.Instance.HandleMonsterDied(true);
             }
         }
