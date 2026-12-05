@@ -24,6 +24,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     public bool IsSpiritAttackIntervalMax => SpiritAttackIntervalLevel >= _maxSpiritAttackIntervalLevel;
     private float _buffAttackMultiplier = 1f; // 축복의 정령 공격력 배율이다.
     private float _buffSpeedMultiplier = 1f; // 축복의 정령 공격속도 배율이다.
+    private double _artifactMultiplier = 1d; // 해금된 유물의 정령 공격력 배율이다.
 
     public event Action OnSpiritAttackPowerChange;
     public event Action OnSpiritAttackIntervalChange;
@@ -36,7 +37,7 @@ public class SpiritManager : SingleTon<SpiritManager>
         get
         {
             double upgradePower = _baseSpiritAttackPower * Math.Pow(1.05f, SpiritAttackPowerLevel - 1);
-            _currentSpritAttackPower = upgradePower * _buffAttackMultiplier;
+            _currentSpritAttackPower = upgradePower * _buffAttackMultiplier * _artifactMultiplier;
             return _currentSpritAttackPower;
         }
 
@@ -50,6 +51,20 @@ public class SpiritManager : SingleTon<SpiritManager>
             _currentSpritAttackInterval = Mathf.Max(_minimumAttackInterval, (float)interval / _buffSpeedMultiplier);
             return _currentSpritAttackInterval;
         }
+    }
+
+    /// <summary>
+    /// 유물 공격력 배율을 교체하고 값이 달라졌을 때 표시를 갱신한다.
+    /// </summary>
+    public void SetArtifactMultiplier(double multiplier)
+    {
+        if (_artifactMultiplier == multiplier)
+        {
+            return;
+        }
+
+        _artifactMultiplier = multiplier;
+        OnSpiritAttackPowerChange?.Invoke();
     }
 
     /// <summary>

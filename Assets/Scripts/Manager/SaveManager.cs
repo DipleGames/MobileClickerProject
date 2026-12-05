@@ -159,6 +159,8 @@ public class SaveManager : SingleTon<SaveManager>
             lastSaveTime = DateTime.UtcNow.ToString("O"),
             skillDatas = SkillManager.Instance.GetSkillSaveData(),
             buffDatas = BuffManager.Instance.GetBuffSaveData(),
+            artifactDatas = ArtifactManager.Instance.GetArtifactSaveData(),
+            artifactProgressData = ArtifactProgressTracker.Instance.GetSaveData(),
             equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 

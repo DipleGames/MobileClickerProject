@@ -19,6 +19,10 @@ public sealed class LobbyView : MonoBehaviour
     [SerializeField] private CloudSaveChoiceView _saveChoiceView; // 씬에 배치한 클라우드 및 백업 선택 창
     [SerializeField] private TextMeshProUGUI _cloudStatusText; // 현재 클라우드 저장 처리 상태
     private bool _isManualLoginBusy; // 수동 로그인이 진행 중인지 여부
+    [SerializeField] private GameObject _signedInPanel; // 로그인 성공 상태를 표시하는 녹색 패널이다.
+    [SerializeField] private TMP_Text _profileNameText; // 인증 계정의 실제 표시 이름이다.
+    [SerializeField] private TMP_Text _signedInCloudText; // 로그인 패널의 실제 클라우드 상태다.
+    private bool _isSignedIn; // 로그인 성공 패널 표시 여부다.
 
     public event Action StartGameRequested;
     public event Action LeaderboardRequested;
@@ -104,6 +108,29 @@ public sealed class LobbyView : MonoBehaviour
     public void SetCloudSaveStatus(string message)
     {
         _cloudStatusText.text = message;
+        if (_signedInCloudText != null)
+        {
+            _signedInCloudText.text = message;
+        }
+    }
+
+    /// <summary>
+    /// 인증 결과에 따라 성공 패널과 실제 계정명 및 클라우드 상태를 표시한다.
+    /// </summary>
+    public void SetSignedInPresentation(bool signedIn, string displayName, bool cloudEnabled)
+    {
+        _isSignedIn = signedIn;
+        if (_signedInPanel == null)
+        {
+            return;
+        }
+        _signedInPanel.SetActive(signedIn);
+        _authenticationStatusText.gameObject.SetActive(!signedIn);
+        _cloudStatusText.gameObject.SetActive(!signedIn);
+        _manualLoginButton.gameObject.SetActive(!signedIn);
+        _profileNameText.text = string.IsNullOrWhiteSpace(displayName) ? "Google Play Games 계정" : displayName;
+        _signedInCloudText.text = cloudEnabled ? "클라우드 저장 ON" : _cloudStatusText.text;
+        _signedInCloudText.color = cloudEnabled ? new Color(0.45f, 1f, 0.32f) : new Color(0.8f, 0.87f, 0.8f);
     }
 
     /// <summary>
@@ -111,7 +138,7 @@ public sealed class LobbyView : MonoBehaviour
     /// </summary>
     public void SetManualLoginAvailable(bool available)
     {
-        _manualLoginButton.gameObject.SetActive(available);
+        _manualLoginButton.gameObject.SetActive(available && !_isSignedIn);
         _manualLoginButton.interactable = available && !_isManualLoginBusy;
     }
 
