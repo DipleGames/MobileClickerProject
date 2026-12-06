@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SaveManager : SingleTon<SaveManager>
@@ -11,6 +12,9 @@ public class SaveManager : SingleTon<SaveManager>
     private StageManager _trackedStageManager; // 진행 이벤트를 구독한 게임의 스테이지 매니저
     private int _lastObservedStage; // 마지막으로 확인한 스테이지
     private Coroutine _pendingProgressSave; // 현재 프레임 종료 후 진행을 저장하는 코루틴
+    private long _saveRevision; // 마지막으로 로컬에 기록한 Revision이다.
+    private List<string> _ancestors = new(); // 저장 이력을 복제해 게임 상태와 분리한다.
+    private string _lastJson; // 변경 없는 요청에서 미완료 동기화를 재개할 저장본이다.
     private string _lastContentHash; // 마지막으로 로컬에 기록한 진행 해시다.
 
     public LocalSaveService LocalSaveService => _localSaveService;
@@ -47,7 +51,6 @@ public class SaveManager : SingleTon<SaveManager>
         savePath = _localSaveService.SavePath;
         _cloudSaveService = new CloudSaveService(() => GooglePlayManager.Instance != null
             ? GooglePlayManager.Instance.GetAuthenticatedPlayerId() : null);
-        _cloudSaveService.PrepareUpload = TryPrepareUpload;
         SaveDataChanges.Changed += HandleSaveDataChanged;
         DontDestroyOnLoad(gameObject);
     }
@@ -62,27 +65,9 @@ public class SaveManager : SingleTon<SaveManager>
         _localSaveService = _profiles.Open(playerId);
         savePath = _localSaveService.SavePath;
         _lastContentHash = null;
-    }
-
-    /// <summary>
-    /// SDK 호출 전에 의도를 기록하며 비교 기준을 접수 결과로 갱신하지 않는다.
-    /// </summary>
-    private bool TryPrepareUpload(string playerId, string contentHash)
-    {
-        if (PlayerId != playerId)
-        {
-            return false;
-        }
-        try
-        {
-            _localSaveService.RecordUploadIntent(contentHash);
-            return true;
-        }
-        catch (Exception exception)
-        {
-            SaveDiagnostics.Warn($"클라우드 요청 보호 실패: {exception.Message}");
-            return false;
-        }
+        _lastJson = null;
+        _saveRevision = 0;
+        _ancestors.Clear();
     }
 
     /// <summary>
@@ -113,7 +98,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public void Save(SaveData saveData)
     {
-        SaveSnapshot(saveData, true);
+        SaveSnapshot(saveData, false);
     }
 
     /// <summary>
@@ -127,23 +112,52 @@ public class SaveManager : SingleTon<SaveManager>
             return;
         }
         string hash = SaveDataComparison.GetContentHash(data);
-        if (!forceTime && hash == _lastContentHash)
+        bool changed = hash != _lastContentHash;
+        if (!changed && !forceTime)
         {
-            SaveDiagnostics.Count(SaveDiagnostics.Metric.Merged);
+            if (_lastJson != null)
+            {
+                _cloudSaveService.RequestSnapshot(_lastJson, _saveRevision.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + hash);
+            }
             return;
+        }
+        data.saveRevision = _saveRevision;
+        data.saveAncestors = new List<string>(_ancestors);
+        if (changed)
+        {
+            if (_saveRevision == long.MaxValue)
+            {
+                SaveDiagnostics.Warn("저장 Revision의 허용 범위를 초과했습니다.");
+                return;
+            }
+            data.saveRevision = _saveRevision + 1;
+            if (_lastContentHash != null)
+            {
+                data.saveAncestors.Add(_saveRevision.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + _lastContentHash);
+            }
+            // 공통 시작점과 최근 클라우드 기준을 보존하면서 이력 크기를 제한한다.
+            string anchor = _cloudSaveService.BaseHistoryKey;
+            while (data.saveAncestors.Count > 128)
+            {
+                int index = data.saveAncestors[1] == anchor ? 2 : 1;
+                data.saveAncestors.RemoveAt(index);
+            }
         }
         string json = SaveDataComparison.Serialize(data);
         try
         {
             _localSaveService.SaveJson(json);
             _lastContentHash = hash;
+            _lastJson = json;
+            _saveRevision = data.saveRevision;
+            _ancestors = new List<string>(data.saveAncestors);
         }
         catch (Exception exception)
         {
             SaveDiagnostics.Warn($"로컬 백업 저장 실패: {exception}");
             return;
         }
-        _cloudSaveService.RequestSnapshot(json, hash, forceTime);
+        _cloudSaveService.RequestSnapshot(json, SaveDataComparison.GetHistoryKey(data, hash));
     }
 
     /// <summary>
@@ -159,7 +173,12 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public SaveData LoadLocalSaveData()
     {
-        return _localSaveService.Load();
+        SaveData data = _localSaveService.Load();
+        _lastContentHash = SaveDataComparison.GetContentHash(data);
+        _lastJson = SaveDataComparison.Serialize(data);
+        _saveRevision = data.saveRevision;
+        _ancestors = data.saveAncestors == null ? new List<string>() : new List<string>(data.saveAncestors);
+        return data;
     }
 
     /// <summary>
@@ -206,14 +225,9 @@ public class SaveManager : SingleTon<SaveManager>
         _cloudSaveService.DisableUploads();
         _localSaveService.DeleteSave();
         _lastContentHash = null;
-    }
-
-    /// <summary>
-    /// 진행 중인 클라우드 업로드의 응답 제한 시간만 확인한다.
-    /// </summary>
-    private void Update()
-    {
-        _cloudSaveService?.Tick();
+        _lastJson = null;
+        _saveRevision = 0;
+        _ancestors.Clear();
     }
 
     /// <summary>
@@ -304,10 +318,6 @@ public class SaveManager : SingleTon<SaveManager>
         if (_trackedStageManager != null)
         {
             _trackedStageManager.OnChangedStage -= HandleStageChanged;
-        }
-        if (_cloudSaveService != null)
-        {
-            _cloudSaveService.PrepareUpload = null;
         }
     }
 

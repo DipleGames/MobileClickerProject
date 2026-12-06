@@ -7,8 +7,6 @@ public class LocalSaveService
 {
     private readonly string _savePath; // 계정별 저장 파일 경로다.
     private string _lastJson; // 마지막으로 읽거나 기록한 JSON이다.
-    private CloudSaveCheckpoint _checkpoint; // 캐시한 동기화 기준이다.
-    private bool _checkpointLoaded; // 기준 파일의 중복 읽기를 방지한다.
     public string SavePath => _savePath;
     public bool WasRecovered { get; private set; }
 
@@ -44,7 +42,6 @@ public class LocalSaveService
             {
                 if (TryReadFile(candidate, out data, out json))
                 {
-                    InvalidateCheckpoint();
                     PreserveCorruptFile();
                     File.Copy(candidate, _savePath, true);
                     WasRecovered = true;
@@ -55,7 +52,6 @@ public class LocalSaveService
             }
             if (File.Exists(_savePath))
             {
-                InvalidateCheckpoint();
                 PreserveCorruptFile();
                 File.Delete(_savePath);
                 WasRecovered = true;
@@ -111,48 +107,6 @@ public class LocalSaveService
         }
     }
 
-    /// <summary>조회나 사용자 선택으로 채택한 비교 기준을 기록한다.</summary>
-    public void RecordCloudSnapshot(SaveData data)
-    {
-        RecordCloudSnapshot(SaveDataComparison.GetContentHash(data));
-    }
-
-    /// <summary>조회나 사용자 선택으로 채택한 비교 기준을 기록한다.</summary>
-    public void RecordCloudSnapshot(string contentHash)
-    {
-        WriteCheckpoint(new CloudSaveCheckpoint { contentHash = contentHash, hashFormat = SaveDataComparison.HashFormat });
-        WasRecovered = false;
-    }
-
-    /// <summary>지원하는 기준과 미확인 업로드 여부를 반환한다.</summary>
-    public bool TryGetCheckpoint(out string contentHash, out bool hasUnobservedUpload)
-    {
-        ReadCheckpoint();
-        contentHash = _checkpoint?.contentHash;
-        hasUnobservedUpload = !string.IsNullOrEmpty(_checkpoint?.pendingContentHash);
-        return _checkpoint != null && _checkpoint.hashFormat == SaveDataComparison.HashFormat &&
-            (contentHash == string.Empty || SaveDataComparison.IsValidHash(contentHash)) &&
-            (!hasUnobservedUpload || SaveDataComparison.IsValidHash(_checkpoint.pendingContentHash));
-    }
-
-    /// <summary>네이티브 호출 전에 요청 의도를 기록한다.</summary>
-    public void RecordUploadIntent(string contentHash)
-    {
-        ReadCheckpoint();
-        WriteCheckpoint(new CloudSaveCheckpoint
-        {
-            contentHash = _checkpoint?.contentHash,
-            hashFormat = _checkpoint?.hashFormat ?? 0,
-            pendingContentHash = contentHash
-        });
-    }
-
-    /// <summary>기준 미상과 미확인 업로드를 보수적으로 처리한다.</summary>
-    public bool HasPendingChanges(SaveData data)
-    {
-        return data != null && (!TryGetCheckpoint(out string hash, out bool pending) || pending || hash != SaveDataComparison.GetContentHash(data));
-    }
-
     /// <summary>파일을 검사하고 복구 실패를 호출자에게 알린다.</summary>
     public void RecoverSaveFile()
     {
@@ -174,8 +128,6 @@ public class LocalSaveService
             }
         }
         _lastJson = null;
-        _checkpoint = null;
-        _checkpointLoaded = true;
         WasRecovered = true;
     }
 
@@ -207,42 +159,4 @@ public class LocalSaveService
         return SaveDataComparison.TryRead(json, out data);
     }
 
-    /// <summary>기준 파일의 중복 읽기를 방지한다.</summary>
-    private void ReadCheckpoint()
-    {
-        if (_checkpointLoaded)
-        {
-            return;
-        }
-        try
-        {
-            string path = _savePath + ".sync";
-            _checkpoint = File.Exists(path) ? JsonUtility.FromJson<CloudSaveCheckpoint>(File.ReadAllText(path)) : null;
-        }
-        catch (Exception exception)
-        {
-            SaveDiagnostics.Warn($"동기화 기준 읽기 실패: {exception.Message}");
-            _checkpoint = null;
-        }
-        _checkpointLoaded = true;
-    }
-
-    /// <summary>변경된 기준만 원자적 기록 경로로 저장한다.</summary>
-    private void WriteCheckpoint(CloudSaveCheckpoint checkpoint)
-    {
-        ReadCheckpoint();
-        if (_checkpoint != null && _checkpoint.contentHash == checkpoint.contentHash &&
-            _checkpoint.hashFormat == checkpoint.hashFormat && _checkpoint.pendingContentHash == checkpoint.pendingContentHash)
-        {
-            return;
-        }
-        SaveFileStorage.Write(_savePath + ".sync", JsonUtility.ToJson(checkpoint));
-        _checkpoint = checkpoint;
-    }
-
-    /// <summary>복구 전에 과거 비교 기준을 무효화한다.</summary>
-    private void InvalidateCheckpoint()
-    {
-        WriteCheckpoint(new CloudSaveCheckpoint());
-    }
 }

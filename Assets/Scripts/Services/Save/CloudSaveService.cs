@@ -1,62 +1,54 @@
 using System;
-using UnityEngine;
 
-/// <summary>계정별 최신 스냅샷과 제한된 클라우드 저장을 관리한다.</summary>
+/// <summary>이벤트 기반으로 하나의 저장을 전송하고 최신 대기본만 유지한다.</summary>
 public sealed class CloudSaveService
 {
-    private const float _uploadTimeout = 30f; // 네이티브 쓰기 시간 제한이다.
-    private const float _minimumInterval = 5f; // 연속 클라우드 요청의 최소 간격이다.
-    private const int _maximumAttempts = 3; // 연속 실패 시 자동 시도 상한이다.
-    private readonly ICloudSaveClient _client; // 실제 클라우드 읽기와 쓰기 구현이다.
+    private readonly ICloudSaveClient _client; // 비동기 GPGS 클라이언트다.
     private readonly Func<string> _getPlayerId; // 현재 인증 계정 공급자다.
-    private string _playerId; // 선택한 저장 소유 계정이다.
-    private string _cloudSnapshot; // 조건부 쓰기에서 비교할 원문이다.
-    private string _pendingJson; // 전송할 최신 불변 JSON이다.
-    private string _pendingHash; // 최신 대기 스냅샷의 해시다.
-    private bool _isWriting; // 네이티브 쓰기 완료 전 잠금이다.
-    private bool _canUpload; // 조회와 선택을 완료한 업로드 허용 상태다.
-    private bool _timedOut; // 재조회가 필요한 결과 미확정 상태다.
-    private int _version; // 계정과 준비 흐름의 유효성 번호다.
-    private int _requestId; // 중복 콜백 차단용 메모리 내 요청 번호다.
-    private int _failures; // 연속 실패 횟수다.
-    private float _uploadStartedAt; // 네이티브 쓰기 시작 시각이다.
-    private float _nextUploadAt; // 다음 전송 허용 시각이다.
+    private string _playerId; // 선택한 저장 계정이다.
+    private string _cloudSnapshot; // 쓰기 직전에 비교할 조회 또는 SDK 접수 원문이다.
+    private string _pendingJson; // 다음에 보낼 최신 불변 저장본이다.
+    private string _pendingKey; // 대기 저장본의 Revision과 내용 해시다.
+    private bool _isWriting; // 실제 네이티브 작업이 끝나기 전까지 유지하는 잠금이다.
+    private bool _canUpload; // 조회와 선택을 마친 계정의 쓰기 허용 여부다.
+    private bool _saveFailed; // 실패 상태를 UI에 표시하며 자동 반복하지 않는다.
+    private int _version; // 계정·로비 준비 흐름이 바뀌면 이전 콜백을 차단한다.
 
     public string StatusMessage { get; private set; } = "클라우드 저장 확인 전";
-    public bool IsCloudSaveEnabled => _canUpload && !_timedOut && _failures == 0 && IsSameAccount();
-    public event Action<string> OnStatusChanged;
-    public event Action<string, string> OnSaved;
-    public Func<string, string, bool> PrepareUpload { get; set; }
+    public string BaseHistoryKey { get; set; }
+    public bool IsCloudSaveEnabled => _canUpload && !_saveFailed && IsSameAccount();
 
-    /// <summary>계정별 최신 스냅샷과 제한된 클라우드 저장을 관리한다.</summary>
+    public event Action<string> OnStatusChanged;
+
+    /// <summary>계정 공급자와 비동기 클라이언트를 연결한다.</summary>
     public CloudSaveService(Func<string> getPlayerId, ICloudSaveClient client = null)
     {
         _getPlayerId = getPlayerId;
         _client = client ?? new GooglePlayCloudSaveClient();
     }
 
-    /// <summary>계정 변경 시 대기 작업과 비교 기준을 해제한다.</summary>
+    /// <summary>이전 계정의 대기본을 해제하고 소유 계정을 고정한다.</summary>
     public void BindAccount(string playerId)
     {
         DisableUploads();
         _playerId = playerId;
         _cloudSnapshot = null;
+        BaseHistoryKey = null;
         SetStatus(string.IsNullOrEmpty(playerId) ? "게스트 백업 사용 중" : "클라우드 저장 확인 전");
     }
 
-    /// <summary>네이티브 쓰기와 겹치지 않게 저장을 조회한다.</summary>
+    /// <summary>로비에서만 조회하고 실패와 성공한 빈 저장을 구분해 전달한다.</summary>
     public void RequestLoad(Action<bool, string> completed, Action<string, string, Action<bool>> chooseConflict)
     {
         DisableUploads();
         if (_isWriting)
         {
-            SetStatus("이전 저장 결과 확인 중 · 잠시 후 다시 시도 필요");
             completed(false, null);
             return;
         }
-        SetStatus("클라우드 저장 확인 중");
         int version = _version;
         bool finished = false;
+        SetStatus("클라우드 저장 확인 중");
         _client.Read((success, json) =>
         {
             if (finished || version != _version)
@@ -64,57 +56,49 @@ public sealed class CloudSaveService
                 return;
             }
             finished = true;
-            if (!IsSameAccount())
-            {
-                completed(false, null);
-                return;
-            }
+            success &= IsSameAccount();
             if (success)
             {
                 _cloudSnapshot = json;
-                _timedOut = false;
-                _failures = 0;
-                _nextUploadAt = 0;
             }
-            else
-            {
-                SetStatus("클라우드 확인 실패 · 계정별 백업 사용 가능");
-            }
+            SetStatus(success ? "클라우드 조회 완료" : "클라우드 접근 실패 · 로컬 백업 사용");
             completed(success, json);
         }, chooseConflict, () => !finished && IsCurrentRequest(version));
     }
 
-    /// <summary>선택을 완료한 동일 계정의 쓰기를 허용한다.</summary>
+    /// <summary>선택이 끝난 동일 계정의 저장을 허용한다.</summary>
     public void EnableUploads()
     {
-        _canUpload = IsSameAccount() && !_timedOut;
-        SetStatus(_canUpload ? "클라우드 저장 준비됨" : "계정 확인 필요 · 백업만 저장");
+        _canUpload = IsSameAccount();
+        _saveFailed = false;
+        SetStatus(_canUpload ? "클라우드 저장 준비됨" : "로컬 백업 사용 중");
     }
 
-    /// <summary>대기 작업을 무효화하고 네이티브 요청 잠금은 보존한다.</summary>
+    /// <summary>대기본과 이전 흐름을 무효화하고 네이티브 잠금은 보존한다.</summary>
     public void DisableUploads()
     {
         _version++;
         _canUpload = false;
         _pendingJson = null;
-        _pendingHash = null;
+        _pendingKey = null;
     }
 
-    /// <summary>재확인 전까지 백업만 저장한다.</summary>
+    /// <summary>클라우드를 확인하지 못한 계정은 로컬만 저장한다.</summary>
     public void UseBackupOnly()
     {
         DisableUploads();
-        SetStatus("백업만 저장 중 · 다음 로비에서 클라우드 확인 필요");
+        SetStatus("로컬 백업 사용 중 · 다음 로비에서 동기화");
     }
 
-    /// <summary>저장 객체를 불변 스냅샷으로 변환한다.</summary>
+    /// <summary>기존 객체 호출부를 불변 JSON 요청으로 연결한다.</summary>
     public void RequestSave(SaveData data)
     {
-        RequestSnapshot(SaveDataComparison.Serialize(data), SaveDataComparison.GetContentHash(data));
+        string hash = SaveDataComparison.GetContentHash(data);
+        RequestSnapshot(SaveDataComparison.Serialize(data), SaveDataComparison.GetHistoryKey(data, hash));
     }
 
-    /// <summary>최신 JSON과 해시 하나만 보관한다.</summary>
-    public void RequestSnapshot(string json, string contentHash, bool flush = false)
+    /// <summary>최신 대기본으로 교체하고 작업이 없으면 바로 전송한다.</summary>
+    public void RequestSnapshot(string json, string historyKey)
     {
         SaveDiagnostics.Count(SaveDiagnostics.Metric.CloudRequest);
         if (!_canUpload || !IsSameAccount())
@@ -126,74 +110,40 @@ public sealed class CloudSaveService
             SaveDiagnostics.Count(SaveDiagnostics.Metric.Merged);
         }
         _pendingJson = json;
-        _pendingHash = contentHash;
-        UploadNext(flush);
+        _pendingKey = historyKey;
+        _saveFailed = false;
+        UploadNext();
     }
 
-    /// <summary>복귀 시에도 실패 간격과 상한을 지킨다.</summary>
+    /// <summary>앱 복귀 등 명시적인 기회에 남은 최신본을 한 번 다시 요청한다.</summary>
     public void RetryPending()
     {
-        UploadNext(false);
+        UploadNext();
     }
 
-    /// <summary>직렬화 없이 숫자 상태와 예약 전송만 확인한다.</summary>
-    public void Tick()
+    /// <summary>동시 실행을 막고 성공 후 대기본을 즉시 처리하며 실패 시 반복을 멈춘다.</summary>
+    private void UploadNext()
     {
-        if (_canUpload && !IsSameAccount())
+        if (_isWriting || !_canUpload || _pendingJson == null || !IsSameAccount())
         {
-            DisableUploads();
-            SetStatus("로그인 계정 변경 · 기존 계정 백업 보존");
-        }
-        if (_isWriting && !_timedOut && Time.realtimeSinceStartup - _uploadStartedAt >= _uploadTimeout)
-        {
-            _timedOut = true;
-            _canUpload = false;
-            SaveDiagnostics.Count(SaveDiagnostics.Metric.Timeout);
-            SetStatus("클라우드 저장 시간 초과 · 결과 미확정, 로비 재확인 필요");
-        }
-        UploadNext(false);
-    }
-
-    /// <summary>간격과 네이티브 잠금을 지켜 조건부 쓰기를 시작한다.</summary>
-    private void UploadNext(bool flush)
-    {
-        if (_isWriting || _timedOut || !_canUpload || _pendingJson == null || _failures >= _maximumAttempts ||
-            ((!flush || _failures > 0) && Time.realtimeSinceStartup < _nextUploadAt))
-        {
-            return;
-        }
-        if (!IsSameAccount())
-        {
-            DisableUploads();
             return;
         }
         string json = _pendingJson;
-        string hash = _pendingHash;
+        string key = _pendingKey;
+        _pendingJson = null;
+        _pendingKey = null;
         if (json == _cloudSnapshot)
         {
-            _pendingJson = null;
-            _pendingHash = null;
-            SaveDiagnostics.Count(SaveDiagnostics.Metric.Merged);
             return;
         }
-        if (PrepareUpload == null || !PrepareUpload(_playerId, hash))
-        {
-            _canUpload = false;
-            SetStatus("저장 요청 보호 실패 · 백업만 저장, 로비 재확인 필요");
-            return;
-        }
-        _pendingJson = null;
-        _pendingHash = null;
         int version = _version;
-        int requestId = ++_requestId;
         bool finished = false;
         _isWriting = true;
-        _uploadStartedAt = Time.realtimeSinceStartup;
         SaveDiagnostics.Count(SaveDiagnostics.Metric.CloudWrite);
         SetStatus("클라우드 저장 요청 중");
         _client.Write(_cloudSnapshot, json, (success, conflict) =>
         {
-            if (finished || requestId != _requestId)
+            if (finished)
             {
                 return;
             }
@@ -204,44 +154,43 @@ public sealed class CloudSaveService
                 return;
             }
             SaveDiagnostics.Count(success ? SaveDiagnostics.Metric.CloudSuccess : SaveDiagnostics.Metric.CloudFailure);
+            _saveFailed = !success;
             if (success)
             {
                 _cloudSnapshot = json;
-                _failures = 0;
-                _nextUploadAt = Time.realtimeSinceStartup + _minimumInterval;
-                OnSaved?.Invoke(_playerId, json);
-                SetStatus(_timedOut ? "저장 접수 확인 · 로비에서 다시 확인 필요" : "SDK 저장 접수 완료 · 서버 동기화 대기 가능");
-                return;
+                BaseHistoryKey = key;
+                SetStatus("SDK 저장 접수 완료 · 서버 반영은 별도 동기화");
+                UploadNext();
             }
-            if (_pendingJson == null)
+            else
             {
-                _pendingJson = json;
-                _pendingHash = hash;
+                if (_pendingJson == null)
+                {
+                    _pendingJson = json;
+                    _pendingKey = key;
+                }
+                if (conflict)
+                {
+                    _canUpload = false;
+                }
+                SetStatus(conflict ? "다른 저장 발견 · 로비에서 동기화 필요" : "저장 요청 실패 · 최신 로컬 보존");
             }
-            _failures++;
-            _nextUploadAt = Time.realtimeSinceStartup + (_failures == 1 ? 5f : 15f);
-            if (conflict)
-            {
-                _canUpload = false;
-            }
-            SetStatus(conflict ? "클라우드 변경 발견 · 로비에서 확인 필요" :
-                (_failures >= _maximumAttempts ? "클라우드 저장 실패 · 자동 재시도 중단, 백업 보존" : "클라우드 저장 실패 · 백업 보존, 재시도 대기"));
-        }, () => !finished && requestId == _requestId && IsCurrentRequest(version));
+        }, () => !finished && IsCurrentRequest(version));
     }
 
-    /// <summary>인증 계정과 저장 계정의 일치를 확인한다.</summary>
+    /// <summary>인증 계정과 선택한 저장 계정이 같은지 확인한다.</summary>
     private bool IsSameAccount()
     {
         return !string.IsNullOrEmpty(_playerId) && _getPlayerId() == _playerId;
     }
 
-    /// <summary>이전 계정이나 준비 흐름의 응답을 차단한다.</summary>
+    /// <summary>과거 계정 또는 로비 흐름의 콜백을 무효화한다.</summary>
     private bool IsCurrentRequest(int version)
     {
         return version == _version && IsSameAccount();
     }
 
-    /// <summary>중복 상태 갱신을 생략하고 개발용 로그만 출력한다.</summary>
+    /// <summary>변경된 상태만 화면과 개발 로그에 전달한다.</summary>
     private void SetStatus(string message)
     {
         if (StatusMessage == message)
@@ -249,7 +198,7 @@ public sealed class CloudSaveService
             return;
         }
         StatusMessage = message;
-        SaveDiagnostics.Log($"클라우드 저장: {message}");
+        SaveDiagnostics.Log(message);
         OnStatusChanged?.Invoke(message);
     }
 }

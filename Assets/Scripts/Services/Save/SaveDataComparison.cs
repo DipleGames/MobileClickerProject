@@ -11,7 +11,6 @@ using System.Collections.Generic;
 /// </summary>
 public static class SaveDataComparison
 {
-    public const int HashFormat = 2; // 정규화된 바이너리 필드 해시의 형식이다.
     /// <summary>
     /// 현재 게임에서 복원할 수 있는 진행 데이터인지 검사한다.
     /// </summary>
@@ -41,7 +40,7 @@ public static class SaveDataComparison
     /// <summary>기존 필수 필드와 선택 목록의 범위 및 중복 ID를 검증한다.</summary>
     public static bool IsValid(SaveData data)
     {
-        bool valid = data != null && data.currentStage >= 0 &&
+        bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
                 !double.IsNaN(data.currentScore) && !double.IsInfinity(data.currentScore) && data.currentScore >= 0 &&
                 data.currentAttackLevel >= 0 && data.currentAbilityLevel >= 0 && data.currentDropLevel >= 0 &&
                 data.currentSpritAttackPowerLevel >= 0 && data.currentSpritAttackIntervalLevel >= 0 &&
@@ -50,6 +49,22 @@ public static class SaveDataComparison
         if (!valid)
         {
             return false;
+        }
+        if (data.saveAncestors != null)
+        {
+            if (data.saveAncestors.Count > 128)
+            {
+                return false;
+            }
+            foreach (string key in data.saveAncestors)
+            {
+                int separator = key == null ? -1 : key.IndexOf(':');
+                if (separator <= 0 || !long.TryParse(key.Substring(0, separator), NumberStyles.None, CultureInfo.InvariantCulture, out long revision) ||
+                    revision < 0 || revision >= data.saveRevision || !IsValidHash(key.Substring(separator + 1)))
+                {
+                    return false;
+                }
+            }
         }
         HashSet<int> ids = new HashSet<int>();
         foreach (SkillData skill in data.skillDatas)
@@ -184,56 +199,64 @@ public static class SaveDataComparison
         }
     }
 
-    /// <summary>초기화나 과거 복원을 추가 진행으로 오인하지 않도록 진행 후퇴를 검사한다.</summary>
-    public static bool CanAdvance(SaveData newer, SaveData baseline)
+    /// <summary>Revision과 내용 해시를 함께 사용해 저장본을 식별한다.</summary>
+    public static string GetHistoryKey(SaveData data, string hash)
     {
-        if (baseline == null || newer == null ||
-            !DateTimeOffset.TryParse(newer.lastSaveTime, out DateTimeOffset newerTime) ||
-            !DateTimeOffset.TryParse(baseline.lastSaveTime, out DateTimeOffset baselineTime) || newerTime < baselineTime ||
-            newer.currentAttackLevel < baseline.currentAttackLevel || newer.currentAbilityLevel < baseline.currentAbilityLevel ||
-            newer.currentDropLevel < baseline.currentDropLevel || newer.currentSpritAttackPowerLevel < baseline.currentSpritAttackPowerLevel ||
-            newer.currentSpritAttackIntervalLevel < baseline.currentSpritAttackIntervalLevel)
+        return data.saveRevision.ToString(CultureInfo.InvariantCulture) + ":" + hash;
+    }
+
+    /// <summary>동일하거나 증명 가능한 후손만 선택하며 독립 분기는 선택 대상으로 남긴다.</summary>
+    public static int ChooseSave(SaveData first, string firstHash, SaveData second, string secondHash)
+    {
+        if (first == null)
+        {
+            return 1;
+        }
+        if (second == null)
+        {
+            return -1;
+        }
+        if (firstHash == secondHash)
+        {
+            if (first.saveRevision != second.saveRevision)
+            {
+                return first.saveRevision > second.saveRevision ? -1 : 1;
+            }
+            return DateTimeOffset.Parse(first.lastSaveTime) > DateTimeOffset.Parse(second.lastSaveTime) ? -1 : 1;
+        }
+        if (first.saveRevision > second.saveRevision && first.saveAncestors != null &&
+            first.saveAncestors.Contains(GetHistoryKey(second, secondHash)))
+        {
+            return -1;
+        }
+        if (second.saveRevision > first.saveRevision && second.saveAncestors != null &&
+            second.saveAncestors.Contains(GetHistoryKey(first, firstHash)))
+        {
+            return 1;
+        }
+        return 0;
+    }
+
+    /// <summary>내용 해시가 같은 두 저장본의 시각과 이력 메타데이터도 같은지 확인한다.</summary>
+    public static bool HaveSameMetadata(SaveData first, SaveData second)
+    {
+        if (first.saveRevision != second.saveRevision || first.lastSaveTime != second.lastSaveTime)
         {
             return false;
         }
-        bool advanced = newer.currentAttackLevel > baseline.currentAttackLevel || newer.currentAbilityLevel > baseline.currentAbilityLevel ||
-            newer.currentDropLevel > baseline.currentDropLevel || newer.currentSpritAttackPowerLevel > baseline.currentSpritAttackPowerLevel ||
-            newer.currentSpritAttackIntervalLevel > baseline.currentSpritAttackIntervalLevel;
-        if (baseline.artifactProgressData != null)
+        int count = first.saveAncestors?.Count ?? 0;
+        if (count != (second.saveAncestors?.Count ?? 0))
         {
-            ArtifactProgressData a = newer.artifactProgressData;
-            ArtifactProgressData b = baseline.artifactProgressData;
-            if (a == null || a.totalTapCount < b.totalTapCount || a.totalBossKillCount < b.totalBossKillCount ||
-                a.totalAdWatchCount < b.totalAdWatchCount || a.totalSkillUseCount < b.totalSkillUseCount || a.highestStage < b.highestStage)
+            return false;
+        }
+        for (int i = 0; i < count; i++)
+        {
+            if (first.saveAncestors[i] != second.saveAncestors[i])
             {
                 return false;
             }
-            advanced |= a.totalTapCount > b.totalTapCount || a.totalBossKillCount > b.totalBossKillCount ||
-                a.totalAdWatchCount > b.totalAdWatchCount || a.totalSkillUseCount > b.totalSkillUseCount || a.highestStage > b.highestStage;
         }
-        foreach (SkillData old in baseline.skillDatas)
-        {
-            SkillData current = newer.skillDatas.Find(skill => skill.skillID == old.skillID);
-            if (current == null || current.skillLevel < old.skillLevel || (old.isUnlocked && !current.isUnlocked))
-            {
-                return false;
-            }
-            advanced |= current.skillLevel > old.skillLevel || (current.isUnlocked && !old.isUnlocked);
-        }
-        if (baseline.artifactDatas != null)
-        {
-            foreach (ArtifactData old in baseline.artifactDatas)
-            {
-                ArtifactData current = newer.artifactDatas?.Find(artifact => artifact.artifactId == old.artifactId);
-                if (current == null || (old.isUnlocked && !current.isUnlocked) || (old.isClaimed && !current.isClaimed))
-                {
-                    return false;
-                }
-                advanced |= (current.isUnlocked && !old.isUnlocked) || (current.isClaimed && !old.isClaimed);
-            }
-        }
-        // 소비나 스테이지 복귀를 설명할 추가 진행이 없으면 초기화·과거 복원을 구분할 수 없다.
-        return advanced || (newer.currentScore >= baseline.currentScore && newer.currentStage >= baseline.currentStage);
+        return true;
     }
 
     /// <summary>해시 문자열의 길이와 16진수 형식을 확인한다.</summary>
@@ -348,6 +371,6 @@ public static class SaveDataComparison
     {
         string time = DateTimeOffset.TryParse(data.lastSaveTime, out DateTimeOffset savedAt)
             ? savedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "알 수 없음";
-        return $"스테이지 {data.currentStage} · 골드 {data.currentScore:N0}\n공격 {data.currentAttackLevel} · 주문 {data.currentAbilityLevel} · 드롭 {data.currentDropLevel}\n정령 공격 {data.currentSpritAttackPowerLevel} · 속도 {data.currentSpritAttackIntervalLevel}\n저장: {time}";
+        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {data.currentScore:N0}\n공격 {data.currentAttackLevel} · 주문 {data.currentAbilityLevel} · 드롭 {data.currentDropLevel}\n정령 공격 {data.currentSpritAttackPowerLevel} · 속도 {data.currentSpritAttackIntervalLevel}\n저장: {time}";
     }
 }

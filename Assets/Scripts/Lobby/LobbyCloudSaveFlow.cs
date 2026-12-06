@@ -81,23 +81,15 @@ public sealed class LobbyCloudSaveFlow
             }
             if (!_readFinished || !_readSuccess)
             {
-                bool? retry = null;
                 _cloud.UseBackupOnly();
-                _view.ShowSaveChoice("클라우드를 확인하지 못했습니다.\n백업으로 진행한 내용은 자동으로 클라우드를 덮어쓰지 않습니다.",
-                    "다시 시도", "이 계정 백업으로 진행", first => retry = first);
-                while (_active && !retry.HasValue)
+                if (TryLoadBackup(out SaveData backup) && backup != null)
                 {
-                    yield return null;
+                    CompletePreparation(ready);
                 }
-                if (!_active)
+                else
                 {
-                    yield break;
+                    _view.ShowFeedbackMessage("클라우드에 접근할 수 없고 유효한 로컬 저장도 없습니다. 다시 시도해주세요.");
                 }
-                if (retry.Value)
-                {
-                    continue;
-                }
-                yield return ContinueWithBackupRoutine("현재 계정의 백업으로 임시 플레이합니다.\n백업이 없으면 새 진행으로 시작합니다.", ready);
                 yield break;
             }
 
@@ -114,42 +106,11 @@ public sealed class LobbyCloudSaveFlow
             }
             string localHash = SaveDataComparison.GetContentHash(local);
             string cloudHash = SaveDataComparison.GetContentHash(cloud);
-            bool hasCheckpoint = _local.TryGetCheckpoint(out string checkpointHash, out bool pendingUpload);
-            bool localChanged = !hasCheckpoint || localHash != checkpointHash;
-            bool cloudChanged = !hasCheckpoint || cloudHash != checkpointHash;
-            SaveData selected = cloud;
-            bool restoreBackup = false;
-            bool needsChoice = false;
-            string reason = "동일 진행 또는 로컬 없음";
-            if (local != null && localHash != cloudHash)
-            {
-                if (hasCheckpoint && localChanged && !cloudChanged && !_local.WasRecovered &&
-                    SaveDataComparison.CanAdvance(local, cloud))
-                {
-                    selected = local;
-                    restoreBackup = true;
-                    reason = "로컬만 변경 · 복구 이력과 진행 후퇴 없음";
-                }
-                else if (hasCheckpoint && !localChanged && cloudChanged && !pendingUpload &&
-                    !_local.WasRecovered && SaveDataComparison.CanAdvance(cloud, local))
-                {
-                    reason = "클라우드만 변경 · 미확인 업로드와 진행 후퇴 없음";
-                }
-                else
-                {
-                    needsChoice = true;
-                    reason = "양쪽 변경, 기준 미상, 미확인 업로드 또는 복구·후퇴 의심";
-                }
-            }
-            else if (local != null && cloud != null &&
-                DateTimeOffset.Parse(local.lastSaveTime) > DateTimeOffset.Parse(cloud.lastSaveTime))
-            {
-                // 진행은 같아도 마지막 플레이 시각은 잃지 않는다.
-                selected = local;
-                restoreBackup = true;
-            }
-            SaveDiagnostics.Log($"저장 판단: Local={localHash}, Cloud={cloudHash}, Checkpoint={checkpointHash}, " +
-                $"localChanged={localChanged}, cloudChanged={cloudChanged}, pending={pendingUpload}, 이유={reason}");
+            _cloud.BaseHistoryKey = cloud == null ? null : SaveDataComparison.GetHistoryKey(cloud, cloudHash);
+            int choice = SaveDataComparison.ChooseSave(local, localHash, cloud, cloudHash);
+            SaveData selected = choice < 0 ? local : cloud;
+            bool restoreBackup = choice < 0;
+            bool needsChoice = choice == 0;
             if (needsChoice)
             {
                 SaveDataComparison.LogDifferences(local, cloud);
@@ -194,22 +155,31 @@ public sealed class LobbyCloudSaveFlow
                 }
             }
 
+            if (selected == null)
+            {
+                selected = new SaveData { currentStage = 1, lastSaveTime = DateTime.UtcNow.ToString("O") };
+                restoreBackup = true;
+            }
             if (!IsSameAccount())
             {
                 _cloud.UseBackupOnly();
                 _view.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 게임 시작을 다시 눌러주세요.");
                 yield break;
             }
-            if (!TryPrepareBackup(selected, cloudHash, localHash, restoreBackup, out string selectedJson, out string selectedHash))
+            bool keepLocal = ReferenceEquals(selected, local) || (local != null && localHash == cloudHash && SaveDataComparison.HaveSameMetadata(selected, local));
+            if (!TryPrepareBackup(selected, cloudHash, localHash, restoreBackup, keepLocal, out string selectedJson, out string selectedHash))
             {
                 yield break;
             }
             _cloud.EnableUploads();
             if (restoreBackup)
             {
-                _cloud.RequestSnapshot(selectedJson, selectedHash, true);
+                _cloud.RequestSnapshot(selectedJson, SaveDataComparison.GetHistoryKey(selected, selectedHash));
             }
-            CompletePreparation(ready);
+            if (_active && IsSameAccount())
+            {
+                CompletePreparation(ready);
+            }
             yield break;
         }
     }
@@ -219,7 +189,7 @@ public sealed class LobbyCloudSaveFlow
     /// </summary>
     private void HandleCloudReadCompleted(bool success, string json)
     {
-        if (_active)
+        if (_active && !_completed)
         {
             _readSuccess = success;
             _cloudJson = json;
@@ -240,16 +210,7 @@ public sealed class LobbyCloudSaveFlow
     /// </summary>
     private bool TryLoadBackup(out SaveData data)
     {
-        data = null;
-        try
-        {
-            return _local.TryLoad(out data);
-        }
-        catch (Exception exception)
-        {
-            SaveDiagnostics.Warn($"계정 백업 확인 실패: {exception.Message}");
-            return false;
-        }
+        return _local.TryLoad(out data);
     }
 
     /// <summary>
@@ -293,13 +254,13 @@ public sealed class LobbyCloudSaveFlow
     /// <summary>
     /// 이전 백업을 보존하고 선택한 진행과 클라우드 비교 기준을 기록한다.
     /// </summary>
-    private bool TryPrepareBackup(SaveData selected, string cloudHash, string previousHash, bool restoreBackup, out string selectedJson, out string selectedHash)
+    private bool TryPrepareBackup(SaveData selected, string cloudHash, string previousHash, bool restoreBackup, bool keepLocal, out string selectedJson, out string selectedHash)
     {
         selectedJson = null;
         selectedHash = null;
         try
         {
-            SaveData initial = selected ?? new SaveData { lastSaveTime = DateTime.UtcNow.ToString("O") };
+            SaveData initial = selected ?? new SaveData { currentStage = 1, lastSaveTime = DateTime.UtcNow.ToString("O") };
             selectedHash = selected == null || (restoreBackup && string.IsNullOrEmpty(previousHash)) ? SaveDataComparison.GetContentHash(initial) :
                 (restoreBackup ? previousHash : cloudHash);
             if (!string.IsNullOrEmpty(previousHash) && previousHash != selectedHash)
@@ -311,8 +272,10 @@ public sealed class LobbyCloudSaveFlow
                 _local.ArchiveCloudSnapshot(_cloudJson);
             }
             selectedJson = SaveDataComparison.Serialize(initial);
-            _local.SaveJson(selectedJson);
-            _local.RecordCloudSnapshot(cloudHash);
+            if (!keepLocal)
+            {
+                _local.SaveJson(selectedJson);
+            }
             return true;
         }
         catch (Exception exception)
@@ -339,10 +302,24 @@ public sealed class LobbyCloudSaveFlow
             HandleCloudReadCompleted(false, null);
             return;
         }
-        if (SaveDataComparison.AreEqual(originalData, otherData))
+        string originalHash = SaveDataComparison.GetContentHash(originalData);
+        string otherHash = SaveDataComparison.GetContentHash(otherData);
+        int choice = SaveDataComparison.ChooseSave(originalData, originalHash, otherData, otherHash);
+        if (choice != 0)
         {
-            SaveDiagnostics.Log("SDK 충돌 자동 해결: 실제 진행 동일, 더 최근 플레이 시각 선택");
-            resolved(DateTimeOffset.Parse(originalData.lastSaveTime) >= DateTimeOffset.Parse(otherData.lastSaveTime));
+            resolved(choice < 0);
+            return;
+        }
+        // 실제 분기의 두 원문 모두 로컬 이력에 보존한 뒤 사용자가 선택한다.
+        try
+        {
+            _local.ArchiveCloudSnapshot(original);
+            _local.ArchiveCloudSnapshot(other);
+        }
+        catch (Exception exception)
+        {
+            SaveDiagnostics.Warn($"충돌 원문 보존 실패: {exception.Message}");
+            HandleCloudReadCompleted(false, null);
             return;
         }
         SaveDataComparison.LogDifferences(originalData, otherData);

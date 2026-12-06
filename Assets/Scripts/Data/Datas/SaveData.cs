@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 public class SaveData
 {
+    public long saveRevision; // 실제 진행 변경 때만 증가하며 데이터와 함께 저장한다.
+    public List<string> saveAncestors = new(); // 선후 관계를 증명하는 이전 Revision·내용 해시 목록이다.
+    
     public int currentStage; // 현재 스테이지
     public double currentScore; // 현재 스코어
     public int currentAttackLevel; // 현재 공격력 레벨
