@@ -17,9 +17,12 @@ public class SkillRuntime
         _data = data;
     }
 
+    /// <summary>
+    /// 습득했고 재사용 대기 시간이 끝난 스킬인지 확인한다.
+    /// </summary>
     public bool CanUse()
     {
-        return Data.isUnlocked && RemainingCoolTime <= 0f;
+        return Data.isOwned && RemainingCoolTime <= 0f;
     }
 
     /// <summary>

@@ -15,8 +15,8 @@ public class SkillConfig : ScriptableObject
     [Header("액티브 스킬 주문력 계수")]
     public float skillMultiplier = 1.5f; // 스킬 주문력 계수
 
-    [Header("스킬 해금 조건")]
-    public SkillUnlockCondition unlockCondition;
+    [Header("스킬 구매 설정")]
+    public SkillPurchaseSettings purchaseSettings; // 스킬을 습득하기 위한 골드 구매 설정이다.
 
     [Header("스킬 실행효과")]
     public SkillEffect skillEffect;

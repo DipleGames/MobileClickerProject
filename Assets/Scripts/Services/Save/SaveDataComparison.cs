@@ -108,7 +108,7 @@ public static class SaveDataComparison
             bool found = id == -1;
             foreach (SkillData skill in data.skillDatas)
             {
-                if (skill.skillID == id && skill.isUnlocked)
+                if (skill.skillID == id && skill.isOwned)
                 {
                     found = true;
                     break;
@@ -160,7 +160,7 @@ public static class SaveDataComparison
                 {
                     writer.Write(skill.skillID);
                     writer.Write(skill.skillLevel);
-                    writer.Write(skill.isUnlocked);
+                    writer.Write(skill.isOwned);
                 }
                 List<ArtifactData> artifacts = data.artifactDatas == null ? new List<ArtifactData>() : new List<ArtifactData>(data.artifactDatas);
                 artifacts.Sort((a, b) => a.artifactId.CompareTo(b.artifactId));
@@ -276,13 +276,13 @@ public static class SaveDataComparison
         return true;
     }
 
-    /// <summary>저장 스냅샷의 JSON을 한 번 생성하고 개발용 시간을 측정한다.</summary>
+    /// <summary>저장 스냅샷을 읽기 쉬운 JSON으로 생성하고 개발용 시간을 측정한다.</summary>
     public static string Serialize(SaveData data)
     {
         long started = SaveDiagnostics.BeginSample(SaveDiagnostics.Metric.Serialize);
         try
         {
-            return JsonUtility.ToJson(data);
+            return JsonUtility.ToJson(data, true);
         }
         finally
         {

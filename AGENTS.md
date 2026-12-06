@@ -26,6 +26,7 @@
 | Unity 씬·프리팹·UI·싱글톤 수명 주기 | [Unity 작업 가이드](Docs/UNITY_WORK_GUIDE.md) |
 | 저장·로드·백업·계정·클라우드 | [저장 시스템 가이드](Docs/SAVE_SYSTEM_GUIDE.md) |
 | 리소스 생성·스타일 검토·교체 | [리소스 스타일 및 제작 규칙](Docs/RESOURCE_STYLE_GUIDE.md) |
+| 사운드 리소스 제작·선정·연결 | [사운드 리소스 가이드](Docs/SOUND_RESOURCE_GUIDE.md) |
 | 몬스터 리소스·애니메이션 제작 및 검토 | [몬스터 리소스 제작 규칙](Docs/MONSTER_RESOURCE_GUIDE.md), [리소스 공통 규칙](Docs/RESOURCE_STYLE_GUIDE.md) |
 
 ## 코드 컨벤션

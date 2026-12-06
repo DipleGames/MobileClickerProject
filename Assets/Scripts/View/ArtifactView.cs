@@ -51,12 +51,13 @@ public class ArtifactView : MonoBehaviour
     }
 
     /// <summary>
-    /// 유물 해금 시 아티팩트 팝업창을 띄운다.
+    /// 유물 해금 팝업을 표시하고 효과음을 재생한다.
     /// </summary>
     public void ShowArtifactUnlockPopup(int artifactId)
     {
         _artifactUnlockPopup.SetArtifactUnlockPopup(artifactId);
         _artifactUnlockPopup.Overlay.SetActive(true);
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.ArtifactUnlock);
     }
 
     /// <summary>

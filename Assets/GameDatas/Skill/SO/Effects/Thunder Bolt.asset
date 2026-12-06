@@ -16,3 +16,8 @@ MonoBehaviour:
   _effectSize: {x: 600, y: 600}
   _effectOffset: {x: 0, y: 40}
   _effectSpeed: 1.75
+  _impactClip: {fileID: 7400000, guid: e1c4ccb064c84c23ba9fe8caecafbf56, type: 2}
+  _impactSize: {x: 720, y: 576}
+  _impactOffset: {x: 50, y: -50}
+  _impactDelay: 0.14
+  _impactSpeed: 1.5

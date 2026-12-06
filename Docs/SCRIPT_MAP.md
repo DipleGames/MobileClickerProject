@@ -46,7 +46,7 @@
 | --- | --- |
 | `Manager/SaveManager.cs` | `SaveSnapshot`: 내용 변경 시에만 Revision 증가 → 로컬 저장 → 동일 JSON 클라우드 전달. `LoadLocalSaveData`에서 기존 Revision/해시/JSON/이력 수집. 프레임 종료 요청 병합 유지. |
 | `Data/Datas/SaveData.cs` | 기존 게임 필드와 `saveRevision`, `saveAncestors`를 같은 JSON에 보관. 구형 저장은 Revision 0. |
-| `Services/Save/SaveDataComparison.cs` | `GetContentHash`는 게임 내용만 계산. `GetHistoryKey`, `ChooseSave`가 Revision과 정확한 조상 해시로 선후 관계 판단. `CanAdvance` 제거. |
+| `Services/Save/SaveDataComparison.cs` | `Serialize`는 읽기 쉬운 들여쓰기 JSON을 생성한다. `GetContentHash`는 게임 내용만 계산. `GetHistoryKey`, `ChooseSave`가 Revision과 정확한 조상 해시로 선후 관계 판단. `CanAdvance` 제거. |
 | `Services/Save/CloudSaveService.cs` | `RequestSnapshot`, `UploadNext`, `RetryPending`: 하나의 실행과 최신 대기본. 성공 시 즉시 다음 전송, 실패 시 다음 이벤트까지 보존. 타이머·자동 재시도·Tick 제거. |
 | `Services/Save/LocalSaveService.cs` | `TryLoad`, `SaveJson`, `Archive`, `ArchiveCloudSnapshot`: 검증·복구·파일 보호. Checkpoint 읽기/쓰기 제거. |
 | `Lobby/LobbyCloudSaveFlow.cs` | `PrepareSaveDataRoutine`, `HandleServerConflict`가 공통 `ChooseSave` 사용. 접근 실패 시 유효한 로컬 사용. 선택 확정 뒤 게임 진입. |
@@ -58,6 +58,18 @@
 
 ## 전투·성장·스킬·화면 연결
 
+공통 동작 행(2026-12-07): `Assets/Scripts/UI/ActionRows/ActionRowUI.cs`가 아이콘·이름/레벨·보조 문구·버튼 문구/비용/활성 상태와 공통 색상을 표시한다. `Assets/GameDatas/UI/Prefabs/ActionRow.prefab`이 공통 배치이며 `Skill_Btn.prefab`은 구매 담당과 `SkillRowReferences.UI`를 추가한 변형이다. 플레이어 강화 3개와 정령 강화 2개는 씬의 공통 프리팹 인스턴스로 사전 배치하고 기존 클릭 이벤트를 우측 버튼에 옮겼다. `MenuView`의 기존 갱신 메서드는 ActionRowUI에 표시 데이터를 전달한다. `SkillView`는 런타임 생성 행의 같은 표시 API를 사용한다. 유물과 스킬 슬롯 6개는 이 공통 행 적용 대상이 아니다. 에디터 컴파일 오류 없음; Play·강화/구매·MAX·화면 및 기기 확인은 미수행이다.
+
+초기 슬롯 조회 수정(2026-12-07): 사용자 이동 후 중앙 View 경로는 `Assets/Scripts/View/SkillView.cs`, 슬롯 UI 묶음은 `Assets/Scripts/UI/SkillSlotUI.cs`, 사용 담당은 `Assets/Scripts/Skill/SkillExecutor.cs`다. `UpdatePurchaseUI`에서 Config가 없는 슬롯은 건너뛰도록 수정했다. 목록 생성은 장착 복원보다 먼저 실행된다. 실행 검증은 미수행이다.
+
+중앙 스킬 표시(2026-12-07): `ViewManager/SkillView`의 `Assets/Scripts/Skill/SkillView.cs` 하나가 목록과 사용 슬롯 UI를 관리한다. `SkillSlotUI.cs` 배열에 슬롯 01~06의 컨트롤러·버튼·이미지·쿨타임 참조를 묶는다. 목록 프리팹의 `SkillRowReferences.cs`는 UI 참조만 보관한다. 중앙 View가 목록을 생성해 `SkillBtn.SetSkill`로 데이터를 연결하고 버튼 입력을 연결한다. `SkillManager.OnSkillPurchased`, `SkillExecutor.OnEquipmentChanged`를 구독해 표시를 갱신하며 LateUpdate에서 슬롯별 쿨타임을 읽는다. `SkillBtn`은 구매 요청, `SkillExecutor`는 장착·사용·해제만 담당한다. `MenuView.CreateSkillButtons`는 `ViewManager.skillView`로 위임한다. 기존 슬롯별 View는 제거했다. 씬·프리팹 연결 저장, 에디터 컴파일 오류 없음; Play·화면·기기 확인은 미수행이다.
+
+스킬 구매(2026-12-07): `SkillManager.TryPurchaseSkill`은 미습득 스킬의 `SkillConfig.purchaseSettings`에서 골드 비용을 확인·차감하고 `SkillData.isOwned`를 설정한 뒤 저장 변경을 알린다. 스테이지 조건과 이전 해금 데이터 호환 코드는 제거했다. 기존 스킬 비용은 0이며 수치 설정은 후속 작업이다. `SkillBtn` 구매 호출, `MenuView` 구매 비용 문구와 `SkillManagement` 습득 스킬 장착을 연결했다. 저장 검증·해시도 `isOwned`를 사용한다. 이전 저장은 변환하지 않는다. 강화 수식·UI/UX는 후속 작업이며 Unity 실행 검증은 미수행이다.
+
+스킬 적중 이펙트(2026-12-07): `SkillEffect`의 선택적 `ImpactClip`, 크기·위치·지연·속도 설정을 `SkillEffectPlayer.Play`가 사용한다. 기본 클립을 재생한 뒤 지연 코루틴으로 같은 풀의 별도 `SkillEffectPlayer`에서 적중 클립을 재생한다. 풀 반환 시 대기 중 요청을 취소한다. 썬더 볼트에 PixelFX `lightning/zap-hit`을 연결했으며 피해 적용 시점은 변경하지 않았다. Unity 실행·풀 수명 주기 검증은 미수행이다.
+
+효과음 연결(2026-12-07): `AudioManager`가 `Resources/Audio/SoundEffectCatalog`에서 종류별 클립을 읽고 `PlaySoundEffect(SoundEffectId)`로 재생한다. 기본 공격 적중은 실시간 기준 최소 0.08초 간격이며 Inspector의 AudioManager에서 조절한다. 기존 `AudioClip` 재생과 스킬별 `skill_SFX`는 유지하고, 스킬별 클립이 없을 때 카탈로그의 시전음을 사용한다. 검기 도착, 사망 시 기존 몬스터의 보스 여부, 실제 골드 정산, 스킬 시전·피해, 보스 진입·시간 만료, 유물 팝업, 축복 적용, 오프라인 팝업에 연결했다. 초기 복원과 같은 스테이지 재호출에는 보스 등장음을 재생하지 않는다. Unity 컴파일·Play·청취·기기 확인은 미수행이다.
+
 마지막 코드 확인: 2026-12-04. 메서드 작명 검토 중 확인한 주요 역할과 호출 연결이다. 씬 입력·실제 전투·UI 재생 검증은 별도다.
 
 | 기능 | 담당 스크립트와 진입점 | 연결 관계 |
@@ -68,9 +80,9 @@
 | 연타 분노 | [RageClickManager.cs](../Assets/Scripts/Manager/RageClickManager.cs): `HandleAttackClicked` | `ClickHandler`가 터치 시 호출하고 게이지·피해 배율을 제공한다. |
 | 강화 구매 | [UpgradeManager.cs](../Assets/Scripts/Manager/UpgradeManager.cs): `HandleAttackUpgradeButtonClicked`, `HandleAbilityUpgradeButtonClicked`, `HandleDropUpgradeButtonClicked`, `TryUpgrade` | 골드 차감 → 강화 적용 → 저장 변경 알림. 씬의 버튼 참조도 해당 핸들러에 연결한다. |
 | 정령 강화 | [SpiritManager.cs](../Assets/Scripts/Manager/SpiritManager.cs): `SetSpiritUpgradeLevels`, `UpgradeSpiritAttackPower`, `UpgradeSpiritAttackInterval` | 저장 레벨 복원 및 `UpgradeManager.TryUpgrade`를 통한 정령 강화. |
-| 스킬 런타임 | [SkillManager.cs](../Assets/Scripts/Manager/SkillManager.cs): `InitializeSkills`, `UseSkill`, `TryUnlockSkill`, `GetSkillSaveData` | 스킬 실행 → 효과 적용·플레이어 연출·효과음. 해금 시 골드 차감 및 저장 알림. |
+| 스킬 런타임 | [SkillManager.cs](../Assets/Scripts/Manager/SkillManager.cs): `InitializeSkills`, `UseSkill`, `TryPurchaseSkill`, `GetSkillSaveData` | 스킬 실행 → 효과 적용·플레이어 연출·효과음. 구매 시 골드 차감 및 저장 알림. |
 | 스킬 관리 패널 | [SkillManagement.cs](../Assets/Scripts/Manager/SkillManagement.cs): `HandleManagementButtonClicked`, `UpdateManagementModeUI`, `ShowSkillSelectionPanel`, `RebuildSkillSelectionButtons` | 관리 모드 표시 변경 및 장착 가능한 스킬 선택 버튼 구성. `RestoreEquippedSkills`로 복원, `GetEquippedSkillIds`로 저장용 ID 수집. |
-| 스킬 버튼 | [SkillBtn.cs](../Assets/Scripts/Object/SkillBtn.cs): `HandleSkillButtonClicked`; [EquipSkillBtn.cs](../Assets/Scripts/Object/EquipSkillBtn.cs): `SetSkillAndSlot`, `HandleEquipButtonClicked` | 스킬 해금 요청 또는 지정한 슬롯에 스킬 장착. |
+| 스킬 버튼 | [SkillBtn.cs](../Assets/Scripts/Object/SkillBtn.cs): `HandleSkillButtonClicked`; [EquipSkillBtn.cs](../Assets/Scripts/Object/EquipSkillBtn.cs): `SetSkillAndSlot`, `HandleEquipButtonClicked` | 스킬 구매 요청 또는 지정한 슬롯에 스킬 장착. |
 | 스킬 슬롯 | [SkillExecutor.cs](../Assets/Scripts/Object/SkillExecutor.cs): `HandleSkillSlotClicked`, `UnequipSkill` | 일반 모드에서는 스킬 사용, 관리 모드에서는 장착 해제. 변경 후 저장 알림. |
 | 메뉴·골드 표시 | [MenuUIContainer.cs](../Assets/Scripts/UI/MenuUIContainer.cs): `HandleMenuButtonClicked`; [MenuView.cs](../Assets/Scripts/View/MenuView.cs): `CreateSkillButtons`; [HUDManager.cs](../Assets/Scripts/Manager/HUDManager.cs): `UpdateGoldUI` | 메뉴 인덱스 전달·스킬 목록 버튼 생성·보유 골드 표시. |
 | 오디오 | [AudioManager.cs](../Assets/Scripts/Manager/AudioManager.cs): `PlaySoundEffect`, `PlayBackgroundMusic` | 효과음 1회 재생 및 배경 음악 시작. |
@@ -82,6 +94,8 @@
 | 수동 인증 | [GooglePlayManager.cs](../Assets/Scripts/Manager/GooglePlayManager.cs): `RequestManualAuthentication` | 외부 SDK의 `ManuallyAuthenticate`를 호출하고 인증 결과 이벤트 전달. |
 
 ## 광고·축복
+
+축복 공통 행(2026-12-07): `BuffView.BuffRow`는 config와 `ActionRowUI` 참조를 가진다. 씬의 6개 행은 `ActionRow.prefab` 인스턴스이며 Awake에서 공통 버튼에 광고 요청을 연결한다. SetHeader는 레벨 없이 이름, SetDetail은 효과/지속시간, SetAction은 광고 상태와 AD/남은 시간을 표시한다. 시간 코루틴은 표시 초 변경 때만 SetSecondaryText를 호출한다. 광고 요청·보상·저장 경로는 유지한다. 에디터 컴파일 오류 없음, Play·광고·기기 확인은 미수행이다.
 
 - 광고 만료·예외 복구(2026-12-05): AdMobService.TryShowRewardedAd가 CanShowAd 및 로드 후 1시간 경과를 검사하고 재생 불가 캐시를 폐기·재로드한다. Load 호출 예외 시 Failed 및 _loadVersion 무효화, Show 호출 예외 시 Failed 및 실패 요청 콜백 무효화. AdManager.TryShowRewardedAd는 finally에서 거절·예외 요청 잠금을 해제한다. 기존 보상 1회 전달·UMP 게이트·닫힘 후 다음 광고 준비는 유지한다. 실제 SDK 참조 컴파일 및 격리 검사 33개 통과, 네이티브 실기기는 미검증.
 

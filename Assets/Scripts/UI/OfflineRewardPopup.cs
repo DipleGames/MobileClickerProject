@@ -20,7 +20,7 @@ public class OfflineRewardPopup : MonoBehaviour
     }
 
     /// <summary>
-    /// 지급된 골드와 오프라인 시간을 표시한다.
+    /// 지급된 골드와 오프라인 시간을 표시하고 보상 소리를 재생한다.
     /// </summary>
     public void Show(long reward, TimeSpan elapsed)
     {
@@ -29,6 +29,7 @@ public class OfflineRewardPopup : MonoBehaviour
         _rewardText.text = $"+{NumberFormatter.Format(reward)} 골드";
         _panel.SetActive(true);
         _panel.transform.SetAsLastSibling();
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RewardClaim);
     }
 
     /// <summary>

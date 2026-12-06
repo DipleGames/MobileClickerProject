@@ -1,46 +1,28 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class SkillBtn : MonoBehaviour
 {
-    [SerializeField] private SkillRuntime _skill;
-
-    [SerializeField] private Button _skillBtn;
-    public GameObject lockOverlay;
-    public TextMeshProUGUI unlockCondition_text;
+    private SkillRuntime _skill; // 구매 요청 대상 스킬이다.
+    public event System.Action OnSkillChanged; // 연결된 스킬 변경을 알린다.
+    public SkillRuntime Skill => _skill;
 
     /// <summary>
-    /// 스킬 버튼 클릭 시 해금 시도를 처리하도록 연결한다.
+    /// 구매 요청 대상 스킬을 연결하고 변경을 알린다.
     /// </summary>
-    void Awake()
-    {
-        _skillBtn.onClick.AddListener(HandleSkillButtonClicked);
-    }
-
     public void SetSkill(SkillRuntime skill)
     {
         _skill = skill;
+        OnSkillChanged?.Invoke();
     }
 
     /// <summary>
-    /// 스킬 해금을 시도하고 버튼 표시를 갱신한다.
+    /// 미습득 스킬의 골드 구매를 요청한다.
     /// </summary>
     public void HandleSkillButtonClicked()
     {
-        if (_skill == null)
+        if (_skill != null && !_skill.Data.isOwned)
         {
-            return;
-        }
-
-        if (!_skill.Data.isUnlocked)
-        {
-            if (SkillManager.Instance.TryUnlockSkill(_skill.Config.skillID))
-            {
-                lockOverlay.SetActive(false);
-            }
-
-            return;
+            SkillManager.Instance.TryPurchaseSkill(_skill.Config.skillID);
         }
     }
 }

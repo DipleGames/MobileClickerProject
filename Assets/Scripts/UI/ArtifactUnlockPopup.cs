@@ -68,6 +68,6 @@ public class ArtifactUnlockPopup : MonoBehaviour
 
     public void HidePopup()
     {
-        gameObject.SetActive(false);
+        _overlay.SetActive(false);
     }
 }

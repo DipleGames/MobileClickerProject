@@ -54,7 +54,7 @@ public class Monster : MonoBehaviour
     }
 
     /// <summary>
-    /// 사망 상태가 바뀌면 보스 처치를 기록한 뒤 다음 스테이지로 이동한다.
+    /// 사망 시 몬스터 종류에 맞는 소리와 보스 처치를 기록한 뒤 스테이지를 이동한다.
     /// </summary>
     public bool IsDie
     {
@@ -70,6 +70,7 @@ public class Monster : MonoBehaviour
 
             if (_isDie)
             {
+                AudioManager.Instance?.PlaySoundEffect(currentMonsterData.isBoss ? SoundEffectId.BossDefeat : SoundEffectId.MonsterDefeat);
                 if (currentMonsterData.isBoss)
                 {
                     ArtifactProgressTracker.Instance.AddBossKillCount(); // 유물 진행도 갱신

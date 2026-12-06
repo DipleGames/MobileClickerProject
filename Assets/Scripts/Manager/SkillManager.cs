@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public class SkillManager : SingleTon<SkillManager>
 {
+    public event System.Action<int> OnSkillPurchased; // 구매한 스킬 ID를 알린다.
     [SerializeField] private List<SkillConfig> _skillConfigs;
     private Dictionary<int, SkillRuntime> _skills = new();
 
@@ -55,7 +56,7 @@ public class SkillManager : SingleTon<SkillManager>
                 {
                     skillID = config.skillID,
                     skillLevel = 1,
-                    isUnlocked = false
+                    isOwned = false
                 };
             }
 
@@ -96,6 +97,14 @@ public class SkillManager : SingleTon<SkillManager>
         }
 
         SkillEffect effect = skill.Config.skillEffect;
+        if (skill.Config.skill_SFX != null)
+        {
+            AudioManager.Instance?.PlaySoundEffect(skill.Config.skill_SFX);
+        }
+        else
+        {
+            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillCast);
+        }
         effect.Execute(skill);
         Player.Instance.PlaySkillAnimation();
         ArtifactProgressTracker.Instance.AddSkillUseCount(); // 유물 진행도 갱신
@@ -103,17 +112,13 @@ public class SkillManager : SingleTon<SkillManager>
         {
             PoolManager.Instance.Get<SkillEffectPlayer>().Play(effect);
         }
-        if (skill.Config.skill_SFX != null)
-        {
-            AudioManager.Instance.PlaySoundEffect(skill.Config.skill_SFX);
-        }
         Debug.Log($"{skill.Config.skillName} 사용!");
     }
 
     /// <summary>
-    /// 조건을 충족하면 골드를 차감하고 스킬 해금 후 저장 변경을 알린다.
+    /// 구매 조건을 충족하면 골드를 차감하고 스킬을 습득한 뒤 저장 변경을 알린다.
     /// </summary>
-    public bool TryUnlockSkill(int skillID)
+    public bool TryPurchaseSkill(int skillID)
     {
         SkillRuntime skill = GetSkill(skillID);
 
@@ -122,25 +127,26 @@ public class SkillManager : SingleTon<SkillManager>
             return false;
         }
 
-        if (skill.Data.isUnlocked)
+        if (skill.Data.isOwned)
         {
             return false;
         }
 
-        SkillUnlockCondition condition = skill.Config.unlockCondition;
+        SkillPurchaseSettings settings = skill.Config.purchaseSettings;
 
-        if (!condition.CanUnlock(StageManager.Instance.CurrentStage, ScoreManager.Instance.CurrentScore))
+        if (settings == null || !settings.CanPurchase(ScoreManager.Instance.CurrentScore))
         {
             return false;
         }
 
-        if (!ScoreManager.Instance.TrySubtractGold(condition.requiredGold))
+        if (!ScoreManager.Instance.TrySubtractGold(settings.requiredGold))
         {
             return false;
         }
 
-        skill.Data.isUnlocked = true;
+        skill.Data.isOwned = true;
         SaveDataChanges.Notify();
+        OnSkillPurchased?.Invoke(skillID);
 
         return true;
     }
@@ -158,7 +164,7 @@ public class SkillManager : SingleTon<SkillManager>
             {
                 skillID = skill.Data.skillID,
                 skillLevel = skill.Data.skillLevel,
-                isUnlocked = skill.Data.isUnlocked
+                isOwned = skill.Data.isOwned
             };
 
             result.Add(data);

@@ -20,8 +20,7 @@ MonoBehaviour:
     \uC90D\uB2C8\uB2E4."
   skillMultiplier: 20
   skillCoolTime: 5
-  unlockCondition:
-    requiredStage: 50
+  purchaseSettings:
     requiredGold: 0
   skillEffect: {fileID: 11400000, guid: fc80d708db660a34195583041f721897, type: 2}
   skill_SFX: {fileID: 0}

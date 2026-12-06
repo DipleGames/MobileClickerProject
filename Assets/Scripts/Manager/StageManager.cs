@@ -62,17 +62,18 @@ public class StageManager : SingleTon<StageManager>
     }
 
     /// <summary>
-    /// 실제 스테이지 이동 전 골드를 정산하고 몬스터와 보스 제한시간을 설정한다.
+    /// 실제 이동 전 골드를 정산하고 몬스터와 보스 제한시간 및 등장 소리를 설정한다.
     /// </summary>
     public void ChangeStage(int stage)
     {
+        bool stageChanged = _currentStage != stage;
         if (_bossRoutine != null)
         {
             StopCoroutine(_bossRoutine);
             _bossRoutine = null;
         }
 
-        if (_currentStage != stage)
+        if (stageChanged)
         {
             SettleGold();
         }
@@ -84,12 +85,16 @@ public class StageManager : SingleTon<StageManager>
 
         if (_currentMonster.currentMonsterData.isBoss)
         {
+            if (stageChanged && GameManager.Instance != null && GameManager.Instance.IsGameInitialized)
+            {
+                AudioManager.Instance?.PlaySoundEffect(SoundEffectId.BossAppear);
+            }
             _bossRoutine = StartCoroutine(RunBossTimerRoutine(stage));
         }
     }
 
     /// <summary>
-    /// 처치 또는 보스 실패로 이동할 때 누적 골드를 한 번에 지급하고 연출을 요청한다.
+    /// 누적 골드를 지급하고 정산 소리와 동전 연출을 요청한다.
     /// </summary>
     private void SettleGold()
     {
@@ -100,6 +105,7 @@ public class StageManager : SingleTon<StageManager>
         }
 
         ScoreManager.Instance.AddGold(gold);
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
         OnGoldSettled?.Invoke();
         ViewManager.Instance.gameView.ShowAdditionScoreText(gold);
     }
@@ -119,7 +125,7 @@ public class StageManager : SingleTon<StageManager>
     [SerializeField] private float _bossTimeLimit = 5f;
 
     /// <summary>
-    /// 보스 제한시간을 갱신하고 만료 시 이전 일반 스테이지로 이동한다.
+    /// 보스 제한시간 만료를 소리로 알리고 이전 일반 스테이지로 이동한다.
     /// </summary>
     IEnumerator RunBossTimerRoutine(int bossStage)
     {
@@ -141,6 +147,8 @@ public class StageManager : SingleTon<StageManager>
         }
 
         _bossRoutine = null;
+
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.BossTimeout);
 
         int stage = ((bossStage / 5) - 1) * 5 + 1;
         ChangeStage(stage);

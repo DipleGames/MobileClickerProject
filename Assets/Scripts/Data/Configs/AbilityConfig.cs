@@ -4,7 +4,7 @@ using UnityEngine;
 public class AbilityConfig : ScriptableObject
 {
     [Min(0)]
-    public float baseAbility = 10f;
+    public float baseAbility = 50f;
 
     [Min(1)]
     public float abilityMultiplier = 1.15f;

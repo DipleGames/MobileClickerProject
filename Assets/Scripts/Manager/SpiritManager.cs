@@ -36,7 +36,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     {
         get
         {
-            double upgradePower = _baseSpiritAttackPower * Math.Pow(1.05f, SpiritAttackPowerLevel - 1);
+            double upgradePower = _baseSpiritAttackPower * Math.Pow(1.1f, SpiritAttackPowerLevel - 1);
             _currentSpritAttackPower = upgradePower * _buffAttackMultiplier * _artifactMultiplier;
             return _currentSpritAttackPower;
         }
@@ -47,7 +47,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     {
         get
         {
-            double interval = _baseSpiritAttackInterval * Math.Pow(0.98f, SpiritAttackIntervalLevel - 1);
+            double interval = _baseSpiritAttackInterval * Math.Pow(0.95f, SpiritAttackIntervalLevel - 1);
             _currentSpritAttackInterval = Mathf.Max(_minimumAttackInterval, (float)interval / _buffSpeedMultiplier);
             return _currentSpritAttackInterval;
         }
@@ -101,7 +101,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// </summary>
     public void UpgradeSpiritAttackPower()
     {
-        UpgradeManager.Instance.TryUpgrade(SpiritAttackPowerUpgradeCost, ApplySpiritAttackPowerUpgrade);
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackPowerUpgradeCost, ApplySpiritAttackPowerUpgrade, true);
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public class SpiritManager : SingleTon<SpiritManager>
         {
             return;
         }
-        UpgradeManager.Instance.TryUpgrade(SpiritAttackIntervalUpgradeCost, ApplySpiritAttackIntervalUpgrade);
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackIntervalUpgradeCost, ApplySpiritAttackIntervalUpgrade, true);
     }
 
     /// <summary>

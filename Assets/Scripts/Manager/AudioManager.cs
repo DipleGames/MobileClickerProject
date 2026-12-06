@@ -7,6 +7,10 @@ public class AudioManager : SingleTon<AudioManager>
     [SerializeField] private AudioSource _bgmSource;
     [SerializeField] private AudioSource _sfxSource;
 
+    private SoundEffectCatalog _soundEffects; // 게임 효과음 클립 설정이다.
+    private float _nextAttackImpactTime; // 기본 공격 소리의 다음 재생 가능 시각이다.
+    [SerializeField, Min(0f)] private float _attackImpactInterval = 0.08f; // 기본 공격 소리의 최소 재생 간격이다.
+
     [Header("Lobby BGM")]
     [SerializeField] private AudioClip _lobbyBGM;
     [SerializeField, Range(0f, 1f)] private float _lobbyVolume = 0.5f;
@@ -15,11 +19,16 @@ public class AudioManager : SingleTon<AudioManager>
     [SerializeField] private AudioClip _gameBGM;
     [SerializeField, Range(0f, 1f)] private float _gameVolume = 0.3f;
 
+    /// <summary>
+    /// 싱글턴과 효과음 설정을 준비하고 씬 변경을 구독한다.
+    /// </summary>
     protected override void Awake()
     {
         base.Awake();
 
         if (Instance != this) return;
+
+        _soundEffects = Resources.Load<SoundEffectCatalog>("Audio/SoundEffectCatalog");
 
         DontDestroyOnLoad(gameObject);
 
@@ -58,9 +67,40 @@ public class AudioManager : SingleTon<AudioManager>
     /// </summary>
     public void PlaySoundEffect(AudioClip sfx)
     {
-        if (sfx == null) return;
+        if (sfx == null || _sfxSource == null)
+        {
+            return;
+        }
 
         _sfxSource.PlayOneShot(sfx);
+    }
+
+    /// <summary>
+    /// 설정된 효과음을 재생하고 기본 공격의 연속 재생 간격을 제한한다.
+    /// </summary>
+    public void PlaySoundEffect(SoundEffectId id)
+    {
+        if (_soundEffects == null)
+        {
+            return;
+        }
+
+        AudioClip clip = _soundEffects.GetClip(id);
+        if (clip == null || _sfxSource == null)
+        {
+            return;
+        }
+
+        if (id == SoundEffectId.AttackImpact)
+        {
+            if (Time.unscaledTime < _nextAttackImpactTime)
+            {
+                return;
+            }
+            _nextAttackImpactTime = Time.unscaledTime + _attackImpactInterval;
+        }
+
+        PlaySoundEffect(clip);
     }
 
     /// <summary>

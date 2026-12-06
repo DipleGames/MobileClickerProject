@@ -79,7 +79,7 @@ public class SkillManagement : SingleTon<SkillManagement>
     }
 
     /// <summary>
-    /// 지정한 슬롯에 장착할 수 있는 해금 스킬 버튼을 구성한다.
+    /// 지정한 슬롯에 장착할 수 있는 습득 스킬 버튼을 구성한다.
     /// </summary>
     public void RebuildSkillSelectionButtons(int index)
     {
@@ -90,7 +90,7 @@ public class SkillManagement : SingleTon<SkillManagement>
 
         foreach (var skill in SkillManager.Instance.Skiils)
         {
-            if (!skill.Value.Data.isUnlocked)
+            if (!skill.Value.Data.isOwned)
             {
                 continue;
             }
@@ -155,7 +155,7 @@ public class SkillManagement : SingleTon<SkillManagement>
             }
 
             if (SkillManager.Instance.Skiils.TryGetValue(skillID, out SkillRuntime skill)
-                && skill.Data.isUnlocked)
+                && skill.Data.isOwned)
             {
                 _skillExecutors[i].SetSkill(skill);
             }

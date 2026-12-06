@@ -114,7 +114,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: ae9bb69e687aff04eba19542bd53c577, type: 2}
+  m_Motion: {fileID: 7400000, guid: 74f166789b48a5647b7449ed5683fc75, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -258,7 +258,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Player_Skill_Buff
+  m_Name: Player_Skill_Attack
   m_Speed: 1.2
   m_CycleOffset: 0
   m_Transitions:
@@ -272,7 +272,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 74f166789b48a5647b7449ed5683fc75, type: 2}
+  m_Motion: {fileID: 7400000, guid: ae9bb69e687aff04eba19542bd53c577, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

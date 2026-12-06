@@ -35,7 +35,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// 검기를 목표 방향으로 회전하고 이동시킨 뒤 도착하면 풀에 반환한다.
+    /// 검기를 이동시키고 도착 시 적중 소리와 피해를 적용한 뒤 풀에 반환한다.
     /// </summary>
     private void Update()
     {
@@ -67,6 +67,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
         if ((targetPosition - nextPosition).sqrMagnitude <= _arrivalDistance * _arrivalDistance)
         {
             BasicAttackImpact basicAttackImpact = PoolManager.Instance.Get<BasicAttackImpact>();
+            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.AttackImpact);
             StageManager.Instance.CurrentMonster.ApplyDamage(false, _damage);
             basicAttackImpact.PlayImpact(_rect.position);
             PoolManager.Instance.Return(this);

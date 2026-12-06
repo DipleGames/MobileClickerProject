@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d1e8e6a7a28e204bb72ceea9936c6bd, type: 3}
   m_Name: AbilityConfig
   m_EditorClassIdentifier: 
-  baseAbility: 10
+  baseAbility: 50
   abilityMultiplier: 1.15
   baseUpgradeCost: 10
   upgradeCostMultiplier: 1.25
