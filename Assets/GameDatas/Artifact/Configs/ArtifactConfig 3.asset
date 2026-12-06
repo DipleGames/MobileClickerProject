@@ -21,4 +21,4 @@ MonoBehaviour:
     requiredValue: 20
   effects:
   - effectType: 6
-    value: 1
+    value: 0.3

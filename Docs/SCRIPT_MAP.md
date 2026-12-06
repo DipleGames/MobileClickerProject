@@ -40,15 +40,24 @@
 
 ## 저장·복원 연결
 
-마지막 코드 확인: 2026-12-04. 아래는 이번 골드 작업과 관련해 확인한 진입점이며 전체 저장 시스템의 상세 맵은 아니다.
+마지막 코드 확인: 2026-12-06. 세부 동기화 정책과 SDK 한계는 [저장 시스템 가이드](SAVE_SYSTEM_GUIDE.md)에 유지한다.
 
 | 스크립트 | 역할과 주요 진입점 | 연결 관계 |
 | --- | --- | --- |
-| [SaveManager.cs](../Assets/Scripts/Manager/SaveManager.cs) | `StartTrackingProgress`로 스테이지 변경 구독. `SaveCurrentProgress`로 저장 데이터 수집, `LoadLocalSaveData`로 로컬 데이터 반환. | 실제 스테이지 변경 → `SaveDataChanges.Notify` → 프레임 종료 후 저장. `currentScore`에는 정산된 `ScoreManager.CurrentScore`만 수집. 로컬·클라우드 서비스에 전달한다. |
-| [SaveDataChanges.cs](../Assets/Scripts/Services/Save/SaveDataChanges.cs) | `Notify`로 공통 진행 변경 이벤트를 보낸다. | `SaveManager`가 구독해 같은 프레임의 저장 요청을 합친다. |
-| [SaveData.cs](../Assets/Scripts/Data/SaveData.cs) | 스테이지·골드·강화·스킬 등 저장 데이터 구조. | 임시 골드 필드는 없다. |
-| [GameManager.cs](../Assets/Scripts/Manager/GameManager.cs) | `InitializeGame`에서 `LoadGameData`·`ApplySaveData`로 저장 상태 적용. 초기화 후 저장 감시 시작. | `StageManager.ChangeStage`로 스테이지 초기화, `ScoreManager.CurrentScore`로 보유 골드 적용. |
-| [CloudSaveService.cs](../Assets/Scripts/Services/Save/CloudSaveService.cs) | `RequestLoad`·`RequestSave`로 콜백 기반 클라우드 요청. | 계정 확인·업로드 대기·시간 초과 관리. `ICloudSaveClient.Read`·`Write` 계약을 사용한다. |
+| [SaveManager.cs](../Assets/Scripts/Manager/SaveManager.cs) | `StartTrackingProgress`, `SaveCurrentProgress`, `SaveSnapshot`: 프레임 종료 병합·현재 상태 수집·동일 진행 생략·JSON/해시 공유. 종료/일시정지는 시각 기록. | `SaveDataChanges` → 로컬 `SaveJson` → 클라우드 `RequestSnapshot`. `TryPrepareUpload`가 SDK 호출 전 요청 의도 기록. |
+| [SaveDataChanges.cs](../Assets/Scripts/Services/Save/SaveDataChanges.cs) | `Notify`: 공통 진행 변경 및 개발용 횟수. | 일반 터치/골드 획득에 신규 호출 없음. 기존 강화·버프·유물·장착·스테이지 호출 유지. |
+| [SaveData.cs](../Assets/Scripts/Data/Datas/SaveData.cs) | 스테이지·골드·성장·스킬·버프·유물·진행도. | 기존 필드 유지. 임시 골드, SaveRevision, SaveId 없음. |
+| [SaveDataComparison.cs](../Assets/Scripts/Services/Save/SaveDataComparison.cs) | `TryRead`/`IsValid`, `GetContentHash`, `CanAdvance`, `LogDifferences`. | ID 순서 정규화·시각 제외 SHA256. 순서가 중요한 장착 배열은 그대로 비교. 형식 2. |
+| [LocalSaveService.cs](../Assets/Scripts/Services/Save/LocalSaveService.cs) | `TryLoad`로 검증/복구/부재 구분, `SaveJson`, `Archive`, `ArchiveCloudSnapshot`, Checkpoint 읽기·쓰기. | 복구 전 기준 무효화, 계정별 `.history`와 `.corrupt` 보존. `DeleteSave`는 `.sync`도 제거. |
+| [CloudSaveCheckpoint.cs](../Assets/Scripts/Services/Save/CloudSaveCheckpoint.cs) | 관측 기준 해시·형식·미확인 업로드 해시. | 접수 성공은 비교 기준을 갱신하지 않음. 구형/손상 기준은 자동 선택 근거에서 제외. |
+| [CloudSaveService.cs](../Assets/Scripts/Services/Save/CloudSaveService.cs) | `RequestLoad`, `RequestSnapshot`, `Tick`, `RetryPending`: 네이티브 쓰기 1개·최신 대기 1개·5초 병합·제한 재시도. | `PrepareUpload` 보호 기록 후 `ICloudSaveClient.Write`. 30초 초과 시 네이티브 완료 전 잠금 유지·로비 재확인. |
+| [GooglePlayCloudSaveClient.cs](../Assets/Scripts/Services/Save/GooglePlayCloudSaveClient.cs) | `Read`, `Write`: 수동 충돌과 Open/읽기/원문 비교/Commit. | 비동기 내부 예외·중복 완료 차단. 무효화 후 완료는 서비스 잠금 해제에 전달. |
+| [LobbyCloudSaveFlow.cs](../Assets/Scripts/Lobby/LobbyCloudSaveFlow.cs) | `PrepareSaveDataRoutine`, `TryPrepareBackup`: 세 해시와 안전 조건으로 자동 선택 또는 팝업. | 조회 성공은 서버 최신 보장이 아님. 실제 내용 동일한 SDK 충돌만 최근 시각으로 해결. |
+| [SaveProfileService.cs](../Assets/Scripts/Services/Save/SaveProfileService.cs) | `Open`, `ClaimLegacy`: 계정별 경로·공용 백업 소유권 유지. | 다른 계정의 백업 자동 복원 금지. |
+| [SaveDiagnostics.cs](../Assets/Scripts/Services/Save/SaveDiagnostics.cs) | 횟수·소요 시간·Profiler 동기 구간·개발용 로그. | SaveManager Context Menu로 초기화/출력. 릴리스 로그 인수 생성 생략. |
+| [GameManager.cs](../Assets/Scripts/Manager/GameManager.cs) | `InitializeGame`, `LoadGameData`, `ApplySaveData`: 복원·오프라인 보상 후 감시 시작. | 게임 동작 수정 없음. Unity 수명 주기/실제 기기 검증은 후속 확인. |
+
+격리 검사 진입점: `Tools/SaveSyncVerification/SaveSyncVerification.csproj`. .NET 10에서 실제 서비스·로비 코드를 대체 Unity/SDK와 컴파일하며 사용자 저장을 사용하지 않는다.
 
 ## 전투·성장·스킬·화면 연결
 

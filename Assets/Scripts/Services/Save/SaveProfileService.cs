@@ -61,7 +61,7 @@ public sealed class SaveProfileService
             throw new InvalidOperationException("기존 백업을 이 계정에 연결할 수 없습니다.");
         }
         SaveData data = LegacyBackup.Load();
-        if (!SaveDataComparison.TryRead(UnityEngine.JsonUtility.ToJson(data), out _))
+        if (!SaveDataComparison.IsValid(data))
         {
             throw new InvalidDataException("기존 백업의 진행 데이터를 읽을 수 없습니다.");
         }

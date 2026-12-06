@@ -11,6 +11,7 @@ public class SaveManager : SingleTon<SaveManager>
     private StageManager _trackedStageManager; // 진행 이벤트를 구독한 게임의 스테이지 매니저
     private int _lastObservedStage; // 마지막으로 확인한 스테이지
     private Coroutine _pendingProgressSave; // 현재 프레임 종료 후 진행을 저장하는 코루틴
+    private string _lastContentHash; // 마지막으로 로컬에 기록한 진행 해시다.
 
     public LocalSaveService LocalSaveService => _localSaveService;
     public CloudSaveService CloudSaveService => _cloudSaveService;
@@ -46,7 +47,7 @@ public class SaveManager : SingleTon<SaveManager>
         savePath = _localSaveService.SavePath;
         _cloudSaveService = new CloudSaveService(() => GooglePlayManager.Instance != null
             ? GooglePlayManager.Instance.GetAuthenticatedPlayerId() : null);
-        _cloudSaveService.OnSaved += HandleCloudSaved;
+        _cloudSaveService.PrepareUpload = TryPrepareUpload;
         SaveDataChanges.Changed += HandleSaveDataChanged;
         DontDestroyOnLoad(gameObject);
     }
@@ -60,24 +61,27 @@ public class SaveManager : SingleTon<SaveManager>
         PlayerId = playerId;
         _localSaveService = _profiles.Open(playerId);
         savePath = _localSaveService.SavePath;
+        _lastContentHash = null;
     }
 
     /// <summary>
-    /// 클라우드가 접수한 진행을 기록해 다음 접속에서 미반영 백업을 구분한다.
+    /// SDK 호출 전에 의도를 기록하며 비교 기준을 접수 결과로 갱신하지 않는다.
     /// </summary>
-    private void HandleCloudSaved(string playerId, string json)
+    private bool TryPrepareUpload(string playerId, string contentHash)
     {
-        if (PlayerId != playerId || !SaveDataComparison.TryRead(json, out SaveData data))
+        if (PlayerId != playerId)
         {
-            return;
+            return false;
         }
         try
         {
-            _localSaveService.RecordCloudSnapshot(data);
+            _localSaveService.RecordUploadIntent(contentHash);
+            return true;
         }
         catch (Exception exception)
         {
-            Debug.LogWarning($"클라우드 접수 후 백업 기준 기록 실패: {exception.Message}");
+            SaveDiagnostics.Warn($"클라우드 요청 보호 실패: {exception.Message}");
+            return false;
         }
     }
 
@@ -86,7 +90,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     private void OnApplicationQuit()
     {
-        SaveCurrentProgress();
+        SaveCurrentProgress(true);
     }
 
     /// <summary>
@@ -96,7 +100,7 @@ public class SaveManager : SingleTon<SaveManager>
     {
         if (isPaused)
         {
-            SaveCurrentProgress();
+            SaveCurrentProgress(true);
         }
         else
         {
@@ -109,16 +113,37 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public void Save(SaveData saveData)
     {
+        SaveSnapshot(saveData, true);
+    }
+
+    /// <summary>
+    /// 내용이 같으면 일반 저장을 생략하고 수명 주기 저장은 시각을 갱신한다.
+    /// </summary>
+    private void SaveSnapshot(SaveData data, bool forceTime)
+    {
+        if (!SaveDataComparison.IsValid(data))
+        {
+            SaveDiagnostics.Warn("유효하지 않은 진행의 저장을 중단했습니다.");
+            return;
+        }
+        string hash = SaveDataComparison.GetContentHash(data);
+        if (!forceTime && hash == _lastContentHash)
+        {
+            SaveDiagnostics.Count(SaveDiagnostics.Metric.Merged);
+            return;
+        }
+        string json = SaveDataComparison.Serialize(data);
         try
         {
-            _localSaveService.Save(saveData);
+            _localSaveService.SaveJson(json);
+            _lastContentHash = hash;
         }
         catch (Exception exception)
         {
-            Debug.LogError($"로컬 백업 저장 실패: {exception}");
+            SaveDiagnostics.Warn($"로컬 백업 저장 실패: {exception}");
+            return;
         }
-
-        _cloudSaveService.RequestSave(saveData);
+        _cloudSaveService.RequestSnapshot(json, hash, forceTime);
     }
 
     /// <summary>
@@ -142,6 +167,12 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public void SaveCurrentProgress()
     {
+        SaveCurrentProgress(false);
+    }
+
+    /// <summary>게임 상태를 수집하고 종료나 일시정지 시에는 시각을 강제로 기록한다.</summary>
+    private void SaveCurrentProgress(bool forceTime)
+    {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
         {
             return;
@@ -164,7 +195,7 @@ public class SaveManager : SingleTon<SaveManager>
             equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 
-        Save(saveData);
+        SaveSnapshot(saveData, forceTime);
     }
 
     /// <summary>
@@ -174,6 +205,7 @@ public class SaveManager : SingleTon<SaveManager>
     {
         _cloudSaveService.DisableUploads();
         _localSaveService.DeleteSave();
+        _lastContentHash = null;
     }
 
     /// <summary>
@@ -236,6 +268,10 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     private void RequestProgressSave()
     {
+        if (_pendingProgressSave != null)
+        {
+            SaveDiagnostics.Count(SaveDiagnostics.Metric.Merged);
+        }
         if (_pendingProgressSave == null)
         {
             _pendingProgressSave = StartCoroutine(SaveProgressAtEndOfFrame());
@@ -271,8 +307,22 @@ public class SaveManager : SingleTon<SaveManager>
         }
         if (_cloudSaveService != null)
         {
-            _cloudSaveService.OnSaved -= HandleCloudSaved;
+            _cloudSaveService.PrepareUpload = null;
         }
+    }
+
+    /// <summary>개발용 저장 측정 결과를 요청한 때 출력한다.</summary>
+    [ContextMenu("Save/Print Diagnostics")]
+    private void PrintSaveDiagnostics()
+    {
+        SaveDiagnostics.PrintReport();
+    }
+
+    /// <summary>개발용 저장 측정 횟수와 시간을 초기화한다.</summary>
+    [ContextMenu("Save/Reset Diagnostics")]
+    private void ResetSaveDiagnostics()
+    {
+        SaveDiagnostics.Reset();
     }
 
     /// <summary>
