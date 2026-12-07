@@ -90,7 +90,7 @@ public class SkillManagement : SingleTon<SkillManagement>
 
         foreach (var skill in SkillManager.Instance.Skiils)
         {
-            if (!skill.Value.Data.isOwned)
+            if (!skill.Value.Data.isUnlocked)
             {
                 continue;
             }
@@ -155,7 +155,7 @@ public class SkillManagement : SingleTon<SkillManagement>
             }
 
             if (SkillManager.Instance.Skiils.TryGetValue(skillID, out SkillRuntime skill)
-                && skill.Data.isOwned)
+                && skill.Data.isUnlocked)
             {
                 _skillExecutors[i].SetSkill(skill);
             }

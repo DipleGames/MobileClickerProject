@@ -1,8 +1,12 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class AudioManager : SingleTon<AudioManager>
 {
+    public float BgmVolume => _bgmSource.volume;
+    public float SfxVolume => _sfxSource.volume;
+
     [Header("Audio Source")]
     [SerializeField] private AudioSource _bgmSource;
     [SerializeField] private AudioSource _sfxSource;
@@ -29,6 +33,7 @@ public class AudioManager : SingleTon<AudioManager>
         if (Instance != this) return;
 
         _soundEffects = Resources.Load<SoundEffectCatalog>("Audio/SoundEffectCatalog");
+
 
         DontDestroyOnLoad(gameObject);
 
@@ -119,5 +124,15 @@ public class AudioManager : SingleTon<AudioManager>
         _bgmSource.clip = bgm;
         _bgmSource.loop = true;
         _bgmSource.Play();
+    }
+
+    public void SetBgmVolume(float volume)
+    {
+        _bgmSource.volume = Mathf.Clamp01(volume);
+    }
+
+    public void SetSfxVolume(float volume)
+    {
+        _sfxSource.volume = Mathf.Clamp01(volume);
     }
 }

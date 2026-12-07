@@ -177,7 +177,7 @@ public class SkillView : MonoBehaviour
         {
             return;
         }
-        bool owned = skill.Data.isOwned;
+        bool owned = skill.Data.isUnlocked;
         row.UI.SetIcon(skill.Config.skillIcon);
         row.UI.SetHeader(skill.Config.skillName, owned ? skill.Data.skillLevel : 0);
         int slot = -1;

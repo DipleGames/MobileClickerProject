@@ -108,7 +108,7 @@ public static class SaveDataComparison
             bool found = id == -1;
             foreach (SkillData skill in data.skillDatas)
             {
-                if (skill.skillID == id && skill.isOwned)
+                if (skill.skillID == id && skill.isUnlocked)
                 {
                     found = true;
                     break;
@@ -160,7 +160,7 @@ public static class SaveDataComparison
                 {
                     writer.Write(skill.skillID);
                     writer.Write(skill.skillLevel);
-                    writer.Write(skill.isOwned);
+                    writer.Write(skill.isUnlocked);
                 }
                 List<ArtifactData> artifacts = data.artifactDatas == null ? new List<ArtifactData>() : new List<ArtifactData>(data.artifactDatas);
                 artifacts.Sort((a, b) => a.artifactId.CompareTo(b.artifactId));

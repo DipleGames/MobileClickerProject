@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
@@ -102,7 +103,7 @@ public class GameManager : SingleTon<GameManager>
         SkillManager.Instance.InitializeSkills(saveData.skillDatas);
 
         // 스킬 패널 세팅
-        ViewManager.Instance.menuView.CreateSkillButtons();
+        ViewContainer.Instance.menuView.CreateSkillButtons();
 
         // 스킬 장착 상태 불러오기
         SkillManagement.Instance.RestoreEquippedSkills(saveData.equippedSkillIDs);
@@ -133,5 +134,29 @@ public class GameManager : SingleTon<GameManager>
             StopCoroutine(_gameCoroutine);
             _gameCoroutine = null;
         }
+    }
+
+    /// <summary>
+    /// 게임을 멈춘다.
+    /// </summary>
+    public bool IsPaused => Time.timeScale == 0f;
+    public void PauseGame()
+    {
+        Time.timeScale = 0f;
+    }
+
+    /// <summary>
+    /// 게임을 재개한다.
+    /// </summary>
+    public void ResumeGame()
+    {
+        Time.timeScale = 1f;
+    }
+
+    public void ReturnToLobby()
+    {
+        SaveManager.Instance.SaveCurrentProgress(); // 데이터를 한번 저장하고 로비로간다.
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Lobby");
     }
 }

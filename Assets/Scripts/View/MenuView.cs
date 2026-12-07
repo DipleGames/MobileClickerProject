@@ -51,7 +51,7 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void CreateSkillButtons()
     {
-        ViewManager.Instance.skillView.CreateSkillButtons();
+        ViewContainer.Instance.skillView.CreateSkillButtons();
     }
 
     /// <summary>

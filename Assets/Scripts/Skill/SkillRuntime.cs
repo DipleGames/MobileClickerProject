@@ -22,7 +22,7 @@ public class SkillRuntime
     /// </summary>
     public bool CanUse()
     {
-        return Data.isOwned && RemainingCoolTime <= 0f;
+        return Data.isUnlocked && RemainingCoolTime <= 0f;
     }
 
     /// <summary>

@@ -107,7 +107,7 @@ public class StageManager : SingleTon<StageManager>
         ScoreManager.Instance.AddGold(gold);
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
         OnGoldSettled?.Invoke();
-        ViewManager.Instance.gameView.ShowAdditionScoreText(gold);
+        ViewContainer.Instance.gameView.ShowAdditionScoreText(gold);
     }
 
     /// <summary>

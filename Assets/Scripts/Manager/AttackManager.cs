@@ -17,7 +17,7 @@ public class AttackManager : SingleTon<AttackManager>
     protected override void Awake()
     {
         base.Awake();
-        OnAttackChanged += ViewManager.Instance.menuView.UpdateAttackLevelUpgradeUI;
+        OnAttackChanged += ViewContainer.Instance.menuView.UpdateAttackLevelUpgradeUI;
     }
 
     public double CurrentAttackPower

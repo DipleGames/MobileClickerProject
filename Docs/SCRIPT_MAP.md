@@ -64,7 +64,7 @@
 
 중앙 스킬 표시(2026-12-07): `ViewManager/SkillView`의 `Assets/Scripts/Skill/SkillView.cs` 하나가 목록과 사용 슬롯 UI를 관리한다. `SkillSlotUI.cs` 배열에 슬롯 01~06의 컨트롤러·버튼·이미지·쿨타임 참조를 묶는다. 목록 프리팹의 `SkillRowReferences.cs`는 UI 참조만 보관한다. 중앙 View가 목록을 생성해 `SkillBtn.SetSkill`로 데이터를 연결하고 버튼 입력을 연결한다. `SkillManager.OnSkillPurchased`, `SkillExecutor.OnEquipmentChanged`를 구독해 표시를 갱신하며 LateUpdate에서 슬롯별 쿨타임을 읽는다. `SkillBtn`은 구매 요청, `SkillExecutor`는 장착·사용·해제만 담당한다. `MenuView.CreateSkillButtons`는 `ViewManager.skillView`로 위임한다. 기존 슬롯별 View는 제거했다. 씬·프리팹 연결 저장, 에디터 컴파일 오류 없음; Play·화면·기기 확인은 미수행이다.
 
-스킬 구매(2026-12-07): `SkillManager.TryPurchaseSkill`은 미습득 스킬의 `SkillConfig.purchaseSettings`에서 골드 비용을 확인·차감하고 `SkillData.isOwned`를 설정한 뒤 저장 변경을 알린다. 스테이지 조건과 이전 해금 데이터 호환 코드는 제거했다. 기존 스킬 비용은 0이며 수치 설정은 후속 작업이다. `SkillBtn` 구매 호출, `MenuView` 구매 비용 문구와 `SkillManagement` 습득 스킬 장착을 연결했다. 저장 검증·해시도 `isOwned`를 사용한다. 이전 저장은 변환하지 않는다. 강화 수식·UI/UX는 후속 작업이며 Unity 실행 검증은 미수행이다.
+스킬 구매(2026-12-07): `SkillManager.TryPurchaseSkill`은 미습득 스킬의 `SkillConfig.purchaseSettings`에서 골드 비용을 확인·차감하고 `SkillData.isUnlocked`를 설정한 뒤 저장 변경을 알린다. 스테이지 조건은 없다. 내부 테스트의 기존 클라우드 습득·장착 데이터를 읽기 위해 저장 키를 `isOwned`에서 기존 `isUnlocked`로 복원했다. SkillRuntime·SkillBtn·SkillManagement·SkillView·SaveDataComparison도 같은 필드를 사용한다. 중간 isOwned 저장의 별도 변환은 없다. 강화 수식은 후속 작업이며 이번 복원 후 실행 검증은 미수행이다.
 
 스킬 적중 이펙트(2026-12-07): `SkillEffect`의 선택적 `ImpactClip`, 크기·위치·지연·속도 설정을 `SkillEffectPlayer.Play`가 사용한다. 기본 클립을 재생한 뒤 지연 코루틴으로 같은 풀의 별도 `SkillEffectPlayer`에서 적중 클립을 재생한다. 풀 반환 시 대기 중 요청을 취소한다. 썬더 볼트에 PixelFX `lightning/zap-hit`을 연결했으며 피해 적용 시점은 변경하지 않았다. Unity 실행·풀 수명 주기 검증은 미수행이다.
 

@@ -56,7 +56,7 @@ public class SkillManager : SingleTon<SkillManager>
                 {
                     skillID = config.skillID,
                     skillLevel = 1,
-                    isOwned = false
+                    isUnlocked = false
                 };
             }
 
@@ -127,7 +127,7 @@ public class SkillManager : SingleTon<SkillManager>
             return false;
         }
 
-        if (skill.Data.isOwned)
+        if (skill.Data.isUnlocked)
         {
             return false;
         }
@@ -144,7 +144,7 @@ public class SkillManager : SingleTon<SkillManager>
             return false;
         }
 
-        skill.Data.isOwned = true;
+        skill.Data.isUnlocked = true;
         SaveDataChanges.Notify();
         OnSkillPurchased?.Invoke(skillID);
 
@@ -164,7 +164,7 @@ public class SkillManager : SingleTon<SkillManager>
             {
                 skillID = skill.Data.skillID,
                 skillLevel = skill.Data.skillLevel,
-                isOwned = skill.Data.isOwned
+                isUnlocked = skill.Data.isUnlocked
             };
 
             result.Add(data);

@@ -20,7 +20,7 @@ public class SkillBtn : MonoBehaviour
     /// </summary>
     public void HandleSkillButtonClicked()
     {
-        if (_skill != null && !_skill.Data.isOwned)
+        if (_skill != null && !_skill.Data.isUnlocked)
         {
             SkillManager.Instance.TryPurchaseSkill(_skill.Config.skillID);
         }

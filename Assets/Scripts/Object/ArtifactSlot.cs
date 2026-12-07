@@ -21,7 +21,7 @@ public class ArtifactSlot : MonoBehaviour
 
         GetComponent<Button>().onClick.AddListener
         (
-            () => ViewManager.Instance.artifactView.ShowArtifactInfoPanel(_artifactConfig.artifactId)
+            () => ViewContainer.Instance.artifactView.ShowArtifactInfoPanel(_artifactConfig.artifactId)
         );
     }
 }

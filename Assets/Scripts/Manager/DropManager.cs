@@ -21,7 +21,7 @@ public class DropManager : SingleTon<DropManager>
     protected override void Awake()
     {
         base.Awake();
-        OnDropProbChanged += ViewManager.Instance.menuView.UpdateDropLevelUpgradeUI;
+        OnDropProbChanged += ViewContainer.Instance.menuView.UpdateDropLevelUpgradeUI;
     }
 
     public double CurrentDropProb

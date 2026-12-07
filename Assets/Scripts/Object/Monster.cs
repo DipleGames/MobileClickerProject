@@ -105,7 +105,7 @@ public class Monster : MonoBehaviour
 
         CurrentMonsterHP = _monsterHP;
 
-        ViewManager.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
+        ViewContainer.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
     }
 
     /// <summary>
@@ -119,12 +119,12 @@ public class Monster : MonoBehaviour
         }
 
         float remainingHealth = _currentMonsterHP - (float)damage;
-        ViewManager.Instance.gameView.ShowDamageText(isSkill, damage);
+        ViewContainer.Instance.gameView.ShowDamageText(isSkill, damage);
         CurrentMonsterHP = remainingHealth;
         if (remainingHealth > 0f)
         {
             PlayHitReaction();
-            ViewManager.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
+            ViewContainer.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
         }
     }
 
