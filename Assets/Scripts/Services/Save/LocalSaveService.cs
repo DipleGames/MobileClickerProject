@@ -2,193 +2,161 @@ using System;
 using System.IO;
 using UnityEngine;
 
-/// <summary>
-/// 로컬 JSON 저장 파일의 기록, 복구, 삭제를 담당한다.
-/// </summary>
+/// <summary>계정별 로컬 저장과 복구, 동기화 기준을 관리한다.</summary>
 public class LocalSaveService
 {
-    private readonly string _savePath; // 로컬 저장 파일 경로
-
+    private readonly string _savePath; // 계정별 저장 파일 경로다.
+    private string _lastJson; // 마지막으로 읽거나 기록한 JSON이다.
     public string SavePath => _savePath;
+    public bool WasRecovered { get; private set; }
 
-    /// <summary>
-    /// 로컬 저장 파일 경로를 지정해 저장 서비스를 만든다.
-    /// </summary>
+    /// <summary>계정별 로컬 저장과 복구, 동기화 기준을 관리한다.</summary>
     public LocalSaveService(string savePath)
     {
         _savePath = savePath;
     }
 
-    /// <summary>
-    /// 복구 검사를 마친 로컬 파일을 저장 데이터로 읽는다.
-    /// </summary>
+    /// <summary>파일 부재와 읽기 실패를 구분한다.</summary>
     public SaveData Load()
     {
-        RecoverSaveFile();
-        if (!File.Exists(_savePath))
+        if (!TryLoad(out SaveData data))
         {
-            return new SaveData();
+            throw new InvalidDataException("로컬 저장을 안전하게 읽지 못했습니다.");
         }
+        return data ?? new SaveData();
+    }
 
+    /// <summary>한 번의 읽기로 검증과 복구를 수행한다.</summary>
+    public bool TryLoad(out SaveData data)
+    {
+        data = null;
         try
         {
-            return JsonUtility.FromJson<SaveData>(File.ReadAllText(_savePath)) ?? new SaveData();
+            if (TryReadFile(_savePath, out data, out string json))
+            {
+                _lastJson = json;
+                return true;
+            }
+            string[] candidates = { _savePath + ".tmp", _savePath + ".bak" };
+            foreach (string candidate in candidates)
+            {
+                if (TryReadFile(candidate, out data, out json))
+                {
+                    PreserveCorruptFile();
+                    File.Copy(candidate, _savePath, true);
+                    WasRecovered = true;
+                    _lastJson = json;
+                    SaveDiagnostics.Warn("로컬 저장을 복구했습니다. 자동 업로드는 제한됩니다.");
+                    return true;
+                }
+            }
+            if (File.Exists(_savePath))
+            {
+                PreserveCorruptFile();
+                File.Delete(_savePath);
+                WasRecovered = true;
+            }
+            data = null;
+            return true;
         }
         catch (Exception exception)
         {
-            Debug.LogError($"저장 데이터를 불러오지 못했습니다: {_savePath} ({exception.Message})");
-            return new SaveData();
+            data = null;
+            SaveDiagnostics.Warn($"로컬 저장 읽기 실패: {exception.Message}");
+            return false;
         }
     }
 
-    /// <summary>
-    /// 저장 데이터를 임시 파일에 기록한 뒤 본 파일로 교체한다.
-    /// </summary>
-    public void Save(SaveData saveData)
+    /// <summary>기존 호출부의 데이터를 직렬화해 저장한다.</summary>
+    public void Save(SaveData data)
     {
-        SaveFileStorage.Write(_savePath, JsonUtility.ToJson(saveData, true));
-        Debug.Log($"로컬 백업 저장 완료: {_savePath}");
+        SaveJson(SaveDataComparison.Serialize(data));
     }
 
-    /// <summary>
-    /// 교체할 진행을 별도 파일로 보존해 복구할 수 있게 한다.
-    /// </summary>
+    /// <summary>JSON을 공유하고 완전히 같은 파일 기록은 생략한다.</summary>
+    public void SaveJson(string json)
+    {
+        SaveDiagnostics.Count(SaveDiagnostics.Metric.LocalRequest);
+        if (_lastJson == json && File.Exists(_savePath))
+        {
+            SaveDiagnostics.Count(SaveDiagnostics.Metric.Merged);
+            return;
+        }
+        SaveFileStorage.Write(_savePath, json);
+        _lastJson = json;
+        SaveDiagnostics.Count(SaveDiagnostics.Metric.LocalWrite);
+    }
+
+    /// <summary>교체 전 파일을 별도 이력에 보존한다.</summary>
     public void Archive()
     {
-        RecoverSaveFile();
-        if (HasSaveData())
+        if (File.Exists(_savePath))
         {
             string historyPath = _savePath + ".history/" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + "_" + Guid.NewGuid().ToString("N") + ".json";
             SaveFileStorage.Write(historyPath, File.ReadAllText(_savePath));
         }
     }
 
-    /// <summary>
-    /// 마지막으로 확인하거나 저장한 클라우드 진행의 비교 기준을 기록한다.
-    /// </summary>
-    public void RecordCloudSnapshot(SaveData data)
+    /// <summary>클라우드 교체 전 조회 원문을 계정별 이력에 보존한다.</summary>
+    public void ArchiveCloudSnapshot(string json)
     {
-        CloudSaveCheckpoint checkpoint = new CloudSaveCheckpoint
+        if (json != null)
         {
-            contentHash = SaveDataComparison.GetContentHash(data)
-        };
-        SaveFileStorage.Write(_savePath + ".sync", JsonUtility.ToJson(checkpoint));
+            string historyPath = _savePath + ".history/cloud_" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + "_" + Guid.NewGuid().ToString("N") + ".json";
+            SaveFileStorage.Write(historyPath, json);
+        }
     }
 
-    /// <summary>
-    /// 로컬 진행이 마지막 클라우드 확인 이후 변경되었는지 검사한다.
-    /// </summary>
-    public bool HasPendingChanges(SaveData data)
-    {
-        if (data == null)
-        {
-            return false;
-        }
-        string checkpointPath = _savePath + ".sync";
-        try
-        {
-            if (File.Exists(checkpointPath))
-            {
-                CloudSaveCheckpoint checkpoint = JsonUtility.FromJson<CloudSaveCheckpoint>(File.ReadAllText(checkpointPath));
-                if (checkpoint != null && checkpoint.contentHash != null)
-                {
-                    return checkpoint.contentHash != SaveDataComparison.GetContentHash(data);
-                }
-            }
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning($"클라우드 동기화 기준을 읽지 못했습니다: {exception.Message}");
-        }
-        return true;
-    }
-
-    /// <summary>
-    /// 본 저장 파일이 손상된 경우 유효한 임시 파일 또는 백업에서 복구한다.
-    /// </summary>
+    /// <summary>파일을 검사하고 복구 실패를 호출자에게 알린다.</summary>
     public void RecoverSaveFile()
     {
-        string temporaryPath = _savePath + ".tmp";
-        string backupPath = _savePath + ".bak";
-        string corruptPath = _savePath + ".corrupt";
-
-        if (IsValidSaveFile(_savePath))
+        if (!TryLoad(out _))
         {
-            return;
-        }
-
-        if (IsValidSaveFile(temporaryPath))
-        {
-            File.Copy(temporaryPath, _savePath, true);
-            Debug.LogWarning($"저장 파일이 없어 임시 저장 파일에서 복구했습니다: {_savePath}");
-            return;
-        }
-
-        if (IsValidSaveFile(backupPath))
-        {
-            File.Copy(backupPath, _savePath, true);
-            Debug.LogWarning($"저장 파일이 손상되어 백업에서 복구했습니다: {_savePath}");
-            return;
-        }
-
-        if (File.Exists(_savePath))
-        {
-            File.Copy(_savePath, corruptPath, true);
-            File.Delete(_savePath);
-            Debug.LogError($"복구할 수 없는 저장 파일을 보존했습니다: {corruptPath}");
+            throw new IOException("저장 복구 검사 실패");
         }
     }
 
-    /// <summary>
-    /// 파일을 읽고 저장 데이터로 역직렬화할 수 있는지 확인한다.
-    /// </summary>
-    private bool IsValidSaveFile(string path)
-    {
-        if (!File.Exists(path))
-        {
-            return false;
-        }
-
-        try
-        {
-            string json = File.ReadAllText(path);
-            string trimmedJson = json.Trim();
-            if (trimmedJson.Length < 2 || trimmedJson[0] != '{' || trimmedJson[trimmedJson.Length - 1] != '}')
-            {
-                return false;
-            }
-
-            return JsonUtility.FromJson<SaveData>(trimmedJson) != null;
-        }
-        catch (Exception exception)
-        {
-            Debug.LogWarning($"저장 파일을 읽을 수 없습니다: {path} ({exception.Message})");
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// 본 저장 파일과 복구용 임시 파일 및 백업을 삭제한다.
-    /// </summary>
+    /// <summary>저장과 비교 기준을 함께 삭제한다.</summary>
     public void DeleteSave()
     {
-        string[] savePaths = { _savePath, _savePath + ".tmp", _savePath + ".bak" };
-        foreach (string path in savePaths)
+        string[] paths = { _savePath, _savePath + ".tmp", _savePath + ".bak", _savePath + ".sync", _savePath + ".sync.tmp", _savePath + ".sync.bak" };
+        foreach (string path in paths)
         {
             if (File.Exists(path))
             {
                 File.Delete(path);
             }
         }
-
-        Debug.Log("저장 데이터를 삭제했습니다.");
+        _lastJson = null;
+        WasRecovered = true;
     }
 
-    /// <summary>
-    /// 본 저장 파일이 존재하는지 반환한다.
-    /// </summary>
+    /// <summary>본 파일의 존재를 확인한다.</summary>
     public bool HasSaveData()
     {
         return File.Exists(_savePath);
     }
+
+    /// <summary>교체 전 손상 파일을 보존한다.</summary>
+    private void PreserveCorruptFile()
+    {
+        if (File.Exists(_savePath))
+        {
+            File.Copy(_savePath, _savePath + ".corrupt", true);
+        }
+    }
+
+    /// <summary>한 번 읽은 JSON의 구문과 진행 데이터를 검증한다.</summary>
+    private static bool TryReadFile(string path, out SaveData data, out string json)
+    {
+        data = null;
+        json = null;
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+        json = File.ReadAllText(path);
+        return SaveDataComparison.TryRead(json, out data);
+    }
+
 }

@@ -1,0 +1,18 @@
+SFX draft resources — 2026-12-06
+
+Source: procedurally synthesized for this project by Codex using generated
+waveforms and noise; no third-party recordings or samples were used.
+Format: 44.1 kHz, 16-bit PCM, mono WAV.
+These are unconnected drafts. Sound direction and balance require listening
+and user review. Unity import and playback have not been checked.
+
+SFX_Attack_Impact: basic attack hit
+SFX_Monster_Defeat: normal monster defeat
+SFX_Boss_Defeat: boss defeat
+SFX_Gold_Collect: collected gold settlement
+SFX_Skill_Cast: generic skill cast
+SFX_Skill_Impact: generic skill hit
+SFX_Boss_Appear: boss appearance
+SFX_Boss_Timeout: boss time limit failure
+SFX_Artifact_Unlock: artifact unlocked
+SFX_Reward_Claim: reward applied or claimed

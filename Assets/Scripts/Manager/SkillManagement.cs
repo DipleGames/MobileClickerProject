@@ -1,112 +1,82 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
-using UnityEngine.UI;
-using TMPro;
-using Unity.VisualScripting;
 
 public class SkillManagement : SingleTon<SkillManagement>
 {
-    [FormerlySerializedAs("_skillManagement_Btn")]
-    [SerializeField] private Button _skillManagementBtn;
-    public GameObject skillManagement_ScrollView;
-    [FormerlySerializedAs("_skillManagement_Panel")]
-    [SerializeField] private GameObject _skillManagementPanel;
-    [FormerlySerializedAs("_equipSkill_Btn")]
-    [SerializeField] private GameObject _equipSkillBtn;
-    [SerializeField] private List<SkillExecutor> _skillExecutors = new();
-
+    [SerializeField] private List<SkillExecutor> _skillExecutors = new(); // 저장 순서에 맞춘 장착 슬롯이다.
     public List<SkillExecutor> SkillExecutors => _skillExecutors;
-
-    // 스킬 관리 모드인가?
-    private bool _isSkillManagementMode = false;
-    public bool IsSkillManagementMode => _isSkillManagementMode;
-
-    /// <summary>
-    /// 싱글턴을 초기화하고 스킬 관리 버튼의 클릭을 연결한다.
-    /// </summary>
-    protected override void Awake()
-    {
-        base.Awake();
-        _skillManagementBtn.onClick.AddListener(HandleManagementButtonClicked);
-    }
+    public SkillRuntime SelectedSkill { get; private set; }
+    public bool HasSelectedSkill => SelectedSkill != null;
+    public string SelectionMessage { get; private set; }
+    public event System.Action OnSelectionChanged; // 장착 선택과 안내 변경을 알린다.
 
     /// <summary>
-    /// 스킬 관리 모드를 전환하고 화면에 반영한다.
+    /// 습득한 스킬을 장착 대상으로 선택하고 같은 스킬을 다시 고르면 취소한다.
     /// </summary>
-    void HandleManagementButtonClicked()
+    public void SelectSkill(int skillId)
     {
-        _isSkillManagementMode = _isSkillManagementMode ? false : true;
-
-        UpdateManagementModeUI(_isSkillManagementMode);
-    }
-
-    /// <summary>
-    /// 스킬 관리 모드에 맞춰 버튼과 패널의 표시 상태를 변경한다.
-    /// </summary>
-    void UpdateManagementModeUI(bool isSkillManagementMode)
-    {
-        Image image = _skillManagementBtn.GetComponent<Image>();
-        Color color = image.color;
-        if (isSkillManagementMode)
+        SkillRuntime skill = SkillManager.Instance.GetSkill(skillId);
+        if (skill == null || skill.Config == null || !skill.Data.isUnlocked)
         {
-            color.a = 1f;
-            image.color = color;
+            return;
         }
-        else
+        if (SelectedSkill == skill)
         {
-            color.a = 0.2f;
-            image.color = color;
-            if (skillManagement_ScrollView.activeSelf)
+            CancelSelection();
+            return;
+        }
+        SelectedSkill = skill;
+        SelectionMessage = skill.Config.skillName + " · 장착할 슬롯을 선택하세요";
+        OnSelectionChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// 선택한 스킬과 교체 대상이 재사용 대기 중이 아닐 때 장착 또는 이동한다.
+    /// </summary>
+    public bool TryEquipSelectedSkill(SkillExecutor target)
+    {
+        if (SelectedSkill == null || target == null || !_skillExecutors.Contains(target))
+        {
+            return false;
+        }
+        SkillRuntime skill = SelectedSkill;
+        SkillRuntime previous = target.Skill;
+        if (skill.RemainingCoolTime > 0f || (previous != null && previous.Config != null && previous.RemainingCoolTime > 0f))
+        {
+            SelectionMessage = "재사용 대기 중인 스킬은 이동하거나 교체할 수 없습니다";
+            OnSelectionChanged?.Invoke();
+            return false;
+        }
+        if (previous == skill)
+        {
+            CancelSelection();
+            return true;
+        }
+        foreach (SkillExecutor executor in _skillExecutors)
+        {
+            if (executor != null && executor != target && executor.Skill != null && executor.Skill.Config != null && executor.Skill.Config.skillID == skill.Config.skillID)
             {
-                skillManagement_ScrollView.SetActive(false);
+                executor.SetSkill(null);
             }
         }
-
-        foreach (SkillExecutor skillExecutor in SkillExecutors)
-        {
-            skillExecutor.transform.GetChild(1).gameObject.SetActive(isSkillManagementMode);
-        }
+        target.SetSkill(skill);
+        CancelSelection();
+        SaveDataChanges.Notify();
+        return true;
     }
 
     /// <summary>
-    /// 지정한 슬롯에 장착할 스킬 선택 버튼을 구성하고 선택 패널을 표시한다.
+    /// 장착 대상 선택을 취소한다.
     /// </summary>
-    public void ShowSkillSelectionPanel(int index)
+    public void CancelSelection()
     {
-        RebuildSkillSelectionButtons(index);
-        skillManagement_ScrollView.SetActive(true);
-    }
-
-    /// <summary>
-    /// 지정한 슬롯에 장착할 수 있는 해금 스킬 버튼을 구성한다.
-    /// </summary>
-    public void RebuildSkillSelectionButtons(int index)
-    {
-        foreach (Transform child in _skillManagementPanel.transform)
+        if (SelectedSkill == null)
         {
-            Destroy(child.gameObject);
+            return;
         }
-
-        foreach (var skill in SkillManager.Instance.Skiils)
-        {
-            if (!skill.Value.Data.isUnlocked)
-            {
-                continue;
-            }
-
-            // 먼저 버튼 생성
-            GameObject obj = Instantiate(_equipSkillBtn, _skillManagementPanel.transform);
-
-            // 생성된 버튼에 데이터 설정
-            obj.transform.GetChild(0).GetComponent<Image>().sprite = skill.Value.Config.skillIcon;
-
-            obj.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = skill.Value.Config.skillName;
-
-            obj.transform.GetChild(2).GetComponent<TextMeshProUGUI>().text = skill.Value.Config.skillDesc;
-
-            obj.GetComponent<EquipSkillBtn>().SetSkillAndSlot(skill.Value, index);
-        }
+        SelectedSkill = null;
+        SelectionMessage = null;
+        OnSelectionChanged?.Invoke();
     }
 
     /// <summary>
@@ -133,32 +103,23 @@ public class SkillManagement : SingleTon<SkillManagement>
     }
 
     /// <summary>
-    /// 저장된 스킬 ID를 읽어 각 슬롯의 장착 상태를 복원한다.
+    /// 저장된 습득 스킬을 슬롯 순서대로 복원하고 빈 슬롯과 중복 장착을 정리한다.
     /// </summary>
     public void RestoreEquippedSkills(int[] equippedIDs)
     {
-        if (equippedIDs == null)
+        CancelSelection();
+        HashSet<int> restored = new();
+        for (int i = 0; i < _skillExecutors.Count; i++)
         {
-            return;
-        }
-
-        int count = Mathf.Min(equippedIDs.Length, _skillExecutors.Count);
-
-        for (int i = 0; i < count; i++)
-        {
-            int skillID = equippedIDs[i];
-
-            if (skillID == -1)
+            SkillExecutor executor = _skillExecutors[i];
+            if (executor == null)
             {
-                _skillExecutors[i].SetSkill(null);
                 continue;
             }
-
-            if (SkillManager.Instance.Skiils.TryGetValue(skillID, out SkillRuntime skill)
-                && skill.Data.isUnlocked)
-            {
-                _skillExecutors[i].SetSkill(skill);
-            }
+            int skillId = equippedIDs != null && i < equippedIDs.Length ? equippedIDs[i] : -1;
+            SkillRuntime skill = skillId >= 0 ? SkillManager.Instance.GetSkill(skillId) : null;
+            bool canEquip = skill != null && skill.Config != null && skill.Data.isUnlocked && restored.Add(skillId);
+            executor.SetSkill(canEquip ? skill : null);
         }
     }
 }

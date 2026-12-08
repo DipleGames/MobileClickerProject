@@ -12,6 +12,7 @@ public static class SaveDataChanges
     /// </summary>
     public static void Notify()
     {
+        SaveDiagnostics.Count(SaveDiagnostics.Metric.Notify);
         Changed?.Invoke();
     }
 }

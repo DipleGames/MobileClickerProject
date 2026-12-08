@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
@@ -43,7 +44,7 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장 데이터를 복원하고 경과 시간에 따른 오프라인 보상을 지급한다.
+    /// 저장 데이터를 복원하고 유물 배율을 반영한 오프라인 보상을 지급한다.
     /// </summary>
     public SaveData LoadGameData()
     {
@@ -59,7 +60,8 @@ public class GameManager : SingleTon<GameManager>
             if (elapsed.TotalSeconds >= 1)
             {
                 _offlineElapsed = elapsed;
-                _offlineReward = (long)elapsed.TotalSeconds;
+                double reward = elapsed.TotalSeconds * (1d + ArtifactManager.Instance.EffectSummary.OfflineRewardBonus);
+                _offlineReward = reward >= long.MaxValue ? long.MaxValue : (long)reward;
                 ScoreManager.Instance.ApplyOfflineGoldReward(saveData, _offlineReward);
             }
         }
@@ -87,13 +89,21 @@ public class GameManager : SingleTon<GameManager>
 
         // 정령 공격력, 공격속도 레벨 적용
         SpiritManager.Instance.SetSpiritUpgradeLevels(saveData.currentSpritAttackPowerLevel, saveData.currentSpritAttackIntervalLevel);
+       
+        // 버프 초기화
         BuffManager.Instance.InitializeBuffs(saveData.buffDatas);
+
+        // 유물 진행도 초기화
+        ArtifactProgressTracker.Instance.Initialize(saveData.artifactProgressData);
+
+        // 유물 상태 불러오기
+        ArtifactManager.Instance.InitializeArtifacts(saveData.artifactDatas);
 
         // 스킬 상태 불러오기
         SkillManager.Instance.InitializeSkills(saveData.skillDatas);
 
         // 스킬 패널 세팅
-        ViewManager.Instance.menuView.CreateSkillButtons();
+        ViewContainer.Instance.menuView.CreateSkillButtons();
 
         // 스킬 장착 상태 불러오기
         SkillManagement.Instance.RestoreEquippedSkills(saveData.equippedSkillIDs);
@@ -124,5 +134,29 @@ public class GameManager : SingleTon<GameManager>
             StopCoroutine(_gameCoroutine);
             _gameCoroutine = null;
         }
+    }
+
+    /// <summary>
+    /// 게임을 멈춘다.
+    /// </summary>
+    public bool IsPaused => Time.timeScale == 0f;
+    public void PauseGame()
+    {
+        Time.timeScale = 0f;
+    }
+
+    /// <summary>
+    /// 게임을 재개한다.
+    /// </summary>
+    public void ResumeGame()
+    {
+        Time.timeScale = 1f;
+    }
+
+    public void ReturnToLobby()
+    {
+        SaveManager.Instance.SaveCurrentProgress(); // 데이터를 한번 저장하고 로비로간다.
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Lobby");
     }
 }

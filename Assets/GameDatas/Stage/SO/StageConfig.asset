@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StageConfig
   m_EditorClassIdentifier: 
   hpMultiplier: 1.15
-  bossHpMultiplier: 10
+  bossHpMultiplier: 8
   regions:
   - normalMonsters:
     - monsterAOC: {fileID: 22100000, guid: c3b125cf9ec813a4f92620a38444ca96, type: 2}
@@ -64,7 +64,7 @@ MonoBehaviour:
       isDie: 0
     - monsterAOC: {fileID: 22100000, guid: 92da648de1c6ef843818e563b1a5574c, type: 2}
       monsterID: 102
-      monsterHP: 200
+      monsterHP: 100
       isBoss: 1
       isDie: 0
   - normalMonsters:

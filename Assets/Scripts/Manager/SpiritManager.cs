@@ -24,6 +24,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     public bool IsSpiritAttackIntervalMax => SpiritAttackIntervalLevel >= _maxSpiritAttackIntervalLevel;
     private float _buffAttackMultiplier = 1f; // 축복의 정령 공격력 배율이다.
     private float _buffSpeedMultiplier = 1f; // 축복의 정령 공격속도 배율이다.
+    private double _artifactMultiplier = 1d; // 해금된 유물의 정령 공격력 배율이다.
 
     public event Action OnSpiritAttackPowerChange;
     public event Action OnSpiritAttackIntervalChange;
@@ -35,8 +36,8 @@ public class SpiritManager : SingleTon<SpiritManager>
     {
         get
         {
-            double upgradePower = _baseSpiritAttackPower * Math.Pow(1.05f, SpiritAttackPowerLevel - 1);
-            _currentSpritAttackPower = upgradePower * _buffAttackMultiplier;
+            double upgradePower = _baseSpiritAttackPower * Math.Pow(1.1f, SpiritAttackPowerLevel - 1);
+            _currentSpritAttackPower = upgradePower * _buffAttackMultiplier * _artifactMultiplier;
             return _currentSpritAttackPower;
         }
 
@@ -46,10 +47,24 @@ public class SpiritManager : SingleTon<SpiritManager>
     {
         get
         {
-            double interval = _baseSpiritAttackInterval * Math.Pow(0.98f, SpiritAttackIntervalLevel - 1);
+            double interval = _baseSpiritAttackInterval * Math.Pow(0.95f, SpiritAttackIntervalLevel - 1);
             _currentSpritAttackInterval = Mathf.Max(_minimumAttackInterval, (float)interval / _buffSpeedMultiplier);
             return _currentSpritAttackInterval;
         }
+    }
+
+    /// <summary>
+    /// 유물 공격력 배율을 교체하고 값이 달라졌을 때 표시를 갱신한다.
+    /// </summary>
+    public void SetArtifactMultiplier(double multiplier)
+    {
+        if (_artifactMultiplier == multiplier)
+        {
+            return;
+        }
+
+        _artifactMultiplier = multiplier;
+        OnSpiritAttackPowerChange?.Invoke();
     }
 
     /// <summary>
@@ -66,8 +81,8 @@ public class SpiritManager : SingleTon<SpiritManager>
     protected override void Awake()
     {
         base.Awake();
-        OnSpiritAttackPowerChange += ViewManager.Instance.menuView.UpdateSpiritAttackPowerLevelUpgradeUI;
-        OnSpiritAttackIntervalChange += ViewManager.Instance.menuView.UpdateSpiritAttackIntervalLevelUpgradeUI;
+        OnSpiritAttackPowerChange += ViewContainer.Instance.menuView.UpdateSpiritAttackPowerLevelUpgradeUI;
+        OnSpiritAttackIntervalChange += ViewContainer.Instance.menuView.UpdateSpiritAttackIntervalLevelUpgradeUI;
     }
 
     /// <summary>
@@ -86,7 +101,7 @@ public class SpiritManager : SingleTon<SpiritManager>
     /// </summary>
     public void UpgradeSpiritAttackPower()
     {
-        UpgradeManager.Instance.TryUpgrade(SpiritAttackPowerUpgradeCost, ApplySpiritAttackPowerUpgrade);
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackPowerUpgradeCost, ApplySpiritAttackPowerUpgrade, true);
     }
 
     /// <summary>
@@ -98,7 +113,7 @@ public class SpiritManager : SingleTon<SpiritManager>
         {
             return;
         }
-        UpgradeManager.Instance.TryUpgrade(SpiritAttackIntervalUpgradeCost, ApplySpiritAttackIntervalUpgrade);
+        UpgradeManager.Instance.TryUpgrade(SpiritAttackIntervalUpgradeCost, ApplySpiritAttackIntervalUpgrade, true);
     }
 
     /// <summary>

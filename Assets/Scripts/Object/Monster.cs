@@ -53,6 +53,9 @@ public class Monster : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 사망 시 몬스터 종류에 맞는 소리와 보스 처치를 기록한 뒤 스테이지를 이동한다.
+    /// </summary>
     public bool IsDie
     {
         get => _isDie;
@@ -67,6 +70,11 @@ public class Monster : MonoBehaviour
 
             if (_isDie)
             {
+                AudioManager.Instance?.PlaySoundEffect(currentMonsterData.isBoss ? SoundEffectId.BossDefeat : SoundEffectId.MonsterDefeat);
+                if (currentMonsterData.isBoss)
+                {
+                    ArtifactProgressTracker.Instance.AddBossKillCount(); // 유물 진행도 갱신
+                }
                 StageManager.Instance.HandleMonsterDied(true);
             }
         }
@@ -97,7 +105,7 @@ public class Monster : MonoBehaviour
 
         CurrentMonsterHP = _monsterHP;
 
-        ViewManager.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
+        ViewContainer.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
     }
 
     /// <summary>
@@ -111,12 +119,12 @@ public class Monster : MonoBehaviour
         }
 
         float remainingHealth = _currentMonsterHP - (float)damage;
-        ViewManager.Instance.gameView.ShowDamageText(isSkill, damage);
+        ViewContainer.Instance.gameView.ShowDamageText(isSkill, damage);
         CurrentMonsterHP = remainingHealth;
         if (remainingHealth > 0f)
         {
             PlayHitReaction();
-            ViewManager.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
+            ViewContainer.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
         }
     }
 

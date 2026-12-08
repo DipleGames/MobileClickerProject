@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f1736c890a74c0892785e60c0a78c4a, type: 3}
+  m_Name: SoundEffectCatalog
+  m_EditorClassIdentifier: 
+  _attackImpact: {fileID: 8300000, guid: 28cfafe915d16c74fadfff90b32ce4d2, type: 3}
+  _monsterDefeat: {fileID: 0}
+  _bossDefeat: {fileID: 0}
+  _goldCollect: {fileID: 8300000, guid: 42c67083a55cc734b9ee5403e17b4445, type: 3}
+  _skillCast: {fileID: 0}
+  _skillImpact: {fileID: 0}
+  _bossAppear: {fileID: 0}
+  _bossTimeout: {fileID: 8300000, guid: 6ae7609b89542a944b86f3c383352fd7, type: 3}
+  _artifactUnlock: {fileID: 8300000, guid: d698a7770b1d7bd47b29b7eb61f41cd3, type: 3}
+  _rewardClaim: {fileID: 8300000, guid: df47dbafc129c234fb0cec457e340361, type: 3}

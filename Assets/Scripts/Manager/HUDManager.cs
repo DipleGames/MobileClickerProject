@@ -49,6 +49,14 @@ public class HUDManager : SingleTon<HUDManager>
     }
 
     /// <summary>
+    /// 지정한 메뉴의 콘텐츠 패널이 열려 있는지 확인한다.
+    /// </summary>
+    public bool IsContentPanelOpen(int index)
+    {
+        return index >= 0 && index < _contentUIContainer.childCount && _contentUIContainer.GetChild(index).gameObject.activeSelf;
+    }
+
+    /// <summary>
     /// 버튼입력에 따라 컨텐츠 패널을 보여주는 메서드 
     /// </summary>
     public void ShowContentPanelUI(int index)

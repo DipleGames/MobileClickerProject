@@ -25,7 +25,7 @@ public class BuffManager : SingleTon<BuffManager>
     }
 
     /// <summary>
-    /// 광고 보상으로 비활성 축복을 적용하고 저장을 요청한다.
+    /// 광고 보상 축복을 적용하고 효과음 재생과 저장을 요청한다.
     /// </summary>
     public bool TryActivateBuff(BuffType buffType)
     {
@@ -36,6 +36,7 @@ public class BuffManager : SingleTon<BuffManager>
         }
         buff.Activate();
         ApplyBuffMultipliers();
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RewardClaim);
         OnBuffChanged?.Invoke();
         SaveDataChanges.Notify();
         return true;

@@ -9,12 +9,15 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
     /// </summary>
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (GameManager.Instance.IsPaused) return;
+        
         double damage = DamageCalcurator.CalculateDamage(AttackManager.Instance.CurrentAttackPower, 1f);
 
         Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, damage);
+        ArtifactProgressTracker.Instance.AddTapCount(); // 유물 진행도 갱신
         RageClickManager.Instance.HandleAttackClicked();
         // StageManager.Instance.CurrentMonster.TakeDamage(false, damage);
         DropManager.Instance.DropGold(damage);
-        ViewManager.Instance.gameView.ShowTouchEffect();
+        ViewContainer.Instance.gameView.ShowTouchEffect();
     }
 }

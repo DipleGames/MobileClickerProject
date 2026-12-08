@@ -4,12 +4,13 @@ using UnityEngine;
 public class CriticalHit : SkillEffect
 {
     /// <summary>
-    /// 주문력을 기준으로 계산한 치명타 스킬 피해를 현재 몬스터에게 적용한다.
+    /// 적중 소리와 주문력 및 유물 배율을 반영한 피해를 적용한다.
     /// </summary>
     public override void Execute(SkillRuntime skill)
     {
-        double damage = skill.Config.skillMultiplier * AbilityManager.Instance.CurrentAbilityPower;
+        double damage = skill.Config.skillMultiplier * AbilityManager.Instance.CurrentAbilityPower * (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
         Debug.Log($"{damage}");
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillImpact);
         StageManager.Instance.CurrentMonster.ApplyDamage(true, damage);
     }
 }

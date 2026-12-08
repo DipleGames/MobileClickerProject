@@ -1,0 +1,871 @@
+fileFormatVersion: 2
+guid: 958996011c4f430395219e706367a89a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: ThunderBolt_RingImpact_00
+  - first:
+      213: 21300001
+    second: ThunderBolt_RingImpact_01
+  - first:
+      213: 21300002
+    second: ThunderBolt_RingImpact_02
+  - first:
+      213: 21300003
+    second: ThunderBolt_RingImpact_03
+  - first:
+      213: 21300004
+    second: ThunderBolt_RingImpact_04
+  - first:
+      213: 21300005
+    second: ThunderBolt_RingImpact_05
+  - first:
+      213: 21300006
+    second: ThunderBolt_RingImpact_06
+  - first:
+      213: 21300007
+    second: ThunderBolt_RingImpact_07
+  - first:
+      213: 21300008
+    second: ThunderBolt_RingImpact_08
+  - first:
+      213: 21300009
+    second: ThunderBolt_RingImpact_09
+  - first:
+      213: 21300010
+    second: ThunderBolt_RingImpact_10
+  - first:
+      213: 21300011
+    second: ThunderBolt_RingImpact_11
+  - first:
+      213: 21300012
+    second: ThunderBolt_RingImpact_12
+  - first:
+      213: 21300013
+    second: ThunderBolt_RingImpact_13
+  - first:
+      213: 21300014
+    second: ThunderBolt_RingImpact_14
+  - first:
+      213: 21300015
+    second: ThunderBolt_RingImpact_15
+  - first:
+      213: 21300016
+    second: ThunderBolt_RingImpact_16
+  - first:
+      213: 21300017
+    second: ThunderBolt_RingImpact_17
+  - first:
+      213: 21300018
+    second: ThunderBolt_RingImpact_18
+  - first:
+      213: 21300019
+    second: ThunderBolt_RingImpact_19
+  - first:
+      213: 21300020
+    second: ThunderBolt_RingImpact_20
+  - first:
+      213: 21300021
+    second: ThunderBolt_RingImpact_21
+  - first:
+      213: 21300022
+    second: ThunderBolt_RingImpact_22
+  - first:
+      213: 21300023
+    second: ThunderBolt_RingImpact_23
+  - first:
+      213: 21300024
+    second: ThunderBolt_RingImpact_24
+  - first:
+      213: 21300025
+    second: ThunderBolt_RingImpact_25
+  - first:
+      213: 21300026
+    second: ThunderBolt_RingImpact_26
+  - first:
+      213: 21300027
+    second: ThunderBolt_RingImpact_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 680
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f821e0a75a4c41b7b3867758b16bf1ce
+      internalID: 21300000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_01
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 680
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19e57e3a1f694c4c8742e660747ba2d7
+      internalID: 21300001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_02
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 680
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6b862a16cbe4fcc9ebb9701065cee76
+      internalID: 21300002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_03
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 680
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c19eb8ae4a834e1595b219d431c663bf
+      internalID: 21300003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_04
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 680
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa83d1d5b8b54701a091b056d579fddc
+      internalID: 21300004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_05
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 544
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19fcb43383834ff0a3485239945af1a1
+      internalID: 21300005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_06
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 544
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac5931f375894b0ca0e0d1a8d81a381a
+      internalID: 21300006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_07
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 544
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fba23af6891543a0a2c12a797134de20
+      internalID: 21300007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_08
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 544
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f35a342a732b49cc93aea87beb993a88
+      internalID: 21300008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_09
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 544
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1731abedd0654126a090f314e0283d83
+      internalID: 21300009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 408
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dc68efe0ce04e07a511c1cd602e8029
+      internalID: 21300010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_11
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 408
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 578e42ec980145a793b9d778ddccc507
+      internalID: 21300011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_12
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 408
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 580db1ee58fe42d0a031d0f02dd44415
+      internalID: 21300012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_13
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 408
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 252190e2b529405c8b9b58e58a1641f6
+      internalID: 21300013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_14
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 408
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c76b3201f4c2471c8698c69632baa086
+      internalID: 21300014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 272
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf497274a40443569c544c05c31c2b60
+      internalID: 21300015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_16
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 272
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8602ee5e15b49dd98b88aa7c62824d2
+      internalID: 21300016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_17
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 272
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdf2fd67985044cdb99fc2ac5b60c2a6
+      internalID: 21300017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_18
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 272
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91a260ea9235457db3c7530046473eed
+      internalID: 21300018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_19
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 272
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b45a5014d954d41af210acf951c2e6d
+      internalID: 21300019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 136
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a07da905f6544647a7f2c0fcd74a991f
+      internalID: 21300020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_21
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 136
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcbca6566114420992ac975745da14ff
+      internalID: 21300021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_22
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 136
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a4a9779852a4755b512f7286b0e6c13
+      internalID: 21300022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_23
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 136
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dc303e9d12e4b0098b18b2615289767
+      internalID: 21300023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_24
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 136
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73e28fe569674924bd69b9279d0bc335
+      internalID: 21300024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78c726ca6634e4492fdb01a81c1e7ea
+      internalID: 21300025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_26
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 0
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 544e34ca9092451f8ca8ae7e04c05e4a
+      internalID: 21300026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ThunderBolt_RingImpact_27
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 0
+        width: 216
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eaa8ce36dca474fa3c0232bf5f4d03f
+      internalID: 21300027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ThunderBolt_RingImpact_00: 21300000
+      ThunderBolt_RingImpact_01: 21300001
+      ThunderBolt_RingImpact_02: 21300002
+      ThunderBolt_RingImpact_03: 21300003
+      ThunderBolt_RingImpact_04: 21300004
+      ThunderBolt_RingImpact_05: 21300005
+      ThunderBolt_RingImpact_06: 21300006
+      ThunderBolt_RingImpact_07: 21300007
+      ThunderBolt_RingImpact_08: 21300008
+      ThunderBolt_RingImpact_09: 21300009
+      ThunderBolt_RingImpact_10: 21300010
+      ThunderBolt_RingImpact_11: 21300011
+      ThunderBolt_RingImpact_12: 21300012
+      ThunderBolt_RingImpact_13: 21300013
+      ThunderBolt_RingImpact_14: 21300014
+      ThunderBolt_RingImpact_15: 21300015
+      ThunderBolt_RingImpact_16: 21300016
+      ThunderBolt_RingImpact_17: 21300017
+      ThunderBolt_RingImpact_18: 21300018
+      ThunderBolt_RingImpact_19: 21300019
+      ThunderBolt_RingImpact_20: 21300020
+      ThunderBolt_RingImpact_21: 21300021
+      ThunderBolt_RingImpact_22: 21300022
+      ThunderBolt_RingImpact_23: 21300023
+      ThunderBolt_RingImpact_24: 21300024
+      ThunderBolt_RingImpact_25: 21300025
+      ThunderBolt_RingImpact_26: 21300026
+      ThunderBolt_RingImpact_27: 21300027
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

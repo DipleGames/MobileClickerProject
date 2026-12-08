@@ -1,16 +1,70 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class AudioManager : SingleTon<AudioManager>
 {
+    public float BgmVolume => _bgmSource.volume;
+    public float SfxVolume => _sfxSource.volume;
+
+    [Header("Audio Source")]
     [SerializeField] private AudioSource _bgmSource;
     [SerializeField] private AudioSource _sfxSource;
 
+    private SoundEffectCatalog _soundEffects; // 게임 효과음 클립 설정이다.
+    private float _nextAttackImpactTime; // 기본 공격 소리의 다음 재생 가능 시각이다.
+    [SerializeField, Min(0f)] private float _attackImpactInterval = 0.08f; // 기본 공격 소리의 최소 재생 간격이다.
+
+    [Header("Lobby BGM")]
+    [SerializeField] private AudioClip _lobbyBGM;
+    [SerializeField, Range(0f, 1f)] private float _lobbyVolume = 0.5f;
+
+    [Header("Game BGM")]
+    [SerializeField] private AudioClip _gameBGM;
+    [SerializeField, Range(0f, 1f)] private float _gameVolume = 0.3f;
+
     /// <summary>
-    /// 게임 시작 시 배경 음악을 재생한다.
+    /// 싱글턴과 효과음 설정을 준비하고 씬 변경을 구독한다.
     /// </summary>
-    void Start()
+    protected override void Awake()
     {
-        PlayBackgroundMusic();
+        base.Awake();
+
+        if (Instance != this) return;
+
+        _soundEffects = Resources.Load<SoundEffectCatalog>("Audio/SoundEffectCatalog");
+
+
+        DontDestroyOnLoad(gameObject);
+
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void Start()
+    {
+        OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    /// <summary>
+    /// 씬에 맞는 배경 음악과 볼륨을 적용한다.
+    /// </summary>
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        switch (scene.name)
+        {
+            case "Lobby":
+                PlayBackgroundMusic(_lobbyBGM, _lobbyVolume);
+                break;
+
+            case "GameScene":
+                PlayBackgroundMusic(_gameBGM, _gameVolume);
+                break;
+        }
     }
 
     /// <summary>
@@ -18,14 +72,67 @@ public class AudioManager : SingleTon<AudioManager>
     /// </summary>
     public void PlaySoundEffect(AudioClip sfx)
     {
+        if (sfx == null || _sfxSource == null)
+        {
+            return;
+        }
+
         _sfxSource.PlayOneShot(sfx);
     }
 
     /// <summary>
-    /// 연결된 오디오 소스로 배경 음악을 재생한다.
+    /// 설정된 효과음을 재생하고 기본 공격의 연속 재생 간격을 제한한다.
     /// </summary>
-    public void PlayBackgroundMusic()
+    public void PlaySoundEffect(SoundEffectId id)
     {
+        if (_soundEffects == null)
+        {
+            return;
+        }
+
+        AudioClip clip = _soundEffects.GetClip(id);
+        if (clip == null || _sfxSource == null)
+        {
+            return;
+        }
+
+        if (id == SoundEffectId.AttackImpact)
+        {
+            if (Time.unscaledTime < _nextAttackImpactTime)
+            {
+                return;
+            }
+            _nextAttackImpactTime = Time.unscaledTime + _attackImpactInterval;
+        }
+
+        PlaySoundEffect(clip);
+    }
+
+    /// <summary>
+    /// 배경 음악과 볼륨을 변경하고 재생한다.
+    /// </summary>
+    public void PlayBackgroundMusic(AudioClip bgm, float volume)
+    {
+        if (bgm == null) return;
+
+        _bgmSource.volume = Mathf.Clamp01(volume);
+
+        if (_bgmSource.clip == bgm && _bgmSource.isPlaying)
+            return;
+
+        _bgmSource.Stop();
+        _bgmSource.clip = bgm;
+        _bgmSource.loop = true;
         _bgmSource.Play();
+    }
+
+    public void SetBgmVolume(float volume)
+    {
+        _bgmSource.volume = Mathf.Clamp01(volume);
+    }
+
+    public void SetSfxVolume(float volume)
+    {
+        _sfxSource.volume = Mathf.Clamp01(volume);
     }
 }

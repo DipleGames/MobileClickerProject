@@ -156,6 +156,9 @@ public sealed class LobbyController : MonoBehaviour
     private void HandleCloudSaveStatusChanged(string message)
     {
         _lobbyView.SetCloudSaveStatus(message);
+        GooglePlayManager manager = GooglePlayManager.Instance;
+        _lobbyView.SetSignedInPresentation(manager.IsAuthenticated, manager.GetAuthenticatedDisplayName(),
+            SaveManager.Instance.CloudSaveService.IsCloudSaveEnabled);
     }
 
     /// <summary>
@@ -163,6 +166,8 @@ public sealed class LobbyController : MonoBehaviour
     /// </summary>
     private void UpdateAuthenticationUI(bool isAuthenticated, bool isAuthenticationComplete)
     {
+        _lobbyView.SetSignedInPresentation(isAuthenticated, GooglePlayManager.Instance.GetAuthenticatedDisplayName(),
+            SaveManager.Instance.CloudSaveService.IsCloudSaveEnabled);
         _lobbyView.SetAuthenticationStatus(isAuthenticated
             ? "Google Play Games 로그인됨"
             : isAuthenticationComplete

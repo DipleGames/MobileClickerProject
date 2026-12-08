@@ -14,7 +14,7 @@ public class AbilityManager : SingleTon<AbilityManager>
     protected override void Awake()
     {
         base.Awake();
-        OnAbilityChanged += ViewManager.Instance.menuView.UpdateAbilityLevelUpgradeUI;
+        OnAbilityChanged += ViewContainer.Instance.menuView.UpdateAbilityLevelUpgradeUI;
     }
 
     public double CurrentAbilityPower

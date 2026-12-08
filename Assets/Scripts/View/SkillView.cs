@@ -1,0 +1,264 @@
+using System.Collections.Generic;
+using UnityEngine;
+using TMPro;
+using UnityEngine.UI;
+
+public class SkillView : MonoBehaviour
+{
+    [SerializeField] private SkillSlotUI[] _slots = new SkillSlotUI[6]; // 슬롯 순서로 묶은 UI 참조다.
+    [SerializeField] private Transform _listRoot; // 스킬 목록 행의 부모다.
+    [SerializeField] private SkillRowReferences _rowPrefab; // UI 참조가 연결된 목록 프리팹이다.
+    private readonly List<SkillRowReferences> _rows = new(); // 생성된 목록 행이다.
+    private SkillManager _manager; // 구매 이벤트 구독 대상이다.
+    private SkillManagement _management; // 장착 선택을 관리하는 담당이다.
+    [SerializeField] private TextMeshProUGUI _selectionHint; // 슬롯 선택 및 길게 누르기 안내다.
+    [SerializeField] private Button _cancelSelectionButton; // 장착 선택 취소 버튼이다.
+
+    /// <summary>
+    /// 구매와 스킬 선택 입력, 장착 상태 알림을 연결한다.
+    /// </summary>
+    private void OnEnable()
+    {
+        foreach (SkillRowReferences row in _rows)
+        {
+            row.UI.ActionButton.onClick.AddListener(row.Controller.HandleSkillButtonClicked);
+            row.SelectButton.onClick.AddListener(row.SelectionAction);
+        }
+        _management = SkillManagement.Instance;
+        _management.OnSelectionChanged += UpdateSelectionUI;
+        _cancelSelectionButton.onClick.AddListener(_management.CancelSelection);
+        _manager = SkillManager.Instance;
+        if (_manager != null)
+        {
+            _manager.OnSkillPurchased += HandleSkillPurchased;
+        }
+        SkillExecutor.OnEquipmentChanged += UpdateEquipmentUI;
+        UpdateEquipmentUI();
+        UpdateSelectionUI();
+    }
+
+    /// <summary>
+    /// 입력 및 상태 구독을 해제한다.
+    /// </summary>
+    private void OnDisable()
+    {
+        foreach (SkillRowReferences row in _rows)
+        {
+            if (row == null)
+            {
+                continue;
+            }
+            row.UI.ActionButton.onClick.RemoveListener(row.Controller.HandleSkillButtonClicked);
+            row.SelectButton.onClick.RemoveListener(row.SelectionAction);
+        }
+        if (_manager != null)
+        {
+            _manager.OnSkillPurchased -= HandleSkillPurchased;
+        }
+        SkillExecutor.OnEquipmentChanged -= UpdateEquipmentUI;
+        if (_management != null)
+        {
+            _management.OnSelectionChanged -= UpdateSelectionUI;
+            _cancelSelectionButton.onClick.RemoveListener(_management.CancelSelection);
+            _management.CancelSelection();
+        }
+    }
+
+    /// <summary>
+    /// 슬롯의 재사용 대기와 길게 누르기 진행 표시를 갱신한다.
+    /// </summary>
+    private void LateUpdate()
+    {
+        foreach (SkillSlotUI slot in _slots)
+        {
+            if (slot != null && slot.HoldProgress != null && slot.Input != null)
+            {
+                float progress = slot.Input.HoldProgress;
+                slot.HoldProgress.enabled = progress > 0f;
+                slot.HoldProgress.fillAmount = progress;
+            }
+            if (slot != null && slot.Executor != null && slot.Executor.Skill != null && slot.Executor.Skill.Config != null)
+            {
+                UpdateCooldownUI(slot);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 스킬 목록을 생성하고 구매 버튼과 별도 장착 선택 영역을 연결한다.
+    /// </summary>
+    public void CreateSkillButtons()
+    {
+        SkillManagement.Instance.CancelSelection();
+        foreach (SkillRowReferences row in _rows)
+        {
+            if (row == null)
+            {
+                continue;
+            }
+            row.UI.ActionButton.onClick.RemoveListener(row.Controller.HandleSkillButtonClicked);
+            row.SelectButton.onClick.RemoveListener(row.SelectionAction);
+            Destroy(row.gameObject);
+        }
+        _rows.Clear();
+        foreach (SkillConfig config in SkillManager.Instance.SkillConfigs)
+        {
+            if (config == null)
+            {
+                continue;
+            }
+            SkillRuntime skill = SkillManager.Instance.GetSkill(config.skillID);
+            if (skill == null)
+            {
+                continue;
+            }
+            SkillRowReferences row = Instantiate(_rowPrefab, _listRoot);
+            row.Controller.SetSkill(skill);
+            int skillId = skill.Config.skillID;
+            row.SelectionAction = () => SkillManagement.Instance.SelectSkill(skillId);
+            if (isActiveAndEnabled)
+            {
+                row.UI.ActionButton.onClick.AddListener(row.Controller.HandleSkillButtonClicked);
+                row.SelectButton.onClick.AddListener(row.SelectionAction);
+            }
+            _rows.Add(row);
+            UpdatePurchaseUI(row);
+        }
+    }
+
+    /// <summary>
+    /// 선택한 스킬과 취소 안내 및 장착 대상 슬롯의 강조를 갱신한다.
+    /// </summary>
+    private void UpdateSelectionUI()
+    {
+        bool selected = _management.HasSelectedSkill;
+        _selectionHint.text = selected ? _management.SelectionMessage : "스킬 목록에서 장착 · 슬롯을 길게 눌러 해제";
+        _cancelSelectionButton.gameObject.SetActive(selected);
+        foreach (SkillSlotUI slot in _slots)
+        {
+            if (slot != null && slot.SelectionHighlight != null)
+            {
+                slot.SelectionHighlight.enabled = selected;
+            }
+        }
+        foreach (SkillRowReferences row in _rows)
+        {
+            UpdatePurchaseUI(row);
+        }
+    }
+
+    /// <summary>
+    /// 구매한 스킬의 목록 표시를 갱신한다.
+    /// </summary>
+    private void HandleSkillPurchased(int skillId)
+    {
+        foreach (SkillRowReferences row in _rows)
+        {
+            if (row.Controller.Skill.Config.skillID == skillId)
+            {
+                UpdatePurchaseUI(row);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 슬롯과 목록의 장착 표시를 함께 갱신한다.
+    /// </summary>
+    private void UpdateEquipmentUI()
+    {
+        foreach (SkillSlotUI slot in _slots)
+        {
+            if (slot == null || slot.Executor == null)
+            {
+                continue;
+            }
+            UpdateSlotUI(slot);
+        }
+        foreach (SkillRowReferences row in _rows)
+        {
+            UpdatePurchaseUI(row);
+        }
+    }
+
+    /// <summary>
+    /// 슬롯의 스킬과 빈 슬롯 상태를 표시한다.
+    /// </summary>
+    private void UpdateSlotUI(SkillSlotUI slot)
+    {
+        SkillRuntime skill = slot.Executor.Skill;
+        bool equipped = skill != null && skill.Config != null;
+        slot.SlotImage.sprite = equipped ? slot.EquippedFrame : slot.EmptySlot;
+        slot.SkillIcon.sprite = equipped ? skill.Config.skillIcon : null;
+        slot.SkillIcon.enabled = slot.SkillIcon.sprite != null;
+        slot.SkillIcon.color = Color.white;
+        slot.CooldownSlider.value = 0f;
+        slot.CooldownLabel.enabled = false;
+        slot.DisplayedSeconds = -1;
+        if (equipped)
+        {
+            UpdateCooldownUI(slot);
+        }
+    }
+
+    /// <summary>
+    /// 보유 레벨과 구매 비용을 표시하고 설정이 있는 슬롯에서만 장착 상태를 확인한다.
+    /// </summary>
+    private void UpdatePurchaseUI(SkillRowReferences row)
+    {
+        SkillRuntime skill = row.Controller.Skill;
+        if (skill == null || skill.Config == null)
+        {
+            return;
+        }
+        bool owned = skill.Data.isUnlocked;
+        row.UI.SetIcon(skill.Config.skillIcon);
+        row.UI.SetHeader(skill.Config.skillName, owned ? skill.Data.skillLevel : 0);
+        int slot = -1;
+        SkillManagement management = SkillManagement.Instance;
+        if (owned && management != null)
+        {
+            for (int i = 0; i < management.SkillExecutors.Count; i++)
+            {
+                SkillExecutor executor = management.SkillExecutors[i];
+                if (executor != null && executor.Skill != null && executor.Skill.Config != null && executor.Skill.Config.skillID == skill.Config.skillID)
+                {
+                    slot = i;
+                    break;
+                }
+            }
+        }
+        bool selecting = SkillManagement.Instance.SelectedSkill == skill;
+        row.SelectButton.interactable = owned;
+        row.UI.SetDetail(!owned ? "미습득" : selecting ? "장착할 슬롯 선택 중 · 다시 누르면 취소" : slot >= 0 ? "장착 중 · " + (slot + 1) + "번 슬롯" : "눌러서 장착", selecting || slot >= 0, !owned);
+        SkillPurchaseSettings settings = skill.Config.purchaseSettings;
+        string cost = owned || settings == null ? "—" : NumberFormatter.Format(settings.requiredGold);
+        bool interactable = !owned && settings != null && settings.CanPurchase(double.MaxValue);
+        row.UI.SetAction(owned ? "강화" : "습득", cost, interactable, owned ? ActionRowTone.Upgrade : ActionRowTone.Purchase);
+    }
+
+    /// <summary>
+    /// 남은 쿨타임을 금색 진행바와 초 단위 숫자로 표시한다.
+    /// </summary>
+    private void UpdateCooldownUI(SkillSlotUI slot)
+    {
+        SkillRuntime skill = slot.Executor.Skill;
+        float coolTime = skill.Config.skillCoolTime;
+        float remaining = skill.RemainingCoolTime;
+
+        slot.CooldownSlider.value = coolTime > 0f ? Mathf.Clamp01(remaining / coolTime) : 0f;
+        int seconds = Mathf.CeilToInt(remaining);
+        if (seconds == slot.DisplayedSeconds)
+        {
+            return;
+        }
+
+        slot.DisplayedSeconds = seconds;
+        slot.SkillIcon.color = seconds > 0 ? new Color32(105, 105, 105, 255) : Color.white;
+        slot.CooldownLabel.enabled = seconds > 0;
+        if (seconds > 0)
+        {
+            slot.CooldownLabel.SetText("{0:0}", seconds);
+        }
+    }
+
+}
