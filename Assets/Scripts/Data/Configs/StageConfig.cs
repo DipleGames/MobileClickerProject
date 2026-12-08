@@ -20,7 +20,7 @@ public class StageConfig : ScriptableObject
 {
     [Header("Monster Scaling")]
     public float hpMultiplier = 1.15f;
-    public float bossHpMultiplier = 10f;
+    public float bossHpMultiplier = 8f;
 
     [Header("Monster Data")]
     public MonsterRegion[] regions; // 10스테이지씩 반복할 몬스터 구간이다.
