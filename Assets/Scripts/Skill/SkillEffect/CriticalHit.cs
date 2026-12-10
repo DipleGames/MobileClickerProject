@@ -8,7 +8,12 @@ public class CriticalHit : SkillEffect
     /// </summary>
     public override void Execute(SkillRuntime skill)
     {
-        double damage = skill.Config.skillMultiplier * AbilityManager.Instance.CurrentAbilityPower * (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
+        double damage = 
+        skill.Config.skillMultiplier * 
+        AbilityManager.Instance.CurrentAbilityPower * 
+        skill.Data.skillLevel *
+        (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
+
         Debug.Log($"{damage}");
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillImpact);
         StageManager.Instance.CurrentMonster.ApplyDamage(true, damage);
