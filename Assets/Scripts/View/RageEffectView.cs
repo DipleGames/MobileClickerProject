@@ -1,43 +1,24 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class RageEffectView : MonoBehaviour
 {
-    [SerializeField] private CanvasGroup _canvasGroup;
+    [SerializeField] private Image _rageEffectImage;
 
-    [Header("Rage Effect Settings")]
-    [SerializeField, Range(0f, 0.99f)]
-    private float _threshold = 0.6f;
+    [SerializeField] private Color _startColor = 
+        new Color32(255, 165, 63, 255);
 
-    [SerializeField, Range(0f, 1f)]
-    private float _maxAlpha = 0.8f;
+    [SerializeField] private Color _endColor = 
+        new Color32(255, 55, 40, 255);
 
-    [SerializeField] private float _fadeSpeed = 5f;
-
-    private void Awake()
+    private void OnEnable()
     {
-        _canvasGroup.alpha = 0f;
-        _canvasGroup.blocksRaycasts = false;
-        _canvasGroup.interactable = false;
-    }
+        float gauge = RageClickManager.Instance.RageGauge;
 
-    private void LateUpdate()
-    {
-        var manager = RageClickManager.Instance;
-
-        if (manager == null)
-            return;
-
-        float gauge = manager.RageGauge;
-
-        float intensity = Mathf.InverseLerp(
-            _threshold, 1f, gauge);
-
-        float targetAlpha = intensity * _maxAlpha;
-
-        _canvasGroup.alpha = Mathf.MoveTowards(
-            _canvasGroup.alpha,
-            targetAlpha,
-            Time.deltaTime * _fadeSpeed
+        _rageEffectImage.color = Color.Lerp(
+            _startColor,
+            _endColor,
+            Mathf.Clamp01(gauge)
         );
     }
 }

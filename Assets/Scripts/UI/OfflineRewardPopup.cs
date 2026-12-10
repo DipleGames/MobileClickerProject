@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class OfflineRewardPopup : MonoBehaviour
+public class OfflineRewardPopup : Popup
 {
     [SerializeField] private GameObject _panel; // 보상 팝업 전체 영역
     [SerializeField] private TextMeshProUGUI _elapsedText; // 오프라인 경과 시간 표시
@@ -24,6 +24,8 @@ public class OfflineRewardPopup : MonoBehaviour
     /// </summary>
     public void Show(long reward, TimeSpan elapsed)
     {
+        Open();
+
         long totalHours = (long)elapsed.TotalHours;
         _elapsedText.text = $"오프라인 시간  {totalHours}시간 {elapsed.Minutes}분 {elapsed.Seconds}초";
         _rewardText.text = $"+{NumberFormatter.Format(reward)} 골드";
@@ -37,6 +39,17 @@ public class OfflineRewardPopup : MonoBehaviour
     /// </summary>
     private void Hide()
     {
+        Close();
         _panel.SetActive(false);
+    }
+
+    public override void Open()
+    {
+        base.Open();
+    }
+
+    public override void Close()
+    {
+        base.Close();
     }
 }

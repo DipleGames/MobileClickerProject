@@ -15,11 +15,13 @@ public class Option_Btn : MonoBehaviour
 
     public void ShowOptionPopup()
     {
+        _popup_Overlay.GetComponentInParent<Popup>().Open();
         _popup_Overlay.SetActive(true);
     }
 
     public void HideOptionPopup()
     {
+        _popup_Overlay.GetComponentInParent<Popup>().Close();
         _popup_Overlay.SetActive(false);
     }
 }
