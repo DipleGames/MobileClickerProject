@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,9 +20,14 @@ public class ArtifactSlot : MonoBehaviour
         _artifactConfig = _artifactRuntime.Config;
         icon.GetComponent<Image>().sprite = artifactRuntime.Config.icon;
 
-        GetComponent<Button>().onClick.AddListener
-        (
-            () => ViewContainer.Instance.artifactView.ShowArtifactInfoPanel(_artifactConfig.artifactId)
-        );
+        GetComponent<Button>().onClick.AddListener(HandleArtifactSlotClicked);
+    }
+
+    public void HandleArtifactSlotClicked()
+    {
+        if(ArtifactRuntime.Data.isUnlocked)
+        {
+            ViewContainer.Instance.artifactView.ShowArtifactInfoPanel(_artifactConfig.artifactId);
+        }
     }
 }

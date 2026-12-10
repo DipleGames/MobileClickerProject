@@ -15,7 +15,7 @@ public class SkillView : MonoBehaviour
     [SerializeField] private Button _cancelSelectionButton; // 장착 선택 취소 버튼이다.
 
     /// <summary>
-    /// 구매와 스킬 선택 입력, 장착 상태 알림을 연결한다.
+    /// 구매·강화·스킬 선택 입력과 장착 상태 알림을 연결한다.
     /// </summary>
     private void OnEnable()
     {
@@ -31,6 +31,7 @@ public class SkillView : MonoBehaviour
         if (_manager != null)
         {
             _manager.OnSkillPurchased += HandleSkillPurchased;
+            _manager.OnSkillUpgraded += HandleSkillUpgraded;
         }
         SkillExecutor.OnEquipmentChanged += UpdateEquipmentUI;
         UpdateEquipmentUI();
@@ -54,6 +55,7 @@ public class SkillView : MonoBehaviour
         if (_manager != null)
         {
             _manager.OnSkillPurchased -= HandleSkillPurchased;
+            _manager.OnSkillUpgraded -= HandleSkillUpgraded;
         }
         SkillExecutor.OnEquipmentChanged -= UpdateEquipmentUI;
         if (_management != null)
@@ -154,11 +156,19 @@ public class SkillView : MonoBehaviour
     {
         foreach (SkillRowReferences row in _rows)
         {
-            if (row.Controller.Skill.Config.skillID == skillId)
+            if (row.Controller.Skill != null && row.Controller.Skill.Config != null && row.Controller.Skill.Config.skillID == skillId)
             {
                 UpdatePurchaseUI(row);
             }
         }
+    }
+
+    /// <summary>
+    /// 강화한 스킬의 레벨과 다음 강화 비용 표시를 갱신한다.
+    /// </summary>
+    private void HandleSkillUpgraded(int skillId)
+    {
+        HandleSkillPurchased(skillId);
     }
 
     /// <summary>
@@ -201,7 +211,7 @@ public class SkillView : MonoBehaviour
     }
 
     /// <summary>
-    /// 보유 레벨과 구매 비용을 표시하고 설정이 있는 슬롯에서만 장착 상태를 확인한다.
+    /// 보유 레벨과 다음 구매·강화 비용을 표시하고 장착 상태를 확인한다.
     /// </summary>
     private void UpdatePurchaseUI(SkillRowReferences row)
     {
@@ -230,9 +240,27 @@ public class SkillView : MonoBehaviour
         bool selecting = SkillManagement.Instance.SelectedSkill == skill;
         row.SelectButton.interactable = owned;
         row.UI.SetDetail(!owned ? "미습득" : selecting ? "장착할 슬롯 선택 중 · 다시 누르면 취소" : slot >= 0 ? "장착 중 · " + (slot + 1) + "번 슬롯" : "눌러서 장착", selecting || slot >= 0, !owned);
-        SkillPurchaseSettings settings = skill.Config.purchaseSettings;
-        string cost = owned || settings == null ? "—" : NumberFormatter.Format(settings.requiredGold);
-        bool interactable = !owned && settings != null && settings.CanPurchase(double.MaxValue);
+        SkillPurchaseSettings purchaseSettings = skill.Config.purchaseSettings;
+        SkillUpgradeSettings upgradeSettings = skill.Config.upgradeSettings;
+        string cost = "—";
+        bool interactable = false;
+        if (owned)
+        {
+            if (upgradeSettings != null && upgradeSettings.TryGetUpgradeCost(skill.Data.skillLevel, out double upgradeCost))
+            {
+                cost = NumberFormatter.Format(upgradeCost);
+                interactable = true;
+            }
+            else if (upgradeSettings != null && upgradeSettings.maxLevel > 0 && skill.Data.skillLevel >= upgradeSettings.maxLevel)
+            {
+                cost = "MAX";
+            }
+        }
+        else if (purchaseSettings != null)
+        {
+            cost = NumberFormatter.Format(purchaseSettings.requiredGold);
+            interactable = purchaseSettings.CanPurchase(double.MaxValue);
+        }
         row.UI.SetAction(owned ? "강화" : "습득", cost, interactable, owned ? ActionRowTone.Upgrade : ActionRowTone.Purchase);
     }
 

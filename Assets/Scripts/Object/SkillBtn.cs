@@ -24,5 +24,9 @@ public class SkillBtn : MonoBehaviour
         {
             SkillManager.Instance.TryPurchaseSkill(_skill.Config.skillID);
         }
+        else if(_skill != null && _skill.Data.isUnlocked)
+        {
+            SkillManager.Instance.TryUpgradeSkill(_skill.Config.skillID);
+        }
     }
 }
