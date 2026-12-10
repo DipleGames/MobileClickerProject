@@ -1,4 +1,4 @@
-# ⚔️ Mobile Clicker Game
+# ⚔️ Mobile Clicker Game : Slash Monster
 
 Unity와 C#을 활용하여 개발한 **2D 모바일 방치형 클리커 RPG**입니다.
 
