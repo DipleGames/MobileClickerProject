@@ -16,3 +16,15 @@ SFX_Boss_Appear: boss appearance
 SFX_Boss_Timeout: boss time limit failure
 SFX_Artifact_Unlock: artifact unlocked
 SFX_Reward_Claim: reward applied or claimed
+SFX_Skill_CriticalHit: revised as a short, hard metallic blade-clang with a sharp steel sweep, punchy impact, and minimal ring; 0.29 s
+SFX_Skill_ThunderBolt: electric crack with a low thunder body and brief buzzing arc; 0.72 s
+
+Both skill drafts were procedurally synthesized for this project on 2026-12-08
+as 44.1 kHz, 16-bit PCM mono WAV. No third-party recordings or samples were used.
+Critical Hit was revised toward a sharp "clang" attack with a short tail at user request.
+They are not connected to SkillConfig yet; listen and adjust before use.
+
+Pixel Arcade style variants (2026-12-08), also procedural 44.1 kHz/16-bit mono WAV:
+SFX_Skill_CriticalHit_PixelArcade: dry digital snap and stepped descending hit; 0.22 s
+SFX_Skill_ThunderBolt_PixelArcade: noisy electric crack, stepped 8-bit zap, low pulse; 0.58 s
+These are comparison drafts; the original skill drafts remain unchanged and none are connected.

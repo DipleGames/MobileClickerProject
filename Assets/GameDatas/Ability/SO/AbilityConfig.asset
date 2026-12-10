@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: AbilityConfig
   m_EditorClassIdentifier: 
   baseAbility: 50
-  abilityMultiplier: 1.15
+  abilityMultiplier: 1.08
   baseUpgradeCost: 10
-  upgradeCostMultiplier: 1.25
+  upgradeCostMultiplier: 1.1

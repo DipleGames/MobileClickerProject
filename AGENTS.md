@@ -1,6 +1,6 @@
 # MobileClickerProject 개발 규칙
 
-- 프로젝트 문서는 `Docs/`에 보관한다. 이 `AGENTS.md`는 프로젝트 작업 규칙을 찾을 수 있도록 루트에 유지한다.
+- 로컬 프로젝트 문서는 `Docs/`에, Git으로 공유할 문서는 `SharedDocs/`에 보관한다. 이 `AGENTS.md`는 프로젝트 작업 규칙을 찾을 수 있도록 루트에 유지한다.
 - 새 세션에서는 작업에 앞서 이 문서와 [프로젝트 현재 상태](Docs/PROJECT_CONTEXT.md)를 모두 읽고, 현재 브랜치와 Git 변경 사항을 확인한다. 사용자가 “새 세션을 시작할 거야” 또는 이에 준하는 말로 세션 시작을 알린 경우에도 동일하게 적용한다. 상태 문서는 참고용 스냅샷으로 취급하고 기존 변경 사항은 보존한다.
 
 ## 작업 범위와 Git
@@ -25,9 +25,9 @@
 | --- | --- |
 | Unity 씬·프리팹·UI·싱글톤 수명 주기 | [Unity 작업 가이드](Docs/UNITY_WORK_GUIDE.md) |
 | 저장·로드·백업·계정·클라우드 | [저장 시스템 가이드](Docs/SAVE_SYSTEM_GUIDE.md) |
-| 리소스 생성·스타일 검토·교체 | [리소스 스타일 및 제작 규칙](Docs/RESOURCE_STYLE_GUIDE.md) |
+| 리소스 생성·스타일 검토·교체 | [리소스 스타일 및 제작 규칙](SharedDocs/RESOURCE_STYLE_GUIDE.md) |
 | 사운드 리소스 제작·선정·연결 | [사운드 리소스 가이드](Docs/SOUND_RESOURCE_GUIDE.md) |
-| 몬스터 리소스·애니메이션 제작 및 검토 | [몬스터 리소스 제작 규칙](Docs/MONSTER_RESOURCE_GUIDE.md), [리소스 공통 규칙](Docs/RESOURCE_STYLE_GUIDE.md) |
+| 몬스터 리소스·애니메이션 제작 및 검토 | [몬스터 리소스 제작 규칙](SharedDocs/MONSTER_RESOURCE_GUIDE.md), [리소스 공통 규칙](SharedDocs/RESOURCE_STYLE_GUIDE.md) |
 
 ## 코드 컨벤션
 

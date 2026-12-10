@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class SkillManager : SingleTon<SkillManager>
 {
     public event System.Action<int> OnSkillPurchased; // 구매한 스킬 ID를 알린다.
+    public event System.Action<int> OnSkillUpgraded; // 강화한 스킬 ID를 알린다.
     [SerializeField] private List<SkillConfig> _skillConfigs;
     private Dictionary<int, SkillRuntime> _skills = new();
 
@@ -107,6 +108,7 @@ public class SkillManager : SingleTon<SkillManager>
         }
         effect.Execute(skill);
         Player.Instance.PlaySkillAnimation();
+        ScreenShakeManager.Instance.Shake();
         ArtifactProgressTracker.Instance.AddSkillUseCount(); // 유물 진행도 갱신
         if (effect.effectClip != null)
         {
@@ -149,6 +151,30 @@ public class SkillManager : SingleTon<SkillManager>
         OnSkillPurchased?.Invoke(skillID);
 
         return true;
+    }
+
+    /// <summary>
+    /// 강화 가능 여부와 비용을 확인하고 공통 업그레이드 매니저로 레벨을 올린다.
+    /// </summary>
+    public bool TryUpgradeSkill(int skillID)
+    {
+        SkillRuntime skill = GetSkill(skillID);
+        if (skill == null || skill.Config == null || !skill.Data.isUnlocked)
+        {
+            return false;
+        }
+
+        SkillUpgradeSettings settings = skill.Config.upgradeSettings;
+        if (settings == null || !settings.TryGetUpgradeCost(skill.Data.skillLevel, out double cost))
+        {
+            return false;
+        }
+
+        return UpgradeManager.Instance.TryUpgrade(cost, () =>
+        {
+            skill.Data.skillLevel++;
+            OnSkillUpgraded?.Invoke(skillID);
+        }, true);
     }
 
     /// <summary>

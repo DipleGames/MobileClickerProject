@@ -18,6 +18,9 @@ public class SkillConfig : ScriptableObject
     [Header("스킬 구매 설정")]
     public SkillPurchaseSettings purchaseSettings; // 스킬을 습득하기 위한 골드 구매 설정이다.
 
+    [Header("스킬 강화 설정")]
+    public SkillUpgradeSettings upgradeSettings = new(); // 스킬 레벨 상한과 다음 강화 비용 규칙이다.
+
     [Header("스킬 실행효과")]
     public SkillEffect skillEffect;
 

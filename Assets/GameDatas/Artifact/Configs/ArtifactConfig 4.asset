@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: ArtifactConfig 4
   m_EditorClassIdentifier: 
   artifactId: 4
-  artifactName: "\uC720\uBB3C \uD14C\uC2A4\uD2B8 4"
-  description: "\uC720\uBB3C \uD14C\uC2A4\uD2B8 4 \uC785\uB2C8\uB2E4."
-  icon: {fileID: 21300000, guid: 16e4a774b178e014bb5b300bba7c6d17, type: 3}
+  artifactName: "\uACE0\uB300\uC758 \uB8EC"
+  description: "\uB9C8\uB825\uC744 \uC544\uB08C\uC5C6\uC774 \uC3DF\uC544\uBD80\uC5B4\uB77C!"
+  icon: {fileID: 21300000, guid: 250c13c3f638586429aef64dc095464a, type: 3}
   condition:
     conditionType: 4
     requiredValue: 5
