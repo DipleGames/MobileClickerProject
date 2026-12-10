@@ -57,6 +57,7 @@ public class ArtifactView : MonoBehaviour
     {
         _artifactUnlockPopup.SetArtifactUnlockPopup(artifactId);
         _artifactUnlockPopup.Overlay.SetActive(true);
+        _artifactUnlockPopup.Open();
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.ArtifactUnlock);
     }
 

@@ -3,12 +3,15 @@
     {
       "name": "OpenUPM",
       "url": "https://package.openupm.com",
-      "scopes": ["com.google.ads"]
+      "scopes": [
+        "com.google.ads"
+      ]
     }
   ],
   "dependencies": {
-    "com.google.ads.mobile": "11.7.0",
+    "com.coffee.ui-particle": "https://github.com/mob-sakai/ParticleEffectForUGUI.git",
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.0.0",
+    "com.google.ads.mobile": "11.7.0",
     "com.unity.collab-proxy": "2.10.0",
     "com.unity.device-simulator.devices": "1.0.1",
     "com.unity.feature.2d": "2.0.1",

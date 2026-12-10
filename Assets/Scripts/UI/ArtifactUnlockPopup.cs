@@ -3,15 +3,31 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
-public class ArtifactUnlockPopup : MonoBehaviour
+public class ArtifactUnlockPopup : Popup
 {
     [SerializeField] private GameObject _overlay;
     [SerializeField] private Image _icon;
     [SerializeField] private TextMeshProUGUI _name;
     [SerializeField] private TextMeshProUGUI _condition;
     [SerializeField] private TextMeshProUGUI _effect;
+    [SerializeField] private ParticleSystem _unlockParticle;
 
     public GameObject Overlay => _overlay;
+
+    public override void Open()
+    {
+        base.Open();
+
+        _unlockParticle.Play();
+    }
+
+    public override void Close()
+    {
+        base. Close();
+
+        _unlockParticle.Stop();
+        _overlay.SetActive(false);
+    }
 
     public void SetArtifactUnlockPopup(int artifactId)
     {
@@ -64,10 +80,5 @@ public class ArtifactUnlockPopup : MonoBehaviour
         }
 
         return string.Join("\n", effectTexts);
-    }
-
-    public void HidePopup()
-    {
-        _overlay.SetActive(false);
     }
 }
