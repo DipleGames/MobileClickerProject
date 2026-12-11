@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "DropConfig", menuName = "Config/DropConfig")]
+[CreateAssetMenu(fileName = "DropConfig", menuName = "Config/Stat/DropConfig")]
 public class DropConfig : UpgradeableConfig
 {
     [Min(0)]

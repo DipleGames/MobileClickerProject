@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "AttackConfig", menuName = "Config/AttackConfig")]
+[CreateAssetMenu(fileName = "AttackConfig", menuName = "Config/Stat/AttackConfig")]
 public class AttackConfig : UpgradeableConfig
 {
     [Min(0)]

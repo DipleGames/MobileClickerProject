@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "AbilityConfig", menuName = "Config/AbilityConfig")]
+[CreateAssetMenu(fileName = "AbilityConfig", menuName = "Config/Stat/AbilityConfig")]
 public class AbilityConfig : UpgradeableConfig
 {
     [Min(0)]
