@@ -11,7 +11,7 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
     {
         if (GameManager.Instance.IsPaused) return;
         
-        double damage = DamageCalcurator.CalculateDamage(AttackManager.Instance.CurrentAttackPower, 1f);
+        double damage = DamageCalcurator.CalculateDamage(AttackManager.Instance.CurrentValue, 1f);
 
         Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, damage);
         ArtifactProgressTracker.Instance.AddTapCount(); // 유물 진행도 갱신

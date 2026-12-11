@@ -78,14 +78,14 @@ public class GameManager : SingleTon<GameManager>
         // 스테이지 적용
         StageManager.Instance.ChangeStage(Mathf.Max(1, saveData.currentStage));
 
-        // 어택 레벨 적용
-        AttackManager.Instance.SetAttackLevel(saveData.currentAttackLevel);
+        // 공격력 레벨 적용
+        AttackManager.Instance.SetLevel(saveData.currentAttackLevel);
 
-        // 어택 레벨 적용
-        AbilityManager.Instance.SetAbilityLevel(saveData.currentAbilityLevel);
+        // 주문력 레벨 적용
+        AbilityManager.Instance.SetLevel(saveData.currentAbilityLevel);
 
-        // 드랍확률 레벨 적용
-        DropManager.Instance.SetDropLevel(saveData.currentDropLevel);
+        // 드롭 확률 레벨 적용
+        DropManager.Instance.SetLevel(saveData.currentDropLevel);
 
         // 정령 공격력, 공격속도 레벨 적용
         SpiritManager.Instance.SetSpiritUpgradeLevels(saveData.currentSpritAttackPowerLevel, saveData.currentSpritAttackIntervalLevel);

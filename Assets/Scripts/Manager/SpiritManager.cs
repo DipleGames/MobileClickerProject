@@ -81,8 +81,18 @@ public class SpiritManager : SingleTon<SpiritManager>
     protected override void Awake()
     {
         base.Awake();
+    }
+
+    void Start()
+    {
         OnSpiritAttackPowerChange += ViewContainer.Instance.menuView.UpdateSpiritAttackPowerLevelUpgradeUI;
         OnSpiritAttackIntervalChange += ViewContainer.Instance.menuView.UpdateSpiritAttackIntervalLevelUpgradeUI;
+    }
+
+    void OnDestroy()
+    {
+        OnSpiritAttackPowerChange -= ViewContainer.Instance.menuView.UpdateSpiritAttackPowerLevelUpgradeUI;
+        OnSpiritAttackIntervalChange -= ViewContainer.Instance.menuView.UpdateSpiritAttackIntervalLevelUpgradeUI;
     }
 
     /// <summary>

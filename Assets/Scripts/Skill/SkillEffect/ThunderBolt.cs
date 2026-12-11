@@ -10,11 +10,12 @@ public class ThunderBolt : SkillEffect
     {
         double damage = 
         skill.Config.skillMultiplier * 
-        AbilityManager.Instance.CurrentAbilityPower * 
+        AbilityManager.Instance.CurrentValue * 
         skill.Data.skillLevel *
         (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
         
         Debug.Log($"{damage}");
+        HapticManager.Instance?.Vibrate(15, 75);
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillImpact);
         StageManager.Instance.CurrentMonster.ApplyDamage(true, damage);
     }

@@ -21,8 +21,8 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void UpdateAttackLevelUpgradeUI()
     {
-        _attackRow.SetHeader("공격력 강화", AttackManager.Instance.AttackLevel);
-        _attackRow.SetDetail($"현재 공격력 {NumberFormatter.Format(AttackManager.Instance.CurrentAttackPower)}");
+        _attackRow.SetHeader("공격력 강화", AttackManager.Instance.Level);
+        _attackRow.SetDetail($"현재 공격력 {NumberFormatter.Format(AttackManager.Instance.CurrentValue)}");
         _attackRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.AttackPowerUpgradeCost), true);
     }
 
@@ -31,8 +31,8 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void UpdateAbilityLevelUpgradeUI()
     {
-        _abilityRow.SetHeader("주문력 강화", AbilityManager.Instance.AbilityLevel);
-        _abilityRow.SetDetail($"현재 주문력 {NumberFormatter.Format(AbilityManager.Instance.CurrentAbilityPower)}");
+        _abilityRow.SetHeader("주문력 강화", AbilityManager.Instance.Level);
+        _abilityRow.SetDetail($"현재 주문력 {NumberFormatter.Format(AbilityManager.Instance.CurrentValue)}");
         _abilityRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.AbilityPowerUpgradeCost), true);
     }
 
@@ -41,8 +41,8 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void UpdateDropLevelUpgradeUI()
     {
-        _dropRow.SetHeader("드롭 확률 강화", DropManager.Instance.DropLevel);
-        _dropRow.SetDetail($"현재 확률 {NumberFormatter.FormatPercent(DropManager.Instance.CurrentDropProb)}");
+        _dropRow.SetHeader("드롭 확률 강화", DropManager.Instance.Level);
+        _dropRow.SetDetail($"현재 확률 {NumberFormatter.FormatPercent(DropManager.Instance.CurrentValue)}");
         _dropRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.DropProbUpgradeCost), true);
     }
 

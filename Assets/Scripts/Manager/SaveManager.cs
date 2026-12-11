@@ -201,9 +201,9 @@ public class SaveManager : SingleTon<SaveManager>
         {
             currentStage = StageManager.Instance.CurrentStage,
             currentScore = ScoreManager.Instance.CurrentScore,
-            currentAttackLevel = AttackManager.Instance.AttackLevel,
-            currentAbilityLevel = AbilityManager.Instance.AbilityLevel,
-            currentDropLevel = DropManager.Instance.DropLevel,
+            currentAttackLevel = AttackManager.Instance.Level,
+            currentAbilityLevel = AbilityManager.Instance.Level,
+            currentDropLevel = DropManager.Instance.Level,
             currentSpritAttackPowerLevel = SpiritManager.Instance.SpiritAttackPowerLevel,
             currentSpritAttackIntervalLevel = SpiritManager.Instance.SpiritAttackIntervalLevel,
             lastSaveTime = DateTime.UtcNow.ToString("O"),

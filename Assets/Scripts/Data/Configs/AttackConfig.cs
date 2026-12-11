@@ -1,17 +1,11 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "AttackConfig", menuName = "Config/AttackConfig")]
-public class AttackConfig : ScriptableObject
+public class AttackConfig : UpgradeableConfig
 {
     [Min(0)]
     public float baseAttack = 10f;
 
     [Min(1)]
     public float attackMultiplier = 1.08f;
-
-    [Min(0)]
-    public float baseUpgradeCost = 10f;
-
-    [Min(1)]
-    public float upgradeCostMultiplier = 1.25f;
 }
