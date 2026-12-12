@@ -215,6 +215,7 @@ public class SaveManager : SingleTon<SaveManager>
             buffDatas = BuffManager.Instance.GetBuffSaveData(),
             artifactDatas = ArtifactManager.Instance.GetArtifactSaveData(),
             artifactProgressData = ArtifactProgressTracker.Instance.GetSaveData(),
+            refinementLevel = RefinementManager.Instance.CurrentLevel,
             equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 

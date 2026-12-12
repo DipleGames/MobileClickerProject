@@ -22,3 +22,5 @@ MonoBehaviour:
   _bossTimeout: {fileID: 8300000, guid: 6ae7609b89542a944b86f3c383352fd7, type: 3}
   _artifactUnlock: {fileID: 8300000, guid: d698a7770b1d7bd47b29b7eb61f41cd3, type: 3}
   _rewardClaim: {fileID: 8300000, guid: df47dbafc129c234fb0cec457e340361, type: 3}
+  _refinementSuccess: {fileID: 8300000, guid: 3a3ad4e6227535841b5e5d4894c7131e, type: 3}
+  _refinementFailure: {fileID: 8300000, guid: 911c5b797f135e64e9578f529394b231, type: 3}

@@ -80,6 +80,9 @@ public class GameManager : SingleTon<GameManager>
 
         // 스탯 반영
         StatManager.Instance.InitializeStats(saveData);
+
+        // 재련 반영
+        RefinementManager.Instance.InitializeRefinement(saveData.refinementLevel);
        
         // 버프 초기화
         BuffManager.Instance.InitializeBuffs(saveData.buffDatas);

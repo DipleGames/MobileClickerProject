@@ -54,6 +54,7 @@ public static class SaveDataComparison
                 AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) &&
                 AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
                 data.skillDatas != null && data.equippedSkillIDs != null && data.equippedSkillIDs.Length == 6 &&
+                data.refinementLevel >= 0 && data.refinementLevel <= RefinementConfig.MaxLevel &&
                 DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
         if (!valid)
         {
@@ -198,6 +199,10 @@ public static class SaveDataComparison
                 }
                 WriteExtraLevels(writer, data.playerStatDatas, SaveData.LegacyPlayerCount, 1);
                 WriteExtraLevels(writer, data.spiritStatDatas, SaveData.LegacySpiritCount, 2);
+                if (data.refinementLevel > 0)
+                {
+                    writer.Write(data.refinementLevel);
+                }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);
             }
