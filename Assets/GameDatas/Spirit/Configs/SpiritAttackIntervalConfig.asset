@@ -9,10 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a7d3b96257152c94eb0dd221670d31d7, type: 3}
-  m_Name: DropConfig
-  m_EditorClassIdentifier: 
-  baseProb: 1
-  dropProbBonus: 0.1
-  baseUpgradeCost: 10
+  m_Script: {fileID: 11500000, guid: 2fe402550b1b430a4ed8b5be73cee125, type: 3}
+  m_Name: SpiritAttackIntervalConfig
+  m_EditorClassIdentifier:
+  _statId: 2
+  baseUpgradeCost: 100
   upgradeCostMultiplier: 1.2
+  baseInterval: 3
+  intervalMultiplier: 0.95
+  minimumInterval: 0.1
+  maxLevel: 101

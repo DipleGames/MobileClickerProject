@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using UnityEngine;
+
+/// <summary>원본을 쓰지 않고 버전별 스탯을 현재 저장 모델로 변환한다.</summary>
+internal static class SaveDataMigration
+{
+    private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
+    private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
+
+    /// <summary>구조가 확인된 저장만 읽고 지원하지 않는 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
+    {
+        data = null;
+        protectOriginal = false;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+        try
+        {
+            // 시각 문자열이 변환 과정에서 다른 시간대나 표기로 바뀌지 않도록 한다.
+            using var input = new StringReader(json);
+            using var reader = new JsonTextReader(input) { DateParseHandling = DateParseHandling.None };
+            JObject root = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+            if (reader.Read())
+            {
+                return false;
+            }
+            protectOriginal = true;
+            int version = root["saveVersion"] == null ? 1 : ReadInteger(root["saveVersion"]);
+            if (version < 1 || version > SaveData.CurrentVersion)
+            {
+                return false;
+            }
+            // 현재 형식 자체의 손상은 기존 임시 파일 및 백업 복구 절차를 허용한다.
+            bool needsMigration = version < SaveData.CurrentVersion;
+            protectOriginal = needsMigration;
+            if (needsMigration)
+            {
+                if (!TryMigrateToCurrentVersion(root, version))
+                {
+                    return false;
+                }
+                json = root.ToString(Formatting.None);
+            }
+
+            if (root["currentStage"] == null || root["currentScore"] == null || root["lastSaveTime"] == null ||
+                !(root["skillDatas"] is JArray) || !(root["equippedSkillIDs"] is JArray))
+            {
+                return false;
+            }
+
+            SaveData result = JsonUtility.FromJson<SaveData>(json);
+            if (HasLegacyFields(root) ||
+                !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||
+                !MatchesList(root["spiritStatDatas"], result.spiritStatDatas))
+            {
+                return false;
+            }
+
+            if (!SaveDataComparison.IsValid(result))
+            {
+                return false;
+            }
+            result.wasMigrated = needsMigration;
+            data = result;
+            protectOriginal = false;
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>한 단계씩 변환하고 중간 버전의 처리기가 없으면 원본 교체를 중단한다.</summary>
+    private static bool TryMigrateToCurrentVersion(JObject root, int version)
+    {
+        while (version < SaveData.CurrentVersion)
+        {
+            switch (version)
+            {
+                case 1:
+                    if (!TryMigrateV1ToV2(root))
+                    {
+                        return false;
+                    }
+                    break;
+                default:
+                    return false;
+            }
+
+            version++;
+            root["saveVersion"] = version;
+        }
+        return true;
+    }
+
+    /// <summary>버전 1의 다섯 강화 필드를 버전 2의 그룹별 목록으로 교체한다.</summary>
+    private static bool TryMigrateV1ToV2(JObject root)
+    {
+        if (root["playerStatDatas"] != null || root["spiritStatDatas"] != null)
+        {
+            return false;
+        }
+
+        root["playerStatDatas"] = ConvertLegacyLevels(root, _playerFields);
+        root["spiritStatDatas"] = ConvertLegacyLevels(root, _spiritFields);
+        return true;
+    }
+
+    /// <summary>두 형식의 레벨이 섞인 저장본을 구분한다.</summary>
+    private static bool HasLegacyFields(JObject root)
+    {
+        foreach (string field in _playerFields)
+        {
+            if (root[field] != null)
+            {
+                return true;
+            }
+        }
+        foreach (string field in _spiritFields)
+        {
+            if (root[field] != null)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>형식 변환으로 진행 해시나 이력이 달라지면 원문 교체를 중단한다.</summary>
+    public static string SerializeForReplacement(SaveData data)
+    {
+        string json = SaveDataComparison.Serialize(data);
+        if (data.wasMigrated && (!TryRead(json, out SaveData restored, out _) ||
+            !SaveDataComparison.HaveSameMetadata(data, restored) || !SaveDataComparison.AreEqual(data, restored)))
+        {
+            throw new InvalidOperationException("저장 변환 결과가 기존 진행과 일치하지 않습니다.");
+        }
+        return json;
+    }
+
+    /// <summary>누락된 필드나 정수 범위 밖의 값이 0으로 복원되는 것을 차단한다.</summary>
+    private static int ReadInteger(JToken token)
+    {
+        if (token == null || token.Type != JTokenType.Integer)
+        {
+            throw new FormatException("저장 데이터에 정수 필드가 필요합니다.");
+        }
+        return (int)token;
+    }
+
+    /// <summary>구형 필드의 값을 고정 ID에 대응시키고 변환된 필드를 제거한다.</summary>
+    private static JArray ConvertLegacyLevels(JObject root, string[] fields)
+    {
+        JArray result = new();
+        for (int i = 0; i < fields.Length; i++)
+        {
+            int level = ReadInteger(root[fields[i]]);
+            if (level < 0)
+            {
+                throw new FormatException("강화 레벨은 음수일 수 없습니다.");
+            }
+            result.Add(new JObject { ["statId"] = i + 1, ["level"] = level });
+            root.Remove(fields[i]);
+        }
+        return result;
+    }
+
+    /// <summary>Unity 역직렬화 과정에서 스탯 항목이나 필드가 누락되지 않았는지 확인한다.</summary>
+    private static bool MatchesList(JToken token, List<StatSaveData> stats)
+    {
+        if (!(token is JArray entries) || stats == null || entries.Count != stats.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < entries.Count; i++)
+        {
+            if (!(entries[i] is JObject item) || stats[i] == null ||
+                ReadInteger(item["statId"]) != stats[i].statId || ReadInteger(item["level"]) != stats[i].level)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+}

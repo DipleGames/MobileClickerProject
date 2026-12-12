@@ -59,9 +59,10 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void UpdateSpiritAttackPowerLevelUpgradeUI()
     {
-        _spiritPowerRow.SetHeader("정령 공격력 강화", SpiritManager.Instance.SpiritAttackPowerLevel);
-        _spiritPowerRow.SetDetail($"현재 공격력 {NumberFormatter.Format(SpiritManager.Instance.CurrentSpiritAttackPower)}");
-        _spiritPowerRow.SetAction("강화", NumberFormatter.Format(SpiritManager.Instance.SpiritAttackPowerUpgradeCost), true);
+        SpiritAttackPowerManager power = SpiritAttackPowerManager.Instance;
+        _spiritPowerRow.SetHeader("정령 공격력 강화", power.Level);
+        _spiritPowerRow.SetDetail($"현재 공격력 {NumberFormatter.Format(power.CurrentValue)}");
+        _spiritPowerRow.SetAction("강화", NumberFormatter.Format(power.UpgradeCost), power.CanUpgrade);
     }
 
     /// <summary>
@@ -69,10 +70,11 @@ public class MenuView : MonoBehaviour
     /// </summary>
     public void UpdateSpiritAttackIntervalLevelUpgradeUI()
     {
-        _spiritIntervalRow.SetHeader("정령 공격 간격 강화", SpiritManager.Instance.SpiritAttackIntervalLevel);
-        _spiritIntervalRow.SetDetail($"현재 간격 {SpiritManager.Instance.CurrentSpiritAttackInterval:F1}초");
-        bool isMax = SpiritManager.Instance.IsSpiritAttackIntervalMax;
-        _spiritIntervalRow.SetAction(isMax ? "MAX" : "강화", isMax ? "—" : NumberFormatter.Format(SpiritManager.Instance.SpiritAttackIntervalUpgradeCost), !isMax);
+        SpiritAttackIntervalManager interval = SpiritAttackIntervalManager.Instance;
+        _spiritIntervalRow.SetHeader("정령 공격 간격 강화", interval.Level);
+        _spiritIntervalRow.SetDetail($"현재 간격 {(float)interval.CurrentValue:F1}초");
+        bool isMax = !interval.CanUpgrade;
+        _spiritIntervalRow.SetAction(isMax ? "MAX" : "강화", isMax ? "—" : NumberFormatter.Format(interval.UpgradeCost), !isMax);
     }
 
 }

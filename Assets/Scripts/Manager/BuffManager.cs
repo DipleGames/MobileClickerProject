@@ -103,7 +103,8 @@ public class BuffManager : SingleTon<BuffManager>
     private void ApplyBuffMultipliers()
     {
         AttackManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.AttackPower));
-        SpiritManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.SpiritAttackPower), GetMultiplier(BuffType.SpiritAttackSpeed));
+        SpiritAttackPowerManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackPower));
+        SpiritAttackIntervalManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackSpeed));
         DropManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.GoldAmount), GetMultiplier(BuffType.GoldDropProbability));
     }
 }

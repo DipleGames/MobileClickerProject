@@ -169,13 +169,20 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 복구 검사를 거친 로컬 저장 데이터를 반환한다.
+    /// 계정별 로컬 저장을 읽고 로비에서 변환되지 않은 구형 진행은 백업 후 교체한다.
     /// </summary>
     public SaveData LoadLocalSaveData()
     {
         SaveData data = _localSaveService.Load();
+        string json = SaveDataMigration.SerializeForReplacement(data);
+        if (data.wasMigrated)
+        {
+            _localSaveService.Archive();
+            _localSaveService.SaveJson(json);
+            data.wasMigrated = false;
+        }
         _lastContentHash = SaveDataComparison.GetContentHash(data);
-        _lastJson = SaveDataComparison.Serialize(data);
+        _lastJson = json;
         _saveRevision = data.saveRevision;
         _ancestors = data.saveAncestors == null ? new List<string>() : new List<string>(data.saveAncestors);
         return data;
@@ -192,7 +199,8 @@ public class SaveManager : SingleTon<SaveManager>
     /// <summary>게임 상태를 수집하고 종료나 일시정지 시에는 시각을 강제로 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
     {
-        if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
+        if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized ||
+            !GameManager.Instance.Stats.IsReady)
         {
             return;
         }
@@ -201,11 +209,6 @@ public class SaveManager : SingleTon<SaveManager>
         {
             currentStage = StageManager.Instance.CurrentStage,
             currentScore = ScoreManager.Instance.CurrentScore,
-            currentAttackLevel = AttackManager.Instance.Level,
-            currentAbilityLevel = AbilityManager.Instance.Level,
-            currentDropLevel = DropManager.Instance.Level,
-            currentSpritAttackPowerLevel = SpiritManager.Instance.SpiritAttackPowerLevel,
-            currentSpritAttackIntervalLevel = SpiritManager.Instance.SpiritAttackIntervalLevel,
             lastSaveTime = DateTime.UtcNow.ToString("O"),
             skillDatas = SkillManager.Instance.GetSkillSaveData(),
             buffDatas = BuffManager.Instance.GetBuffSaveData(),
@@ -214,7 +217,37 @@ public class SaveManager : SingleTon<SaveManager>
             equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 
+        GameManager.Instance.Stats.CaptureLevels(saveData);
         SaveSnapshot(saveData, forceTime);
+    }
+
+    /// <summary>로비에서 기존 이력에 기본 레벨의 초기 진행을 기록한다.</summary>
+    public void ResetSaveData()
+    {
+        Debug.Log("[Reset] 초기화 버튼 호출 성공");
+        if (GameManager.Instance != null && GameManager.Instance.IsGameInitialized)
+        {
+            Debug.LogWarning("데이터 초기화는 로비에서만 가능합니다.");
+            return;
+        }
+
+        if (_pendingProgressSave != null)
+        {
+            StopCoroutine(_pendingProgressSave);
+            _pendingProgressSave = null;
+        }
+
+        // 기존 저장 데이터의 Revision 및 저장 이력 확보
+        LoadLocalSaveData();
+
+        SaveData resetData = new SaveData()
+        {
+            currentStage = 1,
+            currentScore = 0,
+            lastSaveTime = DateTime.UtcNow.ToString("O")
+        };
+
+        SaveSnapshot(resetData, true);
     }
 
     /// <summary>

@@ -259,7 +259,7 @@ public class ArtifactManager : SingleTon<ArtifactManager>
 
         EffectSummary = new ArtifactEffectSummary(bonuses);
         AttackManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.AttackPowerBonus);
-        SpiritManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);
+        SpiritAttackPowerManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);
         DropManager.Instance?.SetArtifactGoldMultiplier(1d + EffectSummary.GoldGainBonus);
     }
 

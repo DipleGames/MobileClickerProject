@@ -9,10 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d1e8e6a7a28e204bb72ceea9936c6bd, type: 3}
-  m_Name: AbilityConfig
+  m_Script: {fileID: 11500000, guid: a7d3b96257152c94eb0dd221670d31d7, type: 3}
+  m_Name: DropConfig
   m_EditorClassIdentifier: 
-  baseAbility: 50
-  abilityMultiplier: 1.08
+  _statId: 3
+  baseProb: 1
+  dropProbBonus: 0.1
   baseUpgradeCost: 10
-  upgradeCostMultiplier: 1.1
+  upgradeCostMultiplier: 1.2

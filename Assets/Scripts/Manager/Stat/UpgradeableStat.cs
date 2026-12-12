@@ -1,7 +1,7 @@
 using UnityEngine;
 using System;
 
-public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>
+public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
     where T : MonoBehaviour
     where TConfig : UpgradeableConfig
 {
@@ -14,7 +14,21 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>
 
     public int Level { get; private set; } = 1; // 강화 레벨이다.
     public abstract double CurrentValue { get; } // 현재 밸류다.
-    public double UpgradeCost => Math.Ceiling(_config.baseUpgradeCost * Math.Pow(_config.upgradeCostMultiplier, Level - 1)); // 현재 코스트다.
+    public double UpgradeCost => Math.Ceiling(_config.BaseUpgradeCost * Math.Pow(_config.UpgradeCostMultiplier, Level - 1));
+    public virtual bool CanUpgrade => _config != null && Level < int.MaxValue;
+
+    private StatRegistry _registry; // 현재 게임 씬에서 등록을 소유한 저장소다.
+
+    /// <summary>게임 초기화 전에 대표 인스턴스만 등록한다.</summary>
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Instance == this)
+        {
+            _registry = GameManager.Instance.Stats;
+            _registry.Register(_config, this);
+        }
+    }
 
     protected virtual void Start()
     {
@@ -28,13 +42,21 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>
         _updateUI?.Invoke();
     }
 
+    /// <summary>화면 갱신 구독과 현재 씬의 스탯 등록을 해제한다.</summary>
     protected virtual void OnDestroy()
     {
+        _registry?.Unregister(_config, this);
         OnStatChanged -= _updateUI;
     }
 
+    /// <summary>강화 가능한 스탯의 레벨을 올리고 변경을 알린다.</summary>
     public void Upgrade()
     {
+        if (!CanUpgrade)
+        {
+            return;
+        }
+
         Level++;
         NotifyStatChanged();
     }

@@ -16,25 +16,33 @@ public static class SaveDataComparison
     /// </summary>
     public static bool TryRead(string json, out SaveData data)
     {
-        data = null;
-        if (string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith("{") || !json.TrimEnd().EndsWith("}") ||
-            !json.Contains("\"currentStage\"") || !json.Contains("\"lastSaveTime\"") || !json.Contains("\"currentScore\"") ||
-            !json.Contains("\"currentAttackLevel\"") || !json.Contains("\"currentAbilityLevel\"") ||
-            !json.Contains("\"currentDropLevel\"") || !json.Contains("\"currentSpritAttackPowerLevel\"") ||
-            !json.Contains("\"currentSpritAttackIntervalLevel\"") || !json.Contains("\"skillDatas\"") || !json.Contains("\"equippedSkillIDs\""))
+        return SaveDataMigration.TryRead(json, out data, out _);
+    }
+
+    /// <summary>그룹 내 ID 중복과 기존 필수 스탯의 누락을 막는다.</summary>
+    private static bool AreValidStats(List<StatSaveData> stats, int required)
+    {
+        if (stats == null || stats.Count < required)
         {
             return false;
         }
-        try
+        HashSet<int> ids = new();
+        foreach (var stat in stats)
         {
-            data = JsonUtility.FromJson<SaveData>(json);
-            return IsValid(data);
+            if (stat == null || stat.statId <= 0 || !ids.Add(stat.statId) ||
+                stat.level < 0 || (stat.statId > required && stat.level == 0))
+            {
+                return false;
+            }
         }
-        catch (Exception)
+        for (int id = 1; id <= required; id++)
         {
-            data = null;
-            return false;
+            if (!ids.Contains(id))
+            {
+                return false;
+            }
         }
+        return true;
     }
 
     /// <summary>기존 필수 필드와 선택 목록의 범위 및 중복 ID를 검증한다.</summary>
@@ -42,8 +50,9 @@ public static class SaveDataComparison
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
                 !double.IsNaN(data.currentScore) && !double.IsInfinity(data.currentScore) && data.currentScore >= 0 &&
-                data.currentAttackLevel >= 0 && data.currentAbilityLevel >= 0 && data.currentDropLevel >= 0 &&
-                data.currentSpritAttackPowerLevel >= 0 && data.currentSpritAttackIntervalLevel >= 0 &&
+                data.saveVersion == SaveData.CurrentVersion &&
+                AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) &&
+                AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
                 data.skillDatas != null && data.equippedSkillIDs != null && data.equippedSkillIDs.Length == 6 &&
                 DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
         if (!valid)
@@ -148,11 +157,9 @@ public static class SaveDataComparison
             {
                 writer.Write(data.currentStage);
                 writer.Write(data.currentScore == 0 ? 0d : data.currentScore);
-                writer.Write(data.currentAttackLevel);
-                writer.Write(data.currentAbilityLevel);
-                writer.Write(data.currentDropLevel);
-                writer.Write(data.currentSpritAttackPowerLevel);
-                writer.Write(data.currentSpritAttackIntervalLevel);
+                // 기존 해시의 다섯 정수 순서와 크기를 유지한다.
+                WriteLegacyLevels(writer, data.playerStatDatas, SaveData.LegacyPlayerCount);
+                WriteLegacyLevels(writer, data.spiritStatDatas, SaveData.LegacySpiritCount);
                 List<SkillData> skills = data.skillDatas == null ? new List<SkillData>() : new List<SkillData>(data.skillDatas);
                 skills.Sort((a, b) => a.skillID.CompareTo(b.skillID));
                 writer.Write(skills.Count);
@@ -189,6 +196,8 @@ public static class SaveDataComparison
                 {
                     writer.Write(id);
                 }
+                WriteExtraLevels(writer, data.playerStatDatas, SaveData.LegacyPlayerCount, 1);
+                WriteExtraLevels(writer, data.spiritStatDatas, SaveData.LegacySpiritCount, 2);
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);
             }
@@ -196,6 +205,35 @@ public static class SaveDataComparison
         finally
         {
             SaveDiagnostics.EndSample(SaveDiagnostics.Metric.Hash, started);
+        }
+    }
+
+    /// <summary>기존 필드에 해당하는 레벨을 고정 ID 순으로 기록한다.</summary>
+    private static void WriteLegacyLevels(BinaryWriter writer, List<StatSaveData> stats, int count)
+    {
+        for (int id = 1; id <= count; id++)
+        {
+            writer.Write(StatSaveData.GetLevel(stats, id));
+        }
+    }
+
+    /// <summary>추가 강화가 있을 때만 그룹·ID·레벨을 기존 해시 입력 뒤에 붙인다.</summary>
+    private static void WriteExtraLevels(BinaryWriter writer, List<StatSaveData> stats, int count, int group)
+    {
+        if (stats.Count <= count)
+        {
+            return;
+        }
+        List<StatSaveData> sorted = new(stats);
+        sorted.Sort((a, b) => a.statId.CompareTo(b.statId));
+        foreach (var stat in sorted)
+        {
+            if (stat.statId > count && stat.level > 1)
+            {
+                writer.Write(group);
+                writer.Write(stat.statId);
+                writer.Write(stat.level);
+            }
         }
     }
 
@@ -354,7 +392,7 @@ public static class SaveDataComparison
         if (entry != null)
         {
             Type type = entry.GetType();
-            System.Reflection.FieldInfo id = type.GetField("skillID") ?? type.GetField("artifactId") ?? type.GetField("buffType");
+            System.Reflection.FieldInfo id = type.GetField("statId") ?? type.GetField("skillID") ?? type.GetField("artifactId") ?? type.GetField("buffType");
             if (id != null)
             {
                 return id.GetValue(entry).ToString();
@@ -371,6 +409,10 @@ public static class SaveDataComparison
     {
         string time = DateTimeOffset.TryParse(data.lastSaveTime, out DateTimeOffset savedAt)
             ? savedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "알 수 없음";
-        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {data.currentScore:N0}\n공격 {data.currentAttackLevel} · 주문 {data.currentAbilityLevel} · 드롭 {data.currentDropLevel}\n정령 공격 {data.currentSpritAttackPowerLevel} · 속도 {data.currentSpritAttackIntervalLevel}\n저장: {time}";
+        var player = data.playerStatDatas;
+        var spirit = data.spiritStatDatas;
+        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {data.currentScore:N0}\n" +
+            $"공격 {StatSaveData.GetLevel(player, 1)} · 주문 {StatSaveData.GetLevel(player, 2)} · 드롭 {StatSaveData.GetLevel(player, 3)}\n" +
+            $"정령 공격 {StatSaveData.GetLevel(spirit, 1)} · 속도 {StatSaveData.GetLevel(spirit, 2)}\n저장: {time}";
     }
 }

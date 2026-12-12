@@ -26,11 +26,24 @@ public class UpgradeManager : SingleTon<UpgradeManager>
         TryUpgradeStat(DropManager.Instance);
     }
 
+    /// <summary>정령 공격력 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
+    public void HandleSpiritAttackPowerUpgradeButtonClicked()
+    {
+        TryUpgradeStat(SpiritAttackPowerManager.Instance);
+    }
+
+    /// <summary>정령 공격 간격 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
+    public void HandleSpiritAttackIntervalUpgradeButtonClicked()
+    {
+        TryUpgradeStat(SpiritAttackIntervalManager.Instance);
+    }
+
+    /// <summary>비용을 차감하기 전에 대상과 강화 가능 여부를 확인한다.</summary>
     public bool TryUpgradeStat<T, TConfig>(UpgradeableStat<T, TConfig> stat)
         where T : MonoBehaviour
         where TConfig : UpgradeableConfig
     {
-        if (stat == null)
+        if (stat == null || !stat.CanUpgrade)
         {
             return false;
         }

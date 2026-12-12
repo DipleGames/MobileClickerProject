@@ -2,9 +2,8 @@ using UnityEngine;
 
 public abstract class UpgradeableConfig : ScriptableObject
 {
-    [Min(0)]
-    public float baseUpgradeCost = 10f;
-
-    [Min(1)]
-    public float upgradeCostMultiplier = 1.25f;
+    [SerializeField, Min(1)] private int _statId; // 플레이어 또는 정령 그룹에서 고유한 영구 저장 ID다.
+    public int StatId => _statId;
+    public abstract double BaseUpgradeCost { get; }
+    public abstract double UpgradeCostMultiplier { get; }
 }

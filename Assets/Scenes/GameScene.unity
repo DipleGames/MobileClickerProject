@@ -343,18 +343,18 @@ PrefabInstance:
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1133008350}
+      objectReference: {fileID: 2045095730}
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: UpgradeSpiritAttackInterval
+      value: HandleSpiritAttackIntervalUpgradeButtonClicked
       objectReference: {fileID: 0}
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: SpiritManager, Assembly-CSharp
+      value: UpgradeManager, Assembly-CSharp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1049,18 +1049,18 @@ PrefabInstance:
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1133008350}
+      objectReference: {fileID: 2045095730}
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: UpgradeSpiritAttackPower
+      value: HandleSpiritAttackPowerUpgradeButtonClicked
       objectReference: {fileID: 0}
     - target: {fileID: 9159980469931570945, guid: ee15ccfb32b9f9e4b87d41f8053b3d07, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: SpiritManager, Assembly-CSharp
+      value: UpgradeManager, Assembly-CSharp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16894,6 +16894,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1133008351}
   - component: {fileID: 1133008350}
+  - component: {fileID: 1133008352}
   m_Layer: 0
   m_Name: SpiritManager
   m_TagString: Untagged
@@ -16910,15 +16911,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1133008349}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 300aed479fc8abc4fbbbb402fed6394d, type: 3}
+  m_Script: {fileID: 11500000, guid: 9bee407bf0a3730180526a60e95d4159, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _baseSpiritAttackPower: 10
-  _baseSpiritAttackInterval: 3
-  _baseAttackPowerUpgradeCost: 100
-  _baseAttackIntervalUpgradeCost: 100
-  _currentSpritAttackPower: 0
-  _currentSpritAttackInterval: 0
+  _config: {fileID: 11400000, guid: 771a2af1a095daa60c4948a9d751ea32, type: 2}
 --- !u!4 &1133008351
 Transform:
   m_ObjectHideFlags: 0
@@ -16934,6 +16930,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1133008352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1133008349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03b93c4559e368488ba6c277a26fc0f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _config: {fileID: 11400000, guid: 656e028688413b5c112929fc9326e334, type: 2}
 --- !u!1 &1133600434
 GameObject:
   m_ObjectHideFlags: 0

@@ -16,7 +16,7 @@ public class LocalSaveService
         _savePath = savePath;
     }
 
-    /// <summary>파일 부재와 읽기 실패를 구분한다.</summary>
+    /// <summary>파일 부재와 읽기 실패를 구분하며 공용 백업 원문은 변경하지 않는다.</summary>
     public SaveData Load()
     {
         if (!TryLoad(out SaveData data))
@@ -50,14 +50,9 @@ public class LocalSaveService
                     return true;
                 }
             }
-            if (File.Exists(_savePath))
-            {
-                PreserveCorruptFile();
-                File.Delete(_savePath);
-                WasRecovered = true;
-            }
             data = null;
-            return true;
+            // 복구할 수 없는 저장본을 신규 게임으로 간주하지 않는다.
+            return !File.Exists(_savePath) && !File.Exists(candidates[0]) && !File.Exists(candidates[1]);
         }
         catch (Exception exception)
         {
@@ -156,7 +151,12 @@ public class LocalSaveService
             return false;
         }
         json = File.ReadAllText(path);
-        return SaveDataComparison.TryRead(json, out data);
+        bool valid = SaveDataMigration.TryRead(json, out data, out bool protectOriginal);
+        if (protectOriginal)
+        {
+            throw new InvalidDataException("지원하지 않는 버전이거나 변환에 실패한 저장본을 보존합니다.");
+        }
+        return valid;
     }
 
 }
