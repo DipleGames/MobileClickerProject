@@ -19,12 +19,12 @@ public class Player : SingleTon<Player>
     /// <summary>
     /// 기본 공격 모션을 재생하고 검기 연출을 실행한다.
     /// </summary>
-    public void PlayAttack(RectTransform target, double damage)
+    public void PlayAttack(RectTransform target, bool isCritical, double damage)
     {
         int attackHash = _useFirstAttack ? _attack1Hash : _attack2Hash;
 
         _anim.Play(attackHash, 0, 0f);
-        LaunchBasicAttackSlash(target, damage);
+        LaunchBasicAttackSlash(target, isCritical, damage);
 
         _useFirstAttack = !_useFirstAttack;
     }
@@ -40,9 +40,9 @@ public class Player : SingleTon<Player>
     /// <summary>
     /// 플레이어의 칼 휘두름 위치에서 몬스터 몸통 방향으로 검기를 날린다.
     /// </summary>
-    private void LaunchBasicAttackSlash(RectTransform target, double damage)
+    private void LaunchBasicAttackSlash(RectTransform target, bool isCritical, double damage)
     {
         BasicAttackSlash slash = PoolManager.Instance.Get<BasicAttackSlash>();
-        slash.Launch(target, damage);
+        slash.Launch(target, isCritical, damage);
     }
 }

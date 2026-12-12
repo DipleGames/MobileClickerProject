@@ -10,7 +10,10 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     public double AttackPowerUpgradeCost => AttackManager.Instance.UpgradeCost;
     public double AbilityPowerUpgradeCost => AbilityManager.Instance.UpgradeCost;
     public double DropProbUpgradeCost => DropManager.Instance.UpgradeCost;
+    public double CriticalChanceUpgradeCost => CriticalChanceManager.Instance.UpgradeCost;
+    public double CriticalValueUpgradeCost => CriticalValueManager.Instance.UpgradeCost;
 
+#region 플레이어 스탯 강화
     public void HandleAttackUpgradeButtonClicked()
     {
         TryUpgradeStat(AttackManager.Instance);
@@ -26,6 +29,18 @@ public class UpgradeManager : SingleTon<UpgradeManager>
         TryUpgradeStat(DropManager.Instance);
     }
 
+    public void HandleCriticalChanceUpgradeButtonClicked()
+    {
+        TryUpgradeStat(CriticalChanceManager.Instance);
+    }
+
+    public void HandleCriticalValueUpgradeButtonClicked()
+    {
+        TryUpgradeStat(CriticalValueManager.Instance);
+    }
+#endregion
+
+#region  정령 스탯 강화
     /// <summary>정령 공격력 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
     public void HandleSpiritAttackPowerUpgradeButtonClicked()
     {
@@ -37,6 +52,7 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     {
         TryUpgradeStat(SpiritAttackIntervalManager.Instance);
     }
+#endregion
 
     /// <summary>비용을 차감하기 전에 대상과 강화 가능 여부를 확인한다.</summary>
     public bool TryUpgradeStat<T, TConfig>(UpgradeableStat<T, TConfig> stat)

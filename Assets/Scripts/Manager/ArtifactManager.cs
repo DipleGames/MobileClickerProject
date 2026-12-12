@@ -261,6 +261,8 @@ public class ArtifactManager : SingleTon<ArtifactManager>
         AttackManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.AttackPowerBonus);
         SpiritAttackPowerManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);
         DropManager.Instance?.SetArtifactGoldMultiplier(1d + EffectSummary.GoldGainBonus);
+        CriticalChanceManager.Instance?.SetArtifactMultiplier(EffectSummary.CriticalChanceBonus);
+        CriticalValueManager.Instance?.SetArtifactMultiplier(EffectSummary.CriticalValueBonus);
     }
 
     /// <summary>

@@ -67,7 +67,7 @@ public class ArtifactUnlockPopup : Popup
             {
                 ArtifactEffectType.AttackPower => $"공격력 +{value}",
                 ArtifactEffectType.CriticalChance => $"치명타 확률 +{value}",
-                ArtifactEffectType.CriticalDamage => $"치명타 피해량 +{value}",
+                ArtifactEffectType.CriticalValue => $"치명타 피해량 +{value}",
                 ArtifactEffectType.GoldGain => $"골드 획득량 +{value}",
                 ArtifactEffectType.SpiritDamage => $"정령 공격력 +{value}",
                 ArtifactEffectType.SkillDamage => $"스킬 피해량 +{value}",

@@ -11,7 +11,6 @@ public class GameManager : SingleTon<GameManager>
     private long _offlineReward; // 이번 접속에서 지급한 오프라인 골드
     private TimeSpan _offlineElapsed; // 마지막 저장 이후 경과 시간
     public bool IsGameInitialized { get; private set; }
-    public StatRegistry Stats { get; } = new();
 
     /// <summary>
     /// 모바일 프레임 목표를 설정하고 저장 데이터를 불러와 게임을 시작한다.
@@ -79,7 +78,8 @@ public class GameManager : SingleTon<GameManager>
         // 스테이지 적용
         StageManager.Instance.ChangeStage(Mathf.Max(1, saveData.currentStage));
 
-        Stats.RestoreLevels(saveData);
+        // 스탯 반영
+        StatManager.Instance.InitializeStats(saveData);
        
         // 버프 초기화
         BuffManager.Instance.InitializeBuffs(saveData.buffDatas);

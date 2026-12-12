@@ -11,13 +11,13 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
     {
         if (GameManager.Instance.IsPaused) return;
         
-        double damage = DamageCalcurator.CalculateDamage(AttackManager.Instance.CurrentValue, 1f);
+        bool isCritical = CriticalChanceManager.Instance.IsCritical();
+        double damage = DamageCalculator.CalculateDamage(AttackManager.Instance.CurrentValue, isCritical, 1f);
 
-        Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, damage);
+        Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, isCritical, damage);
         ArtifactProgressTracker.Instance.AddTapCount(); // 유물 진행도 갱신
         RageClickManager.Instance.HandleAttackClicked();
         // StageManager.Instance.CurrentMonster.TakeDamage(false, damage);
         DropManager.Instance.DropGold(damage);
-        ViewContainer.Instance.gameView.ShowTouchEffect();
     }
 }

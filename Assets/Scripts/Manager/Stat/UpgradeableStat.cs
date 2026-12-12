@@ -17,7 +17,7 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
     public double UpgradeCost => Math.Ceiling(_config.BaseUpgradeCost * Math.Pow(_config.UpgradeCostMultiplier, Level - 1));
     public virtual bool CanUpgrade => _config != null && Level < int.MaxValue;
 
-    private StatRegistry _registry; // 현재 게임 씬에서 등록을 소유한 저장소다.
+    private StatManager _statManager; // 이 스탯을 등록한 게임 씬의 매니저다.
 
     /// <summary>게임 초기화 전에 대표 인스턴스만 등록한다.</summary>
     protected override void Awake()
@@ -25,8 +25,8 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
         base.Awake();
         if (Instance == this)
         {
-            _registry = GameManager.Instance.Stats;
-            _registry.Register(_config, this);
+            _statManager = StatManager.Instance;
+            _statManager.Register(_config, this);
         }
     }
 
@@ -45,7 +45,10 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
     /// <summary>화면 갱신 구독과 현재 씬의 스탯 등록을 해제한다.</summary>
     protected virtual void OnDestroy()
     {
-        _registry?.Unregister(_config, this);
+        if (_statManager != null)
+        {
+            _statManager.Unregister(_config, this);
+        }
         OnStatChanged -= _updateUI;
     }
 

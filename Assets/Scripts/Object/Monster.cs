@@ -116,7 +116,7 @@ public class Monster : MonoBehaviour
         ViewContainer.Instance.monsterView.UpdateMonsterHP(_currentMonsterHP, _monsterHP);
     }
 
-    public void ApplyDamage(bool isSkill, double damage)
+    public void ApplyDamage(double damage, DamageType damageType)
     {
         if (IsDie)
         {
@@ -125,7 +125,7 @@ public class Monster : MonoBehaviour
 
         float remainingHealth = _currentMonsterHP - (float)damage;
 
-        ViewContainer.Instance.gameView.ShowDamageText(isSkill, damage);
+        ViewContainer.Instance.gameView.ShowDamageText(damage, damageType);
         CurrentMonsterHP = remainingHealth;
 
         if (remainingHealth > 0f)

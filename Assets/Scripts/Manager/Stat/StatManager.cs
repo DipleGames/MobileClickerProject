@@ -10,7 +10,7 @@ public interface ISaveableStat
 }
 
 /// <summary>게임 씬에 등록된 플레이어와 정령의 레벨을 계정별 저장본에 연결한다.</summary>
-public sealed class StatRegistry
+public sealed class StatManager : SingleTon<StatManager>
 {
     private readonly Dictionary<int, ISaveableStat> _players = new(); // 플레이어의 활성 스탯이다.
     private readonly Dictionary<int, ISaveableStat> _spirits = new(); // 정령의 활성 스탯이다.
@@ -57,7 +57,7 @@ public sealed class StatRegistry
     }
 
     /// <summary>필수 스탯이 모두 등록된 뒤 저장 레벨을 적용한다.</summary>
-    public void RestoreLevels(SaveData data)
+    public void InitializeStats(SaveData data)
     {
         _loaded = null;
         if (_invalid || !HasRequiredStats(_players, SaveData.LegacyPlayerCount) ||
@@ -89,17 +89,22 @@ public sealed class StatRegistry
         return true;
     }
 
-    /// <summary>미등록 항목을 포함한 두 그룹의 독립적인 저장 목록을 만든다.</summary>
-    public void CaptureLevels(SaveData data)
+    /// <summary>미등록 항목을 포함한 플레이어 스탯 저장 목록을 반환한다.</summary>
+    public List<StatSaveData> GetPlayerStatSaveData()
     {
-        CaptureGroup(_players, _loaded.playerStatDatas, data.playerStatDatas);
-        CaptureGroup(_spirits, _loaded.spiritStatDatas, data.spiritStatDatas);
+        return GetGroupSaveData(_players, _loaded.playerStatDatas);
     }
 
-    /// <summary>기존 목록에 현재 레벨을 반영하고 ID 순으로 정렬한다.</summary>
-    private static void CaptureGroup(Dictionary<int, ISaveableStat> group, List<StatSaveData> source, List<StatSaveData> target)
+    /// <summary>미등록 항목을 포함한 정령 스탯 저장 목록을 반환한다.</summary>
+    public List<StatSaveData> GetSpiritStatSaveData()
     {
-        target.Clear();
+        return GetGroupSaveData(_spirits, _loaded.spiritStatDatas);
+    }
+
+    /// <summary>원본을 복사한 뒤 현재 레벨을 반영하고 ID 순으로 정렬한다.</summary>
+    private static List<StatSaveData> GetGroupSaveData(Dictionary<int, ISaveableStat> group, List<StatSaveData> source)
+    {
+        List<StatSaveData> target = new(Math.Max(source.Count, group.Count));
         foreach (var item in source)
         {
             target.Add(new StatSaveData(item.statId, item.level));
@@ -109,6 +114,7 @@ public sealed class StatRegistry
             StoreLevel(target, entry.Key, entry.Value.Level);
         }
         target.Sort((a, b) => a.statId.CompareTo(b.statId));
+        return target;
     }
 
     /// <summary>실제 강화 전에는 기존 0과 신규 기본 레벨의 저장 표현을 유지한다.</summary>

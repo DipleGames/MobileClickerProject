@@ -12,11 +12,11 @@ public class GameView : MonoBehaviour
     /// <summary>
     /// 몬스터 주변에 피해량을 띄우고 체력바 하단을 이동 한계로 전달한다.
     /// </summary>
-    public void ShowDamageText(bool isSkill, double amount)
+    public void ShowDamageText(double amount, DamageType damageType)
     {
         DamageText text = PoolManager.Instance.Get<DamageText>();
         Vector3 healthBarBottom = _healthBar.TransformPoint(new Vector3(0f, _healthBar.rect.yMin));
-        text.SetText(isSkill, amount, healthBarBottom);
+        text.SetText(amount, healthBarBottom, damageType);
     }
 
     /// <summary>
@@ -27,13 +27,4 @@ public class GameView : MonoBehaviour
         AdditionScoreText text = PoolManager.Instance.Get<AdditionScoreText>();
         text.SetText(amount);
     }
-
-    /// <summary>
-    /// 터치 연출 메서드
-    /// </summary>
-    public void ShowTouchEffect()
-    {
-        //topPanelRT.DOShakeAnchorPos(0.15f, 15f, 20, 90);
-    }
-
 }

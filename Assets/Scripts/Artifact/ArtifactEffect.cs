@@ -5,7 +5,7 @@ public enum ArtifactEffectType
 {
     AttackPower,
     CriticalChance,
-    CriticalDamage,
+    CriticalValue,
     GoldGain,
     SpiritDamage,
     SkillDamage,

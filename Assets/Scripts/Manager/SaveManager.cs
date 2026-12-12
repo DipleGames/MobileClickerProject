@@ -199,8 +199,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// <summary>게임 상태를 수집하고 종료나 일시정지 시에는 시각을 강제로 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
     {
-        if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized ||
-            !GameManager.Instance.Stats.IsReady)
+        if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
         {
             return;
         }
@@ -209,6 +208,8 @@ public class SaveManager : SingleTon<SaveManager>
         {
             currentStage = StageManager.Instance.CurrentStage,
             currentScore = ScoreManager.Instance.CurrentScore,
+            playerStatDatas = StatManager.Instance.GetPlayerStatSaveData(),
+            spiritStatDatas = StatManager.Instance.GetSpiritStatSaveData(),
             lastSaveTime = DateTime.UtcNow.ToString("O"),
             skillDatas = SkillManager.Instance.GetSkillSaveData(),
             buffDatas = BuffManager.Instance.GetBuffSaveData(),
@@ -217,7 +218,6 @@ public class SaveManager : SingleTon<SaveManager>
             equippedSkillIDs = SkillManagement.Instance.GetEquippedSkillIds()
         };
 
-        GameManager.Instance.Stats.CaptureLevels(saveData);
         SaveSnapshot(saveData, forceTime);
     }
 

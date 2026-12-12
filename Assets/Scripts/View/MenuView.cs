@@ -5,6 +5,8 @@ public class MenuView : MonoBehaviour
     [SerializeField] private ActionRowUI _attackRow; // 플레이어 공격력 강화 표시다.
     [SerializeField] private ActionRowUI _abilityRow; // 플레이어 주문력 강화 표시다.
     [SerializeField] private ActionRowUI _dropRow; // 골드 드롭 확률 강화 표시다.
+    [SerializeField] private ActionRowUI _criticalChanceRow; // 치명타 확률 강화 표시다.
+    [SerializeField] private ActionRowUI _criticalValueRow; // 치명타 밸류 강화 표시다.
     [SerializeField] private ActionRowUI _spiritPowerRow; // 정령 공격력 강화 표시다.
     [SerializeField] private ActionRowUI _spiritIntervalRow; // 정령 공격 간격 강화 표시다.
 
@@ -44,6 +46,26 @@ public class MenuView : MonoBehaviour
         _dropRow.SetHeader("드롭 확률 강화", DropManager.Instance.Level);
         _dropRow.SetDetail($"현재 확률 {NumberFormatter.FormatPercent(DropManager.Instance.CurrentValue)}");
         _dropRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.DropProbUpgradeCost), true);
+    }
+
+    /// <summary>
+    /// 크리티컬 확률 행에 레벨과 현재 확률 및 비용을 표시한다.
+    /// </summary>
+    public void UpdateCriticalChanceUpgradeUI()
+    {
+        _criticalChanceRow.SetHeader("치명타 확률 강화", CriticalChanceManager.Instance.Level);
+        _criticalChanceRow.SetDetail($"현재 확률 {NumberFormatter.FormatPercent(CriticalChanceManager.Instance.CurrentValue)}");
+        _criticalChanceRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.CriticalChanceUpgradeCost), true);
+    }
+
+    /// <summary>
+    /// 크리티컬 밸류 행에 레벨과 현재 수치 및 비용을 표시한다.
+    /// </summary>
+    public void UpdateCriticalValueUpgradeUI()
+    {
+        _criticalValueRow.SetHeader("치명타 데미지 강화", CriticalValueManager.Instance.Level);
+        _criticalValueRow.SetDetail($"현재 수치 {NumberFormatter.Format(CriticalValueManager.Instance.CurrentValue)}배");
+        _criticalValueRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.CriticalValueUpgradeCost), true);
     }
 
     /// <summary>

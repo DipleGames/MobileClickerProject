@@ -9,7 +9,7 @@ public sealed class ArtifactEffectSummary
 
     public double AttackPowerBonus => GetBonus(ArtifactEffectType.AttackPower);
     public double CriticalChanceBonus => GetBonus(ArtifactEffectType.CriticalChance);
-    public double CriticalDamageBonus => GetBonus(ArtifactEffectType.CriticalDamage);
+    public double CriticalValueBonus => GetBonus(ArtifactEffectType.CriticalValue);
     public double GoldGainBonus => GetBonus(ArtifactEffectType.GoldGain);
     public double SpiritDamageBonus => GetBonus(ArtifactEffectType.SpiritDamage);
     public double SkillDamageBonus => GetBonus(ArtifactEffectType.SkillDamage);
