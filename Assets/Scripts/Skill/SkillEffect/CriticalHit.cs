@@ -15,7 +15,7 @@ public class CriticalHit : SkillEffect
         (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
 
         Debug.Log($"{damage}");
-        HapticManager.Instance?.Vibrate(15, 50);
+        HapticManager.Instance?.Vibrate(15, 75);
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillImpact);
         StageManager.Instance.CurrentMonster.ApplyDamage(damage, DamageType.Skill);
     }

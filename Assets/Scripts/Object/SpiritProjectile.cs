@@ -10,6 +10,7 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
     private Monster _target; // 발사 시점의 공격 대상이다.
     private MonsterData _targetData; // 같은 몬스터 오브젝트가 재사용될 때 대상을 구분한다.
     private double _damage; // 발사 시점에 계산한 피해량이다.
+    private bool _isCritical;
 
     /// <summary>
     /// 투사체와 정령 부모의 UI 좌표계를 저장한다.
@@ -23,11 +24,12 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
     /// <summary>
     /// 투사체를 정령 위치에서 발사하고 대상과 피해량을 기록한다.
     /// </summary>
-    public void Launch(Monster target, double damage)
+    public void Launch(Monster target, bool isCritical, double damage)
     {
         _target = target;
         _targetData = target.currentMonsterData;
         _damage = damage;
+        _isCritical = isCritical;
         _rect.anchoredPosition = Vector2.zero;
         _rect.localRotation = Quaternion.identity;
     }
@@ -66,7 +68,7 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
         {
             Monster target = _target;
             PoolManager.Instance.Return(this);
-            target.ApplyDamage(_damage, DamageType.SpiritAttack);
+            target.ApplyDamage(_damage, _isCritical ? DamageType.SpiritCriticalAttack : DamageType.SpiritAttack);
         }
     }
 

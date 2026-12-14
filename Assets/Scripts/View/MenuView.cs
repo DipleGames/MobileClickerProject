@@ -9,15 +9,26 @@ public class MenuView : MonoBehaviour
     [SerializeField] private ActionRowUI _criticalValueRow; // 치명타 밸류 강화 표시다.
     [SerializeField] private ActionRowUI _spiritPowerRow; // 정령 공격력 강화 표시다.
     [SerializeField] private ActionRowUI _spiritIntervalRow; // 정령 공격 간격 강화 표시다.
+    [SerializeField] private ActionRowUI _spiritCriticalChanceRow; // 정령 치명타 확률 강화 표시다.
+    [SerializeField] private ActionRowUI _spiritCriticalValueRow; // 정령 치명타 밸류 강화 표시다.
 
     /// <summary>
     /// 개인정보 처리방침 페이지를 연다.
     /// </summary>
+    /// <summary>
+    /// 스킬 전용 View에 목록 생성을 요청한다.
+    /// </summary>
+    public void CreateSkillButtons()
+    {
+        ViewContainer.Instance.skillView.CreateSkillButtons();
+    }
+
     public void OpenPrivacyPolicy()
     {
         PrivacyPolicyService.Open();
     }
 
+#region 플레이어
     /// <summary>
     /// 공격력 강화 행에 레벨과 현재 수치 및 비용을 표시한다.
     /// </summary>
@@ -67,15 +78,10 @@ public class MenuView : MonoBehaviour
         _criticalValueRow.SetDetail($"현재 수치 {NumberFormatter.Format(CriticalValueManager.Instance.CurrentValue)}배");
         _criticalValueRow.SetAction("강화", NumberFormatter.Format(UpgradeManager.Instance.CriticalValueUpgradeCost), true);
     }
+#endregion
 
-    /// <summary>
-    /// 스킬 전용 View에 목록 생성을 요청한다.
-    /// </summary>
-    public void CreateSkillButtons()
-    {
-        ViewContainer.Instance.skillView.CreateSkillButtons();
-    }
 
+#region 정령
     /// <summary>
     /// 정령 공격력 행에 레벨과 현재 수치 및 비용을 표시한다.
     /// </summary>
@@ -99,4 +105,27 @@ public class MenuView : MonoBehaviour
         _spiritIntervalRow.SetAction(isMax ? "MAX" : "강화", isMax ? "—" : NumberFormatter.Format(interval.UpgradeCost), !isMax);
     }
 
+    /// <summary>
+    /// 정령 치명타 확률 간격 행에 확률과 비용 또는 최대 상태를 표시한다.
+    /// </summary>
+    public void UpdateSpiritCriticalChanceLevelUpgradeUI()
+    {
+        SpiritCriticalChanceManager chance = SpiritCriticalChanceManager.Instance;
+        _spiritCriticalChanceRow.SetHeader("정령 치명타 확률 강화", chance.Level);
+        _spiritCriticalChanceRow.SetDetail($"현재 확률 {NumberFormatter.FormatPercent(chance.CurrentValue)}");
+        bool isMax = !chance.CanUpgrade;
+        _spiritCriticalChanceRow.SetAction(isMax ? "MAX" : "강화", isMax ? "—" : NumberFormatter.Format(chance.UpgradeCost), !isMax);
+    }
+
+    /// <summary>
+    /// 정령 공격 간격 행에 수치와 비용 또는 최대 상태를 표시한다.
+    /// </summary>
+    public void UpdateSpiritCriticalValueLevelUpgradeUI()
+    {
+        SpiritCriticalValueManager value = SpiritCriticalValueManager.Instance;
+        _spiritCriticalValueRow.SetHeader("정령 치명타 데미지 강화", value.Level);
+        _spiritCriticalValueRow.SetDetail($"현재 수치 {(float)value.CurrentValue:F1}초");
+        _spiritCriticalValueRow.SetAction("강화", NumberFormatter.Format(value.UpgradeCost), true);
+    }
+#endregion
 }

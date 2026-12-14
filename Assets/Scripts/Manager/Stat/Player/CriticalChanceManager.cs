@@ -3,14 +3,14 @@ using System;
 
 public class CriticalChanceManager : UpgradeableStat<CriticalChanceManager, CriticalChanceConfig>
 {
-    private double _artifactMultiplier = 0d;
+    private double _artifactBonus = 0d;
 
     protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateCriticalChanceUpgradeUI;
-    public override double CurrentValue => _config.baseChance + _config.chanceBonus * (Level - 1) + _artifactMultiplier;
+    public override double CurrentValue => _config.baseChance + _config.chanceBonus * (Level - 1) + _artifactBonus;
 
-    public void SetArtifactMultiplier(double multiplier)
+    public void SetArtifactBonus(double bonus)
     {
-        _artifactMultiplier = multiplier;
+        _artifactBonus = bonus;
         NotifyStatChanged();
     }
 

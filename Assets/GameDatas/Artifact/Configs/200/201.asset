@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
-  m_Name: ArtifactConfig
+  m_Name: 201
   m_EditorClassIdentifier: 
-  artifactId: 0
-  artifactName: "\uD53C\uC758 \uAC74\uD2C0\uB9BF"
-  description: "\uC190\uAC00\uB77D\uC5D0 \uD53C\uAC00\uB098\uB3C4\uB85D \uC77C\uD558\uC790!"
-  icon: {fileID: 21300000, guid: df50c44559a708945a76c3262e2e6f32, type: 3}
+  artifactId: 201
+  artifactName: "\uC601\uD63C\uC758 \uD574\uACE8"
+  description: "\uBCF4\uC2A4\uC758 \uBA38\uB9AC\uB97C \uB530\uBC84\uB824!"
+  icon: {fileID: 21300000, guid: 1e8bcb1b3ddf9f84ba9fcf53d58d7623, type: 3}
   condition:
-    conditionType: 0
-    requiredValue: 50
+    conditionType: 200
+    requiredValue: 5
   effects:
-  - effectType: 0
-    value: 1
+  - effectType: 4
+    value: 0.3

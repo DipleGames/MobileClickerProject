@@ -15,7 +15,7 @@ public class ThunderBolt : SkillEffect
         (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
         
         Debug.Log($"{damage}");
-        HapticManager.Instance?.Vibrate(15, 75);
+        HapticManager.Instance?.Vibrate(15, 100);
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillImpact);
         StageManager.Instance.CurrentMonster.ApplyDamage(damage, DamageType.Skill);
     }

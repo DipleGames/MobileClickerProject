@@ -7,6 +7,7 @@ public enum DamageType
     Attack,
     CriticalAttack,
     SpiritAttack,
+    SpiritCriticalAttack,
     Skill
 }
 
@@ -27,6 +28,7 @@ public class DamageText : MonoBehaviour, IPoolable
             DamageType.Attack => new Color32(255, 233, 200, 255),
             DamageType.CriticalAttack => new Color32(255, 70, 70, 255),
             DamageType.SpiritAttack => new Color32(198, 160, 255, 255),
+            DamageType.SpiritCriticalAttack => new Color32(100, 255, 120, 255),
             DamageType.Skill => new Color32(151, 217, 255, 255),
             _ => Color.white
         };
@@ -48,7 +50,8 @@ public class DamageText : MonoBehaviour, IPoolable
         rt.localScale = Vector3.one * (damageType switch
         {
             DamageType.CriticalAttack => 1.25f,
-            DamageType.Skill => 1.12f,
+            DamageType.SpiritCriticalAttack => 1.25f,
+            DamageType.Skill => 1.3f,
             _ => 1f
         });
 

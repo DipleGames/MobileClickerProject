@@ -52,6 +52,18 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     {
         TryUpgradeStat(SpiritAttackIntervalManager.Instance);
     }
+
+    /// <summary>정령 치명타 확률 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
+    public void HandleSpiritCriticalChanceUpgradeButtonClicked()
+    {
+        TryUpgradeStat(SpiritCriticalChanceManager.Instance);
+    }
+
+    /// <summary>정령 공격 간격 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
+    public void HandleSpiritCriticalValueUpgradeButtonClicked()
+    {
+        TryUpgradeStat(SpiritCriticalValueManager.Instance);
+    }
 #endregion
 
     /// <summary>비용을 차감하기 전에 대상과 강화 가능 여부를 확인한다.</summary>

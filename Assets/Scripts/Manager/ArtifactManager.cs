@@ -4,7 +4,14 @@ using UnityEngine;
 
 public class ArtifactManager : SingleTon<ArtifactManager>
 {
-    [SerializeField] private List<ArtifactConfig> _artifactConfigs;
+    [System.Serializable]
+    public class ArtifactList
+    {
+        public List<ArtifactConfig> artifacts = new();
+    }
+
+
+    [SerializeField] private List<ArtifactList> _artifactConfigs = new();
     [SerializeField] private int _testArtifactId;
 
     private readonly Dictionary<int, ArtifactRuntime> _artifacts = new();
@@ -55,28 +62,32 @@ public class ArtifactManager : SingleTon<ArtifactManager>
             }
         }
 
-        foreach (var config in _artifactConfigs)
+        for(int i=0; i<_artifactConfigs.Count; i++)
         {
-            if (config == null)
+            ArtifactList artifactConfigs = _artifactConfigs[i];
+            foreach (var config in artifactConfigs.artifacts)
             {
-                continue;
+                if (config == null)
+                {
+                    continue;
+                }
+
+                if (_artifacts.ContainsKey(config.artifactId))
+                {
+                    continue;
+                }
+
+                if (!savedDict.TryGetValue(config.artifactId, out var data))
+                {
+                    data = new ArtifactData(config.artifactId);
+                }
+
+                var runtime = new ArtifactRuntime(config, data);
+
+                _artifacts.Add(config.artifactId, runtime);
+
+                RegisterCondition(runtime);
             }
-
-            if (_artifacts.ContainsKey(config.artifactId))
-            {
-                continue;
-            }
-
-            if (!savedDict.TryGetValue(config.artifactId, out var data))
-            {
-                data = new ArtifactData(config.artifactId);
-            }
-
-            var runtime = new ArtifactRuntime(config, data);
-
-            _artifacts.Add(config.artifactId, runtime);
-
-            RegisterCondition(runtime);
         }
 
         BindProgressTracker();
@@ -265,8 +276,8 @@ public class ArtifactManager : SingleTon<ArtifactManager>
         AttackManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.AttackPowerBonus);
         SpiritAttackPowerManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);
         DropManager.Instance?.SetArtifactGoldMultiplier(1d + EffectSummary.GoldGainBonus);
-        CriticalChanceManager.Instance?.SetArtifactMultiplier(EffectSummary.CriticalChanceBonus);
-        CriticalValueManager.Instance?.SetArtifactMultiplier(EffectSummary.CriticalValueBonus);
+        CriticalChanceManager.Instance?.SetArtifactBonus(EffectSummary.CriticalChanceBonus);
+        CriticalValueManager.Instance?.SetArtifactBonus(EffectSummary.CriticalValueBonus);
     }
 
     /// <summary>

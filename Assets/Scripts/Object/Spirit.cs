@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -55,9 +56,15 @@ public class Spirit : MonoBehaviour
         }
 
         SpiritProjectile projectile = PoolManager.Instance.Get<SpiritProjectile>();
+        bool isCritical = SpiritCriticalChanceManager.Instance.IsCritical();
+
+        double damage = isCritical ? 
+        SpiritAttackPowerManager.Instance.CurrentValue * SpiritCriticalValueManager.Instance.CurrentValue : 
+        SpiritAttackPowerManager.Instance.CurrentValue; 
+
         if (projectile != null)
         {
-            projectile.Launch(_target, SpiritAttackPowerManager.Instance.CurrentValue);
+            projectile.Launch(_target, isCritical, damage);
         }
     }
 
