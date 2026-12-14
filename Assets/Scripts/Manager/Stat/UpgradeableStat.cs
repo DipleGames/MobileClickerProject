@@ -42,14 +42,15 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
         _updateUI?.Invoke();
     }
 
-    /// <summary>화면 갱신 구독과 현재 씬의 스탯 등록을 해제한다.</summary>
-    protected virtual void OnDestroy()
+    /// <summary>화면 갱신 구독, 현재 씬의 스탯 등록과 싱글톤 참조를 해제한다.</summary>
+    protected override void OnDestroy()
     {
         if (_statManager != null)
         {
             _statManager.Unregister(_config, this);
         }
         OnStatChanged -= _updateUI;
+        base.OnDestroy();
     }
 
     /// <summary>강화 가능한 스탯의 레벨을 올리고 변경을 알린다.</summary>

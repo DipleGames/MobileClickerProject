@@ -17,6 +17,7 @@ public sealed class CloudSaveService
     public string StatusMessage { get; private set; } = "클라우드 저장 확인 전";
     public string BaseHistoryKey { get; set; }
     public bool IsCloudSaveEnabled => _canUpload && !_saveFailed && IsSameAccount();
+    public bool IsWriting => _isWriting;
 
     public event Action<string> OnStatusChanged;
 

@@ -196,7 +196,14 @@ public class SaveManager : SingleTon<SaveManager>
         SaveCurrentProgress(false);
     }
 
-    /// <summary>게임 상태를 수집하고 종료나 일시정지 시에는 시각을 강제로 기록한다.</summary>
+    /// <summary>로비로 나가는 시각까지 저장한 뒤 현재 씬의 진행 추적을 끝낸다.</summary>
+    public void SaveAndStopTrackingProgress()
+    {
+        SaveCurrentProgress(true);
+        StopTrackingProgress();
+    }
+
+    /// <summary>진행을 수집하고 종료, 일시정지, 로비 이동 시에는 시각을 강제로 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -265,7 +272,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 게임 초기화가 끝나면 스테이지 변경을 구독하고 첫 진행 저장을 예약한다.
+    /// 이전 씬의 추적을 정리하고 새 스테이지 변경 구독과 첫 저장을 시작한다.
     /// </summary>
     public void StartTrackingProgress(StageManager stageManager)
     {
@@ -273,19 +280,26 @@ public class SaveManager : SingleTon<SaveManager>
         {
             return;
         }
+        StopTrackingProgress();
+        _trackedStageManager = stageManager;
+        _lastObservedStage = stageManager.CurrentStage;
+        stageManager.OnChangedStage += HandleStageChanged;
+        RequestProgressSave();
+    }
+
+    /// <summary>구독한 스테이지에서 연결을 끊고 이전 씬의 프레임 종료 저장을 취소한다.</summary>
+    private void StopTrackingProgress()
+    {
         if (_trackedStageManager != null)
         {
             _trackedStageManager.OnChangedStage -= HandleStageChanged;
         }
+        _trackedStageManager = null;
         if (_pendingProgressSave != null)
         {
             StopCoroutine(_pendingProgressSave);
             _pendingProgressSave = null;
         }
-        _trackedStageManager = stageManager;
-        _lastObservedStage = stageManager.CurrentStage;
-        stageManager.OnChangedStage += HandleStageChanged;
-        RequestProgressSave();
     }
 
     /// <summary>
@@ -340,19 +354,13 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 게임 진행과 클라우드 접수 이벤트의 구독을 해제한다.
+    /// 저장 알림과 씬 진행 추적을 해제하고 싱글톤 참조를 정리한다.
     /// </summary>
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
-        if (Instance != this)
-        {
-            return;
-        }
         SaveDataChanges.Changed -= HandleSaveDataChanged;
-        if (_trackedStageManager != null)
-        {
-            _trackedStageManager.OnChangedStage -= HandleStageChanged;
-        }
+        StopTrackingProgress();
+        base.OnDestroy();
     }
 
     /// <summary>개발용 저장 측정 결과를 요청한 때 출력한다.</summary>

@@ -24,10 +24,14 @@ public class ArtifactManager : SingleTon<ArtifactManager>
         base.Awake();
     }
 
-    private void OnDestroy()
+    /// <summary>유물 진행도 구독과 싱글톤 참조를 해제한다.</summary>
+    protected override void OnDestroy()
     {
         if (_progressTracker != null)
+        {
             _progressTracker.OnProgressChanged -= CheckUnlockConditions;
+        }
+        base.OnDestroy();
     }
 
     /// <summary>

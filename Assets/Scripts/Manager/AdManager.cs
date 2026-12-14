@@ -101,10 +101,15 @@ public class AdManager : SingleTon<AdManager>
     }
 
     /// <summary>
-    /// 씬 종료 시 네이티브 광고와 모의 코루틴을 정리한다.
+    /// 씬 종료 시 광고 상태 구독, 광고 서비스와 싱글톤 참조를 정리한다.
     /// </summary>
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
-        _service?.Dispose();
+        if (_service != null)
+        {
+            _service.StateChanged -= HandleAdStateChanged;
+            _service.Dispose();
+        }
+        base.OnDestroy();
     }
 }

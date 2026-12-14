@@ -4,12 +4,14 @@ using UnityEngine.UI;
 
 public class AudioManager : SingleTon<AudioManager>
 {
-    public float BgmVolume => _bgmSource.volume;
+    public float BgmVolume => _userBgmVolume;
     public float SfxVolume => _sfxSource.volume;
 
     [Header("Audio Source")]
     [SerializeField] private AudioSource _bgmSource;
     [SerializeField] private AudioSource _sfxSource;
+    private float _userBgmVolume = 1f; // 씬 이동 중 유지할 사용자 배경음 슬라이더 값이다.
+    private float _sceneBgmVolume = 1f; // 현재 씬에 설정된 배경음 기본 볼륨이다.
 
     private SoundEffectCatalog _soundEffects; // 게임 효과음 클립 설정이다.
     private float _nextAttackImpactTime; // 기본 공격 소리의 다음 재생 가능 시각이다.
@@ -45,9 +47,11 @@ public class AudioManager : SingleTon<AudioManager>
         OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
-    private void OnDestroy()
+    /// <summary>씬 로드 알림 구독과 싱글톤 참조를 해제한다.</summary>
+    protected override void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        base.OnDestroy();
     }
 
     /// <summary>
@@ -109,16 +113,22 @@ public class AudioManager : SingleTon<AudioManager>
     }
 
     /// <summary>
-    /// 배경 음악과 볼륨을 변경하고 재생한다.
+    /// 씬 기본 볼륨에 사용자 설정을 반영하고 배경 음악을 재생한다.
     /// </summary>
     public void PlayBackgroundMusic(AudioClip bgm, float volume)
     {
-        if (bgm == null) return;
+        if (bgm == null)
+        {
+            return;
+        }
 
-        _bgmSource.volume = Mathf.Clamp01(volume);
+        _sceneBgmVolume = Mathf.Clamp01(volume);
+        _bgmSource.volume = _sceneBgmVolume * _userBgmVolume;
 
         if (_bgmSource.clip == bgm && _bgmSource.isPlaying)
+        {
             return;
+        }
 
         _bgmSource.Stop();
         _bgmSource.clip = bgm;
@@ -126,9 +136,11 @@ public class AudioManager : SingleTon<AudioManager>
         _bgmSource.Play();
     }
 
+    /// <summary>배경음 슬라이더 값을 유지하고 현재 씬의 기본 볼륨에 곱해 적용한다.</summary>
     public void SetBgmVolume(float volume)
     {
-        _bgmSource.volume = Mathf.Clamp01(volume);
+        _userBgmVolume = Mathf.Clamp01(volume);
+        _bgmSource.volume = _sceneBgmVolume * _userBgmVolume;
     }
 
     public void SetSfxVolume(float volume)

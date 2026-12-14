@@ -1,12 +1,10 @@
 using System;
 using UnityEngine;
-using System.Collections;
 using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
     private SaveData _saveData;
-    private Coroutine _gameCoroutine;
     [SerializeField] private OfflineRewardPopup _offlineRewardPopup; // 게임 시작 시 오프라인 보상을 표시할 팝업
     private long _offlineReward; // 이번 접속에서 지급한 오프라인 골드
     private TimeSpan _offlineElapsed; // 마지막 저장 이후 경과 시간
@@ -26,21 +24,24 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장된 게임 상태와 보상을 적용하고 게임 진행 및 저장 감시를 시작한다.
+    /// 게임 복원과 보상 지급을 마친 뒤 이번 씬의 저장과 계정별 랭킹 추적을 시작한다.
     /// </summary>
     void InitializeGame()
     {
         _saveData = LoadGameData(); // 데이터를 로드하고
         ScoreManager.Instance.CurrentScore = _saveData.currentScore;
         HUDManager.Instance.UpdateGoldUI(_saveData.currentScore);
-        _gameCoroutine = StartCoroutine(RunStageProgressionRoutine(StageManager.Instance.CurrentStage));
         if (_offlineReward > 0 && _offlineRewardPopup != null)
         {
             _offlineRewardPopup.Show(_offlineReward, _offlineElapsed);
         }
 
         IsGameInitialized = true;
-        SaveManager.Instance.StartTrackingProgress(StageManager.Instance);
+        StageManager stageManager = StageManager.Instance;
+        SaveManager saveManager = SaveManager.Instance;
+        saveManager.StartTrackingProgress(stageManager);
+        GooglePlayManager.Instance.StartTrackingProgress(stageManager, saveManager.PlayerId,
+            _saveData.artifactProgressData?.highestStage ?? 0);
     }
 
     /// <summary>
@@ -71,13 +72,10 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장 데이터 또는 기본값과 광고 축복을 각 매니저와 스킬 UI에 적용한다.
+    /// 스탯, 축복, 유물과 스킬을 복원한 뒤 첫 스테이지를 한 번 초기화한다.
     /// </summary>
     void ApplySaveData(SaveData saveData)
     {
-        // 스테이지 적용
-        StageManager.Instance.ChangeStage(Mathf.Max(1, saveData.currentStage));
-
         // 스탯 반영
         StatManager.Instance.InitializeStats(saveData);
 
@@ -101,33 +99,8 @@ public class GameManager : SingleTon<GameManager>
 
         // 스킬 장착 상태 불러오기
         SkillManagement.Instance.RestoreEquippedSkills(saveData.equippedSkillIDs);
-    }
 
-
-    /// <summary>
-    /// 스테이지를 시작하고 클리어를 기다리는 게임 진행 루틴을 실행한다.
-    /// </summary>
-    IEnumerator RunStageProgressionRoutine(int stage)
-    {
-        Debug.Log("루틴");
-        while (true)
-        {
-            StageManager.Instance.ChangeStage(stage);
-            yield return new WaitUntil(() => StageManager.Instance.IsClear);
-            stage = StageManager.Instance.CurrentStage + 1;
-        }
-    }
-
-    /// <summary>
-    /// 실행 중인 스테이지 진행 코루틴을 중단하고 참조를 비운다.
-    /// </summary>
-    private void StopStageProgressionRoutine()
-    {
-        if (_gameCoroutine != null)
-        {
-            StopCoroutine(_gameCoroutine);
-            _gameCoroutine = null;
-        }
+        StageManager.Instance.ChangeStage(Mathf.Max(1, saveData.currentStage));
     }
 
     /// <summary>
@@ -147,9 +120,12 @@ public class GameManager : SingleTon<GameManager>
         Time.timeScale = 1f;
     }
 
+    /// <summary>로비 이동 시각을 기록하고 이번 게임의 저장 및 랭킹 구독을 종료한다.</summary>
     public void ReturnToLobby()
     {
-        SaveManager.Instance.SaveCurrentProgress(); // 데이터를 한번 저장하고 로비로간다.
+        SaveManager.Instance.SaveAndStopTrackingProgress();
+        GooglePlayManager.Instance.StopTrackingProgress();
+        IsGameInitialized = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene("Lobby");
     }

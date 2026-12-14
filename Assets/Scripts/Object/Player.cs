@@ -6,6 +6,7 @@ public class Player : SingleTon<Player>
     [SerializeField] private GameObject _slash;
     private AnimatorOverrideController _overrideController; // 무기 모션 교체용 컨트롤러
     private WeaponMotion _currentMotion; // 현재 적용된 무기 모션
+    private RefinementManager _refinementManager; // 무기 모션 변경 이벤트를 구독한 재련 매니저다.
     public Spirit spirit;
 
     private static readonly int[] _attackHashes = // 클릭 순서대로 재생하는 기본 공격 상태다.
@@ -20,21 +21,36 @@ public class Player : SingleTon<Player>
 
     private int _nextAttackIndex; // 다음 클릭에서 재생할 공격 순서다.
 
-    /// <summary>기존 애니메이터를 기반으로 오버라이드 컨트롤러를 생성한다.</summary>
+    /// <summary>용사 전용 컨트롤러를 생성하고 이번 씬의 재련 단계 변경을 구독한다.</summary>
     private void Start()
     {
         _overrideController = new AnimatorOverrideController(_anim.runtimeAnimatorController);
 
         _anim.runtimeAnimatorController = _overrideController;
 
-        RefinementManager.Instance.OnRefinementChanged += UpdateWeaponMotion;
+        _refinementManager = RefinementManager.Instance;
+        _refinementManager.OnRefinementChanged += UpdateWeaponMotion;
         UpdateWeaponMotion();
     }
 
-    /// <summary>재련 구간이 변경되면 무기 모션을 교체한다.</summary>
+    /// <summary>재련 이벤트 구독을 해제하고 전용 컨트롤러와 싱글톤 참조를 정리한다.</summary>
+    protected override void OnDestroy()
+    {
+        if (_refinementManager != null)
+        {
+            _refinementManager.OnRefinementChanged -= UpdateWeaponMotion;
+        }
+        if (_overrideController != null)
+        {
+            Destroy(_overrideController);
+        }
+        base.OnDestroy();
+    }
+
+    /// <summary>구독한 재련 매니저의 현재 구간에 맞춰 무기 모션을 교체한다.</summary>
     private void UpdateWeaponMotion()
     {
-        WeaponMotion motion = RefinementManager.Instance.GetCurrentWeaponMotion();
+        WeaponMotion motion = _refinementManager.GetCurrentWeaponMotion();
 
         if (motion == null || _currentMotion == motion)
         {

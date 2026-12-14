@@ -112,12 +112,14 @@ public class HapticManager : SingleTon<HapticManager>
 #endif
     }
 
-    private void OnDestroy()
+    /// <summary>진동 리소스와 싱글톤 참조를 정리한다.</summary>
+    protected override void OnDestroy()
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         _vibrator?.Call("cancel");
         _vibrator?.Dispose();
         _vibrationEffect?.Dispose();
 #endif
+        base.OnDestroy();
     }
 }

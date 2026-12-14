@@ -9,7 +9,7 @@ public class AdditionScoreText : MonoBehaviour, IPoolable
     private Sequence _sequence;
 
     /// <summary>
-    /// 전투 영역에 골드 획득량을 금색으로 표시하고 사라지면 풀에 반환한다.
+    /// 골드 획득량을 표시한 뒤 풀에 반환하고 오브젝트가 파괴되면 연출을 중단한다.
     /// </summary>
     public void SetText(double amount)
     {
@@ -29,7 +29,7 @@ public class AdditionScoreText : MonoBehaviour, IPoolable
         Vector2 startPos = new Vector2(Random.Range(-170f, -65f), -65f);
         rt.anchoredPosition = startPos;
 
-        _sequence = DOTween.Sequence();
+        _sequence = DOTween.Sequence().SetLink(gameObject);
 
         // 1. 등장 순간 크게 팝업
         _sequence.Append(rt.DOScale(1.2f, 0.15f).SetEase(Ease.OutBack));

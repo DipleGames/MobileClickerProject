@@ -15,7 +15,7 @@ public class DamageText : MonoBehaviour, IPoolable
     [SerializeField] private TextMeshProUGUI _text;
 
     /// <summary>
-    /// 피해량을 몬스터 주변에 분산하고 체력바 아래에서 페이드아웃한다.
+    /// 피해량을 분산해 표시하고 오브젝트가 파괴되면 이동과 페이드 연출을 중단한다.
     /// </summary>
     public void SetText(double amount, Vector3 healthBarBottom, DamageType damageType)
     {
@@ -52,7 +52,7 @@ public class DamageText : MonoBehaviour, IPoolable
             _ => 1f
         });
 
-        Sequence seq = DOTween.Sequence();
+        Sequence seq = DOTween.Sequence().SetLink(gameObject);
         seq.Append(rt.DOAnchorPos(new Vector2(endX, endY), 1.25f).SetEase(Ease.OutQuad));
         seq.Insert(0.3f, cg.DOFade(0f, 0.95f).SetEase(Ease.InQuad));
 

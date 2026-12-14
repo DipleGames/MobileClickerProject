@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 #if GOOGLE_PLAY_GAMES
 using GooglePlayGames;
@@ -14,7 +13,9 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     private const string _stageLeaderboardId = "CgkI-ZyA-50FEAIQAQ"; // Play Console에서 생성한 최고 스테이지 리더보드 ID
     private const float _authenticationDebugDisplayDuration = 3f; // 인증 성공 디버그 표시 시간(초)
     private LeaderboardService _leaderboardService; // 최고 스테이지 랭킹 서비스
-    private int _highestStageToSubmit; // 인증 후 제출할 최고 스테이지
+    private StageManager _trackedStageManager; // 현재 랭킹에 연결된 게임 씬의 스테이지 매니저다.
+    private string _trackedPlayerId; // 로비에서 확정한 저장 계정이다.
+    private int _highestStageToSubmit; // 이번 계정의 저장본과 플레이에서 확인한 최고 스테이지다.
     private string _authenticationDebugMessage; // 화면에 잠시 표시할 인증 성공 메시지
     private float _authenticationDebugExpiresAt; // 인증 성공 메시지가 사라질 시각
     private GUIStyle _authenticationDebugStyle; // 인증 성공 디버그 메시지 스타일
@@ -87,19 +88,39 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
-    /// 자동 인증을 시작하고 게임 초기화 후 최고 스테이지 변경을 구독한다.
+    /// 앱 실행 시 자동 인증을 한 번 시작한다.
     /// </summary>
-    private IEnumerator Start()
+    private void Start()
     {
         AuthenticateAutomatically();
+    }
 
-        while (GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
+    /// <summary>게임을 복원할 때마다 선택한 계정의 최고 기록과 스테이지 구독을 설정한다.</summary>
+    public void StartTrackingProgress(StageManager stageManager, string playerId, int highestStage)
+    {
+        StopTrackingProgress();
+        if (stageManager == null || string.IsNullOrEmpty(playerId))
         {
-            yield return null;
+            return;
         }
 
-        StageManager.Instance.OnChangedStage += HandleStageChanged;
-        HandleStageChanged(StageManager.Instance.CurrentStage);
+        _trackedStageManager = stageManager;
+        _trackedPlayerId = playerId;
+        _highestStageToSubmit = highestStage;
+        stageManager.OnChangedStage += HandleStageChanged;
+        HandleStageChanged(stageManager.CurrentStage);
+    }
+
+    /// <summary>기존 씬의 이벤트 구독과 계정별 제출 대기 기록을 함께 비운다.</summary>
+    public void StopTrackingProgress()
+    {
+        if (_trackedStageManager != null)
+        {
+            _trackedStageManager.OnChangedStage -= HandleStageChanged;
+        }
+        _trackedStageManager = null;
+        _trackedPlayerId = null;
+        _highestStageToSubmit = 0;
     }
 
     /// <summary>
@@ -121,7 +142,7 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
-    /// 자동 인증에 실패한 경우 사용자가 요청한 수동 인증을 시작한다.
+    /// 수동 인증 결과를 알리고 현재 게임의 저장 계정과 일치할 때만 기록을 제출한다.
     /// </summary>
     public void RequestManualAuthentication()
     {
@@ -140,12 +161,9 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
             OnAuthenticationChanged?.Invoke(isAuthenticated);
             string result = $"수동 로그인 결과: {status}";
             Debug.Log($"Google Play Games {result}");
-            if (isAuthenticated && _highestStageToSubmit > 0)
-            {
-                _leaderboardService.SubmitScore(_highestStageToSubmit);
-            }
             if (isAuthenticated)
             {
+                SubmitHighestStage();
                 ShowAuthenticationDebugMessage("Google Play Games 로그인 성공");
             }
             OnManualAuthenticationCompleted?.Invoke(result, isAuthenticated);
@@ -166,18 +184,13 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
 
 #if GOOGLE_PLAY_GAMES
     /// <summary>
-    /// 인증 결과를 저장하고 성공 메시지를 표시하며 대기 중인 최고 스테이지 점수를 제출한다.
+    /// 자동 인증 결과를 알리고 같은 계정의 게임이 진행 중이면 최고 기록을 제출한다.
     /// </summary>
     private void HandleAuthenticationResult(SignInStatus status)
     {
         IsAuthenticated = status == SignInStatus.Success;
         IsAuthenticationComplete = true;
         OnAuthenticationChanged?.Invoke(IsAuthenticated);
-
-        if (IsAuthenticated && _highestStageToSubmit > 0)
-        {
-            _leaderboardService.SubmitScore(_highestStageToSubmit);
-        }
 
         if (!IsAuthenticated)
         {
@@ -186,6 +199,7 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
         else
         {
             Debug.Log("Google Play Games 자동 인증에 성공했습니다.");
+            SubmitHighestStage();
             ShowAuthenticationDebugMessage("Google Play Games 인증 성공");
         }
     }
@@ -223,12 +237,19 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
-    /// 새 스테이지 도달 정보를 기록하고 인증된 경우 최고 점수를 제출한다.
+    /// 이번 게임의 최고 스테이지를 갱신하고 제출을 요청한다.
     /// </summary>
     private void HandleStageChanged(int stage)
     {
         _highestStageToSubmit = Math.Max(_highestStageToSubmit, stage);
-        if (IsAuthenticated)
+        SubmitHighestStage();
+    }
+
+    /// <summary>현재 게임의 저장 계정과 실제 인증 계정이 같을 때만 기록을 제출한다.</summary>
+    private void SubmitHighestStage()
+    {
+        if (_trackedStageManager != null && _highestStageToSubmit > 0 && IsAuthenticated &&
+            !string.IsNullOrEmpty(_trackedPlayerId) && _trackedPlayerId == GetAuthenticatedPlayerId())
         {
             _leaderboardService.SubmitScore(_highestStageToSubmit);
         }
@@ -243,14 +264,12 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
-    /// 스테이지 변경 이벤트 구독을 해제한다.
+    /// 랭킹 추적과 싱글톤 참조를 정리한다.
     /// </summary>
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
-        if (Instance == this && StageManager.Instance != null)
-        {
-            StageManager.Instance.OnChangedStage -= HandleStageChanged;
-        }
+        StopTrackingProgress();
+        base.OnDestroy();
     }
 
 }

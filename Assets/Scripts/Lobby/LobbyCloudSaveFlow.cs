@@ -20,7 +20,7 @@ public sealed class LobbyCloudSaveFlow
     private bool _readFinished; // 클라우드 응답 완료 여부
     private bool _readSuccess; // 클라우드 읽기 성공 여부
     private string _cloudJson; // 읽어 온 클라우드 원문
-    private float _deadline; // 클라우드 읽기 응답 제한 시각
+    private float _deadline; // 이전 업로드 대기와 클라우드 조회에 함께 적용하는 제한 시각이다.
 
     /// <summary>
     /// 로비 화면과 저장 조율 매니저를 연결한다.
@@ -35,11 +35,10 @@ public sealed class LobbyCloudSaveFlow
     }
 
     /// <summary>
-    /// 인증 계정의 클라우드를 확인한 뒤 해당 계정으로만 게임을 시작한다.
+    /// 진행 중인 업로드를 기다린 뒤 인증 계정의 저장본을 확인하고 게임을 시작한다.
     /// </summary>
     public IEnumerator PrepareSaveDataRoutine(Action ready)
     {
-        _cloud.DisableUploads();
         float authenticationDeadline = Time.realtimeSinceStartup + 10f;
         _view.ShowFeedbackMessage("클라우드 저장을 확인하고 있습니다.");
         while (_active && !_isAuthenticationComplete() && Time.realtimeSinceStartup < authenticationDeadline)
@@ -51,6 +50,26 @@ public sealed class LobbyCloudSaveFlow
             yield break;
         }
         _playerId = _getPlayerId();
+        _deadline = Time.realtimeSinceStartup + 30f;
+        if (_playerId != _manager.PlayerId)
+        {
+            _cloud.DisableUploads();
+        }
+        // 같은 계정의 마지막 저장과 대기본은 프로필 재설정 전에 전송을 마치도록 둔다.
+        while (_active && !string.IsNullOrEmpty(_playerId) && _cloud.IsWriting && Time.realtimeSinceStartup < _deadline)
+        {
+            yield return null;
+        }
+        if (!_active)
+        {
+            yield break;
+        }
+        if (!IsSameAccount())
+        {
+            _cloud.UseBackupOnly();
+            _view.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 게임 시작을 다시 눌러주세요.");
+            yield break;
+        }
         _manager.SelectProfile(_playerId);
         _local = _manager.LocalSaveService;
         if (string.IsNullOrEmpty(_playerId))
@@ -63,8 +82,10 @@ public sealed class LobbyCloudSaveFlow
         {
             _readFinished = false;
             _readSuccess = false;
-            _deadline = Time.realtimeSinceStartup + 30f;
-            _cloud.RequestLoad(HandleCloudReadCompleted, HandleServerConflict);
+            if (!_cloud.IsWriting && Time.realtimeSinceStartup < _deadline)
+            {
+                _cloud.RequestLoad(HandleCloudReadCompleted, HandleServerConflict);
+            }
             while (_active && !_readFinished && (_choosing || Time.realtimeSinceStartup < _deadline))
             {
                 yield return null;
