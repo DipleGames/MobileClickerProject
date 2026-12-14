@@ -13,15 +13,17 @@ MonoBehaviour:
   m_Name: PlayerMotions
   m_EditorClassIdentifier: 
   Frames:
-  - Source: {fileID: -1724986801356283185, guid: 40ed0089f3860b2458a3b2e075c3ea49, type: 3}
-    Body: {fileID: 2800000, guid: 4c3ce12b3752fce4991bf895c363e900, type: 3}
-    Hand: {fileID: 2800000, guid: a68b331fb72c389499f64f972b172695, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: 9d3575238412444c942059953710a607, type: 3}
+    Body: {fileID: 2800000, guid: 8777d2cbc8a9421ca01b05815e40a305, type: 3}
+    Hand: {fileID: 2800000, guid: 88a9d5b4f51748139307e799e07cd009, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 165, y: 76}
-      Angle: -15
-      Scale: 2.02
+      Offset: {x: 265, y: 134}
+      Angle: -19
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -45,15 +47,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: -6911301824125268035, guid: 16a9ebe9278528044ac739f6fb8d3955, type: 3}
-    Body: {fileID: 2800000, guid: 321f268683e7fc946b6d173e876dd62f, type: 3}
-    Hand: {fileID: 2800000, guid: e99a4fc61995c294fb5669f026412216, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: d3d61f60cdb94b04b6e652a48c18f1d7, type: 3}
+    Body: {fileID: 2800000, guid: 6f78212dddf74983b0d9f6c6390a4996, type: 3}
+    Hand: {fileID: 2800000, guid: 739d8f0260c249ce9ada1dffa7586a8a, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 172, y: 76}
-      Angle: -15
-      Scale: 2.02
+      Offset: {x: 264, y: 135}
+      Angle: -18
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -77,15 +81,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: 1004126056526693978, guid: ab8b58c13d6449d469cc0cd671cd9ef1, type: 3}
-    Body: {fileID: 2800000, guid: e7da0c446110f904db0cd349233cab13, type: 3}
-    Hand: {fileID: 2800000, guid: c3bfdab705893564e82ea19970c55330, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: 75257d2201714e9b9809b16f0b40bbf2, type: 3}
+    Body: {fileID: 2800000, guid: 4c1b474e55ec40198ef003c86f9240af, type: 3}
+    Hand: {fileID: 2800000, guid: b9187dca04c249d1bd35bf9862407221, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 174, y: 77}
-      Angle: -15
-      Scale: 2.02
+      Offset: {x: 265, y: 135}
+      Angle: -17
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -109,15 +115,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: -4810685395244434671, guid: f18de2fc930fe564ea88da1b50cdbacc, type: 3}
-    Body: {fileID: 2800000, guid: 184a49c6179a4f740a669e765b3aad83, type: 3}
-    Hand: {fileID: 2800000, guid: 74c0e0319aeca12458d93564c7af72e2, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: f86adb613231441fbc1c3426f2e7149e, type: 3}
+    Body: {fileID: 2800000, guid: ee9b3a9e858142528070bdab254941d9, type: 3}
+    Hand: {fileID: 2800000, guid: fb16c58c827b45d7a6eacd33dafc3dd3, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 172, y: 77}
-      Angle: -15
-      Scale: 2.02
+      Offset: {x: 265, y: 135}
+      Angle: -17
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -141,15 +149,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: 6233730554810041391, guid: 3a60d21bdfa43d74999e4783b0673762, type: 3}
-    Body: {fileID: 2800000, guid: 02e2b1f20ec75654db68301e4b77827e, type: 3}
-    Hand: {fileID: 2800000, guid: 8624bc06ee1a3494a8710f06e3db30c6, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: 113eb3d69b8f4c009e2ad4a88dba5497, type: 3}
+    Body: {fileID: 2800000, guid: 62932f091aca47d5a12a2b60dec2c671, type: 3}
+    Hand: {fileID: 2800000, guid: 0786882149f94123bcb4fe2dd293e005, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 174, y: 77}
-      Angle: -15
-      Scale: 2.02
+      Offset: {x: 265, y: 134}
+      Angle: -18
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -173,15 +183,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: -6175879956750138574, guid: 36afa973fe84a3e409f6c9c6dc43a3c4, type: 3}
-    Body: {fileID: 2800000, guid: 892b5a5acfa561f4f90b07f0d3dd7cc5, type: 3}
-    Hand: {fileID: 2800000, guid: 0e533186143b52d4dbe54db18e6ec284, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: 1ca6df88b6af4209b3610d9de5cd81db, type: 3}
+    Body: {fileID: 2800000, guid: cfc2583f1f74453cb3daaac59451d587, type: 3}
+    Hand: {fileID: 2800000, guid: ad30416b493048eb91c25d00295c0a27, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 150, y: 200}
-      Angle: 105
-      Scale: 1.97
+      Offset: {x: 265, y: 134}
+      Angle: -19
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -205,15 +217,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: 732080485999504884, guid: c81c793eb23376f45b72ca88b43425b2, type: 3}
-    Body: {fileID: 2800000, guid: 6637561b10036b1418bf05e5cdb485ba, type: 3}
-    Hand: {fileID: 2800000, guid: fdb448a504e9f184687741ec92f9b666, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: ea14f20d30a2480c8ee6d5bb57b59a20, type: 3}
+    Body: {fileID: 2800000, guid: 79d7bba37dfb44fc96530f518a5080e1, type: 3}
+    Hand: {fileID: 2800000, guid: f744b4e5a7d2432f8b9d9df864e9cef3, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 285, y: 164}
-      Angle: -5
-      Scale: 3
+      Offset: {x: 251, y: 173}
+      Angle: 87
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -237,15 +251,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: -66828725806279209, guid: 71c32ba052240d049854f727b8f88bbc, type: 3}
-    Body: {fileID: 2800000, guid: 18c7df16a02f20842a9ed547498534b0, type: 3}
-    Hand: {fileID: 2800000, guid: 23cb0d69889057b46a34f5c94b3470b1, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: 802830f28add4bd9bcf8f8210c014826, type: 3}
+    Body: {fileID: 2800000, guid: 5c3a87f72ca54a7aaae743446f1ead63, type: 3}
+    Hand: {fileID: 2800000, guid: e801975cfda24a65842b9332b06e851f, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 241, y: 124}
-      Angle: -75
-      Scale: 2.8
+      Offset: {x: 264, y: 146}
+      Angle: 97
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -269,15 +285,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: 5759333725791248786, guid: 39cd67cb773181541a9479d5a2bc7167, type: 3}
-    Body: {fileID: 2800000, guid: f6c7e116c8c9e0641b4e0b32f02c4887, type: 3}
-    Hand: {fileID: 2800000, guid: b20902e8413fb434ebb95ad24b233184, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: b7c60bac233c410495ad52f316485d9a, type: 3}
+    Body: {fileID: 2800000, guid: 1eb6bd67c71f4ac4a33055ce6cb05099, type: 3}
+    Hand: {fileID: 2800000, guid: a45082d0ccbc4bd3b5998d51b691b64c, type: 3}
+    Effect: {fileID: 2800000, guid: 740aae6457324cd1ade8a076f5bebe14, type: 3}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 220, y: 108}
-      Angle: -100
-      Scale: 2.6
+      Offset: {x: 300, y: 98}
+      Angle: -61
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -301,15 +319,17 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
-  - Source: {fileID: -3958508247237975897, guid: db7abea0cccb1794290a0e3a71fe3b6f, type: 3}
-    Body: {fileID: 2800000, guid: 59bfd5e44efdaa74794f43accb543bf7, type: 3}
-    Hand: {fileID: 2800000, guid: 212da7c41abf69540ade1aadb3cc55e2, type: 3}
-    CharacterScale: 0
+  - Source: {fileID: 21300000, guid: 38d577e1f5494e3bae5bb8419f577800, type: 3}
+    Body: {fileID: 2800000, guid: 73f8b17370bb450186a4532bb61b7000, type: 3}
+    Hand: {fileID: 2800000, guid: 0ec9426d97c0414aa41d24d059c5006d, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 169, y: 115}
-      Angle: -175
-      Scale: 2.6
+      Offset: {x: 299, y: 95}
+      Angle: -61
+      Scale: 1.49
     Adjustments:
     - Offset: {x: 0, y: 0}
       Angle: 0
@@ -333,6 +353,1231 @@ MonoBehaviour:
       Angle: 0
       Scale: 1
     Strokes: []
+  - Source: {fileID: 21300000, guid: 0d1b061953534d0b9b80a3be7e52cc13, type: 3}
+    Body: {fileID: 2800000, guid: 8c0f1a6b2afe41a5ac5aa6fce285cbdf, type: 3}
+    Hand: {fileID: 2800000, guid: d997e4d05b0c4e418b43adf4ac2c62ca, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 299, y: 86}
+      Angle: -54
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 52eaa004e02241ccaf084665784bf032, type: 3}
+    Body: {fileID: 2800000, guid: 42a5208629b84cb5abc61fbb728222a8, type: 3}
+    Hand: {fileID: 2800000, guid: 97b0a3e8fb6f41859159f41d9643fdc4, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 291, y: 82}
+      Angle: -52
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 804922ddb2f74b49b5ddedfd7e5e7dcd, type: 3}
+    Body: {fileID: 2800000, guid: 4c99c9ee06134d98ab28c05a6ee2c129, type: 3}
+    Hand: {fileID: 2800000, guid: c455722fad544614abfadb91f8a80ec3, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 288, y: 113}
+      Angle: -59
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 81c979d865e4497fb516498b278ef451, type: 3}
+    Body: {fileID: 2800000, guid: 874648f93cb44122bb261bd2cec4b8a1, type: 3}
+    Hand: {fileID: 2800000, guid: 91935f41e29d47e2b408a54e5ab0c913, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 290, y: 91}
+      Angle: -54
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 662e7b2c52514b0a8ce3aceb506109f8, type: 3}
+    Body: {fileID: 2800000, guid: aff41fba44b0430e8312aa9c57592066, type: 3}
+    Hand: {fileID: 2800000, guid: af8c1bcfb888404f94131e16df605bdb, type: 3}
+    Effect: {fileID: 2800000, guid: 7cc35cacad2e447ab88c85cda738fc7f, type: 3}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 300, y: 168}
+      Angle: -3
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 92ce40d282d1426a9cb28bf55d91a83f, type: 3}
+    Body: {fileID: 2800000, guid: 5b30f463330e4313bbb8fec47cee1c9a, type: 3}
+    Hand: {fileID: 2800000, guid: aad6bed20d2f4fdcaaed06e11ff1f698, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 265, y: 217}
+      Angle: 22
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 7dc3d6a042454c9ba0f727707901ff27, type: 3}
+    Body: {fileID: 2800000, guid: 30764351f2214d22b2b34bc7c08453de, type: 3}
+    Hand: {fileID: 2800000, guid: 49ce699a63764272a5d0b98f95d55864, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 237, y: 168}
+      Angle: 92
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 6234ad8736774f5e997e8356fb6ca3b0, type: 3}
+    Body: {fileID: 2800000, guid: b0566d3a34be4f70a51748c270cf7fc5, type: 3}
+    Hand: {fileID: 2800000, guid: 1280d7a2bab84b7c8a567f3cc7ebacab, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 228, y: 160}
+      Angle: 117
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 8799d33bc9214d51ad02eba5f07cf3f0, type: 3}
+    Body: {fileID: 2800000, guid: 6d745e7e8b424e929eb25112e4db7ca8, type: 3}
+    Hand: {fileID: 2800000, guid: 2ef38629e8584cbfb5b91b801c69dbad, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 210, y: 132}
+      Angle: 122
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: bd1f010c3bfe4bf9963bbcb764ac5153, type: 3}
+    Body: {fileID: 2800000, guid: 0ac6fe2345a440b2a6b31ee3fbbf8ea7, type: 3}
+    Hand: {fileID: 2800000, guid: 5915b2bb0a1c4011ab0be6e489eae3b9, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 255, y: 125}
+      Angle: 146
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 7fb75a3d50864f39808f33d9aa0adc7b, type: 3}
+    Body: {fileID: 2800000, guid: 4a506941f0ff4fa2abbc5902e0bff901, type: 3}
+    Hand: {fileID: 2800000, guid: 7bf6bfdcadd0415fa7b31a9b8a52637c, type: 3}
+    Effect: {fileID: 2800000, guid: 580d77e9cf7749c7993608f4d691d202, type: 3}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 273, y: 139}
+      Angle: -43
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 171b2eaf4f394a8bb852f4ef388ed80f, type: 3}
+    Body: {fileID: 2800000, guid: 82eee00aeee64e9c89faec22e4e3811b, type: 3}
+    Hand: {fileID: 2800000, guid: 8172c3871a414614b148829fcfb04742, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 308, y: 140}
+      Angle: -45
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 75a14e6ee1fc4d01b394432169d75b30, type: 3}
+    Body: {fileID: 2800000, guid: 602982dec856449eabdaa90b24e39856, type: 3}
+    Hand: {fileID: 2800000, guid: ee0c52ed4ab740c18280126f30cf8523, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 307, y: 136}
+      Angle: -45
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: e4d494073af24f4b8f007b5ccead4902, type: 3}
+    Body: {fileID: 2800000, guid: 567b37a05b7e492096a1904796af9868, type: 3}
+    Hand: {fileID: 2800000, guid: 69648b654e304e3e9503df5476d948a8, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 302, y: 128}
+      Angle: -47
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: df35c463d6cf4d868cb3e9da2ad6b3f9, type: 3}
+    Body: {fileID: 2800000, guid: 1aa712e5f6914ff491f9b2d7083daf7d, type: 3}
+    Hand: {fileID: 2800000, guid: f692dfbea6aa470881e24dcff9390bdd, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 306, y: 132}
+      Angle: -39
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 4e2c0715ca4140fda2f7e464f12a3c0b, type: 3}
+    Body: {fileID: 2800000, guid: 6e81e2afb8f84b6c88df3c596c1d64c9, type: 3}
+    Hand: {fileID: 2800000, guid: c9f49ec60c5843f08e0086d464e14476, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 273, y: 127}
+      Angle: -21
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 3879c8e78ad4488f9df97aa7f7fd5b55, type: 3}
+    Body: {fileID: 2800000, guid: 24f276769fb243d089afedab2a0c9316, type: 3}
+    Hand: {fileID: 2800000, guid: 05b54f8293e94991a2c3e1a35032a86b, type: 3}
+    Effect: {fileID: 2800000, guid: ea63e108389d4b6b8d163d70f6d58c20, type: 3}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 256, y: 144}
+      Angle: -28
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 04c1d63df0214061adb2ce874509989a, type: 3}
+    Body: {fileID: 2800000, guid: 6d3888f82cad4f5483d8e9342ad5ae16, type: 3}
+    Hand: {fileID: 2800000, guid: 7cba373c4e4d42818a2368bedf00a184, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 1
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 238, y: 132}
+      Angle: 107
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: a7ce500edaa34b1aa4ccacdb4f6999bf, type: 3}
+    Body: {fileID: 2800000, guid: 3eacce1a66fd492983da01511ca15196, type: 3}
+    Hand: {fileID: 2800000, guid: d1bb56a3a5e741778195fa7c471d8289, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 290, y: 149}
+      Angle: 8
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: f7a95839812d4d8b8f9a6787bc6f9761, type: 3}
+    Body: {fileID: 2800000, guid: b000ca86d0ae455f9123e6062e3a5b54, type: 3}
+    Hand: {fileID: 2800000, guid: 7ba8bedac29e4572812b82aaac8852a1, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 250, y: 174}
+      Angle: 82
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 6d5c6e0ac7bb434fb5e1986e9c7d4e03, type: 3}
+    Body: {fileID: 2800000, guid: ab3114ff8933400eada0c30e7f9a8d5d, type: 3}
+    Hand: {fileID: 2800000, guid: a62d5a968aa74e1eaa385d32f0290049, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 271, y: 118}
+      Angle: -19
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: cb313deb095b4dc9a2c302f8ca07fdd8, type: 3}
+    Body: {fileID: 2800000, guid: 082a08c1b5e941b99805e0a5c8e41a32, type: 3}
+    Hand: {fileID: 2800000, guid: c86ca1245b5d467f8b8f4547b9cb453b, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 284, y: 147}
+      Angle: -1
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: dce9eb43dc374d5c91c540722660ab94, type: 3}
+    Body: {fileID: 2800000, guid: 81cf0ee061f345d59d8eacdcbc60f284, type: 3}
+    Hand: {fileID: 2800000, guid: ca1a59d9701c47ff9c539804e6288f23, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 298, y: 171}
+      Angle: 17
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: a9bb9870a4744efd9f1d9df69d8856b1, type: 3}
+    Body: {fileID: 2800000, guid: 9890ea93d9234086b365c275944ecf7d, type: 3}
+    Hand: {fileID: 2800000, guid: a0b54a76f7d94e3791cf5f14cd1e8a31, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 306, y: 203}
+      Angle: 23
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: f18785698c1d4427a64f6568fe9279ab, type: 3}
+    Body: {fileID: 2800000, guid: 805db3a89431472da25434096caf26e2, type: 3}
+    Hand: {fileID: 2800000, guid: 6b0bc1d191d04d719742103172c4255a, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 305, y: 216}
+      Angle: 25
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 0b29fc99c1fa43dfbf8582809b1cf834, type: 3}
+    Body: {fileID: 2800000, guid: cac16152b08a43a48c0ca2ccb26e3c87, type: 3}
+    Hand: {fileID: 2800000, guid: 3789ca09a26f4c3e8d9713cbdb16ca7d, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 305, y: 195}
+      Angle: 19
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 2dfd646e948a4db797d6bdc994225e3e, type: 3}
+    Body: {fileID: 2800000, guid: 3c0ed754b1974598b4aca97bd60d6b63, type: 3}
+    Hand: {fileID: 2800000, guid: 55161c91f0124cc99ce987c18d971c05, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 290, y: 158}
+      Angle: 2
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: ca397775e2b441caba7c5d10504989aa, type: 3}
+    Body: {fileID: 2800000, guid: 19fabb1ed45a4065880b71a26f9fd7c3, type: 3}
+    Hand: {fileID: 2800000, guid: 1e5d0cbfe9d4489e918f95afdf20d1aa, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 271, y: 119}
+      Angle: -19
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 3a44fd43d09a449babc06fa9a9e6a6ea, type: 3}
+    Body: {fileID: 2800000, guid: 3dfc16baf19248048c5aa32e74a8e827, type: 3}
+    Hand: {fileID: 2800000, guid: e020325cd6854074a523b7c7dfabdfb4, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 270, y: 121}
+      Angle: -19
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 21c95291ea2e40ba9d723b703a1fa202, type: 3}
+    Body: {fileID: 2800000, guid: e223824295f245c49098e134fd7290ac, type: 3}
+    Hand: {fileID: 2800000, guid: 6f9fc7ad323a4973a466d7cea72f3455, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 224, y: 118}
+      Angle: 130
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 44b9ddde23b544e7bdc60530d42d3beb, type: 3}
+    Body: {fileID: 2800000, guid: f91b218586364dc4b8510f4f290e4ef5, type: 3}
+    Hand: {fileID: 2800000, guid: c90ab9a00dc14da0969a92a0146ad2d5, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 215, y: 239}
+      Angle: 113
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 03058f9b7949419f8c65d6574978183b, type: 3}
+    Body: {fileID: 2800000, guid: 0d2a04f5e59a4a4d922e9dc4035e1b47, type: 3}
+    Hand: {fileID: 2800000, guid: 6f6f1a826ae8470f884c279e1f53e9bf, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 333, y: 105}
+      Angle: -60
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 35ab92da3ac64fd2900135fa7ab4ce60, type: 3}
+    Body: {fileID: 2800000, guid: b5c33962d87a4022b76de723106c67d4, type: 3}
+    Hand: {fileID: 2800000, guid: cc91c04c36104459815a97a8689f8af3, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 332, y: 90}
+      Angle: -54
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 03f83fb92df84727a444f75ddc1c4c37, type: 3}
+    Body: {fileID: 2800000, guid: 927fb53318c949149315ccc2ddfbbaa1, type: 3}
+    Hand: {fileID: 2800000, guid: d5080caa264b4ee9816ba9022245a995, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 289, y: 125}
+      Angle: -39
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 7e3ad43d95ee48358a9772abd6684d1e, type: 3}
+    Body: {fileID: 2800000, guid: b1369fa162444c33b077714da45603df, type: 3}
+    Hand: {fileID: 2800000, guid: ac02f77f934547689d74f87ef4d3dd81, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 271, y: 123}
+      Angle: -27
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  - Source: {fileID: 21300000, guid: 59ad2439e6ee44c792e03ccdc7411a42, type: 3}
+    Body: {fileID: 2800000, guid: 47890ee4f7944a379a5486672e98e3a3, type: 3}
+    Hand: {fileID: 2800000, guid: 6f0f232501064235afa1b029c98bb10d, type: 3}
+    Effect: {fileID: 0}
+    BehindBody: 0
+    CharacterScale: 1
+    CharacterOffset: {x: 0, y: 0}
+    Motion:
+      Offset: {x: 271, y: 119}
+      Angle: -19
+      Scale: 1.49
+    Adjustments:
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    - Offset: {x: 0, y: 0}
+      Angle: 0
+      Scale: 1
+    Strokes: []
+  BladeLength: 1
   Weapons:
   - Sprite: {fileID: 21300000, guid: bc10af2cf2826494a952279f286be708, type: 3}
     Grip: {x: 14, y: 14}

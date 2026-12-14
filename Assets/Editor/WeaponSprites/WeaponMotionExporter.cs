@@ -11,11 +11,15 @@ namespace WeaponSprites
 {
     internal static class WeaponMotionExporter
     {
-        /// <summary>기존 파일을 덮어쓰지 않는 별도 출력 폴더를 만든다.</summary>
-        private static string CreateFolder(string parent, string name)
+        /// <summary>기존 출력 폴더를 재사용하고 없는 폴더만 만든다.</summary>
+        private static string GetOrCreateFolder(string parent, string name)
         {
-            string path = AssetDatabase.GenerateUniqueAssetPath(parent + "/" + name);
-            string guid = AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+            string path = parent + "/" + name;
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return path;
+            }
+            string guid = AssetDatabase.CreateFolder(parent, name);
             if (string.IsNullOrEmpty(guid))
             {
                 throw new IOException(path);
@@ -29,7 +33,8 @@ namespace WeaponSprites
             var renderer = new WeaponCompositor();
             try
             {
-                var folder = CreateFolder("Assets/GameDatas/Player", "WeaponPreview");
+                string preview = AssetDatabase.GenerateUniqueAssetPath("Assets/GameDatas/Player/WeaponPreview");
+                var folder = GetOrCreateFolder("Assets/GameDatas/Player", Path.GetFileName(preview));
                 Selection.activeObject = WriteSprite(renderer, frame, set, index, folder + "/Preview.png");
             }
             finally
@@ -38,7 +43,7 @@ namespace WeaponSprites
             }
         }
 
-        /// <summary>출력 전에 선택한 무기의 원래 인덱스를 저장하고 단계별 합성 프레임을 클립 키에 재사용한다.</summary>
+        /// <summary>선택한 재련 단계별로 원본 모션 폴더와 프레임 이름을 유지해 PNG와 클립을 갱신한다.</summary>
         public static string ExportClips(WeaponMotionSet set, AnimationClip[] clips)
         {
             var inputs = clips.SelectMany(GetKeys).Select(k => (Sprite)k.value).Distinct().ToArray();
@@ -60,20 +65,25 @@ namespace WeaponSprites
             }
 
             var renderer = new WeaponCompositor();
-            string root = CreateFolder("Assets/GameDatas/Player", "WeaponMotions");
+            const string root = "Assets/GameDatas/Player/Sprites";
             int count = 0;
             try
             {
-                foreach (int index in selectedIndices)
+                // 기준 클립이 참조하는 0강 PNG는 다른 단계의 합성이 끝난 뒤 갱신한다.
+                foreach (int index in selectedIndices.OrderBy(i => i == 0))
                 {
                     string suffix = (index * 5).ToString("00");
-                    string folder = CreateFolder(root, "Weapon_" + suffix);
-                    var sprites = new Dictionary<Sprite, Sprite>();
+                    string folder = GetOrCreateFolder(root, "Weapon_" + suffix);
+                    string clipFolder = GetOrCreateFolder("Assets/GameDatas/Player/Anim", "Weapon_" + suffix);
+                    var sprites = new Dictionary<string, Sprite>();
                     foreach (var frame in frames)
                     {
-                        EditorUtility.DisplayProgressBar("재련 무기 합성", frame.Source.name,
+                        string name = frame.Source.name;
+                        string motion = name.Substring(0, name.LastIndexOf('_'));
+                        string motionFolder = GetOrCreateFolder(folder, motion);
+                        EditorUtility.DisplayProgressBar("재련 무기 합성", name,
                             (float)count / (frames.Length * selectedIndices.Length));
-                        sprites[frame.Source] = WriteSprite(renderer, frame, set, index, $"{folder}/Frame_{sprites.Count:00}.png");
+                        sprites[name] = WriteSprite(renderer, frame, set, index, $"{motionFolder}/{name}.png");
                         count++;
                     }
                     foreach (var original in clips)
@@ -81,12 +91,12 @@ namespace WeaponSprites
                         var keys = GetKeys(original);
                         for (int i = 0; i < keys.Length; i++)
                         {
-                            keys[i].value = sprites[(Sprite)keys[i].value];
+                            keys[i].value = sprites[keys[i].value.name];
                         }
                         var copy = Object.Instantiate(original);
                         copy.name = original.name + "_" + suffix;
                         AnimationUtility.SetObjectReferenceCurve(copy, GetBinding(original), keys);
-                        AssetDatabase.CreateAsset(copy, $"{folder}/{copy.name}.anim");
+                        SaveClip(copy, $"{clipFolder}/{copy.name}.anim");
                     }
                 }
                 EditorGUIUtility.PingObject(AssetDatabase.LoadMainAssetAtPath(root));
@@ -99,14 +109,26 @@ namespace WeaponSprites
             }
         }
 
-        /// <summary>모든 자세에 Idle 첫 장의 표시 영역과 피벗, PPU를 적용해 UI에서 크기가 다시 변하지 않도록 한다.</summary>
+        /// <summary>새 클립을 만들거나 기존 클립의 참조를 유지하며 내용을 교체한다.</summary>
+        private static void SaveClip(AnimationClip copy, string path)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(copy, path);
+                return;
+            }
+            EditorUtility.CopySerialized(copy, existing);
+            Object.DestroyImmediate(copy);
+            EditorUtility.SetDirty(existing);
+            AssetDatabase.SaveAssetIfDirty(existing);
+        }
+
+        /// <summary>기존 PNG의 임포트 설정을 보존하고 새 PNG에는 원본 피벗과 PPU를 적용한다.</summary>
         private static Sprite WriteSprite(WeaponCompositor renderer, Frame frame, WeaponMotionSet set, int index, string path)
         {
-            var reference = set.Frames.Find(f => f.Source != null && f.Source.name == "player_swordsman_idle_01_0")?.Source;
-            if (reference == null)
-            {
-                throw new InvalidOperationException("표시 크기의 기준인 Idle 첫 프레임을 찾지 못했습니다.");
-            }
+            var reference = frame.Source;
+            bool existing = AssetImporter.GetAtPath(path) is TextureImporter;
             var texture = renderer.Render(frame, set, index, out bool clipped);
             try
             {
@@ -121,6 +143,10 @@ namespace WeaponSprites
                 Object.DestroyImmediate(texture);
             }
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            if (existing)
+            {
+                return AssetDatabase.LoadAssetAtPath<Sprite>(path) ?? throw new InvalidDataException(path);
+            }
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -131,11 +157,9 @@ namespace WeaponSprites
             importer.npotScale = TextureImporterNPOTScale.None;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            var rect = reference.rect;
-            const int size = WeaponCompositor.CanvasSize;
             settings.spriteAlignment = (int)SpriteAlignment.Custom;
-            settings.spritePivot = (rect.position + reference.pivot) / size;
-            settings.spriteBorder = new Vector4(rect.xMin, rect.yMin, size - rect.xMax, size - rect.yMax);
+            settings.spritePivot = reference.pivot / reference.rect.size;
+            settings.spriteBorder = reference.border;
             settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();

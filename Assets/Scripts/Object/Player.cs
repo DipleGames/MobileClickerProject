@@ -1,80 +1,71 @@
-using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
 
-public class Player : SingleTon<Player>, IMeshModifier
+public class Player : SingleTon<Player>
 {
     [SerializeField] private Animator _anim;
     [SerializeField] private GameObject _slash;
+    private AnimatorOverrideController _overrideController; // 무기 모션 교체용 컨트롤러
+    private WeaponMotion _currentMotion; // 현재 적용된 무기 모션
     public Spirit spirit;
 
-    private static readonly int _attack1Hash = Animator.StringToHash("Player_Attack1");
-    private static readonly int _attack2Hash = Animator.StringToHash("Player_Attack2");
+    private static readonly int[] _attackHashes = // 클릭 순서대로 재생하는 기본 공격 상태다.
+    {
+        Animator.StringToHash("Player_Attack1"),
+        Animator.StringToHash("Player_Attack2"),
+        Animator.StringToHash("Player_Attack3"),
+        Animator.StringToHash("Player_Attack4")
+    };
+    private static readonly int _buffHash = Animator.StringToHash("Player_BuffMotion"); // 축복 활성화 자세다.
     private static readonly int _playerSkillAttackHash = Animator.StringToHash("Player_Skill_Attack");
 
-    private bool _useFirstAttack = true;
-    private Image _playerImage; // 원본 슬라이스 여백을 복원할 플레이어 UI 이미지다.
+    private int _nextAttackIndex; // 다음 클릭에서 재생할 공격 순서다.
 
-    /// <summary>재련 출력물의 원래 슬라이스가 기존 UI 영역을 채우도록 그림의 정점만 확장한다.</summary>
-    public void ModifyMesh(VertexHelper vertices)
+    /// <summary>기존 애니메이터를 기반으로 오버라이드 컨트롤러를 생성한다.</summary>
+    private void Start()
     {
-        if (_playerImage == null && !TryGetComponent(out _playerImage))
-        {
-            return;
-        }
-        var sprite = _playerImage.overrideSprite;
-        if (sprite == null || sprite.rect.size != new Vector2(512, 512) ||
-            _playerImage.type != Image.Type.Simple || _playerImage.preserveAspect || _playerImage.useSpriteMesh)
-        {
-            return;
-        }
+        _overrideController = new AnimatorOverrideController(_anim.runtimeAnimatorController);
 
-        // Simple 이미지에서는 사용하지 않는 border에 출력기가 좌·하·우·상 여백을 저장한다.
-        Vector4 margin = sprite.border;
-        float width = sprite.rect.width - margin.x - margin.z;
-        float height = sprite.rect.height - margin.y - margin.w;
-        if (margin == Vector4.zero || width <= 0f || height <= 0f)
-        {
-            return;
-        }
+        _anim.runtimeAnimatorController = _overrideController;
 
-        Rect area = _playerImage.GetPixelAdjustedRect();
-        UIVertex vertex = default;
-        for (int i = 0; i < vertices.currentVertCount; i++)
-        {
-            vertices.PopulateUIVertex(ref vertex, i);
-            Vector3 point = vertex.position;
-            point.x = area.xMin + ((point.x - area.xMin) * sprite.rect.width - margin.x * area.width) / width;
-            point.y = area.yMin + ((point.y - area.yMin) * sprite.rect.height - margin.y * area.height) / height;
-            vertex.position = point;
-            vertices.SetUIVertex(vertex, i);
-        }
+        RefinementManager.Instance.OnRefinementChanged += UpdateWeaponMotion;
+        UpdateWeaponMotion();
     }
 
-    /// <summary>이전 UI 메시 경로에도 동일한 슬라이스 여백 보정을 적용한다.</summary>
-    [System.Obsolete("Use ModifyMesh(VertexHelper) instead.")]
-    public void ModifyMesh(Mesh mesh)
+    /// <summary>재련 구간이 변경되면 무기 모션을 교체한다.</summary>
+    private void UpdateWeaponMotion()
     {
-        using (var vertices = new VertexHelper(mesh))
-        {
-            ModifyMesh(vertices);
-            vertices.FillMesh(mesh);
-        }
-    }
+        WeaponMotion motion = RefinementManager.Instance.GetCurrentWeaponMotion();
 
+        if (motion == null || _currentMotion == motion)
+        {
+            return;
+        }
+
+        _currentMotion = motion;
+
+        _overrideController["Player_Idle"] = motion.Idle;
+        _overrideController["Player_Attack1"] = motion.Attack1;
+        _overrideController["Player_Attack2"] = motion.Attack2;
+        _overrideController["Player_Attack3"] = motion.Attack3;
+        _overrideController["Player_Attack4"] = motion.Attack4;
+        _overrideController["Player_Skill_Attack"] = motion.SkillAttack;
+        _overrideController["Player_BuffMotion"] = motion.BuffMotion;
+    }
 
     /// <summary>
-    /// 기본 공격 모션을 재생하고 검기 연출을 실행한다.
+    /// 클릭마다 네 가지 기본 공격을 순환하며 검기를 한 번 발사한다.
     /// </summary>
     public void PlayAttack(RectTransform target, bool isCritical, double damage)
     {
-        int attackHash = _useFirstAttack ? _attack1Hash : _attack2Hash;
-
-        _anim.Play(attackHash, 0, 0f);
+        _anim.Play(_attackHashes[_nextAttackIndex], 0, 0f);
+        _nextAttackIndex = (_nextAttackIndex + 1) % _attackHashes.Length;
         LaunchBasicAttackSlash(target, isCritical, damage);
+    }
 
-        _useFirstAttack = !_useFirstAttack;
+    /// <summary>축복이 활성화되면 검을 들어 올리는 모션을 재생한다.</summary>
+    public void PlayBuffAnimation()
+    {
+        _anim.Play(_buffHash, 0, 0f);
     }
 
     /// <summary>

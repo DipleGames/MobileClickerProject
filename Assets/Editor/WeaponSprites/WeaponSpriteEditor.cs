@@ -10,9 +10,8 @@ namespace WeaponSprites
     public sealed class WeaponSpriteEditor : EditorWindow
     {
         private const string DataPath = "Assets/Editor/WeaponSprites/PlayerMotions.asset"; // 에디터 전용 설정 저장소다.
-        private const string GripPath = "Docs/RefinementIdle/Idle_00_TwoHands.png"; // 승인된 양손 시안의 로컬 경로다.
         private readonly WeaponCompositor _renderer = new(); // 프리뷰와 출력에서 같은 합성 방식을 사용한다.
-        private readonly string[] _names = { "Idle", "Attack1", "Attack2" }; // 원본 클립의 접미사다.
+        private readonly string[] _names = { "Idle", "Attack1", "Attack2", "Attack3", "Attack4", "BuffMotion", "Skill_Attack" }; // 원본 클립의 접미사다.
         private AnimationClip[] _clips; // 현재 프로젝트의 기준 모션이다.
         private ObjectReferenceKeyframe[][] _keys; // 원본 타이밍을 보존한 키 목록이다.
         private WeaponMotionSet _set; // 무기와 공유 프레임의 직렬화 데이터다.
@@ -138,7 +137,7 @@ namespace WeaponSprites
             }
             if (_set == null)
             {
-                EditorGUILayout.HelpBox("원본 3개 클립과 무기 7종을 참조합니다. 같은 원본 그림은 자세와 마스크를 공유합니다.", MessageType.Info);
+                EditorGUILayout.HelpBox("원본 7개 클립과 무기 7종을 참조합니다. 같은 원본 그림은 자세와 마스크를 공유합니다.", MessageType.Info);
                 if (GUILayout.Button("플레이어 모션 설정 만들기"))
                 {
                     RunAction(CreateProject);
@@ -218,51 +217,10 @@ namespace WeaponSprites
             return _adjust ? frame.Adjustments[_weaponIndex] : frame.Motion;
         }
 
-        /// <summary>양손 시안의 복사본과 편집 가능한 손 가림 및 기존 검 제거 마스크를 첫 대기 프레임에 적용한다.</summary>
-        private void ApplyGripTemplate(Frame frame)
-        {
-            if ((frame.Body != null || frame.Strokes.Count > 0) &&
-                !EditorUtility.DisplayDialog("양손 시안 적용", "현재 프레임의 몸체와 공통 자세, 마스크를 교체합니다.", "적용", "취소"))
-            {
-                return;
-            }
-            string path = AssetDatabase.GenerateUniqueAssetPath("Assets/Editor/WeaponSprites/IdleTwoHands.png");
-            File.Copy(GripPath, path);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-            var body = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (body == null)
-            {
-                throw new InvalidDataException(path);
-            }
-            RecordChange();
-            frame.Body = body;
-            frame.Strokes.Clear();
-            frame.Motion = new WeaponPose { Offset = new Vector2(285, 142) - frame.Source.rect.position, Angle = -14, Scale = 2.25f };
-            AddTemplateStroke(frame, 1, 18, 317, 155, 402, 212);
-            AddTemplateStroke(frame, 1, 6, 300, 168, 319, 135);
-            AddTemplateStroke(frame, 2, 9, 269, 135, 297, 149);
-            AddTemplateStroke(frame, 2, 6, 276, 132, 297, 144);
-            _status = "양손 시안의 초기 마스크입니다. 확대해서 손과 검 경계를 확인하세요.";
-        }
-
-        /// <summary>512 캔버스 기준 마스크 선분을 슬라이스 좌표로 변환한다.</summary>
-        private static void AddTemplateStroke(Frame frame, int mode, int radius, int x, int y, int endX, int endY)
-        {
-            var origin = Vector2Int.RoundToInt(frame.Source.rect.position);
-            var stroke = new Stroke { Mode = mode, Radius = radius };
-            stroke.Points.Add(new Vector2Int(x, y) - origin);
-            stroke.Points.Add(new Vector2Int(endX, endY) - origin);
-            frame.Strokes.Add(stroke);
-        }
-
-        /// <summary>프레임별 용사 보정과 무기 자세, 레이어, 칼날 길이 및 출력 범위를 편집한다.</summary>
+        /// <summary>프레임별 용사 보정, 무기 순서, 손과 검격 레이어, 칼날 길이와 출력을 편집한다.</summary>
         private void DrawOptions(Frame frame)
         {
             GUILayout.Label(frame.Source.name, EditorStyles.boldLabel);
-            if (!_playing && frame.Hand == null && _clipIndex == 0 && _keyIndex == 0 && File.Exists(GripPath) && GUILayout.Button("Idle 01 양손 시안 불러오기"))
-            {
-                RunAction(() => ApplyGripTemplate(frame));
-            }
             EditorGUILayout.HelpBox(frame.Hand != null
                 ? "손 레이어는 무기 앞에 표시됩니다. 공통 모션을 조절하면 모든 단계의 무기가 함께 이동합니다."
                 : "기존 검을 지우거나 몸체 PNG를 지정하세요. 손 가림은 원본 픽셀을 검 앞에 남깁니다.", MessageType.None);
@@ -282,7 +240,9 @@ namespace WeaponSprites
                 float angle = EditorGUILayout.FloatField("회전 (°)", pose.Angle);
                 float scale = EditorGUILayout.FloatField("크기 배율", pose.Scale);
                 var body = (Texture2D)EditorGUILayout.ObjectField("몸체 대체", frame.Body, typeof(Texture2D), false);
-                var hand = (Texture2D)EditorGUILayout.ObjectField("손 / 검격 전경", frame.Hand, typeof(Texture2D), false);
+                var hand = (Texture2D)EditorGUILayout.ObjectField("손 전경", frame.Hand, typeof(Texture2D), false);
+                var effect = (Texture2D)EditorGUILayout.ObjectField("검격 전경", frame.Effect, typeof(Texture2D), false);
+                bool behind = EditorGUILayout.Toggle("무기를 몸체 뒤에 표시", frame.BehindBody);
                 EditorGUILayout.Space();
                 GUILayout.Label("칼날 길이 · 모든 모션", EditorStyles.boldLabel);
                 float length = EditorGUILayout.Slider("전체 배율", _set.BladeLength, 0.5f, 2f);
@@ -302,6 +262,8 @@ namespace WeaponSprites
                     pose.Scale = Mathf.Clamp(scale, 0.01f, 20f);
                     frame.Body = body;
                     frame.Hand = hand;
+                    frame.Effect = effect;
+                    frame.BehindBody = behind;
                     weapon.Sprite = sprite;
                     weapon.Grip = grip;
                     _set.BladeLength = length;
@@ -343,6 +305,7 @@ namespace WeaponSprites
                         _status = "Project 창에서 출력한 PNG를 선택했습니다.";
                     });
                 }
+                EditorGUILayout.HelpBox("일괄 출력은 선택한 단계의 같은 이름 PNG와 클립을 덮어씁니다. 0강은 게임의 기본 이미지도 갱신됩니다.", MessageType.Info);
                 if (GUILayout.Button("현재 모션 일괄 출력"))
                 {
                     RunAction(() => _status = WeaponMotionExporter.ExportClips(_set, new[] { _clips[_clipIndex] }));
@@ -374,10 +337,10 @@ namespace WeaponSprites
                     }
                     frame.CharacterOffset = new Vector2Int(x, y);
                 }
-                if (GUILayout.Button("이 프레임을 Idle 기준으로 복원"))
+                if (GUILayout.Button("용사 크기와 위치 초기화"))
                 {
                     RecordChange();
-                    frame.CharacterScale = 0f;
+                    frame.CharacterScale = 1f;
                     frame.CharacterOffset = Vector2Int.zero;
                 }
                 EditorGUILayout.Space();

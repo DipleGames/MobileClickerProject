@@ -154,7 +154,7 @@ namespace WeaponSprites
             return coordinates;
         }
 
-        /// <summary>발을 기준으로 몸체와 손을 최근접 픽셀로 옮기고 무기도 같은 변환으로 합성한다.</summary>
+        /// <summary>발 기준 변환을 적용하고 자세별 무기 앞뒤 순서와 손, 검격을 합성한다.</summary>
         public Texture2D Render(Frame frame, WeaponMotionSet set, int index, out bool clipped,
             bool body = true, bool blade = true, bool hand = true)
         {
@@ -162,6 +162,7 @@ namespace WeaponSprites
             const int height = CanvasSize;
             var source = ReadLayer(frame.Source, frame.Body);
             var foreground = hand && frame.Hand != null ? ReadLayer(frame.Source, frame.Hand) : null;
+            var effect = hand && frame.Effect != null ? ReadLayer(frame.Source, frame.Effect) : null;
             var mask = BuildMask(frame, width, height);
             var result = new Color32[source.Length];
             var transform = frame.GetCharacterTransform();
@@ -233,7 +234,7 @@ namespace WeaponSprites
                         }
                         var pixel = pixels[(int)(rect.y + v) * texture.width + (int)(rect.x + u)];
                         int dest = y * width + x;
-                        result[dest] = Over(result[dest], pixel);
+                        result[dest] = frame.BehindBody ? Over(pixel, result[dest]) : Over(result[dest], pixel);
                         if (pixel.a > 0 && (x == 0 || y == 0 || x == width - 1 || y == height - 1))
                         {
                             clipped = true;
@@ -259,6 +260,10 @@ namespace WeaponSprites
                     if (foreground != null)
                     {
                         result[i] = Over(result[i], foreground[src]);
+                    }
+                    if (effect != null)
+                    {
+                        result[i] = Over(result[i], effect[src]);
                     }
                 }
             }
