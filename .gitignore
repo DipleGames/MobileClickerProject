@@ -33,6 +33,8 @@
 .gradle/
 
 # Android Gradle template backups and their Unity metadata
+/Assets/Plugins/Android/mainTemplate.gradle.backup
+/Assets/Plugins/Android/mainTemplate.gradle.backup.meta
 /Assets/Plugins/Android/mainTemplate.gradle.backup[0-9]*
 
 # Unity performance test run files
