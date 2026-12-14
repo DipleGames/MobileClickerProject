@@ -22,7 +22,7 @@
   <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_4_AncientRune.png" width="56" alt="고대의 룬">
 </p>
 
-**유물 5종**은 플레이 기록에 따라 해금됩니다. 보스를 세 번 쓰러뜨리면 **영혼의 해골**을 얻습니다. 터치 횟수, 광고 시청 횟수, 최고 스테이지, 스킬 사용 횟수로도 각각 유물을 얻을 수 있습니다.
+**유물**은 플레이 기록에 따라 해금됩니다. 예를들면 보스를 세 번 쓰러뜨리면 **영혼의 해골**을 얻습니다. 플레이를 하면서 비밀 해금조건을 달성하고 유물을 얻어 보세요!
 
 <p align="center">
   <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_AttackPower.png" width="44" alt="공격력">
