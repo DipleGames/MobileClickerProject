@@ -11,6 +11,20 @@ internal static class SaveFileStorage
     /// </summary>
     public static void Write(string path, string contents)
     {
+        long started = SaveDiagnostics.BeginSample(SaveDiagnostics.Metric.FileWrite);
+        try
+        {
+            WriteFile(path, contents);
+        }
+        finally
+        {
+            SaveDiagnostics.EndSample(SaveDiagnostics.Metric.FileWrite, started);
+        }
+    }
+
+    /// <summary>디스크 Flush와 기존 백업 교체 경로를 그대로 유지한다.</summary>
+    private static void WriteFile(string path, string contents)
+    {
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string temporaryPath = path + ".tmp";
         using (FileStream stream = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))

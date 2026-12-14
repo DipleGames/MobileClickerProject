@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4566209849543654889}
   - component: {fileID: 9168684120661103460}
   - component: {fileID: 8469095013963455441}
+  - component: {fileID: -1456452168014958231}
   m_Layer: 5
   m_Name: BasicAttackSlash_Prefab
   m_TagString: Untagged
@@ -93,3 +94,18 @@ MonoBehaviour:
   _arrivalDistance: 0.1
   _angleOffset: 0
   _targetYOffsetRange: 0.13
+--- !u!114 &-1456452168014958231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4551865686644305791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b65c668fa028ef4f8f1741857ea6b0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _rageEffectTransform: {fileID: 4917099104277640153}
+  _minScale: 1
+  _maxScale: 1.8

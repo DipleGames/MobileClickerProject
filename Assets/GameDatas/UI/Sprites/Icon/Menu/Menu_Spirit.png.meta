@@ -1,0 +1,845 @@
+fileFormatVersion: 2
+guid: 0d179739d71039942a0fac62a7400012
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7447789216666983906
+    second: Menu_Spirit 1_0
+  - first:
+      213: -351021406854479913
+    second: Menu_Spirit 1_1
+  - first:
+      213: 1595473563495823278
+    second: Menu_Spirit 1_2
+  - first:
+      213: -1742921154754543720
+    second: Menu_Spirit 1_3
+  - first:
+      213: -3189169469583482329
+    second: Menu_Spirit 1_4
+  - first:
+      213: 4082047773311352773
+    second: Menu_Spirit 1_5
+  - first:
+      213: -6536229728563480561
+    second: Menu_Spirit 1_6
+  - first:
+      213: 6747309244502279346
+    second: Menu_Spirit 1_7
+  - first:
+      213: -2804162164479324703
+    second: Menu_Spirit 1_8
+  - first:
+      213: 4013532696233790065
+    second: Menu_Spirit 1_9
+  - first:
+      213: 2316374283773120809
+    second: Menu_Spirit 1_10
+  - first:
+      213: -5052048248096517223
+    second: Menu_Spirit 1_11
+  - first:
+      213: 7510111280905997429
+    second: Menu_Spirit 1_12
+  - first:
+      213: 4186918046986927392
+    second: Menu_Spirit 1_13
+  - first:
+      213: 2344206642503875641
+    second: Menu_Spirit 1_14
+  - first:
+      213: 2974735764305216536
+    second: Menu_Spirit 1_15
+  - first:
+      213: -4453377150262418535
+    second: Menu_Spirit 1_16
+  - first:
+      213: -5539124763234248502
+    second: Menu_Spirit 1_17
+  - first:
+      213: -1080573256428246172
+    second: Menu_Spirit 1_18
+  - first:
+      213: -5547057482397698973
+    second: Menu_Spirit 1_19
+  - first:
+      213: 167895264716088740
+    second: Menu_Spirit 1_20
+  - first:
+      213: -5445102124639540455
+    second: Menu_Spirit 1_21
+  - first:
+      213: 610647493367991540
+    second: Menu_Spirit 1_22
+  - first:
+      213: -5265342766246112774
+    second: Menu_Spirit 1_23
+  - first:
+      213: 5205104714428243664
+    second: Menu_Spirit 1_24
+  - first:
+      213: -503364801436274509
+    second: Menu_Spirit 1_25
+  - first:
+      213: -3497720746771047159
+    second: Menu_Spirit 1_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Menu_Spirit 1_0
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 23
+        width: 976
+        height: 1191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ed9b6d15dcdb5760800000000000000
+      internalID: 7447789216666983906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_1
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 706
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7df71e7e3ebe02bf0800000000000000
+      internalID: -351021406854479913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_2
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 610
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea7f1b8b0c2442610800000000000000
+      internalID: 1595473563495823278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_3
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 712
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89f7753b176efc7e0800000000000000
+      internalID: -1742921154754543720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_4
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 708
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 722a4fca34bcdb3d0800000000000000
+      internalID: -3189169469583482329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_5
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 1110
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cfb56c72d856a830800000000000000
+      internalID: 4082047773311352773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_6
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 1140
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0830aa31b5aa45a0800000000000000
+      internalID: -6536229728563480561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_7
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 1108
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b48444520243ad50800000000000000
+      internalID: 6747309244502279346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_8
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 1068
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ed8e955e5d9519d0800000000000000
+      internalID: -2804162164479324703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_9
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 1068
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17a4e6df8bee2b730800000000000000
+      internalID: 4013532696233790065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_10
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 644
+        width: 117
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 921952f632a652020800000000000000
+      internalID: 2316374283773120809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_11
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 610
+        width: 301
+        height: 614
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9939210a2e483e9b0800000000000000
+      internalID: -5052048248096517223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_12
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 578
+        width: 14
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57c4e027b66493860800000000000000
+      internalID: 7510111280905997429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_13
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 509
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02df35ec7cbea1a30800000000000000
+      internalID: 4186918046986927392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_14
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 8
+        width: 148
+        height: 519
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93cfd8e658b488020800000000000000
+      internalID: 2344206642503875641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_15
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 490
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8140014ba62684920800000000000000
+      internalID: 2974735764305216536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_16
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 405
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99364cba31d6232c0800000000000000
+      internalID: -4453377150262418535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_17
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 430
+        width: 29
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac85ad810631123b0800000000000000
+      internalID: -5539124763234248502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_18
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 407
+        width: 30
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46baec039580101f0800000000000000
+      internalID: -1080573256428246172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_19
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 383
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 364330dfb94e403b0800000000000000
+      internalID: -5547057482397698973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_20
+      rect:
+        serializedVersion: 2
+        x: 1049
+        y: 389
+        width: 138
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a56fdc8adb745200800000000000000
+      internalID: 167895264716088740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_21
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 403
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91ba22f877c1f64b0800000000000000
+      internalID: -5445102124639540455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_22
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 214
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fc8e2de8a4797800800000000000000
+      internalID: 610647493367991540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_23
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 144
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af15a3da6aebde6b0800000000000000
+      internalID: -5265342766246112774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_24
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 144
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ded432f82f3c3840800000000000000
+      internalID: 5205104714428243664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_25
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 136
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b0b4f94160b309f0800000000000000
+      internalID: -503364801436274509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Menu_Spirit 1_26
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 129
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90d92353389957fc0800000000000000
+      internalID: -3497720746771047159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Menu_Spirit 1_0: 7447789216666983906
+      Menu_Spirit 1_1: -351021406854479913
+      Menu_Spirit 1_10: 2316374283773120809
+      Menu_Spirit 1_11: -5052048248096517223
+      Menu_Spirit 1_12: 7510111280905997429
+      Menu_Spirit 1_13: 4186918046986927392
+      Menu_Spirit 1_14: 2344206642503875641
+      Menu_Spirit 1_15: 2974735764305216536
+      Menu_Spirit 1_16: -4453377150262418535
+      Menu_Spirit 1_17: -5539124763234248502
+      Menu_Spirit 1_18: -1080573256428246172
+      Menu_Spirit 1_19: -5547057482397698973
+      Menu_Spirit 1_2: 1595473563495823278
+      Menu_Spirit 1_20: 167895264716088740
+      Menu_Spirit 1_21: -5445102124639540455
+      Menu_Spirit 1_22: 610647493367991540
+      Menu_Spirit 1_23: -5265342766246112774
+      Menu_Spirit 1_24: 5205104714428243664
+      Menu_Spirit 1_25: -503364801436274509
+      Menu_Spirit 1_26: -3497720746771047159
+      Menu_Spirit 1_3: -1742921154754543720
+      Menu_Spirit 1_4: -3189169469583482329
+      Menu_Spirit 1_5: 4082047773311352773
+      Menu_Spirit 1_6: -6536229728563480561
+      Menu_Spirit 1_7: 6747309244502279346
+      Menu_Spirit 1_8: -2804162164479324703
+      Menu_Spirit 1_9: 4013532696233790065
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

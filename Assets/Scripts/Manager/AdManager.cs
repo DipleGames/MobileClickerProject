@@ -34,7 +34,7 @@ public class AdManager : SingleTon<AdManager>
     }
 
     /// <summary>
-    /// 요청 중복과 보상 중복을 막고 거절되거나 동기 예외가 난 요청의 잠금을 해제한다.
+    /// 보상을 한 번 전달한 뒤 시청 횟수를 기록하고 거절·동기 예외 시 요청 잠금을 해제한다.
     /// </summary>
     public bool TryShowRewardedAd(Action onRewardEarned)
     {
@@ -55,6 +55,7 @@ public class AdManager : SingleTon<AdManager>
                 }
                 rewarded = true;
                 onRewardEarned?.Invoke();
+                ArtifactProgressTracker.Instance?.AddAdWatchCount(); // 보상 전달 후 유물 진행도를 갱신한다.
             }, () => _requestInProgress = false);
             return accepted;
         }

@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class ScoreManager : SingleTon<ScoreManager>
 {
+    public event System.Action OnGoldChanged; // 보유 골드 변경 시 재련 버튼의 결제 가능 여부를 갱신한다.
+
     [SerializeField] private double _currentScore = 0; // 정산이 완료되어 실제로 사용할 수 있는 보유 골드다.
     public double CurrentScore
     {
@@ -18,6 +20,7 @@ public class ScoreManager : SingleTon<ScoreManager>
             {
                 _bestScore = _currentScore;
             }
+            OnGoldChanged?.Invoke();
         }
     }
 

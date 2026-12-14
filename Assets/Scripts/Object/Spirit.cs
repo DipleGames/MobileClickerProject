@@ -43,7 +43,7 @@ public class Spirit : MonoBehaviour
         }
 
         _attackTimer += Time.deltaTime;
-        if (_attackTimer < Mathf.Max(0.1f, SpiritManager.Instance.CurrentSpiritAttackInterval))
+        if (_attackTimer < (float)SpiritAttackIntervalManager.Instance.CurrentValue)
         {
             return;
         }
@@ -57,7 +57,7 @@ public class Spirit : MonoBehaviour
         SpiritProjectile projectile = PoolManager.Instance.Get<SpiritProjectile>();
         if (projectile != null)
         {
-            projectile.Launch(_target, SpiritManager.Instance.CurrentSpiritAttackPower);
+            projectile.Launch(_target, SpiritAttackPowerManager.Instance.CurrentValue);
         }
     }
 

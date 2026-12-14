@@ -39,6 +39,20 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
+    /// 인증된 Google Play Games 프로필의 실제 표시 이름을 반환한다.
+    /// </summary>
+    public string GetAuthenticatedDisplayName()
+    {
+#if GOOGLE_PLAY_GAMES
+        if (Application.platform == RuntimePlatform.Android && PlayGamesPlatform.Instance.IsAuthenticated())
+        {
+            return PlayGamesPlatform.Instance.GetUserDisplayName();
+        }
+#endif
+        return null;
+    }
+
+    /// <summary>
     /// 씬 로드 전에 GPGS 매니저 오브젝트를 준비한다.
     /// </summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

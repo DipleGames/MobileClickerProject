@@ -2,18 +2,35 @@ using TMPro;
 using UnityEngine;
 using DG.Tweening;
 
+public enum DamageType
+{
+    Attack,
+    CriticalAttack,
+    SpiritAttack,
+    Skill
+}
+
 public class DamageText : MonoBehaviour, IPoolable
 {
     [SerializeField] private TextMeshProUGUI _text;
+
     /// <summary>
     /// 피해량을 몬스터 주변에 분산하고 체력바 아래에서 페이드아웃한다.
     /// </summary>
-    public void SetText(bool isSkill, double amount, Vector3 healthBarBottom)
+    public void SetText(double amount, Vector3 healthBarBottom, DamageType damageType)
     {
         CanvasGroup cg = _text.GetComponent<CanvasGroup>();
         cg.alpha = 1f;
 
-        _text.color = isSkill ? new Color32(151, 217, 255, 255) : new Color32(255, 233, 200, 255);
+        _text.color = damageType switch
+        {
+            DamageType.Attack => new Color32(255, 233, 200, 255),
+            DamageType.CriticalAttack => new Color32(255, 70, 70, 255),
+            DamageType.SpiritAttack => new Color32(198, 160, 255, 255),
+            DamageType.Skill => new Color32(151, 217, 255, 255),
+            _ => Color.white
+        };
+
         _text.text = NumberFormatter.Format(amount);
 
         RectTransform rt = _text.rectTransform;
@@ -27,7 +44,13 @@ public class DamageText : MonoBehaviour, IPoolable
 
         rt.rotation = Quaternion.identity;
         rt.anchoredPosition = new Vector2(startX, startY);
-        rt.localScale = Vector3.one * (isSkill ? 1.12f : 1f);
+
+        rt.localScale = Vector3.one * (damageType switch
+        {
+            DamageType.CriticalAttack => 1.25f,
+            DamageType.Skill => 1.12f,
+            _ => 1f
+        });
 
         Sequence seq = DOTween.Sequence();
         seq.Append(rt.DOAnchorPos(new Vector2(endX, endY), 1.25f).SetEase(Ease.OutQuad));

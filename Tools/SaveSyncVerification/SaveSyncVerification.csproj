@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>DEVELOPMENT_BUILD;GOOGLE_PLAY_GAMES</DefineConstants>
+    <OutputPath>../../Temp/SaveSyncTests/bin/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Stubs.cs" />
+    <Compile Include="../../Assets/Scripts/Data/Datas/SaveData.cs" />
+    <Compile Include="../../Assets/Scripts/Data/Datas/SkillData.cs" />
+    <Compile Include="../../Assets/Scripts/Data/Datas/ArtifactData.cs" />
+    <Compile Include="../../Assets/Scripts/Artifact/ArtifactProgressData.cs" />
+    <Compile Include="../../Assets/Scripts/Buff/BuffData.cs" />
+    <Compile Include="../../Assets/Scripts/Buff/BuffType.cs" />
+    <Compile Include="../../Assets/Scripts/Lobby/LobbyCloudSaveFlow.cs" />
+    <Compile Include="../../Assets/Scripts/Services/Save/*.cs" />
+  </ItemGroup>
+</Project>

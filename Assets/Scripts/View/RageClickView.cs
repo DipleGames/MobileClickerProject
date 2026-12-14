@@ -12,16 +12,16 @@ public sealed class RageClickView : MonoBehaviour
     private RageClickManager _manager; // 표시할 분노 값을 제공하는 매니저
     private int _lastMultiplier = -1; // 이전 표시 배율을 저장해 불필요한 텍스트 갱신 방지
 
+    private void Start()
+    {
+        _manager = RageClickManager.Instance;
+    }
+
     /// <summary>
     /// 씬에 연결한 UI에 터치와 자연 감소를 반영한 게이지와 피해 배율을 표시한다.
     /// </summary>
     private void LateUpdate()
     {
-        if (_manager == null)
-        {
-            _manager = RageClickManager.Instance;
-        }
-
         float gauge = _manager != null ? Mathf.Clamp01(_manager.RageGauge) : 0f;
         _gaugeSlider.SetValueWithoutNotify(gauge);
         _fillImage.color = Color.Lerp(new Color32(255, 165, 63, 255), new Color32(255, 55, 40, 255), gauge);

@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class BuffView : MonoBehaviour
 {
@@ -10,9 +8,7 @@ public class BuffView : MonoBehaviour
     public class BuffRow
     {
         public BuffConfig config; // 행에 연결한 축복 설정이다.
-        public Button adButton; // 광고 시청 요청 버튼이다.
-        public TextMeshProUGUI buttonText; // 준비 및 시청 상태 문구다.
-        public TextMeshProUGUI statusText; // 지속시간 또는 남은 시간이다.
+        public ActionRowUI UI; // 공통 행 표시와 광고 버튼 참조다.
     }
 
     [SerializeField] private BuffRow[] _rows; // 씬에 미리 배치한 축복 행들이다.
@@ -23,7 +19,7 @@ public class BuffView : MonoBehaviour
     private bool _lastCanRetryPreparation; // 재시도 대기 종료 시 버튼 상태를 한 번 갱신한다.
 
     /// <summary>
-    /// 각 행의 버튼을 해당 축복 시청 요청에 연결한다.
+    /// 공통 행의 버튼을 축복 시청 요청에 연결하고 설정 데이터를 표시한다.
     /// </summary>
     private void Awake()
     {
@@ -31,7 +27,10 @@ public class BuffView : MonoBehaviour
         foreach (BuffRow row in _rows)
         {
             BuffRow capturedRow = row;
-            row.adButton.onClick.AddListener(() => HandleAdButtonClicked(capturedRow.config.buffType));
+            row.UI.ActionButton.onClick.AddListener(() => HandleAdButtonClicked(capturedRow.config.buffType));
+            row.UI.SetIcon(row.config.icon);
+            row.UI.SetHeader(row.config.buffName);
+            row.UI.SetDetail(row.config.description);
         }
     }
 
@@ -99,7 +98,7 @@ public class BuffView : MonoBehaviour
     }
 
     /// <summary>
-    /// 버프 및 광고 상태가 바뀌었을 때 각 행의 버튼과 시간 표시를 갱신한다.
+    /// 버프 및 광고 상태를 공통 행에 표시하고 활성 축복의 남은 시간을 갱신한다.
     /// </summary>
     private void UpdateBuffUI()
     {
@@ -110,8 +109,11 @@ public class BuffView : MonoBehaviour
         {
             BuffRuntime buff = _buffManager.GetBuff(row.config.buffType);
             bool active = buff != null && buff.IsActive;
-            row.adButton.interactable = !active && (canShowAd || _lastCanRetryPreparation);
-            row.buttonText.text = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed || state == AdState.InitializationFailed ? "다시 준비" : state == AdState.ConsentRequired ? (_lastCanRetryPreparation ? "다시 준비" : "광고 이용 제한") : "준비 중";
+            bool interactable = !active && (canShowAd || _lastCanRetryPreparation);
+            string label = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed || state == AdState.InitializationFailed ? "다시 준비" : state == AdState.ConsentRequired ? (_lastCanRetryPreparation ? "다시 준비" : "광고 이용 제한") : "준비 중";
+            int seconds = active ? Mathf.CeilToInt(buff.RemainingSeconds) : -1;
+            row.UI.SetAction(label, seconds >= 0 ? $"{seconds / 60:00}:{seconds % 60:00}" : "AD", interactable, active ? ActionRowTone.Upgrade : ActionRowTone.Purchase, false);
+            row.UI.SetDetail(active ? row.config.description : $"{row.config.description} · {row.config.durationSeconds / 60f:0.#}분", active);
         }
         UpdateRemainingTime();
     }
@@ -134,7 +136,7 @@ public class BuffView : MonoBehaviour
     }
 
     /// <summary>
-    /// 마지막으로 표시한 초 또는 활성 상태가 달라진 행의 시간 텍스트만 갱신한다.
+    /// 표시 초가 바뀐 축복의 공통 행 시간 표시만 갱신한다.
     /// </summary>
     private void UpdateRemainingTime()
     {
@@ -148,7 +150,7 @@ public class BuffView : MonoBehaviour
                 continue;
             }
             _displayedSeconds[i] = seconds;
-            row.statusText.text = seconds >= 0 ? $"{seconds / 60:00}:{seconds % 60:00}" : $"지속시간 {row.config.durationSeconds / 60f:0.#}분";
+            row.UI.SetSecondaryText(seconds >= 0 ? $"{seconds / 60:00}:{seconds % 60:00}" : "AD");
         }
     }
 }

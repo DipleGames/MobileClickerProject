@@ -25,7 +25,7 @@ public class BuffManager : SingleTon<BuffManager>
     }
 
     /// <summary>
-    /// 광고 보상으로 비활성 축복을 적용하고 저장을 요청한다.
+    /// 광고 보상 축복을 적용하고 플레이어 모션과 효과음을 재생한 뒤 저장을 요청한다.
     /// </summary>
     public bool TryActivateBuff(BuffType buffType)
     {
@@ -36,6 +36,8 @@ public class BuffManager : SingleTon<BuffManager>
         }
         buff.Activate();
         ApplyBuffMultipliers();
+        Player.Instance?.PlayBuffAnimation();
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RewardClaim);
         OnBuffChanged?.Invoke();
         SaveDataChanges.Notify();
         return true;
@@ -102,7 +104,8 @@ public class BuffManager : SingleTon<BuffManager>
     private void ApplyBuffMultipliers()
     {
         AttackManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.AttackPower));
-        SpiritManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.SpiritAttackPower), GetMultiplier(BuffType.SpiritAttackSpeed));
+        SpiritAttackPowerManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackPower));
+        SpiritAttackIntervalManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackSpeed));
         DropManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.GoldAmount), GetMultiplier(BuffType.GoldDropProbability));
     }
 }

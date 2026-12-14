@@ -65,9 +65,8 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
         if ((destination - next).sqrMagnitude <= _arrivalDistance * _arrivalDistance)
         {
             Monster target = _target;
-            double damage = _damage;
             PoolManager.Instance.Return(this);
-            target.ApplyDamage(false, damage);
+            target.ApplyDamage(_damage, DamageType.SpiritAttack);
         }
     }
 

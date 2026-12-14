@@ -15,6 +15,6 @@ MonoBehaviour:
   buffType: 4
   buffName: "\uB9C8\uB825\uC758 \uCD95\uBCF5"
   description: "\uC2A4\uD0AC \uCFE8\uD0C0\uC784 -30%"
-  icon: {fileID: 21300000, guid: c6dfb9e330515c94ba91b310b7ded6e2, type: 3}
+  icon: {fileID: 21300000, guid: 91c163f999a4c3f4c95a82cf2505fe9a, type: 3}
   multiplier: 0.7
   durationSeconds: 600

@@ -1,0 +1,3159 @@
+fileFormatVersion: 2
+guid: d58aa6bec07b941459c3ae8d566d4311
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5223028612569034088
+    second: MonsterDeath_16Frames_1024_0
+  - first:
+      213: 914298860969927853
+    second: MonsterDeath_16Frames_1024_1
+  - first:
+      213: -4216609770212112916
+    second: MonsterDeath_16Frames_1024_2
+  - first:
+      213: -72496535112079481
+    second: MonsterDeath_16Frames_1024_3
+  - first:
+      213: 8369533132313715123
+    second: MonsterDeath_16Frames_1024_4
+  - first:
+      213: -8843835298996691346
+    second: MonsterDeath_16Frames_1024_5
+  - first:
+      213: -6074060543418719225
+    second: MonsterDeath_16Frames_1024_6
+  - first:
+      213: -4978781514015369411
+    second: MonsterDeath_16Frames_1024_7
+  - first:
+      213: -684113249152161180
+    second: MonsterDeath_16Frames_1024_8
+  - first:
+      213: -6211507717706473863
+    second: MonsterDeath_16Frames_1024_9
+  - first:
+      213: -3893267040108559025
+    second: MonsterDeath_16Frames_1024_10
+  - first:
+      213: 9116182973322655629
+    second: MonsterDeath_16Frames_1024_11
+  - first:
+      213: -550354187272925259
+    second: MonsterDeath_16Frames_1024_12
+  - first:
+      213: -370649614465935377
+    second: MonsterDeath_16Frames_1024_13
+  - first:
+      213: 9163844755926851598
+    second: MonsterDeath_16Frames_1024_14
+  - first:
+      213: -8785059512332532548
+    second: MonsterDeath_16Frames_1024_15
+  - first:
+      213: 6764490080963168955
+    second: MonsterDeath_16Frames_1024_16
+  - first:
+      213: 2628156710871525004
+    second: MonsterDeath_16Frames_1024_17
+  - first:
+      213: 920809609131817265
+    second: MonsterDeath_16Frames_1024_18
+  - first:
+      213: 8939270086838971425
+    second: MonsterDeath_16Frames_1024_19
+  - first:
+      213: 4391417365231751867
+    second: MonsterDeath_16Frames_1024_20
+  - first:
+      213: -6948008923326582172
+    second: MonsterDeath_16Frames_1024_21
+  - first:
+      213: 7122660831014687239
+    second: MonsterDeath_16Frames_1024_22
+  - first:
+      213: -392050605613062119
+    second: MonsterDeath_16Frames_1024_23
+  - first:
+      213: 7526364339751059847
+    second: MonsterDeath_16Frames_1024_24
+  - first:
+      213: 5648718486757994183
+    second: MonsterDeath_16Frames_1024_25
+  - first:
+      213: 6198684555683600504
+    second: MonsterDeath_16Frames_1024_26
+  - first:
+      213: 2018606306459957801
+    second: MonsterDeath_16Frames_1024_27
+  - first:
+      213: -1867677277585074818
+    second: MonsterDeath_16Frames_1024_28
+  - first:
+      213: -7938032851915611586
+    second: MonsterDeath_16Frames_1024_29
+  - first:
+      213: 6520639308782393006
+    second: MonsterDeath_16Frames_1024_30
+  - first:
+      213: 7155447915961450460
+    second: MonsterDeath_16Frames_1024_31
+  - first:
+      213: -8098286643122062900
+    second: MonsterDeath_16Frames_1024_32
+  - first:
+      213: 1554108037546401893
+    second: MonsterDeath_16Frames_1024_33
+  - first:
+      213: -5437333086618688150
+    second: MonsterDeath_16Frames_1024_34
+  - first:
+      213: -541297753183713144
+    second: MonsterDeath_16Frames_1024_35
+  - first:
+      213: 7764477337587693368
+    second: MonsterDeath_16Frames_1024_36
+  - first:
+      213: 2010533594238783159
+    second: MonsterDeath_16Frames_1024_37
+  - first:
+      213: 1372105374110483426
+    second: MonsterDeath_16Frames_1024_38
+  - first:
+      213: -4872842802807345810
+    second: MonsterDeath_16Frames_1024_39
+  - first:
+      213: -7142271550404474690
+    second: MonsterDeath_16Frames_1024_40
+  - first:
+      213: 1718598054924405586
+    second: MonsterDeath_16Frames_1024_41
+  - first:
+      213: 6505178746737186205
+    second: MonsterDeath_16Frames_1024_42
+  - first:
+      213: 8326521266830630604
+    second: MonsterDeath_16Frames_1024_43
+  - first:
+      213: -5879515225331167513
+    second: MonsterDeath_16Frames_1024_44
+  - first:
+      213: -5816562544608823400
+    second: MonsterDeath_16Frames_1024_45
+  - first:
+      213: -4309540360443138833
+    second: MonsterDeath_16Frames_1024_46
+  - first:
+      213: 4611231532120809591
+    second: MonsterDeath_16Frames_1024_47
+  - first:
+      213: -8063625258149334761
+    second: MonsterDeath_16Frames_1024_48
+  - first:
+      213: 7644689027517615313
+    second: MonsterDeath_16Frames_1024_49
+  - first:
+      213: -1111274834265354984
+    second: MonsterDeath_16Frames_1024_50
+  - first:
+      213: 5138939363461442775
+    second: MonsterDeath_16Frames_1024_51
+  - first:
+      213: 7381340600640946319
+    second: MonsterDeath_16Frames_1024_52
+  - first:
+      213: 8892023311748813077
+    second: MonsterDeath_16Frames_1024_53
+  - first:
+      213: 7304142506887595096
+    second: MonsterDeath_16Frames_1024_54
+  - first:
+      213: 2446536722648457845
+    second: MonsterDeath_16Frames_1024_55
+  - first:
+      213: -4675344647154951250
+    second: MonsterDeath_16Frames_1024_56
+  - first:
+      213: -5586185849358327763
+    second: MonsterDeath_16Frames_1024_57
+  - first:
+      213: -523912759783288885
+    second: MonsterDeath_16Frames_1024_58
+  - first:
+      213: -9130753186736578891
+    second: MonsterDeath_16Frames_1024_59
+  - first:
+      213: -8196981646674016601
+    second: MonsterDeath_16Frames_1024_60
+  - first:
+      213: -5140744962465208917
+    second: MonsterDeath_16Frames_1024_61
+  - first:
+      213: -3618061935584918320
+    second: MonsterDeath_16Frames_1024_62
+  - first:
+      213: 480423805541507377
+    second: MonsterDeath_16Frames_1024_63
+  - first:
+      213: 7366651384307072862
+    second: MonsterDeath_16Frames_1024_64
+  - first:
+      213: -1676923513710576794
+    second: MonsterDeath_16Frames_1024_65
+  - first:
+      213: 6219971703101263830
+    second: MonsterDeath_16Frames_1024_66
+  - first:
+      213: -3589121707176543533
+    second: MonsterDeath_16Frames_1024_67
+  - first:
+      213: -4427976286120038726
+    second: MonsterDeath_16Frames_1024_68
+  - first:
+      213: 1878430820589989312
+    second: MonsterDeath_16Frames_1024_69
+  - first:
+      213: 4634929409014232743
+    second: MonsterDeath_16Frames_1024_70
+  - first:
+      213: 8510413900225949165
+    second: MonsterDeath_16Frames_1024_71
+  - first:
+      213: 8306761963315258382
+    second: MonsterDeath_16Frames_1024_72
+  - first:
+      213: 1063712339514705693
+    second: MonsterDeath_16Frames_1024_73
+  - first:
+      213: -475023453393003550
+    second: MonsterDeath_16Frames_1024_74
+  - first:
+      213: -2252050291704705948
+    second: MonsterDeath_16Frames_1024_75
+  - first:
+      213: -5289951099779154891
+    second: MonsterDeath_16Frames_1024_76
+  - first:
+      213: 8766832165629870067
+    second: MonsterDeath_16Frames_1024_77
+  - first:
+      213: 8507000934500871952
+    second: MonsterDeath_16Frames_1024_78
+  - first:
+      213: -3503064873752448196
+    second: MonsterDeath_16Frames_1024_79
+  - first:
+      213: -9065052048250336476
+    second: MonsterDeath_16Frames_1024_80
+  - first:
+      213: -1241991204383533035
+    second: MonsterDeath_16Frames_1024_81
+  - first:
+      213: 749445494440485347
+    second: MonsterDeath_16Frames_1024_82
+  - first:
+      213: 1722080894577865595
+    second: MonsterDeath_16Frames_1024_83
+  - first:
+      213: 6733316744733430207
+    second: MonsterDeath_16Frames_1024_84
+  - first:
+      213: -2035665313268151411
+    second: MonsterDeath_16Frames_1024_85
+  - first:
+      213: 8683488921555096499
+    second: MonsterDeath_16Frames_1024_86
+  - first:
+      213: 1533563658310744349
+    second: MonsterDeath_16Frames_1024_87
+  - first:
+      213: -8921790779317827605
+    second: MonsterDeath_16Frames_1024_88
+  - first:
+      213: 8770050896767679153
+    second: MonsterDeath_16Frames_1024_89
+  - first:
+      213: 750209297913633919
+    second: MonsterDeath_16Frames_1024_90
+  - first:
+      213: 7287620843663733084
+    second: MonsterDeath_16Frames_1024_91
+  - first:
+      213: -4664572159407905969
+    second: MonsterDeath_16Frames_1024_92
+  - first:
+      213: 4131984773230198642
+    second: MonsterDeath_16Frames_1024_93
+  - first:
+      213: 6148908334889985101
+    second: MonsterDeath_16Frames_1024_94
+  - first:
+      213: -1647325934509546653
+    second: MonsterDeath_16Frames_1024_95
+  - first:
+      213: 3714007195131148185
+    second: MonsterDeath_16Frames_1024_96
+  - first:
+      213: 3422556828402068806
+    second: MonsterDeath_16Frames_1024_97
+  - first:
+      213: -4260492916988278213
+    second: MonsterDeath_16Frames_1024_98
+  - first:
+      213: 1798625306241785100
+    second: MonsterDeath_16Frames_1024_99
+  - first:
+      213: -185683845722129191
+    second: MonsterDeath_16Frames_1024_100
+  - first:
+      213: -6841939388017427373
+    second: MonsterDeath_16Frames_1024_101
+  - first:
+      213: -1561863178427299265
+    second: MonsterDeath_16Frames_1024_102
+  - first:
+      213: 7440120067313759613
+    second: MonsterDeath_16Frames_1024_103
+  - first:
+      213: 3415794070764859695
+    second: MonsterDeath_16Frames_1024_104
+  - first:
+      213: -7532117947249191884
+    second: MonsterDeath_16Frames_1024_105
+  - first:
+      213: 6796107172383780005
+    second: MonsterDeath_16Frames_1024_106
+  - first:
+      213: -7840738827289935467
+    second: MonsterDeath_16Frames_1024_107
+  - first:
+      213: -8759429975018564526
+    second: MonsterDeath_16Frames_1024_108
+  - first:
+      213: -1388329103270687514
+    second: MonsterDeath_16Frames_1024_109
+  - first:
+      213: 1558248857304447115
+    second: MonsterDeath_16Frames_1024_110
+  - first:
+      213: -8365178249043566711
+    second: MonsterDeath_16Frames_1024_111
+  - first:
+      213: 3335254988309902739
+    second: MonsterDeath_16Frames_1024_112
+  - first:
+      213: 4569036721915670818
+    second: MonsterDeath_16Frames_1024_113
+  - first:
+      213: -1149382952625764997
+    second: MonsterDeath_16Frames_1024_114
+  - first:
+      213: 7735324623742433220
+    second: MonsterDeath_16Frames_1024_115
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_0
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 941
+        width: 58
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8921f1056231487b0800000000000000
+      internalID: -5223028612569034088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_1
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 807
+        width: 111
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da428aa48fd30bc00800000000000000
+      internalID: 914298860969927853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_2
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 951
+        width: 19
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce5c01a21c79b75c0800000000000000
+      internalID: -4216609770212112916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_3
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 971
+        width: 49
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 787a23119c07efef0800000000000000
+      internalID: -72496535112079481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_4
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 778
+        width: 244
+        height: 220
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b1eb674a0e862470800000000000000
+      internalID: 8369533132313715123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_5
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 780
+        width: 265
+        height: 226
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6edd37f6a2644580800000000000000
+      internalID: -8843835298996691346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_6
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 944
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 704af451e1a94bba0800000000000000
+      internalID: -6074060543418719225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_7
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 931
+        width: 16
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3715da7790d7eab0800000000000000
+      internalID: -4978781514015369411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_8
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 779
+        width: 189
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46aa52edf9a8186f0800000000000000
+      internalID: -684113249152161180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_9
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 918
+        width: 17
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97e128604aa4cc9a0800000000000000
+      internalID: -6211507717706473863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_10
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 948
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f45c792214658f9c0800000000000000
+      internalID: -3893267040108559025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_11
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 933
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d877c585d10338e70800000000000000
+      internalID: 9116182973322655629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_12
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 936
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bfc2f658cfbc58f0800000000000000
+      internalID: -550354187272925259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_13
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 939
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe75f91b3203bdaf0800000000000000
+      internalID: -370649614465935377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 887
+        width: 63
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e00a8ddd0448c2f70800000000000000
+      internalID: 9163844755926851598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_15
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 905
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb4c0c43be2351680800000000000000
+      internalID: -8785059512332532548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_16
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 922
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bba867a83eb40ed50800000000000000
+      internalID: 6764490080963168955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_17
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 918
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c866e8d9a96197420800000000000000
+      internalID: 2628156710871525004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_18
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 911
+        width: 13
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 139711af57f57cc00800000000000000
+      internalID: 920809609131817265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_19
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 879
+        width: 31
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12cef4d18caae0c70800000000000000
+      internalID: 8939270086838971425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_20
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 828
+        width: 123
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb2de13b3d271fc30800000000000000
+      internalID: 4391417365231751867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_21
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 871
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 462ffd442b6b39f90800000000000000
+      internalID: -6948008923326582172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_22
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 828
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7021830d946c8d260800000000000000
+      internalID: 7122660831014687239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_23
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 823
+        width: 13
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 918e4762d082f8af0800000000000000
+      internalID: -392050605613062119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_24
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 823
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78187099d74037860800000000000000
+      internalID: 7526364339751059847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_25
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 794
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ce64671987446e40800000000000000
+      internalID: 5648718486757994183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_26
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 789
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8789838e2c6260650800000000000000
+      internalID: 6198684555683600504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_27
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 774
+        width: 27
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92ab8ed9db7830c10800000000000000
+      internalID: 2018606306459957801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_28
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 772
+        width: 8
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e751972596da416e0800000000000000
+      internalID: -1867677277585074818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_29
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 774
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e32603ebd2176d190800000000000000
+      internalID: -7938032851915611586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_30
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 761
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea65c6c47e6fd7a50800000000000000
+      internalID: 6520639308782393006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_31
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 501
+        width: 265
+        height: 281
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdff0b7e7f14d4360800000000000000
+      internalID: 7155447915961450460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_32
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 759
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc93b63643b1d9f80800000000000000
+      internalID: -8098286643122062900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_33
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 501
+        width: 263
+        height: 270
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5606880b60d419510800000000000000
+      internalID: 1554108037546401893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_34
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 511
+        width: 238
+        height: 266
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a656d9ead56ba84b0800000000000000
+      internalID: -5437333086618688150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_35
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 767
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88884c7bf8cec78f0800000000000000
+      internalID: -541297753183713144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_36
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 519
+        width: 252
+        height: 240
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8373c752007f0cb60800000000000000
+      internalID: 7764477337587693368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_37
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 715
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7be8795d6a9d6eb10800000000000000
+      internalID: 2010533594238783159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_38
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 241
+        width: 267
+        height: 285
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e3824a6192ba0310800000000000000
+      internalID: 1372105374110483426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_39
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 508
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6d695cc94f206cb0800000000000000
+      internalID: -4872842802807345810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_40
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 511
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb843c4cddd81ec90800000000000000
+      internalID: -7142271550404474690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_41
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 509
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25b427f43dfa9d710800000000000000
+      internalID: 1718598054924405586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_42
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 519
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d95d0bfaa99074a50800000000000000
+      internalID: 6505178746737186205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_43
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 515
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccedc24f9febd8370800000000000000
+      internalID: 8326521266830630604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_44
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 174
+        width: 284
+        height: 329
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ee82a6bd04c76ea0800000000000000
+      internalID: -5879515225331167513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_45
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 227
+        width: 240
+        height: 277
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 897bfb2ee2b674fa0800000000000000
+      internalID: -5816562544608823400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_46
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 496
+        width: 14
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fece39600ef6134c0800000000000000
+      internalID: -4309540360443138833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_47
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 266
+        width: 249
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7702429a5a26eff30800000000000000
+      internalID: 4611231532120809591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_48
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 500
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7113426fc8f381090800000000000000
+      internalID: -8063625258149334761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_49
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 460
+        width: 17
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dc838fca24671a60800000000000000
+      internalID: 7644689027517615313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_50
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 459
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81d48cf0d65f390f0800000000000000
+      internalID: -1111274834265354984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_51
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 320
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dc2461bf1e215740800000000000000
+      internalID: 5138939363461442775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_52
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 257
+        width: 24
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f804f531b2acf6660800000000000000
+      internalID: 7381340600640946319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_53
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 286
+        width: 35
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 511d74f0710d66b70800000000000000
+      internalID: 8892023311748813077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_54
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 95
+        width: 69
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 854cdd739e68d5560800000000000000
+      internalID: 7304142506887595096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_55
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 271
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 572e86bdf28d3f120800000000000000
+      internalID: 2446536722648457845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_56
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 251
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eab1ecf70d6dd1fb0800000000000000
+      internalID: -4675344647154951250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_57
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 253
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d20eeaf1191e972b0800000000000000
+      internalID: -5586185849358327763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_58
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 0
+        width: 219
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcf82dbee10bab8f0800000000000000
+      internalID: -523912759783288885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_59
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 233
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bedccc7a5c094180800000000000000
+      internalID: -9130753186736578891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_60
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 239
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a6499f2f987e3e80800000000000000
+      internalID: -8196981646674016601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_61
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 234
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba5e16781b768a8b0800000000000000
+      internalID: -5140744962465208917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_62
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 223
+        width: 37
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d44912c6df0acdc0800000000000000
+      internalID: -3618061935584918320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_63
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 168
+        width: 88
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13161fed7eecaa600800000000000000
+      internalID: 480423805541507377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_64
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 202
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f33c1676a9b3660800000000000000
+      internalID: 7366651384307072862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_65
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 200
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66bf7c1f2fe5ab8e0800000000000000
+      internalID: -1676923513710576794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_66
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 195
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6df05542f47c15650800000000000000
+      internalID: 6219971703101263830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_67
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 124
+        width: 116
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3da3914c2d0e03ec0800000000000000
+      internalID: -3589121707176543533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_68
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 168
+        width: 52
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abe26f7370bac82c0800000000000000
+      internalID: -4427976286120038726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_69
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 199
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cd696401e6811a10800000000000000
+      internalID: 1878430820589989312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_70
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 176
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a6fd479db3925040800000000000000
+      internalID: 4634929409014232743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_71
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 64
+        width: 84
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deda3862a501b1670800000000000000
+      internalID: 8510413900225949165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_72
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 141
+        width: 51
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e04e1299efb874370800000000000000
+      internalID: 8306761963315258382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_73
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 143
+        width: 41
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1749fbacb013ce00800000000000000
+      internalID: 1063712339514705693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_74
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 158
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ebd7889fa06869f0800000000000000
+      internalID: -475023453393003550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_75
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 141
+        width: 49
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46c40aa013c1fb0e0800000000000000
+      internalID: -2252050291704705948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_76
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 51
+        width: 96
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53cf97a80815696b0800000000000000
+      internalID: -5289951099779154891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_77
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 106
+        width: 26
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ff36dde76b0aa970800000000000000
+      internalID: 8766832165629870067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_78
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 53
+        width: 89
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01f27d42740fe0670800000000000000
+      internalID: 8507000934500871952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_79
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 141
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3336deae0d926fc0800000000000000
+      internalID: -3503064873752448196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_80
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 129
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42b8c99d037723280800000000000000
+      internalID: -9065052048250336476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_81
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 84
+        width: 28
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5185f88749f83cee0800000000000000
+      internalID: -1241991204383533035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_82
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 24
+        width: 57
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e164aad4b0966a00800000000000000
+      internalID: 749445494440485347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_83
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 72
+        width: 20
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b73fccb137f06e710800000000000000
+      internalID: 1722080894577865595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_84
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 85
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb1960a97eb817d50800000000000000
+      internalID: 6733316744733430207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_85
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 69
+        width: 34
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8b4119de2ddfb3e0800000000000000
+      internalID: -2035665313268151411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_86
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 61
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b3d454ca23f18870800000000000000
+      internalID: 8683488921555096499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_87
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 38
+        width: 24
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d197f06a500584510800000000000000
+      internalID: 1533563658310744349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_88
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 0
+        width: 84
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7c76e4e8e6f2480800000000000000
+      internalID: -8921790779317827605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_89
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 37
+        width: 34
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bafeeb23da75b970800000000000000
+      internalID: 8770050896767679153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_90
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 19
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7c5655b167496a00800000000000000
+      internalID: 750209297913633919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_91
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 45
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c513f4cbb84d22560800000000000000
+      internalID: 7287620843663733084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_92
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 51
+        width: 22
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f43a051c55c144fb0800000000000000
+      internalID: -4664572159407905969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_93
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 38
+        width: 22
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27f75b15242c75930800000000000000
+      internalID: 4131984773230198642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_94
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 92
+        width: 42
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d446e816d8f455550800000000000000
+      internalID: 6148908334889985101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_95
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 27
+        width: 55
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 363254c5ac58329e0800000000000000
+      internalID: -1647325934509546653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_96
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 63
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9977907cdddca8330800000000000000
+      internalID: 3714007195131148185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_97
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 90
+        width: 67
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64d2e7c4d4d5f7f20800000000000000
+      internalID: 3422556828402068806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_98
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 15
+        width: 53
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3a88dad340bfd4c0800000000000000
+      internalID: -4260492916988278213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_99
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 59
+        width: 46
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0dd19ebf2006f810800000000000000
+      internalID: 1798625306241785100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_100
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 0
+        width: 36
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dc343fa6815c6df0800000000000000
+      internalID: -185683845722129191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_101
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 38
+        width: 85
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35cb772706c8c01a0800000000000000
+      internalID: -6841939388017427373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_102
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 30
+        width: 32
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3a041ed6b5235ae0800000000000000
+      internalID: -1561863178427299265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_103
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 71
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d75fd7228cd904760800000000000000
+      internalID: 7440120067313759613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_104
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 97
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2133d51c96576f20800000000000000
+      internalID: 3415794070764859695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_105
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 70
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4341ed342aa887790800000000000000
+      internalID: -7532117947249191884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_106
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 85
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ac6b69477f905e50800000000000000
+      internalID: 6796107172383780005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_107
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 37
+        width: 9
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59145ce1499103390800000000000000
+      internalID: -7840738827289935467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_108
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 0
+        width: 56
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2541c10e8d0407680800000000000000
+      internalID: -8759429975018564526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_109
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 61
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ecc638490aabbce0800000000000000
+      internalID: -1388329103270687514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_110
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 18
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b883a4b641300a510800000000000000
+      internalID: 1558248857304447115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_111
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 0
+        width: 76
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98f1feef3bae8eb80800000000000000
+      internalID: -8365178249043566711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_112
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 11
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 395bf8dadb4394e20800000000000000
+      internalID: 3335254988309902739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_113
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 14
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 221bf77d0ba786f30800000000000000
+      internalID: 4569036721915670818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_114
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 0
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b750ad55b429c00f0800000000000000
+      internalID: -1149382952625764997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeath_16Frames_1024_115
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 12
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c7ff7403c4695b60800000000000000
+      internalID: 7735324623742433220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MonsterDeath_16Frames_1024_0: -5223028612569034088
+      MonsterDeath_16Frames_1024_1: 914298860969927853
+      MonsterDeath_16Frames_1024_10: -3893267040108559025
+      MonsterDeath_16Frames_1024_100: -185683845722129191
+      MonsterDeath_16Frames_1024_101: -6841939388017427373
+      MonsterDeath_16Frames_1024_102: -1561863178427299265
+      MonsterDeath_16Frames_1024_103: 7440120067313759613
+      MonsterDeath_16Frames_1024_104: 3415794070764859695
+      MonsterDeath_16Frames_1024_105: -7532117947249191884
+      MonsterDeath_16Frames_1024_106: 6796107172383780005
+      MonsterDeath_16Frames_1024_107: -7840738827289935467
+      MonsterDeath_16Frames_1024_108: -8759429975018564526
+      MonsterDeath_16Frames_1024_109: -1388329103270687514
+      MonsterDeath_16Frames_1024_11: 9116182973322655629
+      MonsterDeath_16Frames_1024_110: 1558248857304447115
+      MonsterDeath_16Frames_1024_111: -8365178249043566711
+      MonsterDeath_16Frames_1024_112: 3335254988309902739
+      MonsterDeath_16Frames_1024_113: 4569036721915670818
+      MonsterDeath_16Frames_1024_114: -1149382952625764997
+      MonsterDeath_16Frames_1024_115: 7735324623742433220
+      MonsterDeath_16Frames_1024_12: -550354187272925259
+      MonsterDeath_16Frames_1024_13: -370649614465935377
+      MonsterDeath_16Frames_1024_14: 9163844755926851598
+      MonsterDeath_16Frames_1024_15: -8785059512332532548
+      MonsterDeath_16Frames_1024_16: 6764490080963168955
+      MonsterDeath_16Frames_1024_17: 2628156710871525004
+      MonsterDeath_16Frames_1024_18: 920809609131817265
+      MonsterDeath_16Frames_1024_19: 8939270086838971425
+      MonsterDeath_16Frames_1024_2: -4216609770212112916
+      MonsterDeath_16Frames_1024_20: 4391417365231751867
+      MonsterDeath_16Frames_1024_21: -6948008923326582172
+      MonsterDeath_16Frames_1024_22: 7122660831014687239
+      MonsterDeath_16Frames_1024_23: -392050605613062119
+      MonsterDeath_16Frames_1024_24: 7526364339751059847
+      MonsterDeath_16Frames_1024_25: 5648718486757994183
+      MonsterDeath_16Frames_1024_26: 6198684555683600504
+      MonsterDeath_16Frames_1024_27: 2018606306459957801
+      MonsterDeath_16Frames_1024_28: -1867677277585074818
+      MonsterDeath_16Frames_1024_29: -7938032851915611586
+      MonsterDeath_16Frames_1024_3: -72496535112079481
+      MonsterDeath_16Frames_1024_30: 6520639308782393006
+      MonsterDeath_16Frames_1024_31: 7155447915961450460
+      MonsterDeath_16Frames_1024_32: -8098286643122062900
+      MonsterDeath_16Frames_1024_33: 1554108037546401893
+      MonsterDeath_16Frames_1024_34: -5437333086618688150
+      MonsterDeath_16Frames_1024_35: -541297753183713144
+      MonsterDeath_16Frames_1024_36: 7764477337587693368
+      MonsterDeath_16Frames_1024_37: 2010533594238783159
+      MonsterDeath_16Frames_1024_38: 1372105374110483426
+      MonsterDeath_16Frames_1024_39: -4872842802807345810
+      MonsterDeath_16Frames_1024_4: 8369533132313715123
+      MonsterDeath_16Frames_1024_40: -7142271550404474690
+      MonsterDeath_16Frames_1024_41: 1718598054924405586
+      MonsterDeath_16Frames_1024_42: 6505178746737186205
+      MonsterDeath_16Frames_1024_43: 8326521266830630604
+      MonsterDeath_16Frames_1024_44: -5879515225331167513
+      MonsterDeath_16Frames_1024_45: -5816562544608823400
+      MonsterDeath_16Frames_1024_46: -4309540360443138833
+      MonsterDeath_16Frames_1024_47: 4611231532120809591
+      MonsterDeath_16Frames_1024_48: -8063625258149334761
+      MonsterDeath_16Frames_1024_49: 7644689027517615313
+      MonsterDeath_16Frames_1024_5: -8843835298996691346
+      MonsterDeath_16Frames_1024_50: -1111274834265354984
+      MonsterDeath_16Frames_1024_51: 5138939363461442775
+      MonsterDeath_16Frames_1024_52: 7381340600640946319
+      MonsterDeath_16Frames_1024_53: 8892023311748813077
+      MonsterDeath_16Frames_1024_54: 7304142506887595096
+      MonsterDeath_16Frames_1024_55: 2446536722648457845
+      MonsterDeath_16Frames_1024_56: -4675344647154951250
+      MonsterDeath_16Frames_1024_57: -5586185849358327763
+      MonsterDeath_16Frames_1024_58: -523912759783288885
+      MonsterDeath_16Frames_1024_59: -9130753186736578891
+      MonsterDeath_16Frames_1024_6: -6074060543418719225
+      MonsterDeath_16Frames_1024_60: -8196981646674016601
+      MonsterDeath_16Frames_1024_61: -5140744962465208917
+      MonsterDeath_16Frames_1024_62: -3618061935584918320
+      MonsterDeath_16Frames_1024_63: 480423805541507377
+      MonsterDeath_16Frames_1024_64: 7366651384307072862
+      MonsterDeath_16Frames_1024_65: -1676923513710576794
+      MonsterDeath_16Frames_1024_66: 6219971703101263830
+      MonsterDeath_16Frames_1024_67: -3589121707176543533
+      MonsterDeath_16Frames_1024_68: -4427976286120038726
+      MonsterDeath_16Frames_1024_69: 1878430820589989312
+      MonsterDeath_16Frames_1024_7: -4978781514015369411
+      MonsterDeath_16Frames_1024_70: 4634929409014232743
+      MonsterDeath_16Frames_1024_71: 8510413900225949165
+      MonsterDeath_16Frames_1024_72: 8306761963315258382
+      MonsterDeath_16Frames_1024_73: 1063712339514705693
+      MonsterDeath_16Frames_1024_74: -475023453393003550
+      MonsterDeath_16Frames_1024_75: -2252050291704705948
+      MonsterDeath_16Frames_1024_76: -5289951099779154891
+      MonsterDeath_16Frames_1024_77: 8766832165629870067
+      MonsterDeath_16Frames_1024_78: 8507000934500871952
+      MonsterDeath_16Frames_1024_79: -3503064873752448196
+      MonsterDeath_16Frames_1024_8: -684113249152161180
+      MonsterDeath_16Frames_1024_80: -9065052048250336476
+      MonsterDeath_16Frames_1024_81: -1241991204383533035
+      MonsterDeath_16Frames_1024_82: 749445494440485347
+      MonsterDeath_16Frames_1024_83: 1722080894577865595
+      MonsterDeath_16Frames_1024_84: 6733316744733430207
+      MonsterDeath_16Frames_1024_85: -2035665313268151411
+      MonsterDeath_16Frames_1024_86: 8683488921555096499
+      MonsterDeath_16Frames_1024_87: 1533563658310744349
+      MonsterDeath_16Frames_1024_88: -8921790779317827605
+      MonsterDeath_16Frames_1024_89: 8770050896767679153
+      MonsterDeath_16Frames_1024_9: -6211507717706473863
+      MonsterDeath_16Frames_1024_90: 750209297913633919
+      MonsterDeath_16Frames_1024_91: 7287620843663733084
+      MonsterDeath_16Frames_1024_92: -4664572159407905969
+      MonsterDeath_16Frames_1024_93: 4131984773230198642
+      MonsterDeath_16Frames_1024_94: 6148908334889985101
+      MonsterDeath_16Frames_1024_95: -1647325934509546653
+      MonsterDeath_16Frames_1024_96: 3714007195131148185
+      MonsterDeath_16Frames_1024_97: 3422556828402068806
+      MonsterDeath_16Frames_1024_98: -4260492916988278213
+      MonsterDeath_16Frames_1024_99: 1798625306241785100
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

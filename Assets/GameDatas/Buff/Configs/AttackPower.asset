@@ -15,6 +15,6 @@ MonoBehaviour:
   buffType: 0
   buffName: "\uACF5\uACA9\uC758 \uCD95\uBCF5"
   description: "\uACF5\uACA9\uB825 \xD72"
-  icon: {fileID: 21300000, guid: 25a1f671bb2d8ed428f34513d02a53df, type: 3}
+  icon: {fileID: 21300000, guid: bc34b1823250cac4fb12b3a7f970c3b5, type: 3}
   multiplier: 2
   durationSeconds: 600
