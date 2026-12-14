@@ -1,6 +1,6 @@
 <div align="center">
   <img src="Assets/GameDatas/UI/Sprites/logo.png" width="340" alt="슬래시 몬스터 · Slash Monster">
-  <p><strong>터치로 4연타를 잇고, 정령과 함께 제한 시간 안에 보스를 쓰러뜨리세요.</strong></p>
+  <p><strong>손가락에 불이나도록 터치해보세요! 정령과 함께 제한 시간 안에 보스를 돌파해보세요!</strong></p>
   <p>Android · 2D 방치형 클리커 RPG · Unity 6 · C# · 1인 개발</p>
 </div>
 
