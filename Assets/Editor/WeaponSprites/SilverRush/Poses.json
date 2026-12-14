@@ -60,7 +60,7 @@
                        "Angle":  97,
                        "Name":  "Attack1_01",
                        "HasEffect":  false,
-                       "Y":  146,
+                       "Y":  143,
                        "X":  264,
                        "Behind":  false
                    },
@@ -68,7 +68,7 @@
                        "Angle":  -61,
                        "Name":  "Attack1_02",
                        "HasEffect":  true,
-                       "Y":  98,
+                       "Y":  92,
                        "X":  300,
                        "Behind":  false
                    },
@@ -76,7 +76,7 @@
                        "Angle":  -61,
                        "Name":  "Attack1_03",
                        "HasEffect":  false,
-                       "Y":  95,
+                       "Y":  90,
                        "X":  299,
                        "Behind":  false
                    },
@@ -84,7 +84,7 @@
                        "Angle":  -54,
                        "Name":  "Attack1_04",
                        "HasEffect":  false,
-                       "Y":  86,
+                       "Y":  84,
                        "X":  299,
                        "Behind":  false
                    },
@@ -100,16 +100,16 @@
                        "Angle":  -59,
                        "Name":  "Attack2_00",
                        "HasEffect":  false,
-                       "Y":  113,
-                       "X":  288,
+                       "Y":  99,
+                       "X":  292,
                        "Behind":  false
                    },
                    {
                        "Angle":  -54,
                        "Name":  "Attack2_01",
                        "HasEffect":  false,
-                       "Y":  91,
-                       "X":  290,
+                       "Y":  86,
+                       "X":  292,
                        "Behind":  false
                    },
                    {
@@ -124,7 +124,7 @@
                        "Angle":  22,
                        "Name":  "Attack2_03",
                        "HasEffect":  false,
-                       "Y":  217,
+                       "Y":  216,
                        "X":  265,
                        "Behind":  false
                    },
@@ -140,7 +140,7 @@
                        "Angle":  117,
                        "Name":  "Attack2_05",
                        "HasEffect":  false,
-                       "Y":  160,
+                       "Y":  159,
                        "X":  228,
                        "Behind":  false
                    },
@@ -148,7 +148,7 @@
                        "Angle":  122,
                        "Name":  "Attack3_00",
                        "HasEffect":  false,
-                       "Y":  132,
+                       "Y":  130,
                        "X":  210,
                        "Behind":  false
                    },
@@ -156,7 +156,7 @@
                        "Angle":  146,
                        "Name":  "Attack3_01",
                        "HasEffect":  false,
-                       "Y":  125,
+                       "Y":  120,
                        "X":  255,
                        "Behind":  false
                    },
@@ -164,7 +164,7 @@
                        "Angle":  -43,
                        "Name":  "Attack3_02",
                        "HasEffect":  true,
-                       "Y":  139,
+                       "Y":  131,
                        "X":  273,
                        "Behind":  false
                    },
@@ -172,7 +172,7 @@
                        "Angle":  -45,
                        "Name":  "Attack3_03",
                        "HasEffect":  false,
-                       "Y":  140,
+                       "Y":  133,
                        "X":  308,
                        "Behind":  false
                    },
@@ -180,7 +180,7 @@
                        "Angle":  -45,
                        "Name":  "Attack3_04",
                        "HasEffect":  false,
-                       "Y":  136,
+                       "Y":  131,
                        "X":  307,
                        "Behind":  false
                    },
@@ -188,15 +188,15 @@
                        "Angle":  -47,
                        "Name":  "Attack3_05",
                        "HasEffect":  false,
-                       "Y":  128,
-                       "X":  302,
+                       "Y":  125,
+                       "X":  303,
                        "Behind":  false
                    },
                    {
                        "Angle":  -39,
                        "Name":  "Attack4_00",
                        "HasEffect":  false,
-                       "Y":  132,
+                       "Y":  130,
                        "X":  306,
                        "Behind":  false
                    },
@@ -204,7 +204,7 @@
                        "Angle":  -21,
                        "Name":  "Attack4_01",
                        "HasEffect":  false,
-                       "Y":  127,
+                       "Y":  122,
                        "X":  273,
                        "Behind":  false
                    },
@@ -220,7 +220,7 @@
                        "Angle":  107,
                        "Name":  "Attack4_03",
                        "HasEffect":  false,
-                       "Y":  132,
+                       "Y":  123,
                        "X":  238,
                        "Behind":  true
                    },
@@ -228,7 +228,7 @@
                        "Angle":  8,
                        "Name":  "Attack4_04",
                        "HasEffect":  false,
-                       "Y":  149,
+                       "Y":  145,
                        "X":  290,
                        "Behind":  false
                    },
@@ -236,7 +236,7 @@
                        "Angle":  82,
                        "Name":  "Attack4_05",
                        "HasEffect":  false,
-                       "Y":  174,
+                       "Y":  173,
                        "X":  250,
                        "Behind":  false
                    },
