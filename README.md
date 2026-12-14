@@ -1,6 +1,6 @@
 <div align="center">
   <img src="Assets/GameDatas/UI/Sprites/logo.png" width="340" alt="슬래시 몬스터 · Slash Monster">
-  <p><strong>터치로 4연타를 잇고, 정령과 함께 제한 시간 안에 보스를 쓰러뜨리세요.</strong></p>
+  <p><strong>손가락에 불이나도록 터치해보세요! 정령과 함께 제한 시간 안에 보스를 돌파해보세요!</strong></p>
   <p>Android · 2D 방치형 클리커 RPG · Unity 6 · C# · 1인 개발</p>
 </div>
 
@@ -10,7 +10,7 @@
 | :---: | :---: |
 | <img src="Assets/GameDatas/UI/Sprites/Icon/Menu/Menu_Battle.png" height="56" alt="전투"><br>터치할 때마다 검기를 날리며 네 가지 베기 동작을 차례로 이어갑니다. | <img src="Assets/GameDatas/Spirit/Sprites/Spirit_Attack_02.png" height="56" alt="공격하는 정령"><br>정령은 스스로 투사체를 발사합니다. 골드로 공격력을 높이거나 발사 간격을 줄여 보세요. |
 | **스킬 장착** | **시간제한 보스전** |
-| <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_CriticalHit.png" height="48" alt="급소 강타"> <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_ThunderBolt.png" height="48" alt="썬더 볼트"><br>급소 강타와 썬더 볼트를 강화해 원하는 슬롯에 장착하세요. 짧게 누르면 발동하고 길게 누르면 해제됩니다. | <img src="Assets/GameDatas/Monster/Sprites/101/101_Idle_01.png" height="64" alt="지역 보스"><br>5스테이지마다 보스가 등장합니다. 제한 시간 안에 쓰러뜨리고 10스테이지마다 새 지역에 도전하세요. |
+| <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_CriticalHit.png" height="48" alt="급소 강타"> <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_ThunderBolt.png" height="48" alt="썬더 볼트"><br>급소 강타와 썬더 볼트등 스킬을 강화해 원하는 슬롯에 장착하세요. 짧게 누르면 발동하고 길게 누르면 해제됩니다. | <img src="Assets/GameDatas/Monster/Sprites/101/101_Idle_01.png" height="64" alt="지역 보스"><br>5스테이지마다 보스가 등장합니다. 제한 시간 안에 쓰러뜨리고 10스테이지마다 새 지역에 도전하세요. |
 
 ## 유물과 축복
 
