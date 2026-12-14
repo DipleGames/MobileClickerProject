@@ -1,148 +1,70 @@
-# ⚔️ Mobile Clicker Game : Slash Monster
+<div align="center">
+  <img src="Assets/GameDatas/UI/Sprites/logo.png" width="340" alt="슬래시 몬스터 · Slash Monster">
+  <p><strong>터치로 4연타를 잇고, 정령과 함께 제한 시간 안에 보스를 쓰러뜨리세요.</strong></p>
+  <p>Android · 2D 방치형 클리커 RPG · Unity 6 · C# · 1인 개발</p>
+</div>
 
-Unity와 C#을 활용하여 개발한 **2D 모바일 방치형 클리커 RPG**입니다.
+## 전투와 원정
 
-플레이어가 화면을 터치하여 몬스터를 공격하고, 획득한 골드로 공격력을 강화하며 더 높은 스테이지에 도전하는 게임입니다.
+| 4연속 베기 | 정령의 자동 공격 |
+| :---: | :---: |
+| <img src="Assets/GameDatas/UI/Sprites/Icon/Menu/Menu_Battle.png" height="56" alt="전투"><br>터치할 때마다 검기를 날리며 네 가지 베기 동작을 차례로 이어갑니다. | <img src="Assets/GameDatas/Spirit/Sprites/Spirit_Attack_02.png" height="56" alt="공격하는 정령"><br>정령은 스스로 투사체를 발사합니다. 골드로 공격력을 높이거나 발사 간격을 줄여 보세요. |
+| **스킬 장착** | **시간제한 보스전** |
+| <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_CriticalHit.png" height="48" alt="급소 강타"> <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_ThunderBolt.png" height="48" alt="썬더 볼트"><br>급소 강타와 썬더 볼트를 강화해 원하는 슬롯에 장착하세요. 짧게 누르면 발동하고 길게 누르면 해제됩니다. | <img src="Assets/GameDatas/Monster/Sprites/101/101_Idle_01.png" height="64" alt="지역 보스"><br>5스테이지마다 보스가 등장합니다. 제한 시간 안에 쓰러뜨리고 10스테이지마다 새 지역에 도전하세요. |
 
-단순한 조작으로 성장의 재미를 느낄 수 있도록 설계했으며, 반복적인 전투와 무한 스테이지 진행을 중심으로 개발하고 있습니다.
+## 유물과 축복
 
-## 📌 프로젝트 개요
+<p align="center">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_0_BloodGauntlet.png" width="56" alt="피의 건틀릿">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_1_SoulSkull.png" width="56" alt="영혼의 해골">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_2_GoldenChalice.png" width="56" alt="황금 성배">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_3_TimeHourglass.png" width="56" alt="시간의 모래시계">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_4_AncientRune.png" width="56" alt="고대의 룬">
+</p>
 
-| 항목 | 내용 |
-|---|---|
-| 프로젝트명 | Mobile Clicker Game |
-| 장르 | 2D 모바일 클리커 RPG |
-| 개발 인원 | 1인 개발 |
-| 게임 엔진 | Unity |
-| 개발 언어 | C# |
-| 플랫폼 | Android (모바일) |
-| 개발 상태 | 개발 진행 중 |
+**유물 5종**은 플레이 기록에 따라 해금됩니다. 보스를 세 번 쓰러뜨리면 **영혼의 해골**을 얻습니다. 터치 횟수, 광고 시청 횟수, 최고 스테이지, 스킬 사용 횟수로도 각각 유물을 얻을 수 있습니다.
 
-## 🎮 주요 게임 시스템
+<p align="center">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_AttackPower.png" width="44" alt="공격력">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_SpiritAttack.png" width="44" alt="정령 공격력">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_SpiritAttackSpeed.png" width="44" alt="정령 공격 속도">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_SkillCooldown.png" width="44" alt="스킬 재사용 시간">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_GoldGain.png" width="44" alt="골드 획득량">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_GoldDropRate.png" width="44" alt="골드 드롭 확률">
+</p>
 
-### 1. 전투 시스템
+**축복 6종**은 보상형 광고를 시청하면 **10분간** 적용됩니다. 보스전에서 스킬을 더 자주 쓰고 싶다면 재사용 시간을 30% 줄여 주는 **마력의 축복**을 선택하세요.
 
-- 화면 터치를 통한 몬스터 공격
-- 공격력 및 스킬 배율을 적용한 데미지 계산
-- 몬스터 피격 및 사망 처리
-- Animator Override Controller를 활용한 몬스터별 애니메이션 관리
+## 무기 재련
 
-### 2. 무한 스테이지 시스템
+<div align="center">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_00.png" width="11%" alt="+0">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_05.png" width="11%" alt="+5">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_10.png" width="11%" alt="+10">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_15.png" width="11%" alt="+15">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_20.png" width="11%" alt="+20">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_25.png" width="11%" alt="+25">
+  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_30.png" width="11%" alt="+30">
+  <p><strong>+0에서 +30까지 · 일곱 가지 무기 외형</strong></p>
+</div>
 
-- 스테이지 진행에 따라 몬스터 체력 및 보상 증가
-- 일정 스테이지마다 보스 몬스터 등장
-- StageConfig를 활용한 스테이지 성장 계수 관리
-- StageDataGenerator를 통한 스테이지 데이터 동적 생성
+골드로 재련하면 **성공(+1) · 유지(±0) · 실패(−1)** 중 하나가 결정됩니다. 단계가 높아질수록 공격력 배율은 커지고 성공 확률은 낮아집니다. **5단계마다** 모든 동작에서 검의 모습이 바뀝니다.
 
-### 3. 성장 및 업그레이드 시스템
+## 오프라인 보상
 
-- 골드를 소비하여 기본 공격력 강화
-- 공격력 레벨에 따른 성장 계수 적용
-- 업그레이드 레벨에 따른 비용 증가
-- 공격력 계산과 업그레이드 구매 로직 분리
-
-### 4. 스킬 시스템
-
-- 스킬별 공격 배율 및 재사용 대기시간 관리
-- 스킬 데이터와 실행 상태 분리
-- 스킬 해금 조건 및 잠금 UI
-- 스킬별 독립적인 실행 상태 관리
-
-### 5. 데이터 저장 및 오프라인 보상
-
-- JSON 기반 게임 데이터 저장 및 불러오기
-- Application.persistentDataPath 활용
-- 공격력 레벨, 골드 등 플레이어 진행 데이터 관리
-- UTC 시간을 활용한 오프라인 경과 시간 계산
-
-### 6. UI 및 연출
-
-- 모바일 해상도를 고려한 반응형 UI
-- DOTween을 활용한 데미지 및 보상 텍스트 연출
-- 화면 흔들림을 통한 타격감 표현
-- ScrollRect를 활용한 스킬 목록 UI
-- 오브젝트 풀링을 활용한 반복 생성 UI 관리
-
-## 🛠 기술 스택
-
-| 구분 | 기술 |
-|---|---|
-| Engine | Unity |
-| Language | C# |
-| UI | Unity UI, TextMeshPro |
-| Animation | Animator, Animator Override Controller |
-| Tween | DOTween |
-| Data | JSON, ScriptableObject |
-| Version Control | Git, GitHub |
-
-## 🏗 주요 시스템 구조
-
-**GameManager**
-
-게임 초기화 및 저장 데이터 로드, 전체 게임 흐름 관리
-
-**StageManager**
-
-현재 스테이지 관리, 몬스터 생성 및 다음 스테이지 진행
-
-**AttackManager**
-
-공격력 레벨과 각종 배율을 적용한 최종 공격력 계산
-
-**UpgradeManager**
-
-업그레이드 비용 계산 및 골드 소비 처리
-
-**SkillManager**
-
-스킬 실행, 쿨타임 및 스킬 상태 관리
-
-**SaveManager**
-
-게임 데이터 직렬화 및 로컬 저장 처리
-
-**PoolManager**
-
-제네릭 오브젝트 풀을 활용한 반복 생성 객체 관리
-
-## 💡 주요 구현 특징
-
-### 동적 스테이지 데이터 생성
-
-모든 스테이지의 데이터를 미리 생성하지 않고, 스테이지 번호와 성장 계수를 기반으로 몬스터 체력 및 보상을 계산하도록 설계했습니다.
-
-이를 통해 무한 스테이지 진행에 대응하고, 성장 밸런스를 설정값으로 조정할 수 있도록 구현했습니다.
-
-### 데이터와 실행 로직 분리
-
-ScriptableObject를 활용하여 성장 계수 및 스킬 설정값을 관리하고, 실제 계산과 실행은 별도의 매니저 및 런타임 클래스에서 처리하도록 구성했습니다.
-
-이를 통해 밸런스 조정 시 코드 수정 범위를 줄이고, 새로운 콘텐츠를 추가하기 쉽도록 설계했습니다.
-
-### 오브젝트 풀링
-
-전투 중 반복적으로 생성되는 보상 텍스트 등의 객체에 오브젝트 풀링을 적용했습니다.
-
-객체를 매번 생성하고 제거하는 대신 재사용하여 불필요한 메모리 할당과 GC 발생을 줄이도록 구성했습니다.
-
-### 로컬 데이터 저장
-
-Unity의 JsonUtility를 활용하여 플레이어 진행 데이터를 JSON 형식으로 저장합니다.
-
-마지막 저장 시간을 UTC 기준으로 기록하여 게임 재실행 시 오프라인 경과 시간을 계산할 수 있도록 구현했습니다.
-
-## 📷 플레이 화면
-
-*추후 게임 플레이 스크린샷 및 GIF 추가 예정*
-
-## 🚀 향후 개발 계획
-
-- 스킬 및 전투 콘텐츠 확장
-- 몬스터와 보스 종류 추가
-- 성장 밸런스 조정
-- 모바일 UI 및 전투 연출 개선
-- 성능 최적화 및 실제 기기 테스트
+게임을 다시 켜면 자리를 비운 시간과 유물 효과에 따라 골드를 받습니다. 모은 골드로 용사와 정령을 강화하거나 다음 재련에 도전하세요.
 
 ---
 
-**개인 프로젝트 | Unity · C# · Mobile Game Development**
+<details>
+<summary><strong>개발 노트 · Unity 구현과 소스 코드</strong></summary>
+
+- [스테이지 생성](Assets/Scripts/Data/StageDataGenerator.cs) — 스테이지 번호로 지역과 몬스터를 정하고 성장 계수로 체력을 계산합니다.
+- [정령](Assets/Scripts/Object/Spirit.cs) · [스킬 슬롯](Assets/Scripts/Skill/SkillExecutor.cs) — 정령은 공격 간격에 따라 투사체를 발사하고, 스킬은 슬롯 입력에 따라 발동합니다.
+- [유물](Assets/Scripts/Manager/ArtifactManager.cs) · [축복](Assets/Scripts/Manager/BuffManager.cs) — 누적 기록으로 해금한 효과와 시간이 지나면 만료되는 효과를 따로 관리합니다.
+- [저장](Assets/Scripts/Manager/SaveManager.cs) · [복귀 보상](Assets/Scripts/Manager/GameManager.cs) — 저장 시각과 복귀 시각의 차이에 유물 보너스를 적용해 골드를 지급합니다.
+- [재련 판정](Assets/Scripts/Manager/RefinementManager.cs) — [단계별 확률표](Assets/GameDatas/Refinement/RefinementTable.tsv)와 [비용·공격력 설정](Assets/Scripts/Data/Config/RefinementConfig.cs)을 분리해 각각 조정합니다.
+- [무기 편집기](Assets/Editor/WeaponSprites/WeaponMotionExporter.cs) — 46개 자세에 검 7종을 합성해 스프라이트 322장과 애니메이션 클립 49개를 일괄 출력합니다.
+- [모션 교체](Assets/Scripts/Object/Player.cs) — 재련 구간이 바뀌면 `AnimatorOverrideController`로 기존 공격 순서를 유지하며 클립 7개를 교체합니다.
+
+</details>
