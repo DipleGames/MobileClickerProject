@@ -26,6 +26,12 @@ public class RefinementManager : SingleTon<RefinementManager>
         return _config != null ? _config.GetWeaponImage(CurrentLevel) : null;
     }
 
+    /// <summary>현재 재련 단계의 무기 모션을 반환한다.</summary>
+    public WeaponMotion GetCurrentWeaponMotion()
+    {
+        return _config != null ? _config.GetWeaponMotion(CurrentLevel) : null;
+    }
+
 #if UNITY_EDITOR
     /// <summary>에디터에서 컴포넌트를 추가하거나 초기화할 때 기본 재련 설정 에셋을 연결한다.</summary>
     private void Reset()

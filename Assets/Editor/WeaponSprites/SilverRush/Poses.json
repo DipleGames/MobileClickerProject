@@ -1,0 +1,372 @@
+{
+    "Frames":  [
+                   {
+                       "Angle":  -19,
+                       "Name":  "Idle_00",
+                       "HasEffect":  false,
+                       "Y":  134,
+                       "X":  265,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -18,
+                       "Name":  "Idle_01",
+                       "HasEffect":  false,
+                       "Y":  135,
+                       "X":  264,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -17,
+                       "Name":  "Idle_02",
+                       "HasEffect":  false,
+                       "Y":  135,
+                       "X":  265,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -17,
+                       "Name":  "Idle_03",
+                       "HasEffect":  false,
+                       "Y":  135,
+                       "X":  265,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -18,
+                       "Name":  "Idle_04",
+                       "HasEffect":  false,
+                       "Y":  134,
+                       "X":  265,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -19,
+                       "Name":  "Idle_05",
+                       "HasEffect":  false,
+                       "Y":  134,
+                       "X":  265,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  87,
+                       "Name":  "Attack1_00",
+                       "HasEffect":  false,
+                       "Y":  173,
+                       "X":  251,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  97,
+                       "Name":  "Attack1_01",
+                       "HasEffect":  false,
+                       "Y":  146,
+                       "X":  264,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -61,
+                       "Name":  "Attack1_02",
+                       "HasEffect":  true,
+                       "Y":  98,
+                       "X":  300,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -61,
+                       "Name":  "Attack1_03",
+                       "HasEffect":  false,
+                       "Y":  95,
+                       "X":  299,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -54,
+                       "Name":  "Attack1_04",
+                       "HasEffect":  false,
+                       "Y":  86,
+                       "X":  299,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -52,
+                       "Name":  "Attack1_05",
+                       "HasEffect":  false,
+                       "Y":  82,
+                       "X":  291,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -59,
+                       "Name":  "Attack2_00",
+                       "HasEffect":  false,
+                       "Y":  113,
+                       "X":  288,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -54,
+                       "Name":  "Attack2_01",
+                       "HasEffect":  false,
+                       "Y":  91,
+                       "X":  290,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -3,
+                       "Name":  "Attack2_02",
+                       "HasEffect":  true,
+                       "Y":  168,
+                       "X":  300,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  22,
+                       "Name":  "Attack2_03",
+                       "HasEffect":  false,
+                       "Y":  217,
+                       "X":  265,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  92,
+                       "Name":  "Attack2_04",
+                       "HasEffect":  false,
+                       "Y":  168,
+                       "X":  237,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  117,
+                       "Name":  "Attack2_05",
+                       "HasEffect":  false,
+                       "Y":  160,
+                       "X":  228,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  122,
+                       "Name":  "Attack3_00",
+                       "HasEffect":  false,
+                       "Y":  132,
+                       "X":  210,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  146,
+                       "Name":  "Attack3_01",
+                       "HasEffect":  false,
+                       "Y":  125,
+                       "X":  255,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -43,
+                       "Name":  "Attack3_02",
+                       "HasEffect":  true,
+                       "Y":  139,
+                       "X":  273,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -45,
+                       "Name":  "Attack3_03",
+                       "HasEffect":  false,
+                       "Y":  140,
+                       "X":  308,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -45,
+                       "Name":  "Attack3_04",
+                       "HasEffect":  false,
+                       "Y":  136,
+                       "X":  307,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -47,
+                       "Name":  "Attack3_05",
+                       "HasEffect":  false,
+                       "Y":  128,
+                       "X":  302,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -39,
+                       "Name":  "Attack4_00",
+                       "HasEffect":  false,
+                       "Y":  132,
+                       "X":  306,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -21,
+                       "Name":  "Attack4_01",
+                       "HasEffect":  false,
+                       "Y":  127,
+                       "X":  273,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -28,
+                       "Name":  "Attack4_02",
+                       "HasEffect":  true,
+                       "Y":  144,
+                       "X":  256,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  107,
+                       "Name":  "Attack4_03",
+                       "HasEffect":  false,
+                       "Y":  132,
+                       "X":  238,
+                       "Behind":  true
+                   },
+                   {
+                       "Angle":  8,
+                       "Name":  "Attack4_04",
+                       "HasEffect":  false,
+                       "Y":  149,
+                       "X":  290,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  82,
+                       "Name":  "Attack4_05",
+                       "HasEffect":  false,
+                       "Y":  174,
+                       "X":  250,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -19,
+                       "Name":  "BuffMotion_00",
+                       "HasEffect":  false,
+                       "Y":  118,
+                       "X":  271,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -1,
+                       "Name":  "BuffMotion_01",
+                       "HasEffect":  false,
+                       "Y":  147,
+                       "X":  284,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  17,
+                       "Name":  "BuffMotion_02",
+                       "HasEffect":  false,
+                       "Y":  171,
+                       "X":  298,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  23,
+                       "Name":  "BuffMotion_03",
+                       "HasEffect":  false,
+                       "Y":  203,
+                       "X":  306,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  25,
+                       "Name":  "BuffMotion_04",
+                       "HasEffect":  false,
+                       "Y":  216,
+                       "X":  305,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  19,
+                       "Name":  "BuffMotion_05",
+                       "HasEffect":  false,
+                       "Y":  195,
+                       "X":  305,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  2,
+                       "Name":  "BuffMotion_06",
+                       "HasEffect":  false,
+                       "Y":  158,
+                       "X":  290,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -19,
+                       "Name":  "BuffMotion_07",
+                       "HasEffect":  false,
+                       "Y":  119,
+                       "X":  271,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -19,
+                       "Name":  "Skill_Attack_00",
+                       "HasEffect":  false,
+                       "Y":  121,
+                       "X":  270,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  130,
+                       "Name":  "Skill_Attack_01",
+                       "HasEffect":  false,
+                       "Y":  118,
+                       "X":  224,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  113,
+                       "Name":  "Skill_Attack_02",
+                       "HasEffect":  false,
+                       "Y":  239,
+                       "X":  215,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -60,
+                       "Name":  "Skill_Attack_03",
+                       "HasEffect":  false,
+                       "Y":  105,
+                       "X":  333,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -54,
+                       "Name":  "Skill_Attack_04",
+                       "HasEffect":  false,
+                       "Y":  90,
+                       "X":  332,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -39,
+                       "Name":  "Skill_Attack_05",
+                       "HasEffect":  false,
+                       "Y":  125,
+                       "X":  289,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -27,
+                       "Name":  "Skill_Attack_06",
+                       "HasEffect":  false,
+                       "Y":  123,
+                       "X":  271,
+                       "Behind":  false
+                   },
+                   {
+                       "Angle":  -19,
+                       "Name":  "Skill_Attack_07",
+                       "HasEffect":  false,
+                       "Y":  119,
+                       "X":  271,
+                       "Behind":  false
+                   }
+               ]
+}

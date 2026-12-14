@@ -1,32 +1,71 @@
-using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class Player : SingleTon<Player>
 {
     [SerializeField] private Animator _anim;
     [SerializeField] private GameObject _slash;
+    private AnimatorOverrideController _overrideController; // 무기 모션 교체용 컨트롤러
+    private WeaponMotion _currentMotion; // 현재 적용된 무기 모션
     public Spirit spirit;
 
-    private static readonly int _attack1Hash = Animator.StringToHash("Player_Attack1");
-    private static readonly int _attack2Hash = Animator.StringToHash("Player_Attack2");
+    private static readonly int[] _attackHashes = // 클릭 순서대로 재생하는 기본 공격 상태다.
+    {
+        Animator.StringToHash("Player_Attack1"),
+        Animator.StringToHash("Player_Attack2"),
+        Animator.StringToHash("Player_Attack3"),
+        Animator.StringToHash("Player_Attack4")
+    };
+    private static readonly int _buffHash = Animator.StringToHash("Player_BuffMotion"); // 축복 활성화 자세다.
     private static readonly int _playerSkillAttackHash = Animator.StringToHash("Player_Skill_Attack");
 
-    private bool _useFirstAttack = true;
+    private int _nextAttackIndex; // 다음 클릭에서 재생할 공격 순서다.
 
+    /// <summary>기존 애니메이터를 기반으로 오버라이드 컨트롤러를 생성한다.</summary>
+    private void Start()
+    {
+        _overrideController = new AnimatorOverrideController(_anim.runtimeAnimatorController);
+
+        _anim.runtimeAnimatorController = _overrideController;
+
+        RefinementManager.Instance.OnRefinementChanged += UpdateWeaponMotion;
+        UpdateWeaponMotion();
+    }
+
+    /// <summary>재련 구간이 변경되면 무기 모션을 교체한다.</summary>
+    private void UpdateWeaponMotion()
+    {
+        WeaponMotion motion = RefinementManager.Instance.GetCurrentWeaponMotion();
+
+        if (motion == null || _currentMotion == motion)
+        {
+            return;
+        }
+
+        _currentMotion = motion;
+
+        _overrideController["Player_Idle"] = motion.Idle;
+        _overrideController["Player_Attack1"] = motion.Attack1;
+        _overrideController["Player_Attack2"] = motion.Attack2;
+        _overrideController["Player_Attack3"] = motion.Attack3;
+        _overrideController["Player_Attack4"] = motion.Attack4;
+        _overrideController["Player_Skill_Attack"] = motion.SkillAttack;
+        _overrideController["Player_BuffMotion"] = motion.BuffMotion;
+    }
 
     /// <summary>
-    /// 기본 공격 모션을 재생하고 검기 연출을 실행한다.
+    /// 클릭마다 네 가지 기본 공격을 순환하며 검기를 한 번 발사한다.
     /// </summary>
     public void PlayAttack(RectTransform target, bool isCritical, double damage)
     {
-        int attackHash = _useFirstAttack ? _attack1Hash : _attack2Hash;
-
-        _anim.Play(attackHash, 0, 0f);
+        _anim.Play(_attackHashes[_nextAttackIndex], 0, 0f);
+        _nextAttackIndex = (_nextAttackIndex + 1) % _attackHashes.Length;
         LaunchBasicAttackSlash(target, isCritical, damage);
+    }
 
-        _useFirstAttack = !_useFirstAttack;
+    /// <summary>축복이 활성화되면 검을 들어 올리는 모션을 재생한다.</summary>
+    public void PlayBuffAnimation()
+    {
+        _anim.Play(_buffHash, 0, 0f);
     }
 
     /// <summary>
