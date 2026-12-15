@@ -1,32 +1,24 @@
-using UnityEngine;
 using System;
 
-public class AttackManager : UpgradeableStat<AttackManager, AttackConfig>
+public class AttackManager : AttackStat<AttackManager, AttackConfig>
 {
-    private double _refineMultiplier = 1d;
-    private double _buffMultiplier = 1d;
-    private double _artifactMultiplier = 1d;
+    private double _refineMultiplier = 1d; // 용사 공격력에만 적용하는 재련 배율이다.
 
     protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateAttackLevelUpgradeUI;
+    protected override double BaseAttack => _config.baseAttack;
+    protected override double AttackMultiplier => _config.attackMultiplier;
+    protected override double RefineMultiplier => _refineMultiplier;
+    protected override bool NotifyOnSameMultiplier => true;
 
-    public override double CurrentValue => _config.baseAttack * Math.Pow(_config.attackMultiplier, Level - 1) * _refineMultiplier * _buffMultiplier * _artifactMultiplier;
-
-    
+    /// <summary>용사의 재련 배율을 설정하고 공격력 변경을 알린다.</summary>
     public void SetRefineMultiplier(double multiplier)
     {
-        _refineMultiplier = multiplier;
-        NotifyStatChanged();
+        SetModifier(ref _refineMultiplier, multiplier, NotifyOnSameMultiplier);
     }
 
+    /// <summary>용사 공격력 축복 배율을 설정하고 변경을 알린다.</summary>
     public void SetBuffMultiplier(double multiplier)
     {
-        _buffMultiplier = multiplier;
-        NotifyStatChanged();
-    }
-
-    public void SetArtifactMultiplier(double multiplier)
-    {
-        _artifactMultiplier = multiplier;
-        NotifyStatChanged();
+        ApplyBuffMultiplier(multiplier);
     }
 }

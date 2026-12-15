@@ -15,7 +15,7 @@ MonoBehaviour:
   artifactId: 402
   artifactName: "\uC601\uAC81\uC758 \uBAA8\uB798\uC2DC\uACC4"
   description: "\uD55C\uACC4\uB97C \uB3CC\uD30C\uD558\uB77C!"
-  icon: {fileID: 21300000, guid: 250c13c3f638586429aef64dc095464a, type: 3}
+  icon: {fileID: 21300000, guid: b7f661392ceb6a34292fb086f00a22c4, type: 3}
   condition:
     conditionType: 400
     requiredValue: 51

@@ -38,11 +38,19 @@ public class SkillRuntime
         RemainingCoolTime = Config.skillCoolTime * cooldownMultiplier;
         return true;
     }
+
+    /// <summary>프레임 경과 시간만큼 재사용 대기 시간을 줄인다.</summary>
     public void Tick(float deltaTime)
     {
-        if (RemainingCoolTime > 0f)
+        ReduceCoolTime(deltaTime);
+    }
+
+    /// <summary>남은 재사용 대기 시간을 지정한 초만큼 줄이고 최소 0초로 제한한다.</summary>
+    public void ReduceCoolTime(float seconds)
+    {
+        if (RemainingCoolTime > 0f && seconds > 0f)
         {
-            RemainingCoolTime = System.Math.Max(0f, RemainingCoolTime - deltaTime);
+            RemainingCoolTime = Math.Max(0f, RemainingCoolTime - seconds);
         }
     }
 }

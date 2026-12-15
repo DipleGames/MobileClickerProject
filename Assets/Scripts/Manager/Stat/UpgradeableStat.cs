@@ -14,7 +14,7 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
 
     public int Level { get; private set; } = 1; // 강화 레벨이다.
     public abstract double CurrentValue { get; } // 현재 밸류다.
-    public double UpgradeCost => Math.Ceiling(_config.BaseUpgradeCost * Math.Pow(_config.UpgradeCostMultiplier, Level - 1));
+    public double UpgradeCost => CostCalculator.CalculateExponentialCost(_config.BaseUpgradeCost, _config.UpgradeCostMultiplier, Level);
     public virtual bool CanUpgrade => _config != null && Level < int.MaxValue;
 
     private StatManager _statManager; // 이 스탯을 등록한 게임 씬의 매니저다.
@@ -68,6 +68,18 @@ public abstract class UpgradeableStat<T, TConfig> : SingleTon<T>, ISaveableStat
     public void SetLevel(int level)
     {
         Level = Math.Max(1, level);
+        NotifyStatChanged();
+    }
+
+    /// <summary>보정값을 교체하고 스탯별로 동일한 값의 재설정도 알릴지 결정한다.</summary>
+    protected void SetModifier(ref double current, double value, bool notifyIfUnchanged = false)
+    {
+        if (!notifyIfUnchanged && current == value)
+        {
+            return;
+        }
+
+        current = value;
         NotifyStatChanged();
     }
 

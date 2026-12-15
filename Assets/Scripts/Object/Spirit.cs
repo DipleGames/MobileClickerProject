@@ -28,9 +28,7 @@ public class Spirit : MonoBehaviour
         _target = StageManager.Instance.CurrentMonster;
     }
 
-    /// <summary>
-    /// 일정 간격으로 현재 살아 있는 몬스터를 공격한다.
-    /// </summary>
+    /// <summary>공격 간격마다 정령의 치명타를 한 번 판정하고 계산한 피해를 투사체에 전달한다.</summary>
     private void Update()
     {
         if (StageManager.Instance == null)
@@ -58,9 +56,11 @@ public class Spirit : MonoBehaviour
         SpiritProjectile projectile = PoolManager.Instance.Get<SpiritProjectile>();
         bool isCritical = SpiritCriticalChanceManager.Instance.IsCritical();
 
-        double damage = isCritical ? 
-        SpiritAttackPowerManager.Instance.CurrentValue * SpiritCriticalValueManager.Instance.CurrentValue : 
-        SpiritAttackPowerManager.Instance.CurrentValue; 
+        double damage = DamageCalculator.CalculateSpiritDamage
+        (
+            SpiritAttackPowerManager.Instance.CurrentValue,
+            isCritical ? SpiritCriticalValueManager.Instance.CurrentValue : 1d
+        );
 
         if (projectile != null)
         {

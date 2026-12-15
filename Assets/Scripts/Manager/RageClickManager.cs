@@ -16,10 +16,12 @@ public class RageClickManager : SingleTon<RageClickManager>
     /// </summary>
     public float RageGauge => _rageGauge;
 
+    public const float MaxRageMultiplier = 3f; // 분노 게이지가 가득 찼을 때의 공격 및 스킬 피해 배율이다.
+
     /// <summary>
-    /// 현재 분노 게이지를 1~3배 피해 계수로 변환해 반환한다.
+    /// 현재 분노 게이지를 1배부터 최대 분노 배율까지의 피해 계수로 변환한다.
     /// </summary>
-    public float RageGaugeMultiplier => Mathf.Lerp(1f, 3f, _rageGauge);
+    public float RageGaugeMultiplier => Mathf.Lerp(1f, MaxRageMultiplier, _rageGauge);
 
     /// <summary>
     /// 빠른 터치에는 게이지를 더하고 느린 터치에는 게이지를 낮춘다.

@@ -8,6 +8,7 @@ public class SkillView : MonoBehaviour
     [SerializeField] private SkillSlotUI[] _slots = new SkillSlotUI[6]; // 슬롯 순서로 묶은 UI 참조다.
     [SerializeField] private Transform _listRoot; // 스킬 목록 행의 부모다.
     [SerializeField] private SkillRowReferences _rowPrefab; // UI 참조가 연결된 목록 프리팹이다.
+    [SerializeField] private SkillInfoPopup _infoPopup; // 모든 스킬 행이 공유하는 상세 정보 팝업이다.
     private readonly List<SkillRowReferences> _rows = new(); // 생성된 목록 행이다.
     private SkillManager _manager; // 구매 이벤트 구독 대상이다.
     private SkillManagement _management; // 장착 선택을 관리하는 담당이다.
@@ -15,14 +16,13 @@ public class SkillView : MonoBehaviour
     [SerializeField] private Button _cancelSelectionButton; // 장착 선택 취소 버튼이다.
 
     /// <summary>
-    /// 구매·강화·스킬 선택 입력과 장착 상태 알림을 연결한다.
+    /// 목록의 상세 정보·구매·장착 입력과 스킬 상태 알림을 연결한다.
     /// </summary>
     private void OnEnable()
     {
         foreach (SkillRowReferences row in _rows)
         {
-            row.UI.ActionButton.onClick.AddListener(row.Controller.HandleSkillButtonClicked);
-            row.SelectButton.onClick.AddListener(row.SelectionAction);
+            BindRowButtons(row);
         }
         _management = SkillManagement.Instance;
         _management.OnSelectionChanged += UpdateSelectionUI;
@@ -39,18 +39,21 @@ public class SkillView : MonoBehaviour
     }
 
     /// <summary>
-    /// 입력 및 상태 구독을 해제한다.
+    /// 상세 정보를 닫고 목록 입력과 상태 알림 구독을 해제한다.
     /// </summary>
     private void OnDisable()
     {
+        if (_infoPopup != null)
+        {
+            _infoPopup.Close();
+        }
         foreach (SkillRowReferences row in _rows)
         {
             if (row == null)
             {
                 continue;
             }
-            row.UI.ActionButton.onClick.RemoveListener(row.Controller.HandleSkillButtonClicked);
-            row.SelectButton.onClick.RemoveListener(row.SelectionAction);
+            UnbindRowButtons(row);
         }
         if (_manager != null)
         {
@@ -87,10 +90,11 @@ public class SkillView : MonoBehaviour
     }
 
     /// <summary>
-    /// 스킬 목록을 생성하고 구매 버튼과 별도 장착 선택 영역을 연결한다.
+    /// 기존 목록과 팝업을 정리하고 각 스킬의 구매·장착·상세 정보 버튼을 연결한다.
     /// </summary>
     public void CreateSkillButtons()
     {
+        _infoPopup.Close();
         SkillManagement.Instance.CancelSelection();
         foreach (SkillRowReferences row in _rows)
         {
@@ -98,8 +102,7 @@ public class SkillView : MonoBehaviour
             {
                 continue;
             }
-            row.UI.ActionButton.onClick.RemoveListener(row.Controller.HandleSkillButtonClicked);
-            row.SelectButton.onClick.RemoveListener(row.SelectionAction);
+            UnbindRowButtons(row);
             Destroy(row.gameObject);
         }
         _rows.Clear();
@@ -118,14 +121,30 @@ public class SkillView : MonoBehaviour
             row.Controller.SetSkill(skill);
             int skillId = skill.Config.skillID;
             row.SelectionAction = () => SkillManagement.Instance.SelectSkill(skillId);
+            row.InfoAction = () => _infoPopup.Show(skill);
             if (isActiveAndEnabled)
             {
-                row.UI.ActionButton.onClick.AddListener(row.Controller.HandleSkillButtonClicked);
-                row.SelectButton.onClick.AddListener(row.SelectionAction);
+                BindRowButtons(row);
             }
             _rows.Add(row);
             UpdatePurchaseUI(row);
         }
+    }
+
+    /// <summary>한 행의 구매·장착·상세 정보 입력을 연결한다.</summary>
+    private void BindRowButtons(SkillRowReferences row)
+    {
+        row.UI.ActionButton.onClick.AddListener(row.Controller.HandleSkillButtonClicked);
+        row.SelectButton.onClick.AddListener(row.SelectionAction);
+        row.InfoButton.onClick.AddListener(row.InfoAction);
+    }
+
+    /// <summary>목록을 닫거나 다시 만들 때 한 행의 입력 연결을 해제한다.</summary>
+    private void UnbindRowButtons(SkillRowReferences row)
+    {
+        row.UI.ActionButton.onClick.RemoveListener(row.Controller.HandleSkillButtonClicked);
+        row.SelectButton.onClick.RemoveListener(row.SelectionAction);
+        row.InfoButton.onClick.RemoveListener(row.InfoAction);
     }
 
     /// <summary>

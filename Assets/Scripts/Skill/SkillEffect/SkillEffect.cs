@@ -21,5 +21,15 @@ public abstract class SkillEffect : ScriptableObject
     public float ImpactDelay => _impactDelay;
     public float ImpactSpeed => _impactSpeed;
 
+    /// <summary>시전 시점의 주문력과 스킬 레벨, 유물 보너스로 한 타의 기본 피해를 구한다.</summary>
+    protected static double CalculateHitDamage(SkillRuntime skill)
+    {
+        return DamageCalculator.CalculateSkillDamage(
+            skill.Config.skillMultiplier,
+            AbilityManager.Instance.CurrentValue,
+            skill.Data.skillLevel,
+            ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
+    }
+
     public abstract void Execute(SkillRuntime skill);
 }

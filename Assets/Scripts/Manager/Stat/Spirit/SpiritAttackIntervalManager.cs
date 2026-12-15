@@ -12,7 +12,7 @@ public class SpiritAttackIntervalManager : UpgradeableStat<SpiritAttackIntervalM
     {
         get
         {
-            double interval = _config.baseInterval * Math.Pow(_config.intervalMultiplier, Level - 1);
+            double interval = StatCalculator.CalculateExponentialValue(_config.baseInterval, _config.intervalMultiplier, Level);
             return Mathf.Max(_config.minimumInterval, (float)interval / _speedMultiplier);
         }
     }

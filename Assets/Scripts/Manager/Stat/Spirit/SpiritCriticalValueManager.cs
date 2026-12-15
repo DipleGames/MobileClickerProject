@@ -1,30 +1,16 @@
-using UnityEngine;
 using System;
 
-public class SpiritCriticalValueManager : UpgradeableStat<SpiritCriticalValueManager, SpiritCriticalValueConfig>
+public class SpiritCriticalValueManager : CriticalStat<SpiritCriticalValueManager, SpiritCriticalValueConfig>
 {
-    private float _buffMultiplier = 1f; // 정령 치명타 데미지 축복 배율이다.
-    private double _artifactBonus = 0d; // 유물의 정령 피해 합산 배율이다.
-    protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateSpiritCriticalValueLevelUpgradeUI;
-    public override double CurrentValue => _config.baseValue + _config.valueBonus * (Level - 1) + _artifactBonus;
-    
-    /// <summary>유물의 정령 피해 배율을 교체하고 변경을 알린다.</summary>
-    public void SetArtifactBonus(double bonus)
-    {
-        _artifactBonus = bonus;
-        NotifyStatChanged();
-    }
+    private double _buffMultiplier = 1d; // 변경 알림을 위해 보관하며 피해 배율 계산에는 적용하지 않는다.
 
-    /// <summary>정령 공격력 축복 배율을 교체하고 변경을 알린다.</summary>
+    protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateSpiritCriticalValueLevelUpgradeUI;
+    protected override float BaseValue => _config.baseValue;
+    protected override float IncreasePerLevel => _config.valueBonus;
+
+    /// <summary>정령 치명타 피해의 축복 배율이 바뀌면 변경을 알린다.</summary>
     public void SetBuffMultiplier(float multiplier)
     {
-        if (_buffMultiplier == multiplier)
-        {
-            return;
-        }
-
-        _buffMultiplier = multiplier;
-        NotifyStatChanged();
+        SetModifier(ref _buffMultiplier, multiplier);
     }
-
 }

@@ -3,16 +3,10 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Skill/Effects/Damage/CriticalHit")]
 public class CriticalHit : SkillEffect
 {
-    /// <summary>
-    /// 적중 소리와 주문력 및 유물 배율을 반영한 피해를 적용한다.
-    /// </summary>
+    /// <summary>공통 계산으로 급소 강타 피해를 구하고 적중 진동과 효과음을 재생한 뒤 몬스터에게 적용한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
-        double damage = 
-        skill.Config.skillMultiplier * 
-        AbilityManager.Instance.CurrentValue * 
-        skill.Data.skillLevel *
-        (1d + ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
+        double damage = CalculateHitDamage(skill);
 
         Debug.Log($"{damage}");
         HapticManager.Instance?.Vibrate(15, 75);

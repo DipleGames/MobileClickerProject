@@ -11,11 +11,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2fe402550b1b430a4ed8b5be73cee125, type: 3}
   m_Name: SpiritAttackIntervalConfig
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   _statId: 2
   baseUpgradeCost: 100
   upgradeCostMultiplier: 1.2
   baseInterval: 3
-  intervalMultiplier: 0.95
+  intervalMultiplier: 0.975
   minimumInterval: 0.1
   maxLevel: 101

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SpiritCriticalValueConfig
   m_EditorClassIdentifier: 
   _statId: 4
-  baseUpgradeCost: 100
+  baseUpgradeCost: 500
   upgradeCostMultiplier: 1.2
   baseValue: 1.5
   valueBonus: 0.02

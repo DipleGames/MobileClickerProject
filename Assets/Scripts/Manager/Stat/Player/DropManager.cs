@@ -13,7 +13,14 @@ public class DropManager : UpgradeableStat<DropManager, DropConfig>
 
     protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateDropLevelUpgradeUI;
 
-    public override double CurrentValue => Math.Min(100d, (_config.baseProb + _config.dropProbBonus * Level) * _buffProbabilityMultiplier);
+    public override double CurrentValue
+    {
+        get
+        {
+            float probability = StatCalculator.CalculateLinearValue(_config.baseProb, _config.dropProbBonus, Level, baseLevel: 0);
+            return Math.Min(100d, probability * _buffProbabilityMultiplier);
+        }
+    }
 
     public event Action OnGoldDropped;
 

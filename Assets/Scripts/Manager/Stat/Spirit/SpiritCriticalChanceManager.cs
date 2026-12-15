@@ -1,40 +1,22 @@
-using UnityEngine;
 using System;
 
-public class SpiritCriticalChanceManager : UpgradeableStat<SpiritCriticalChanceManager, SpiritCriticalChanceConfig>
+public class SpiritCriticalChanceManager : CriticalStat<SpiritCriticalChanceManager, SpiritCriticalChanceConfig>
 {
-    private float _buffMultiplier = 1f; // 정령 치명타 확률 축복 배율이다.
-    private double _artifactBonus = 0d; // 유물의 치명타 확률 추가  배율이다.
+    private double _buffMultiplier = 1d; // 변경 알림을 위해 보관하며 확률 계산에는 적용하지 않는다.
 
     protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateSpiritCriticalChanceLevelUpgradeUI;
-    public override double CurrentValue => _config.baseChance +  _config.chanceBonus * (Level - 1) + _artifactBonus;
+    protected override float BaseValue => _config.baseChance;
+    protected override float IncreasePerLevel => _config.chanceBonus;
 
-    /// <summary>유물의 정령 피해 배율을 교체하고 변경을 알린다.</summary>
-    public void SetArtifactBonus(double bonus)
-    {
-        _artifactBonus = bonus;
-        NotifyStatChanged();
-    }
-
-    /// <summary>정령 공격력 축복 배율을 교체하고 변경을 알린다.</summary>
+    /// <summary>정령 치명타 확률의 축복 배율이 바뀌면 변경을 알린다.</summary>
     public void SetBuffMultiplier(float multiplier)
     {
-        if (_buffMultiplier == multiplier)
-        {
-            return;
-        }
-
-        _buffMultiplier = multiplier;
-        NotifyStatChanged();
+        SetModifier(ref _buffMultiplier, multiplier);
     }
 
+    /// <summary>정령의 현재 치명타 확률로 이번 공격을 판정한다.</summary>
     public bool IsCritical()
     {
-        if (CurrentValue <= 0d || (CurrentValue < 100d && UnityEngine.Random.value >= CurrentValue / 100d))
-        {
-            return false;
-        }
-
-        return true;
+        return RollCriticalChance(CurrentValue);
     }
 }

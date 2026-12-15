@@ -1,26 +1,14 @@
-using UnityEngine;
 using System;
 
-public class CriticalChanceManager : UpgradeableStat<CriticalChanceManager, CriticalChanceConfig>
+public class CriticalChanceManager : CriticalStat<CriticalChanceManager, CriticalChanceConfig>
 {
-    private double _artifactBonus = 0d;
-
     protected override Action UpdateUI => ViewContainer.Instance.menuView.UpdateCriticalChanceUpgradeUI;
-    public override double CurrentValue => _config.baseChance + _config.chanceBonus * (Level - 1) + _artifactBonus;
+    protected override float BaseValue => _config.baseChance;
+    protected override float IncreasePerLevel => _config.chanceBonus;
 
-    public void SetArtifactBonus(double bonus)
-    {
-        _artifactBonus = bonus;
-        NotifyStatChanged();
-    }
-
+    /// <summary>용사의 현재 치명타 확률로 이번 공격을 판정한다.</summary>
     public bool IsCritical()
     {
-        if (CurrentValue <= 0d || (CurrentValue < 100d && UnityEngine.Random.value >= CurrentValue / 100d))
-        {
-            return false;
-        }
-
-        return true;
+        return RollCriticalChance(CurrentValue);
     }
 }
