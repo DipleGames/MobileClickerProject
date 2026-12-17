@@ -9,8 +9,9 @@ public static class DamageCalculator
         return chance > 0 && (chance >= 100 || UnityEngine.Random.value < chance / 100);
     }
 
-    /// <summary>분노와 방어력을 반영한 일반 공격에 최소 피해 1을 보장한 뒤 치명타 배율을 곱한다.</summary>
-    public static double CalculateBasicAttackDamage(double attackPower, double rageMultiplier, double defense, double criticalMultiplier)
+    /// <summary>별도 배율이 없으면 기본 탭 피해를 계산하고 최소 피해 1을 보장한 뒤 치명타를 반영한다.</summary>
+    public static double CalculateBasicAttackDamage(
+        double attackPower, double rageMultiplier = 1, double defense = 1, double criticalMultiplier = 1)
     {
         double damage = Math.Max(1d, attackPower * rageMultiplier / defense);
         return damage * criticalMultiplier;

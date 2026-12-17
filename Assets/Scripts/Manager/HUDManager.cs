@@ -8,16 +8,14 @@ public class HUDManager : SingleTon<HUDManager>
     [SerializeField] private RectTransform _contentUIContainer;
 
     [Header("UI")]
-    [SerializeField] private TextMeshProUGUI _scoreText;
-    [SerializeField] private TextMeshProUGUI _tapDamageText; // 체력바 아래에 표시하는 일반 탭 피해다.
+    [SerializeField] private TextMeshProUGUI _scoreText; // 왼쪽 상단 첫 줄에 표시하는 보유 골드다.
+    [SerializeField] private TextMeshProUGUI _tapDamageText; // 보유 골드 아래에 표시하는 기본 탭 피해다.
     [SerializeField] private TextMeshProUGUI _stageText;
-    [SerializeField] private GameObject _bossTimer;
+    [SerializeField] private Slider _bossTimeSlider; // 보스전에서만 체력바 아래에 표시하는 남은 시간 비율이다.
     [SerializeField] private Image _background;
     [SerializeField] private Image _ground;
-    public TextMeshProUGUI boss_timer_text;
 
-    private PlayerStats _player; // 현재 공격력과 분노로 탭 피해를 계산할 용사 스탯이다.
-    private float _lastRageMultiplier; // 마지막으로 탭 피해에 반영한 분노 배율이다.
+    private PlayerStats _player; // 기본 탭 피해를 표시하고 공격력 변화를 구독할 용사 스탯이다.
 
     /// <summary>공격력 변경을 구독하고 첫 화면에 현재 탭 피해를 표시한다.</summary>
     private void OnEnable()
@@ -36,20 +34,10 @@ public class HUDManager : SingleTon<HUDManager>
         }
     }
 
-    /// <summary>터치와 자연 감소가 끝난 뒤 분노 배율이 달라졌을 때만 탭 피해를 갱신한다.</summary>
-    private void LateUpdate()
-    {
-        if (_lastRageMultiplier != RageClickManager.Instance.RageGaugeMultiplier)
-        {
-            UpdateTapDamageUI();
-        }
-    }
-
-    /// <summary>지금 탭하면 들어갈 피해를 치명타 없이 표시한다.</summary>
+    /// <summary>분노와 치명타를 제외한 탭 피해를 표시한다.</summary>
     private void UpdateTapDamageUI()
     {
-        _lastRageMultiplier = RageClickManager.Instance.RageGaugeMultiplier;
-        _tapDamageText.text = NumberFormatter.Format(_player.CalculateTapDamage(_lastRageMultiplier));
+        _tapDamageText.text = NumberFormatter.Format(_player.CalculateTapDamage());
     }
 
     /// <summary>
@@ -60,23 +48,19 @@ public class HUDManager : SingleTon<HUDManager>
         _scoreText.text = $"{NumberFormatter.Format(currentScore)}";
     }
 
-    /// <summary>
-    /// 스테이지 종류에 맞춰 이름, 색상, 보스 타이머를 갱신한다.
-    /// </summary>
+    /// <summary>보스전의 남은 시간 비율을 슬라이더에 표시한다.</summary>
+    public void UpdateBossTimerUI(float remainingRatio)
+    {
+        _bossTimeSlider.SetValueWithoutNotify(remainingRatio);
+    }
+
+    /// <summary>스테이지에 맞춰 명패와 배경을 갱신하고 보스전에서만 시간 바를 표시한다.</summary>
     public void UpdateStageUI(int currentStage)
     {
-        if (StageManager.Instance.CurrentMonster.currentMonsterData.isBoss)
-        {
-            _stageText.text = $"Boss {currentStage}";
-            _stageText.color = Color.red;
-            _bossTimer.SetActive(true);
-        }
-        else
-        {
-            _stageText.text = $"STAGE {currentStage}";
-            _stageText.color = Color.yellow;
-            _bossTimer.SetActive(false);
-        }
+        bool isBoss = StageManager.Instance.CurrentMonster.currentMonsterData.isBoss;
+        _stageText.text = isBoss ? $"Boss {currentStage}" : $"STAGE {currentStage}";
+        _stageText.color = isBoss ? Color.red : Color.yellow;
+        _bossTimeSlider.gameObject.SetActive(isBoss);
 
         StageRegion[] stageRegions = StageManager.Instance.StageConfig.stageRegions;
         int regionIndex = ((currentStage - 1) / 10) % stageRegions.Length;

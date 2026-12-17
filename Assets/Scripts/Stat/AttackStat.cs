@@ -5,6 +5,8 @@ public sealed class AttackStat : StatRuntime
     private double _buffMultiplier = 1; // 공격력 축복 배율이다.
     private double _artifactMultiplier = 1; // 유물 공격력 배율이다.
 
+    public double UnbuffedValue => UpgradedValue * _refineMultiplier * _artifactMultiplier;
+
     /// <summary>용사 또는 정령의 공격력 설정을 연결한다.</summary>
     public AttackStat(UpgradeableConfig config) : base(config)
     {

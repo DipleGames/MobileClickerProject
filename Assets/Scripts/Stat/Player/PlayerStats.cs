@@ -27,8 +27,8 @@ public sealed class PlayerStats : StatGroup
         RequireLegacyStats(SaveData.LegacyPlayerCount);
     }
 
-    /// <summary>전달받은 분노와 치명타 배율로 한 번의 탭 피해를 계산한다.</summary>
-    public double CalculateTapDamage(float rageMultiplier, bool isCritical = false)
+    /// <summary>기본 탭 피해를 계산하고 실제 공격에서는 전달받은 분노와 치명타를 반영한다.</summary>
+    public double CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
         double criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : 1;
         return DamageCalculator.CalculateBasicAttackDamage(

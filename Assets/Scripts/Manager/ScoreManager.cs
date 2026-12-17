@@ -1,4 +1,3 @@
-using JetBrains.Annotations;
 using UnityEngine;
 
 public class ScoreManager : SingleTon<ScoreManager>
@@ -6,6 +5,7 @@ public class ScoreManager : SingleTon<ScoreManager>
     public event System.Action OnGoldChanged; // 보유 골드 변경 시 재련 버튼의 결제 가능 여부를 갱신한다.
 
     [SerializeField] private double _currentScore = 0; // 정산이 완료되어 실제로 사용할 수 있는 보유 골드다.
+    private double _offlineBonus; // 이번 복귀에서 광고 시청으로 한 번 더 받을 수 있는 금액이다.
     public double CurrentScore
     {
         get
@@ -59,11 +59,25 @@ public class ScoreManager : SingleTon<ScoreManager>
         return true;
     }
 
-    /// <summary>
-    /// 불러온 저장 데이터의 보유 골드에 오프라인 보상을 더한다.
-    /// </summary>
-    public void ApplyOfflineGoldReward(SaveData saveData, long reward)
+    /// <summary>저장 잔액과 기본 복귀 보상을 한 번에 반영하고 광고 추가 지급액을 고정한다.</summary>
+    public void RestoreGold(double savedGold, double offlineReward)
     {
-        saveData.currentScore += reward;
+        _offlineBonus = offlineReward;
+        CurrentScore = savedGold + offlineReward;
+    }
+
+    /// <summary>광고 보상 콜백에서 기본 복귀 보상과 같은 금액을 한 번만 더하고 저장을 요청한다.</summary>
+    public bool TryClaimOfflineBonus(out double bonus)
+    {
+        bonus = _offlineBonus;
+        if (bonus <= 0 || double.IsInfinity(CurrentScore + bonus))
+        {
+            return false;
+        }
+
+        _offlineBonus = 0;
+        AddGold(bonus);
+        SaveDataChanges.Notify();
+        return true;
     }
 }

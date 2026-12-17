@@ -4,10 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
-    private SaveData _saveData;
     [SerializeField] private OfflineRewardPopup _offlineRewardPopup; // 게임 시작 시 오프라인 보상을 표시할 팝업
-    private long _offlineReward; // 이번 접속에서 지급한 오프라인 골드
-    private TimeSpan _offlineElapsed; // 마지막 저장 이후 경과 시간
     public bool IsGameInitialized { get; private set; }
 
     /// <summary>
@@ -23,52 +20,26 @@ public class GameManager : SingleTon<GameManager>
         InitializeGame();
     }
 
-    /// <summary>
-    /// 게임 복원과 보상 지급을 마친 뒤 이번 씬의 저장과 계정별 랭킹 추적을 시작한다.
-    /// </summary>
-    void InitializeGame()
+    /// <summary>진행을 복원하고 복귀 보상을 반영한 잔액으로 저장과 랭킹 추적을 시작한다.</summary>
+    private void InitializeGame()
     {
-        _saveData = LoadGameData(); // 데이터를 로드하고
-        ScoreManager.Instance.CurrentScore = _saveData.currentScore;
-        HUDManager.Instance.UpdateGoldUI(_saveData.currentScore);
-        if (_offlineReward > 0 && _offlineRewardPopup != null)
+        SaveManager saveManager = SaveManager.Instance;
+        SaveData data = saveManager.LoadLocalSaveData();
+        ApplySaveData(data);
+
+        var reward = OfflineRewardCalculator.Calculate(
+            data, StatManager.Instance.Player, ArtifactManager.Instance.EffectSummary, DateTimeOffset.UtcNow);
+        ScoreManager.Instance.RestoreGold(data.currentScore, reward.Gold);
+        if (reward.Gold > 0 && _offlineRewardPopup != null)
         {
-            _offlineRewardPopup.Show(_offlineReward, _offlineElapsed);
+            _offlineRewardPopup.Show(reward.Gold, reward.Duration);
         }
 
         IsGameInitialized = true;
         StageManager stageManager = StageManager.Instance;
-        SaveManager saveManager = SaveManager.Instance;
         saveManager.StartTrackingProgress(stageManager);
         GooglePlayManager.Instance.StartTrackingProgress(stageManager, saveManager.PlayerId,
-            _saveData.artifactProgressData?.highestStage ?? 0);
-    }
-
-    /// <summary>
-    /// 저장 데이터를 복원하고 유물 배율을 반영한 오프라인 보상을 지급한다.
-    /// </summary>
-    public SaveData LoadGameData()
-    {
-        _offlineReward = 0;
-        _offlineElapsed = TimeSpan.Zero;
-        SaveData saveData = SaveManager.Instance.LoadLocalSaveData();
-        ApplySaveData(saveData);
-
-        // 종료 시간을 불러와 리워드 적용
-        if (!string.IsNullOrEmpty(saveData.lastSaveTime) && DateTime.TryParse(saveData.lastSaveTime, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime lastSaveTime))
-        {
-            TimeSpan elapsed = DateTime.UtcNow - lastSaveTime;
-            if (elapsed.TotalSeconds >= 1)
-            {
-                _offlineElapsed = elapsed;
-                double reward = elapsed.TotalSeconds * (1d + ArtifactManager.Instance.EffectSummary.OfflineRewardBonus);
-                _offlineReward = reward >= long.MaxValue ? long.MaxValue : (long)reward;
-                ScoreManager.Instance.ApplyOfflineGoldReward(saveData, _offlineReward);
-            }
-        }
-
-        return saveData;
-
+            data.artifactProgressData?.highestStage ?? 0);
     }
 
     /// <summary>

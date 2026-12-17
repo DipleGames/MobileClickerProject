@@ -124,28 +124,26 @@ public class StageManager : SingleTon<StageManager>
     [Header("보스 제한시간")]
     [SerializeField] private float _bossTimeLimit = 5f;
 
-    /// <summary>
-    /// 보스 제한시간 만료를 소리로 알리고 이전 일반 스테이지로 이동한다.
-    /// </summary>
-    IEnumerator RunBossTimerRoutine(int bossStage)
+    /// <summary>보스전의 남은 시간 비율을 표시하고 시간 초과 시 효과음과 함께 해당 구간의 첫 스테이지로 돌아간다.</summary>
+    private IEnumerator RunBossTimerRoutine(int bossStage)
     {
-        float remainingTime = _bossTimeLimit;
+        HUDManager hud = HUDManager.Instance;
+        float duration = _bossTimeLimit;
+        float remainingTime = duration;
 
         while (remainingTime > 0f)
         {
-            HUDManager.Instance.boss_timer_text.text = $"{remainingTime:F1}s";
-
+            hud.UpdateBossTimerUI(remainingTime / duration);
             remainingTime -= Time.deltaTime;
             yield return null;
         }
-
-        HUDManager.Instance.boss_timer_text.text = "0.0s";
 
         if (_isClear || _currentStage != bossStage)
         {
             yield break;
         }
 
+        hud.UpdateBossTimerUI(0f);
         _bossRoutine = null;
 
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.BossTimeout);
