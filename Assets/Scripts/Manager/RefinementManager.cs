@@ -7,8 +7,9 @@ public class RefinementManager : SingleTon<RefinementManager>
 
     [SerializeField] private int _currentLevel;
     public int CurrentLevel => _currentLevel;
-    /// <summary>첫 재련 비용에 현재 단계만큼 증가 배율을 적용하고 골드 단위로 올림한다.</summary>
-    public double RefineCost => Math.Ceiling(_config.BaseCost * Math.Pow(_config.CostGrowthMultiplier, CurrentLevel));
+    /// <summary>분노와 치명타 적용 전 탭 공격력에 비용 배율을 곱하고 가장 가까운 골드 단위로 반올림한다.</summary>
+    public double RefineCost => Math.Max(1d, Math.Round(
+        StatManager.Instance.Player.Attack.CurrentValue * _config.TapDamageCostMultiplier, MidpointRounding.AwayFromZero));
     public double RefineValue => CalculateAttackMultiplier(CurrentLevel);
     public double NextRefineValue => CalculateAttackMultiplier(Math.Min(CurrentLevel + 1, RefinementConfig.MaxLevel));
 
@@ -49,7 +50,7 @@ public class RefinementManager : SingleTon<RefinementManager>
     }
 
     /// <summary>
-    /// 재련 성공 시 한 단계 올리고 실패 시 한 단계 내리며 두 결과에만 효과음을 재생한다.
+    /// 재련 결과에 따라 용사 공격력과 단계를 갱신하고 성공·실패·유지마다 해당 효과음을 재생한다.
     /// 상한 도달, 확률 조회 불가 또는 골드 부족 시 false를 반환하고, 결제 후에는 결과를 반영해 화면에 알린다.
     /// </summary>
     public bool TryRefine()
@@ -76,19 +77,24 @@ public class RefinementManager : SingleTon<RefinementManager>
             _currentLevel = Mathf.Max(0, _currentLevel - 1);
             AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RefinementFailure);
         }
-        AttackManager.Instance.SetRefineMultiplier(RefineValue);
+        else
+        {
+            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RefinementMaintain);
+        }
+
+        StatManager.Instance.Player.Attack.SetRefineMultiplier(RefineValue);
         SaveDataChanges.Notify();
         OnRefinementChanged?.Invoke();
         return true;
     }
 
     /// <summary>
-    /// 재련 상태 초기화 
+    /// 저장된 재련 단계를 복원하고 용사 공격력에 배율을 적용한다.
     /// </summary>
     public void InitializeRefinement(int level)
     {
         _currentLevel = level;
-        AttackManager.Instance.SetRefineMultiplier(RefineValue);
+        StatManager.Instance.Player.Attack.SetRefineMultiplier(RefineValue);
         OnRefinementChanged?.Invoke();
     }
 }

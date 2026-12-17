@@ -3,6 +3,12 @@ using System;
 /// <summary>공격 시점에 전달받은 수치로 용사, 정령, 스킬의 피해를 계산한다.</summary>
 public static class DamageCalculator
 {
+    /// <summary>0% 이하와 100% 이상에서는 난수를 사용하지 않고 치명타를 판정한다.</summary>
+    public static bool RollCriticalChance(double chance)
+    {
+        return chance > 0 && (chance >= 100 || UnityEngine.Random.value < chance / 100);
+    }
+
     /// <summary>분노와 방어력을 반영한 일반 공격에 최소 피해 1을 보장한 뒤 치명타 배율을 곱한다.</summary>
     public static double CalculateBasicAttackDamage(double attackPower, double rageMultiplier, double defense, double criticalMultiplier)
     {

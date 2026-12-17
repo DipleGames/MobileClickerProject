@@ -203,7 +203,7 @@ public class SaveManager : SingleTon<SaveManager>
         StopTrackingProgress();
     }
 
-    /// <summary>진행을 수집하고 종료, 일시정지, 로비 이동 시에는 시각을 강제로 기록한다.</summary>
+    /// <summary>게임과 스탯 복원이 완료된 뒤 진행을 수집하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -211,12 +211,19 @@ public class SaveManager : SingleTon<SaveManager>
             return;
         }
 
+        StatManager stats = StatManager.Instance;
+        if (stats == null || !stats.IsReady)
+        {
+            SaveDiagnostics.Warn("스탯 복원이 완료되지 않아 진행 저장을 중단했습니다.");
+            return;
+        }
+
         SaveData saveData = new SaveData()
         {
             currentStage = StageManager.Instance.CurrentStage,
             currentScore = ScoreManager.Instance.CurrentScore,
-            playerStatDatas = StatManager.Instance.GetPlayerStatSaveData(),
-            spiritStatDatas = StatManager.Instance.GetSpiritStatSaveData(),
+            playerStatDatas = stats.GetPlayerStatSaveData(),
+            spiritStatDatas = stats.GetSpiritStatSaveData(),
             lastSaveTime = DateTime.UtcNow.ToString("O"),
             skillDatas = SkillManager.Instance.GetSkillSaveData(),
             buffDatas = BuffManager.Instance.GetBuffSaveData(),

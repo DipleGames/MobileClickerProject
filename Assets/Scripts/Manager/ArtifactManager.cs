@@ -241,7 +241,7 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     }
 
     /// <summary>
-    /// 해금된 유물의 효과를 처음부터 합산하고 스탯 담당자에게 새 배율을 전달한다.
+    /// 해금된 유물의 효과를 합산해 공격력·골드 배율과 용사의 치명타 보너스를 갱신한다.
     /// </summary>
     private void RecalculateEffects()
     {
@@ -273,11 +273,12 @@ public class ArtifactManager : SingleTon<ArtifactManager>
         }
 
         EffectSummary = new ArtifactEffectSummary(bonuses);
-        AttackManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.AttackPowerBonus);
-        SpiritAttackPowerManager.Instance?.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);
+        StatManager stats = StatManager.Instance;
+        stats.Player.Attack.SetArtifactMultiplier(1d + EffectSummary.AttackPowerBonus);
+        stats.Spirit.Attack.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);
         DropManager.Instance?.SetArtifactGoldMultiplier(1d + EffectSummary.GoldGainBonus);
-        CriticalChanceManager.Instance?.SetArtifactBonus(EffectSummary.CriticalChanceBonus);
-        CriticalValueManager.Instance?.SetArtifactBonus(EffectSummary.CriticalValueBonus);
+        stats.Player.CriticalChance.SetArtifactBonus(EffectSummary.CriticalChanceBonus);
+        stats.Player.CriticalDamage.SetArtifactBonus(EffectSummary.CriticalValueBonus);
     }
 
     /// <summary>

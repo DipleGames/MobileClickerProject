@@ -26,4 +26,4 @@ MonoBehaviour:
     upgradeCostMultiplier: 1.25
     maxLevel: 20
   skillEffect: {fileID: 11400000, guid: 3be6b2c9ee01272fb81c9de86809ac2b, type: 2}
-  skill_SFX: {fileID: 0}
+  skill_SFX: {fileID: 8300000, guid: f84dc8c0364442be9b821dcb3432ab5d, type: 3}

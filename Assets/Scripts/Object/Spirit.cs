@@ -1,6 +1,4 @@
-using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class Spirit : MonoBehaviour
 {
@@ -28,7 +26,7 @@ public class Spirit : MonoBehaviour
         _target = StageManager.Instance.CurrentMonster;
     }
 
-    /// <summary>공격 간격마다 정령의 치명타를 한 번 판정하고 계산한 피해를 투사체에 전달한다.</summary>
+    /// <summary>정령의 공격 간격이 지나면 정령 스탯으로 치명타와 피해를 계산해 발사한다.</summary>
     private void Update()
     {
         if (StageManager.Instance == null)
@@ -41,8 +39,9 @@ public class Spirit : MonoBehaviour
             return;
         }
 
+        SpiritStats spirit = StatManager.Instance.Spirit;
         _attackTimer += Time.deltaTime;
-        if (_attackTimer < (float)SpiritAttackIntervalManager.Instance.CurrentValue)
+        if (_attackTimer < (float)spirit.AttackInterval.CurrentValue)
         {
             return;
         }
@@ -54,18 +53,13 @@ public class Spirit : MonoBehaviour
         }
 
         SpiritProjectile projectile = PoolManager.Instance.Get<SpiritProjectile>();
-        bool isCritical = SpiritCriticalChanceManager.Instance.IsCritical();
-
-        double damage = DamageCalculator.CalculateSpiritDamage
-        (
-            SpiritAttackPowerManager.Instance.CurrentValue,
-            isCritical ? SpiritCriticalValueManager.Instance.CurrentValue : 1d
-        );
+        bool isCritical = DamageCalculator.RollCriticalChance(spirit.CriticalChance.CurrentValue);
+        double criticalMultiplier = isCritical ? spirit.CriticalDamage.CurrentValue : 1;
+        double damage = DamageCalculator.CalculateSpiritDamage(spirit.Attack.CurrentValue, criticalMultiplier);
 
         if (projectile != null)
         {
             projectile.Launch(_target, isCritical, damage);
         }
     }
-
 }

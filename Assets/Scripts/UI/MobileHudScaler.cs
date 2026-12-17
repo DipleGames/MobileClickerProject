@@ -7,6 +7,7 @@ public sealed class MobileHudScaler : CanvasScaler
 {
     private const float _bottomPanelFraction = 0.45f;
 
+    [SerializeField] private RectTransform _attackTouchArea; // HUD 뒤에서 안전 영역 안의 일반 공격 입력을 받는다.
     [SerializeField] private RectTransform _topPanel;
     [SerializeField] private RectTransform _bottomPanel;
 
@@ -15,7 +16,7 @@ public sealed class MobileHudScaler : CanvasScaler
     private Vector2 _lastScreenSize;
 
     /// <summary>
-    /// 화면의 안전 영역에 맞춰 HUD 배율과 상하단 패널 위치를 계산한다.
+    /// 화면의 안전 영역에 맞춰 HUD 배율과 공격 터치 영역, 상하단 패널 위치를 계산한다.
     /// </summary>
     protected override void HandleScaleWithScreenSize()
     {
@@ -53,6 +54,7 @@ public sealed class MobileHudScaler : CanvasScaler
         float split = Mathf.Lerp(min.y, max.y, _bottomPanelFraction);
 
         _tracker.Clear();
+        SetPanel(_attackTouchArea, min, max);
         SetPanel(_topPanel, new Vector2(min.x, split), max);
         SetPanel(_bottomPanel, min, new Vector2(max.x, split));
     }

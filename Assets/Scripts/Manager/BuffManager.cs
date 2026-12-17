@@ -99,13 +99,15 @@ public class BuffManager : SingleTon<BuffManager>
     }
 
     /// <summary>
-    /// 능력치 담당 매니저에 축복 배율을 전달한다.
+    /// 용사와 정령의 축복 배율을 갱신하고 골드 획득량은 드롭 매니저에 적용한다.
     /// </summary>
     private void ApplyBuffMultipliers()
     {
-        AttackManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.AttackPower));
-        SpiritAttackPowerManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackPower));
-        SpiritAttackIntervalManager.Instance.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackSpeed));
-        DropManager.Instance.SetBuffMultipliers(GetMultiplier(BuffType.GoldAmount), GetMultiplier(BuffType.GoldDropProbability));
+        StatManager stats = StatManager.Instance;
+        stats.Player.Attack.SetBuffMultiplier(GetMultiplier(BuffType.AttackPower));
+        stats.Spirit.Attack.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackPower));
+        stats.Spirit.AttackInterval.SetBuffMultiplier(GetMultiplier(BuffType.SpiritAttackSpeed));
+        DropManager.Instance.SetBuffGoldMultiplier(GetMultiplier(BuffType.GoldAmount));
+        stats.Player.DropChance.SetBuffMultiplier(GetMultiplier(BuffType.GoldDropProbability));
     }
 }

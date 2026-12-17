@@ -1,5 +1,5 @@
+﻿using System;
 using UnityEngine;
-using System;
 
 public class UpgradeManager : SingleTon<UpgradeManager>
 {
@@ -7,69 +7,8 @@ public class UpgradeManager : SingleTon<UpgradeManager>
     [SerializeField] private AudioClip _upgradeFail;
     [SerializeField] private AudioClip _upgradeSuccess;
 
-    public double AttackPowerUpgradeCost => AttackManager.Instance.UpgradeCost;
-    public double AbilityPowerUpgradeCost => AbilityManager.Instance.UpgradeCost;
-    public double DropProbUpgradeCost => DropManager.Instance.UpgradeCost;
-    public double CriticalChanceUpgradeCost => CriticalChanceManager.Instance.UpgradeCost;
-    public double CriticalValueUpgradeCost => CriticalValueManager.Instance.UpgradeCost;
-
-#region 플레이어 스탯 강화
-    public void HandleAttackUpgradeButtonClicked()
-    {
-        TryUpgradeStat(AttackManager.Instance);
-    }
-
-    public void HandleAbilityUpgradeButtonClicked()
-    {
-        TryUpgradeStat(AbilityManager.Instance);
-    }
-
-    public void HandleDropUpgradeButtonClicked()
-    {
-        TryUpgradeStat(DropManager.Instance);
-    }
-
-    public void HandleCriticalChanceUpgradeButtonClicked()
-    {
-        TryUpgradeStat(CriticalChanceManager.Instance);
-    }
-
-    public void HandleCriticalValueUpgradeButtonClicked()
-    {
-        TryUpgradeStat(CriticalValueManager.Instance);
-    }
-#endregion
-
-#region  정령 스탯 강화
-    /// <summary>정령 공격력 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
-    public void HandleSpiritAttackPowerUpgradeButtonClicked()
-    {
-        TryUpgradeStat(SpiritAttackPowerManager.Instance);
-    }
-
-    /// <summary>정령 공격 간격 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
-    public void HandleSpiritAttackIntervalUpgradeButtonClicked()
-    {
-        TryUpgradeStat(SpiritAttackIntervalManager.Instance);
-    }
-
-    /// <summary>정령 치명타 확률 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
-    public void HandleSpiritCriticalChanceUpgradeButtonClicked()
-    {
-        TryUpgradeStat(SpiritCriticalChanceManager.Instance);
-    }
-
-    /// <summary>정령 공격 간격 강화 버튼의 요청을 공통 강화 처리로 전달한다.</summary>
-    public void HandleSpiritCriticalValueUpgradeButtonClicked()
-    {
-        TryUpgradeStat(SpiritCriticalValueManager.Instance);
-    }
-#endregion
-
-    /// <summary>비용을 차감하기 전에 대상과 강화 가능 여부를 확인한다.</summary>
-    public bool TryUpgradeStat<T, TConfig>(UpgradeableStat<T, TConfig> stat)
-        where T : MonoBehaviour
-        where TConfig : UpgradeableConfig
+    /// <summary>강화 가능한 스탯만 비용을 차감하고 한 단계 올린다.</summary>
+    public bool TryUpgradeStat(IUpgradeable stat)
     {
         if (stat == null || !stat.CanUpgrade)
         {
@@ -79,6 +18,7 @@ public class UpgradeManager : SingleTon<UpgradeManager>
         return TryUpgrade(stat.UpgradeCost, stat.Upgrade, true);
     }
 
+    /// <summary>골드 결제 후 스탯 또는 스킬을 강화하고 저장을 요청한다.</summary>
     public bool TryUpgrade(double cost, Action applyUpgrade, bool playSound = false)
     {
         if (applyUpgrade == null || cost < 0 || double.IsNaN(cost) || double.IsInfinity(cost))
@@ -92,19 +32,16 @@ public class UpgradeManager : SingleTon<UpgradeManager>
             {
                 AudioManager.Instance.PlaySoundEffect(_upgradeFail);
             }
-
             return false;
         }
 
         applyUpgrade();
-
         if (playSound)
         {
             AudioManager.Instance.PlaySoundEffect(_upgradeSuccess);
         }
 
         SaveDataChanges.Notify();
-
         return true;
     }
 }

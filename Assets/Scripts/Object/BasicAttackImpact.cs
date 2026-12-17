@@ -1,55 +1,50 @@
-using DG.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BasicAttackImpact : MonoBehaviour, IPoolable
 {
-    private RectTransform _rect; // 섬광의 크기와 위치
-    private CanvasGroup _canvasGroup; // 섬광의 투명도
-    private Vector3 _baseScale; // 프리팹에 설정된 기본 크기
-    private Sequence _impactSequence; // 재생 중인 섬광 연출
+    [SerializeField] private Image _image; // 검기 적중 프레임을 표시하는 UI 이미지다.
+    [SerializeField] private Sprite[] _frames; // 섬광부터 파편이 사라질 때까지의 순서다.
+    [SerializeField, Min(1)] private int _framesPerSecond = 32; // 게임 시간 1초에 표시할 프레임 수다.
 
-    /// <summary>
-    /// 섬광 연출에 필요한 컴포넌트와 기본 크기를 저장한다.
-    /// </summary>
-    private void Awake()
-    {
-        _rect = GetComponent<RectTransform>();
-        _canvasGroup = GetComponent<CanvasGroup>();
-        _baseScale = _rect.localScale;
-    }
+    private float _startTime; // 이번 적중 연출을 시작한 게임 시각이다.
+    private int _frameIndex; // 현재 표시하는 프레임 번호다.
 
-    /// <summary>
-    /// 지정한 위치에 섬광을 표시하고 확대와 페이드 연출을 재생한다.
-    /// </summary>
+    /// <summary>검기 도착 위치에서 첫 섬광을 즉시 표시한다.</summary>
     public void PlayImpact(Vector3 worldPosition)
     {
-        _impactSequence?.Kill();
-        _rect.position = worldPosition;
-        _rect.localScale = _baseScale * 0.5f;
-        _canvasGroup.alpha = 1f;
-
-        _impactSequence = DOTween.Sequence().SetLink(gameObject);
-        _impactSequence.Append(_rect.DOScale(_baseScale, 0.05f).SetEase(Ease.OutQuad));
-        _impactSequence.Append(_rect.DOScale(_baseScale * 1.1f, 0.1f).SetEase(Ease.OutQuad));
-        _impactSequence.Join(_canvasGroup.DOFade(0f, 0.1f));
-        _impactSequence.OnComplete(() => PoolManager.Instance.Return(this));
+        _image.rectTransform.position = worldPosition;
+        _startTime = Time.time;
+        _frameIndex = 0;
+        _image.sprite = _frames[0];
     }
 
-    /// <summary>
-    /// 풀에서 꺼낸 섬광을 활성화한다.
-    /// </summary>
+    /// <summary>경과 시간에 맞춰 파편 프레임을 바꾸고 마지막 프레임이 끝나면 풀에 반환한다.</summary>
+    private void Update()
+    {
+        int nextFrame = Mathf.FloorToInt((Time.time - _startTime) * _framesPerSecond);
+        if (nextFrame >= _frames.Length)
+        {
+            PoolManager.Instance.Return(this);
+            return;
+        }
+
+        if (nextFrame != _frameIndex)
+        {
+            _frameIndex = nextFrame;
+            _image.sprite = _frames[nextFrame];
+        }
+    }
+
+    /// <summary>풀에서 꺼낸 임팩트를 활성화한다.</summary>
     public void OnSpawnFromPool()
     {
         gameObject.SetActive(true);
     }
 
-    /// <summary>
-    /// 진행 중인 섬광 연출을 종료하고 오브젝트를 비활성화한다.
-    /// </summary>
+    /// <summary>임팩트를 비활성화해 프레임 갱신을 중단한다.</summary>
     public void OnReturnToPool()
     {
-        _impactSequence?.Kill();
-        _impactSequence = null;
         gameObject.SetActive(false);
     }
 }

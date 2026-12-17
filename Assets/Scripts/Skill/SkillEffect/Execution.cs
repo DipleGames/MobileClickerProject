@@ -8,7 +8,7 @@ public sealed class Execution : SkillEffect
 
     public float DamageMultiplier => _damageMultiplier;
 
-    /// <summary>일반 몬스터와 보스의 타격 전 체력이 기준 이하이면 피해를 증폭한다.</summary>
+    /// <summary>타격 전 체력이 기준 이하이면 피해를 증폭하고 처형 타격에 맞춰 진동한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
         Monster target = StageManager.Instance.CurrentMonster;
@@ -18,6 +18,7 @@ public sealed class Execution : SkillEffect
             damage *= _damageMultiplier;
         }
 
+        HapticManager.Instance?.Vibrate(32, 185);
         target.ApplyDamage(damage, DamageType.Skill);
     }
 }

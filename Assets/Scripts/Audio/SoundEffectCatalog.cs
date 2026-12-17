@@ -4,7 +4,7 @@ public enum SoundEffectId
 {
     AttackImpact, MonsterDefeat, BossDefeat, GoldCollect, SkillCast,
     SkillImpact, BossAppear, BossTimeout, ArtifactUnlock, RewardClaim,
-    RefinementSuccess, RefinementFailure
+    RefinementSuccess, RefinementFailure, RefinementMaintain
 }
 
 [CreateAssetMenu(menuName = "Audio/Sound Effect Catalog")]
@@ -22,9 +22,10 @@ public class SoundEffectCatalog : ScriptableObject
     [SerializeField] private AudioClip _rewardClaim; // 보상 적용과 표시 소리다.
     [SerializeField] private AudioClip _refinementSuccess; // 무기 재련 성공 소리다.
     [SerializeField] private AudioClip _refinementFailure; // 무기 재련 실패 소리다.
+    [SerializeField] private AudioClip _refinementMaintain; // 무기 재련 단계 유지 소리다.
 
     /// <summary>
-    /// 재련 결과를 포함해 요청한 효과음 종류에 연결된 클립을 반환한다.
+    /// 재련 성공·실패·유지를 포함해 요청한 효과음 종류에 연결된 클립을 반환한다.
     /// </summary>
     public AudioClip GetClip(SoundEffectId id)
     {
@@ -42,6 +43,7 @@ public class SoundEffectCatalog : ScriptableObject
             SoundEffectId.RewardClaim => _rewardClaim,
             SoundEffectId.RefinementSuccess => _refinementSuccess,
             SoundEffectId.RefinementFailure => _refinementFailure,
+            SoundEffectId.RefinementMaintain => _refinementMaintain,
             _ => null
         };
     }

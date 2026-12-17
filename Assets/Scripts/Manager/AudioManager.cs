@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class AudioManager : SingleTon<AudioManager>
 {
@@ -25,26 +24,38 @@ public class AudioManager : SingleTon<AudioManager>
     [SerializeField] private AudioClip _gameBGM;
     [SerializeField, Range(0f, 1f)] private float _gameVolume = 0.3f;
 
-    /// <summary>
-    /// 싱글턴과 효과음 설정을 준비하고 씬 변경을 구독한다.
-    /// </summary>
+    /// <summary>첫 씬의 UI가 활성화되기 전에 배경음과 효과음 소스가 연결된 공용 프리팹을 생성한다.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void CreateManager()
+    {
+        if (Instance != null)
+        {
+            return;
+        }
+
+        GameObject prefab = Resources.Load<GameObject>("Audio/AudioManager");
+        if (prefab == null || !prefab.TryGetComponent<AudioManager>(out _))
+        {
+            Debug.LogError("Resources/Audio/AudioManager 프리팹과 AudioManager 컴포넌트를 확인하세요.");
+            return;
+        }
+
+        Instantiate(prefab).name = nameof(AudioManager);
+    }
+
+    /// <summary>대표 인스턴스에 효과음 설정을 연결하고 첫 씬부터 배경음 변경을 구독한다.</summary>
     protected override void Awake()
     {
         base.Awake();
 
-        if (Instance != this) return;
+        if (Instance != this)
+        {
+            return;
+        }
 
         _soundEffects = Resources.Load<SoundEffectCatalog>("Audio/SoundEffectCatalog");
-
-
         DontDestroyOnLoad(gameObject);
-
         SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    private void Start()
-    {
-        OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
     /// <summary>씬 로드 알림 구독과 싱글톤 참조를 해제한다.</summary>

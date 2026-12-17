@@ -15,23 +15,30 @@ public class RefinementView : MonoBehaviour
 
     private RefinementManager _manager; // 재련 단계 변경을 구독한 매니저다.
     private ScoreManager _scoreManager; // 보유 골드 변경을 구독한 매니저다.
+    private AttackStat _attack; // 재련 비용에 반영되는 용사 공격력이다.
     private double _cost; // 현재 버튼에 표시할 재련 비용이다.
     private bool _canAttempt; // 확률 설정과 단계 상한을 기준으로 재련 가능한 상태다.
 
-    /// <summary>재련 입력과 단계·골드 변경을 구독하고 현재 정보를 표시한다.</summary>
+    /// <summary>재련 입력과 단계·골드·공격력 변경을 구독하고 현재 정보를 표시한다.</summary>
     private void OnEnable()
     {
         _manager = RefinementManager.Instance;
         _scoreManager = ScoreManager.Instance;
+        _attack = StatManager.Instance.Player.Attack;
+        _attack.OnStatChanged += HandleAttackChanged;
         _manager.OnRefinementChanged += UpdateRefinementUI;
         _scoreManager.OnGoldChanged += HandleGoldChanged;
         _refinementButton.onClick.AddListener(HandleRefinementButtonClicked);
         UpdateRefinementUI();
     }
 
-    /// <summary>뷰가 비활성화될 때 기존 매니저와 재련 버튼의 구독을 해제한다.</summary>
+    /// <summary>패널을 닫으면 재련·공격력·골드 이벤트와 버튼 구독을 해제한다.</summary>
     private void OnDisable()
     {
+        if (_attack != null)
+        {
+            _attack.OnStatChanged -= HandleAttackChanged;
+        }
         if (_manager != null)
         {
             _manager.OnRefinementChanged -= UpdateRefinementUI;
@@ -52,6 +59,15 @@ public class RefinementView : MonoBehaviour
         }
     }
 
+    /// <summary>공격력 변경으로 결제 금액이 달라질 때 버튼을 갱신한다.</summary>
+    private void HandleAttackChanged()
+    {
+        if (_canAttempt && _cost != _manager.RefineCost)
+        {
+            UpdateRefinementButton();
+        }
+    }
+
     /// <summary>골드 변동으로 결제 가능 여부가 바뀐 경우에만 버튼을 다시 그린다.</summary>
     private void HandleGoldChanged()
     {
@@ -61,16 +77,18 @@ public class RefinementView : MonoBehaviour
         }
     }
 
-    /// <summary>재련 버튼에 공통 숫자 형식으로 비용을 표시하고 결제 가능 여부를 반영한다.</summary>
+    /// <summary>현재 탭 공격력 기준 비용과 결제 가능 여부를 버튼에 표시한다.</summary>
     private void UpdateRefinementButton()
     {
+        _cost = _manager.RefineCost;
         bool canPay = _scoreManager.CurrentScore >= _cost;
         _refinementButton.interactable = canPay;
         string action = canPay ? "재련하기" : "골드 부족";
-        _buttonText.text = $"{action}  {NumberFormatter.Format(_cost)}";
+        _buttonText.text = $"{action}   |   {NumberFormatter.Format(_cost)} 골드";
+        _buttonText.color = canPay ? new Color32(55, 30, 12, 255) : new Color32(255, 234, 200, 255);
     }
 
-    /// <summary>현재 무기와 확률, 재련 비용, 성공 전후 공격력 배율을 표시한다.</summary>
+    /// <summary>무기와 단계, 성공 전후 배율과 확률을 표시하고 최종 단계에서는 결제를 막는다.</summary>
     public void UpdateRefinementUI()
     {
         int level = _manager.CurrentLevel;
@@ -83,7 +101,8 @@ public class RefinementView : MonoBehaviour
         if (!_canAttempt)
         {
             _refinementButton.interactable = false;
-            _buttonText.text = hasRates ? "MAX" : "재련 불가";
+            _buttonText.color = new Color32(255, 234, 200, 255);
+            _buttonText.text = hasRates ? "최고 단계 달성" : "재련 불가";
             _levelText.text = hasRates ? $"+{level} MAX" : "—";
             _attackMultiplierText.text = hasRates ? $"x{_manager.RefineValue:0.00}" : "—";
             _successRateText.text = "—";
@@ -96,10 +115,9 @@ public class RefinementView : MonoBehaviour
             return;
         }
 
-        _cost = _manager.RefineCost;
         UpdateRefinementButton();
-        _levelText.text = $"+{level} → +{level + 1}";
-        _attackMultiplierText.text = $"<color=#FFFFFF>x{_manager.RefineValue:0.00} →</color> <color=#00FF30>x{_manager.NextRefineValue:0.00}</color>";
+        _levelText.text = $"+{level} → <color=#80E5BD>+{level + 1}</color>";
+        _attackMultiplierText.text = $"x{_manager.RefineValue:0.00} → <color=#80E5BD>x{_manager.NextRefineValue:0.00}</color>";
         _successRateText.text = $"{rates.SuccessRate:0.##}%";
         _maintainRateText.text = $"{rates.MaintainRate:0.##}%";
         _failureRateText.text = $"{rates.FailureRate:0.##}%";

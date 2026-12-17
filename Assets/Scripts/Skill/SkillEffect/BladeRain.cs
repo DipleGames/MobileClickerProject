@@ -9,14 +9,14 @@ public sealed class BladeRain : SkillEffect
 
     public int HitCount => _hitCount;
 
-    /// <summary>시전 시 한 타의 피해를 확정하고 스킬 매니저에서 연속 공격을 시작한다.</summary>
+    /// <summary>시전 시 한 타의 피해와 후속 타격음을 정하고 연속 공격을 시작한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
-        SkillManager.Instance.StartCoroutine(ApplyHitsRoutine(CalculateHitDamage(skill)));
+        SkillManager.Instance.StartCoroutine(ApplyHitsRoutine(CalculateHitDamage(skill), skill.Config.skill_SFX));
     }
 
-    /// <summary>첫 타를 즉시 적용하고 이후 타격마다 현재 스테이지의 몬스터를 다시 찾는다.</summary>
-    private IEnumerator ApplyHitsRoutine(double damage)
+    /// <summary>매 타격에 진동을 요청하고 시전음이 재생된 첫 타 이후부터 타격음을 직접 재생한다.</summary>
+    private IEnumerator ApplyHitsRoutine(double damage, AudioClip hitSound)
     {
         WaitForSeconds interval = new WaitForSeconds(_hitInterval);
         for (int i = 0; i < _hitCount; i++)
@@ -24,8 +24,10 @@ public sealed class BladeRain : SkillEffect
             if (i > 0)
             {
                 yield return interval;
+                AudioManager.Instance?.PlaySoundEffect(hitSound);
             }
 
+            HapticManager.Instance?.Vibrate(12, 70);
             StageManager.Instance.CurrentMonster.ApplyDamage(damage, DamageType.Skill);
         }
     }

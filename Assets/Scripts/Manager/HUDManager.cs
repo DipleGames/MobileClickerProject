@@ -9,11 +9,48 @@ public class HUDManager : SingleTon<HUDManager>
 
     [Header("UI")]
     [SerializeField] private TextMeshProUGUI _scoreText;
+    [SerializeField] private TextMeshProUGUI _tapDamageText; // 체력바 아래에 표시하는 일반 탭 피해다.
     [SerializeField] private TextMeshProUGUI _stageText;
     [SerializeField] private GameObject _bossTimer;
     [SerializeField] private Image _background;
     [SerializeField] private Image _ground;
     public TextMeshProUGUI boss_timer_text;
+
+    private PlayerStats _player; // 현재 공격력과 분노로 탭 피해를 계산할 용사 스탯이다.
+    private float _lastRageMultiplier; // 마지막으로 탭 피해에 반영한 분노 배율이다.
+
+    /// <summary>공격력 변경을 구독하고 첫 화면에 현재 탭 피해를 표시한다.</summary>
+    private void OnEnable()
+    {
+        _player = StatManager.Instance.Player;
+        _player.Attack.OnStatChanged += UpdateTapDamageUI;
+        UpdateTapDamageUI();
+    }
+
+    /// <summary>HUD가 비활성화되면 공격력 변경 구독을 해제한다.</summary>
+    private void OnDisable()
+    {
+        if (_player != null)
+        {
+            _player.Attack.OnStatChanged -= UpdateTapDamageUI;
+        }
+    }
+
+    /// <summary>터치와 자연 감소가 끝난 뒤 분노 배율이 달라졌을 때만 탭 피해를 갱신한다.</summary>
+    private void LateUpdate()
+    {
+        if (_lastRageMultiplier != RageClickManager.Instance.RageGaugeMultiplier)
+        {
+            UpdateTapDamageUI();
+        }
+    }
+
+    /// <summary>지금 탭하면 들어갈 피해를 치명타 없이 표시한다.</summary>
+    private void UpdateTapDamageUI()
+    {
+        _lastRageMultiplier = RageClickManager.Instance.RageGaugeMultiplier;
+        _tapDamageText.text = NumberFormatter.Format(_player.CalculateTapDamage(_lastRageMultiplier));
+    }
 
     /// <summary>
     /// 현재 골드를 포맷하여 HUD에 표시한다.
