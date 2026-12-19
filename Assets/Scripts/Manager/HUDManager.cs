@@ -17,20 +17,22 @@ public class HUDManager : SingleTon<HUDManager>
 
     private PlayerStats _player; // 기본 탭 피해를 표시하고 공격력 변화를 구독할 용사 스탯이다.
 
-    /// <summary>공격력 변경을 구독하고 첫 화면에 현재 탭 피해를 표시한다.</summary>
+    /// <summary>공격력과 전투 중 약화를 구독하고 첫 화면에 현재 탭 피해를 표시한다.</summary>
     private void OnEnable()
     {
         _player = StatManager.Instance.Player;
         _player.Attack.OnStatChanged += UpdateTapDamageUI;
+        _player.AttackPenaltyChanged += UpdateTapDamageUI;
         UpdateTapDamageUI();
     }
 
-    /// <summary>HUD가 비활성화되면 공격력 변경 구독을 해제한다.</summary>
+    /// <summary>HUD가 비활성화되면 공격력과 전투 중 약화 구독을 해제한다.</summary>
     private void OnDisable()
     {
         if (_player != null)
         {
             _player.Attack.OnStatChanged -= UpdateTapDamageUI;
+            _player.AttackPenaltyChanged -= UpdateTapDamageUI;
         }
     }
 
@@ -54,19 +56,24 @@ public class HUDManager : SingleTon<HUDManager>
         _bossTimeSlider.SetValueWithoutNotify(remainingRatio);
     }
 
-    /// <summary>스테이지에 맞춰 명패와 배경을 갱신하고 보스전에서만 시간 바를 표시한다.</summary>
-    public void UpdateStageUI(int currentStage)
+    /// <summary>전달받은 스테이지와 편성 정보로 명패와 배경을 표시한다.</summary>
+    public void UpdateStageUI(int currentStage, bool isBoss, StageRegion[] stageRegions)
     {
-        bool isBoss = StageManager.Instance.CurrentMonster.currentMonsterData.isBoss;
         _stageText.text = isBoss ? $"Boss {currentStage}" : $"STAGE {currentStage}";
         _stageText.color = isBoss ? Color.red : Color.yellow;
         _bossTimeSlider.gameObject.SetActive(isBoss);
 
-        StageRegion[] stageRegions = StageManager.Instance.StageConfig.stageRegions;
         int regionIndex = ((currentStage - 1) / 10) % stageRegions.Length;
-
         _background.sprite = stageRegions[regionIndex].background;
         _ground.sprite = stageRegions[regionIndex].ground;
+    }
+
+    /// <summary>현재 지역을 유지한 채 계층 보스의 명패와 시간 바를 표시한다.</summary>
+    public void ShowLayerBoss(string bossName)
+    {
+        _stageText.text = bossName;
+        _stageText.color = Color.yellow;
+        _bossTimeSlider.gameObject.SetActive(true);
     }
 
     /// <summary>

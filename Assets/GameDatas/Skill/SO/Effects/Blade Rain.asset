@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Blade Rain
   m_EditorClassIdentifier:
   effectClip: {fileID: 7400000, guid: 139e5f495fe4aac04b6c29255dc5bd45, type: 2}
-  _effectSize: {x: 650, y: 650}
-  _effectOffset: {x: 0, y: 0}
+  _effectSize: {x: 634, y: 634}
+  _effectOffset: {x: 0, y: 16}
   _effectSpeed: 1
   _impactClip: {fileID: 0}
   _impactSize: {x: 250, y: 250}
@@ -23,3 +23,5 @@ MonoBehaviour:
   _impactSpeed: 1
   _hitCount: 5
   _hitInterval: 0.2
+  _anchor: 5
+  _shakeScale: 0.18

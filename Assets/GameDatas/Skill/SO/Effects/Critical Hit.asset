@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Critical Hit
   m_EditorClassIdentifier: 
   effectClip: {fileID: 7400000, guid: 91b8206992a8f6c47a32575fc45fba88, type: 2}
-  _effectSize: {x: 500, y: 500}
-  _effectOffset: {x: 0, y: 10}
+  _effectSize: {x: 514, y: 514}
+  _effectOffset: {x: -6, y: 35}
   _effectSpeed: 2.5
+  _anchor: 0
+  _impactDelay: 0.1
+  _shakeScale: 0.42

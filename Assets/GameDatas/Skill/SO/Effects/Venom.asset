@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68ac07a2ae0f4338bb06a8d087b631be, type: 3}
+  m_Name: Venom
+  m_EditorClassIdentifier:
+  effectClip: {fileID: 7400000, guid: c10e6af34cf6ca347e54273ebc3d02c4, type: 2}
+  _effectSize: {x: 478, y: 478}
+  _effectOffset: {x: 0, y: 94}
+  _effectSpeed: 1
+  _impactClip: {fileID: 0}
+  _impactSize: {x: 250, y: 250}
+  _impactOffset: {x: 0, y: 0}
+  _impactDelay: 0.1
+  _impactSpeed: 1
+  _kind: 0
+  _seconds: 5
+  _anchor: 2
+  _shakeScale: 0
+  _rearClip: {fileID: 7400000, guid: 5262bfd69d336a4e64128a630e94e1a3, type: 2}
+  _rearSize: {x: 472, y: 265}

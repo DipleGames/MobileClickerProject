@@ -147,6 +147,24 @@ public class AudioManager : SingleTon<AudioManager>
         _bgmSource.Play();
     }
 
+    /// <summary>연출을 건너뛰면 같은 곡을 재시작하지 않고 전주가 끝나는 위치로 이동한다.</summary>
+    public void SkipMusicIntro(AudioClip clip, float introSeconds)
+    {
+        if (clip != null && _bgmSource.clip == clip && _bgmSource.time < introSeconds && introSeconds < clip.length)
+        {
+            _bgmSource.time = introSeconds;
+        }
+    }
+
+    /// <summary>전용 음악이 계속 재생 중인 경우에만 일반 전투 음악과 기본 음량을 복구한다.</summary>
+    public void RestoreGameMusic(AudioClip battleMusic)
+    {
+        if (battleMusic != null && _bgmSource.clip == battleMusic)
+        {
+            PlayBackgroundMusic(_gameBGM, _gameVolume);
+        }
+    }
+
     /// <summary>배경음 슬라이더 값을 유지하고 현재 씬의 기본 볼륨에 곱해 적용한다.</summary>
     public void SetBgmVolume(float volume)
     {

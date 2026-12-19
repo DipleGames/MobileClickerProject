@@ -203,7 +203,7 @@ public class SaveManager : SingleTon<SaveManager>
         StopTrackingProgress();
     }
 
-    /// <summary>게임과 스탯 복원이 완료된 뒤 진행을 수집하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
+    /// <summary>복원 완료 후 재개 단계를 포함한 진행을 저장하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -220,7 +220,7 @@ public class SaveManager : SingleTon<SaveManager>
 
         SaveData saveData = new SaveData()
         {
-            currentStage = StageManager.Instance.CurrentStage,
+            currentStage = StageManager.Instance.ResumeStage,
             currentScore = ScoreManager.Instance.CurrentScore,
             playerStatDatas = stats.GetPlayerStatSaveData(),
             spiritStatDatas = stats.GetSpiritStatSaveData(),
@@ -279,7 +279,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 이전 씬의 추적을 정리하고 새 스테이지 변경 구독과 첫 저장을 시작한다.
+    /// 이전 씬의 구독을 정리하고 스테이지 변경은 프레임 끝에, 계층 승리는 즉시 저장하도록 연결한다.
     /// </summary>
     public void StartTrackingProgress(StageManager stageManager)
     {
@@ -291,15 +291,17 @@ public class SaveManager : SingleTon<SaveManager>
         _trackedStageManager = stageManager;
         _lastObservedStage = stageManager.CurrentStage;
         stageManager.OnChangedStage += HandleStageChanged;
+        stageManager.OnLayerCleared += SaveCurrentProgress;
         RequestProgressSave();
     }
 
-    /// <summary>구독한 스테이지에서 연결을 끊고 이전 씬의 프레임 종료 저장을 취소한다.</summary>
+    /// <summary>스테이지 변경과 계층 승리 구독을 해제하고 이전 씬의 예약 저장을 취소한다.</summary>
     private void StopTrackingProgress()
     {
         if (_trackedStageManager != null)
         {
             _trackedStageManager.OnChangedStage -= HandleStageChanged;
+            _trackedStageManager.OnLayerCleared -= SaveCurrentProgress;
         }
         _trackedStageManager = null;
         if (_pendingProgressSave != null)

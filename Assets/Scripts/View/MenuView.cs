@@ -14,7 +14,7 @@ public class MenuView : MonoBehaviour
 
     private StatUpgradeRow[] _rows; // 씬에 배치된 강화 행과 스탯의 연결이다.
 
-    /// <summary>강화 행마다 표시할 스탯과 수치 형식을 지정한다.</summary>
+    /// <summary>씬에 배치한 용사와 정령 강화 행에 스탯과 표시 형식을 연결한다.</summary>
     private void Awake()
     {
         PlayerStats player = StatManager.Instance.Player;
@@ -22,15 +22,16 @@ public class MenuView : MonoBehaviour
 
         _rows = new StatUpgradeRow[]
         {
-            new(_attackRow, player.Attack, "공격력 강화", FormatAttack),
-            new(_abilityRow, player.Ability, "주문력 강화", value => $"강화 주문력 {NumberFormatter.Format(value)}"),
-            new(_dropRow, player.DropChance, "드롭 확률 강화", value => $"드롭 확률 {NumberFormatter.FormatPercent(value)}"),
-            new(_criticalChanceRow, player.CriticalChance, "치명타 확률 강화", FormatCriticalChance),
-            new(_criticalValueRow, player.CriticalDamage, "치명타 데미지 강화", FormatCriticalDamage),
-            new(_spiritPowerRow, spirit.Attack, "정령 공격력 강화", FormatAttack),
-            new(_spiritIntervalRow, spirit.AttackInterval, "정령 공격 간격 강화", value => $"공격 간격 {value:0.###}초"),
-            new(_spiritCriticalChanceRow, spirit.CriticalChance, "정령 치명타 확률 강화", FormatCriticalChance),
-            new(_spiritCriticalValueRow, spirit.CriticalDamage, "정령 치명타 데미지 강화", FormatCriticalDamage)
+            new(_attackRow, player.Attack, "공격력", NumberFormatter.FormatUpgradeValue),
+            new(_abilityRow, player.Ability, "주문력", NumberFormatter.FormatUpgradeValue),
+            new(_criticalValueRow, player.CriticalDamage, "치명타 피해", FormatCriticalDamage),
+            new(_criticalChanceRow, player.CriticalChance, "치명타 확률", FormatChance),
+            new(_dropRow, player.DropChance, "골드 드롭 확률", FormatChance),
+
+            new(_spiritPowerRow, spirit.Attack, "정령 공격력", NumberFormatter.FormatUpgradeValue),
+            new(_spiritCriticalValueRow, spirit.CriticalDamage, "정령 치명타 피해", FormatCriticalDamage),
+            new(_spiritCriticalChanceRow, spirit.CriticalChance, "정령 치명타 확률", FormatChance),
+            new(_spiritIntervalRow, spirit.AttackInterval, "정령 공격 간격", value => $"{value:0.###}초")
         };
     }
 
@@ -52,22 +53,16 @@ public class MenuView : MonoBehaviour
         }
     }
 
-    /// <summary>용사와 정령의 강화 공격력을 공통 단위로 표시한다.</summary>
-    private static string FormatAttack(double value)
+    /// <summary>현재와 다음 확률을 구별할 수 있도록 소수 두 자리까지 표시한다.</summary>
+    private static string FormatChance(double value)
     {
-        return $"강화 공격력 {NumberFormatter.Format(value)}";
+        return $"{value:0.##}%";
     }
 
-    /// <summary>강화로 얻은 치명타 확률을 백분율로 표시한다.</summary>
-    private static string FormatCriticalChance(double value)
-    {
-        return $"치명타 확률 {NumberFormatter.FormatPercent(value)}";
-    }
-
-    /// <summary>치명타 피해 배율을 소수 둘째 자리까지 표시한다.</summary>
+    /// <summary>치명타 피해를 배율로 표시한다.</summary>
     private static string FormatCriticalDamage(double value)
     {
-        return $"치명타 피해 {value:0.##}배";
+        return $"{value:0.##}배";
     }
 
     /// <summary>스킬 전용 View에 목록 생성을 요청한다.</summary>

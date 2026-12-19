@@ -27,6 +27,15 @@ public class ScreenShakeManager : SingleTon<ScreenShakeManager>
     private Vector3 _backgroundOrigin;
     private Vector3 _groundOrigin;
 
+    /// <summary>스킬이 적중했을 때 설정한 비율로 기존 전투 흔들림을 적용한다.</summary>
+    public void ShakeSkill(float scale)
+    {
+        if (scale > 0f)
+        {
+            Shake(_strength * Mathf.Clamp01(scale), _duration);
+        }
+    }
+
     [ContextMenu("Test Shake")]
     public void Shake()
     {

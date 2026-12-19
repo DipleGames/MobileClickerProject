@@ -5,11 +5,15 @@ public class StatRuntime : IUpgradeable, ISaveableStat
 {
     public UpgradeableConfig Config { get; }
     public int Level { get; private set; } = 1;
-    public virtual bool CanUpgrade => Level < int.MaxValue;
+    public int MaxLevel => Config.MaxLevel;
+    // 상한을 넘긴 이전 저장 레벨은 Level에 보존하고 전투와 표시에는 적용 가능한 레벨만 사용한다.
+    public int EffectiveLevel => MaxLevel > 0 ? Math.Min(Level, MaxLevel) : Level;
+    public bool CanUpgrade => Level < (MaxLevel > 0 ? MaxLevel : int.MaxValue);
     public double UpgradeCost => CostCalculator.CalculateExponentialCost(Config.BaseUpgradeCost, Config.UpgradeCostMultiplier, Level);
 
-    public double UpgradedValue => ClampValue(Config.CalculateLevelValue(Level));
-    public double CurrentValue => ClampValue(ApplyModifiers(Config.CalculateLevelValue(Level)));
+    public double UpgradedValue => ClampValue(Config.CalculateLevelValue(EffectiveLevel));
+    public double NextUpgradedValue => CanUpgrade ? ClampValue(Config.CalculateLevelValue(Level + 1)) : UpgradedValue;
+    public double CurrentValue => ClampValue(ApplyModifiers(Config.CalculateLevelValue(EffectiveLevel)));
 
     public event Action OnLevelChanged; // 강화 행에 레벨 변경을 알린다.
     public event Action OnStatChanged; // 전투 수치에 영향을 주는 레벨과 보정 변경을 알린다.

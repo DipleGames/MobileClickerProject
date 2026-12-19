@@ -26,7 +26,43 @@ public class ActionRowUI : MonoBehaviour
     [SerializeField] private Color _levelColor = new Color32(185, 180, 166, 255); // 레벨 글자 색이다.
     [SerializeField, Range(30, 100)] private int _levelSizePercent = 65; // 이름 대비 레벨 글자 크기다.
 
+    [Header("Stat Progress")]
+    [SerializeField] private TextMeshProUGUI _statLevel; // 강화 행에만 보이는 레벨 표시다.
+    [SerializeField] private Image _progressTrack; // 최대 레벨이 있는 행의 진행도 배경이다.
+    [SerializeField] private Image _progressFill; // 현재 레벨만큼 채우는 진행 막대다.
+    [SerializeField] private TextMeshProUGUI _maxLabel; // 강화 완료 시 버튼 중앙에 보일 문구다.
+
     public Button ActionButton => _actionButton;
+
+    /// <summary>레벨과 진행도를 표시하고 공용 강화 버튼을 최대 레벨에서만 완료 표시로 전환한다.</summary>
+    public void SetStatDisplay(string title, int level, int limit, string current, string next, string cost)
+    {
+        bool complete = next == null;
+        bool capped = limit > 0;
+        _title.text = title;
+        _detail.color = Color.white;
+        _detail.text = complete ? $"<color=#FFDB84>{current}</color>" :
+            $"<color=#D6D3CE>{current}</color>  <color=#B79763>→</color>  <color=#83EBD3>{next}</color>";
+
+        _statLevel.gameObject.SetActive(true);
+        _statLevel.text = capped ? $"{level} <color=#AD9472>/</color> {limit}" : $"Lv.{level}";
+        _statLevel.color = capped ? new Color32(255, 219, 132, 255) : new Color32(144, 221, 237, 255);
+        _progressTrack.gameObject.SetActive(capped);
+        if (capped)
+        {
+            _progressFill.rectTransform.anchorMax = new Vector2((float)level / limit, 1f);
+            _progressFill.color = complete ? new Color32(255, 218, 115, 255) : new Color32(77, 210, 185, 255);
+        }
+
+        SetAction("강화", cost ?? string.Empty, !complete, showCurrencyIcon: !complete);
+        _actionLabel.enabled = !complete;
+        _cost.enabled = !complete;
+        _maxLabel.gameObject.SetActive(complete);
+        if (complete)
+        {
+            _actionBackground.color = new Color32(119, 116, 105, 255);
+        }
+    }
 
     /// <summary>
     /// 기능 아이콘을 설정한다.

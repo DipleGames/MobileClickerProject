@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Thunder Bolt
   m_EditorClassIdentifier: 
   effectClip: {fileID: 7400000, guid: 6a07081c776e36a4c9bc6e604c7e490d, type: 2}
-  _effectSize: {x: 600, y: 600}
-  _effectOffset: {x: 0, y: 40}
+  _effectSize: {x: 644, y: 644}
+  _effectOffset: {x: 0, y: 116}
   _effectSpeed: 1.75
   _impactClip: {fileID: 7400000, guid: e1c4ccb064c84c23ba9fe8caecafbf56, type: 2}
-  _impactSize: {x: 720, y: 576}
-  _impactOffset: {x: 50, y: -50}
-  _impactDelay: 0.14
-  _impactSpeed: 1.5
+  _impactSize: {x: 304, y: 274}
+  _impactOffset: {x: 0, y: -15}
+  _impactDelay: 0.143
+  _impactSpeed: 1.85
+  _anchor: 0
+  _shakeScale: 0.66

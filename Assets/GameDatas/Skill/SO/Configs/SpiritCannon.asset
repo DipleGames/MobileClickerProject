@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: SpiritCannon
+  m_EditorClassIdentifier:
+  skillID: 303
+  skillName: "\uc815\ub839\ud3ec"
+  skillIcon: {fileID: 21300000, guid: cc7ea2d91c5387e7dbfba44e1847a963, type: 3}
+  skillDesc: "\uc815\ub839\uc758 \ud798\uc744 \ubaa8\uc544 \uac15\ub825\ud55c \uad11\uc120\uc744 \ud55c \ubc88 \ubc1c\uc0ac\ud569\ub2c8\ub2e4."
+  skillCoolTime: 15
+  skillMultiplier: 400
+  purchaseSettings:
+    requiredGold: 10
+  upgradeSettings:
+    baseUpgradeCost: 1000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: c12152fb2604458c9d8123fa4bc1c5af, type: 2}
+  skill_SFX: {fileID: 8300000, guid: 4a0de11d1d794334b130566e0767d548, type: 3}

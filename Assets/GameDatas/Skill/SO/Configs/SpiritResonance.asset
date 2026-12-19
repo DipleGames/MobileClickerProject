@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: SpiritResonance
+  m_EditorClassIdentifier:
+  skillID: 304
+  skillName: "\uc815\ub839 \uacf5\uba85"
+  skillIcon: {fileID: 21300000, guid: 06b4eb32e78cd1c3c9fb9cbe51369aab, type: 3}
+  skillDesc: "\ub2e4\uc74c \ud130\uce58 \uacf5\uaca9 5\ud68c\uc5d0 \uc815\ub839\uc774 \ud55c \ubc1c\uc529 \ucd94\uac00\ub85c \ubc1c\uc0ac\ud569\ub2c8\ub2e4. \uc7ac\uc2dc\uc804\ud558\uba74 \ud69f\uc218\ub97c \uac31\uc2e0\ud569\ub2c8\ub2e4."
+  skillCoolTime: 20
+  skillMultiplier: 160
+  purchaseSettings:
+    requiredGold: 10
+  upgradeSettings:
+    baseUpgradeCost: 100000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: c98fb5675eb147be943b3ee3c69f6636, type: 2}
+  skill_SFX: {fileID: 8300000, guid: b7a06e006fc042499e89d3c492d340cb, type: 3}

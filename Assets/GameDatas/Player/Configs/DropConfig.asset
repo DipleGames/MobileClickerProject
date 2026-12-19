@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: DropConfig
   m_EditorClassIdentifier: 
   _statId: 3
-  baseProb: 1
-  dropProbBonus: 0.1
-  baseUpgradeCost: 10
-  upgradeCostMultiplier: 1.2
+  baseProb: 5
+  maxChance: 50
+  maxLevel: 500
+  baseUpgradeCost: 100
+  upgradeCostMultiplier: 1.02

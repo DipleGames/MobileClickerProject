@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _statId: 5
   baseUpgradeCost: 50000
-  upgradeCostMultiplier: 1.15
+  upgradeCostMultiplier: 1.02
   baseValue: 1.5
   valueBonus: 0.02

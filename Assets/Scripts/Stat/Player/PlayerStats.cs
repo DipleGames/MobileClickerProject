@@ -27,11 +27,25 @@ public sealed class PlayerStats : StatGroup
         RequireLegacyStats(SaveData.LegacyPlayerCount);
     }
 
-    /// <summary>기본 탭 피해를 계산하고 실제 공격에서는 전달받은 분노와 치명타를 반영한다.</summary>
+    private double _attackPenalty; // 재련 비용과 영구 스탯에 영향을 주지 않는 전투 중 공격력 감소율이다.
+    public event Action AttackPenaltyChanged; // 공격 약화 시작과 종료 때 HUD의 탭 피해를 갱신한다.
+
+    /// <summary>전투용 공격력 감소율을 교체하고 변화가 있을 때만 알린다.</summary>
+    public void SetAttackPenalty(double ratio)
+    {
+        ratio = Math.Clamp(ratio, 0d, 1d);
+        if (_attackPenalty != ratio)
+        {
+            _attackPenalty = ratio;
+            AttackPenaltyChanged?.Invoke();
+        }
+    }
+
+    /// <summary>전투 중 공격력 감소를 먼저 적용하고 분노와 치명타를 반영한다.</summary>
     public double CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
         double criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : 1;
         return DamageCalculator.CalculateBasicAttackDamage(
-            Attack.CurrentValue, rageMultiplier, 1, criticalMultiplier);
+            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, 1, criticalMultiplier);
     }
 }

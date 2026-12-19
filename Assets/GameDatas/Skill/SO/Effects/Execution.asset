@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: Execution
   m_EditorClassIdentifier:
   effectClip: {fileID: 7400000, guid: a243a5d2dad3cfe7c0d7f70b2f0618cc, type: 2}
-  _effectSize: {x: 560, y: 560}
-  _effectOffset: {x: 0, y: 0}
+  _effectSize: {x: 568, y: 568}
+  _effectOffset: {x: 0, y: 3}
   _effectSpeed: 1
   _impactClip: {fileID: 0}
   _impactSize: {x: 250, y: 250}
   _impactOffset: {x: 0, y: 0}
-  _impactDelay: 0
+  _impactDelay: 0.1
   _impactSpeed: 1
   _healthThreshold: 0.3
   _damageMultiplier: 3
+  _anchor: 0
+  _shakeScale: 0.63

@@ -15,10 +15,10 @@ public class RefinementManager : SingleTon<RefinementManager>
 
     public event Action OnRefinementChanged; // 재련 단계 복원과 변경을 화면에 알린다.
 
-    /// <summary>현재 공격력 적용과 재련 성공 시 미리보기에 사용할 배율을 계산한다.</summary>
+    /// <summary>재련 0단계의 1배에 단계별 보너스를 더해 현재와 다음 공격력 배율을 계산한다.</summary>
     private double CalculateAttackMultiplier(int level)
     {
-        return Math.Pow(_config.AttackMultiplier, level);
+        return StatCalculator.CalculateLinearValue(1d, _config.AttackBonusPerLevel, level, 0);
     }
 
     /// <summary>재련 설정에서 현재 단계의 무기 이미지를 조회한다.</summary>

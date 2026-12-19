@@ -8,6 +8,17 @@ public class Player : SingleTon<Player>
     private WeaponMotion _currentMotion; // 현재 적용된 무기 모션
     private RefinementManager _refinementManager; // 무기 모션 변경 이벤트를 구독한 재련 매니저다.
     public Spirit spirit;
+    public bool IsStunned { get; private set; } // 기절 중 새 공격과 스킬 입력을 막는다.
+
+    /// <summary>기절이 시작되면 공격 자세를 거두고 입력 가능 상태를 전환한다.</summary>
+    public void SetStunned(bool stunned)
+    {
+        IsStunned = stunned;
+        if (stunned)
+        {
+            _anim.Play("Player_Idle", 0, 0f);
+        }
+    }
 
     private static readonly int[] _attackHashes = // 클릭 순서대로 재생하는 기본 공격 상태다.
     {
@@ -16,7 +27,7 @@ public class Player : SingleTon<Player>
         Animator.StringToHash("Player_Attack3"),
         Animator.StringToHash("Player_Attack4")
     };
-    private static readonly int _buffHash = Animator.StringToHash("Player_BuffMotion"); // 축복 활성화 자세다.
+    private static readonly int _buffHash = Animator.StringToHash("Player_BuffMotion"); // 축복과 저주에 사용하는 검을 들어 올리는 자세다.
     private static readonly int _playerSkillAttackHash = Animator.StringToHash("Player_Skill_Attack");
 
     private int _nextAttackIndex; // 다음 클릭에서 재생할 공격 순서다.
@@ -69,23 +80,24 @@ public class Player : SingleTon<Player>
     }
 
     /// <summary>
-    /// 클릭마다 네 가지 기본 공격을 순환하며 검기를 한 번 발사한다.
+    /// 클릭마다 네 가지 기본 공격을 순환하며 검기와 활성화된 정령 공명을 발사한다.
     /// </summary>
     public void PlayAttack(RectTransform target, bool isCritical, double damage)
     {
         _anim.Play(_attackHashes[_nextAttackIndex], 0, 0f);
         _nextAttackIndex = (_nextAttackIndex + 1) % _attackHashes.Length;
         LaunchBasicAttackSlash(target, isCritical, damage);
+        spirit.HandlePlayerAttack();
     }
 
-    /// <summary>축복이 활성화되면 검을 들어 올리는 모션을 재생한다.</summary>
+    /// <summary>축복 활성화 또는 저주 시전 시 현재 무기의 검을 들어 올리는 동작을 재생한다.</summary>
     public void PlayBuffAnimation()
     {
         _anim.Play(_buffHash, 0, 0f);
     }
 
     /// <summary>
-    /// 스킬 모션 실행
+    /// 공격 스킬 시전 시 현재 무기로 공격하는 동작을 재생한다.
     /// </summary>
     public void PlaySkillAnimation()
     {

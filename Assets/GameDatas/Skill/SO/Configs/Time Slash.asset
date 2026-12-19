@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
   m_Name: Time Slash
   m_EditorClassIdentifier: 
-  skillID: 5
+  skillID: 106
   skillName: "\uC2DC\uAC04 \uC808\uB2E8"
   skillIcon: {fileID: 21300000, guid: c512dc026533ba44e8d405e461b2605b, type: 3}
   skillDesc: "\uC801\uC744 \uACF5\uACA9\uD558\uACE0 \uB2E4\uB978 \uC7A5\uCC29 \uC2A4\uD0AC\uC758
     \uB0A8\uC740 \uC7AC\uC0AC\uC6A9 \uB300\uAE30 \uC2DC\uAC04\uC744 2\uCD08 \uC904\uC785\uB2C8\uB2E4."
-  skillCoolTime: 15
-  skillMultiplier: 15
+  skillCoolTime: 45
+  skillMultiplier: 960
   purchaseSettings:
     requiredGold: 10
   upgradeSettings:
-    baseUpgradeCost: 10
-    upgradeCostMultiplier: 1.25
+    baseUpgradeCost: 1000000000000
+    upgradeCostMultiplier: 1.2
     maxLevel: 20
   skillEffect: {fileID: 11400000, guid: 82fc1d3af40b3e70a93cc4fc87305425, type: 2}
   skill_SFX: {fileID: 8300000, guid: b7a06e006fc042499e89d3c492d340cb, type: 3}

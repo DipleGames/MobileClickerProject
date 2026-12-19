@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: SpiritStorm
+  m_EditorClassIdentifier:
+  skillID: 305
+  skillName: "\uc815\ub839 \ud3ed\ud48d"
+  skillIcon: {fileID: 21300000, guid: fb94c87cc24a2b97af5e42e3b3b0904f, type: 3}
+  skillDesc: "\ud604\uc7ac \uc815\ub839 \uacf5\uaca9 \uc18d\ub3c4\uc5d0 \ub530\ub77c 1~10\ud68c \uc5f0\uc18d \ud0c0\uaca9\ud569\ub2c8\ub2e4. \uacf5\uaca9 \uac04\uaca9\uc774 \uc9e7\uc744\uc218\ub85d \ud0c0\uaca9 \uc218\uac00 \ub298\uc5b4\ub0a9\ub2c8\ub2e4."
+  skillCoolTime: 30
+  skillMultiplier: 240
+  purchaseSettings:
+    requiredGold: 10
+  upgradeSettings:
+    baseUpgradeCost: 10000000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: 1cc325d14f484627bbc29fc75b20526b, type: 2}
+  skill_SFX: {fileID: 8300000, guid: a1b64fa619d84236aa3f8425f63d8507, type: 3}

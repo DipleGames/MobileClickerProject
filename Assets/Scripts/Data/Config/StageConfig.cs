@@ -19,8 +19,8 @@ public class StageRegion
 public class StageConfig : ScriptableObject
 {
     [Header("Monster Scaling")]
-    public float hpMultiplier = 1.15f;
-    public float bossHpMultiplier = 8f;
+    [Min(1)] public double hpMultiplier = 1.03d; // 스테이지가 오를 때마다 적용할 체력 배율이다.
+    [Min(1)] public double bossHpMultiplier = 8d; // 보스 스테이지에서 성장 적용 후 곱할 체력 배율이다.
 
     [Header("Monster Data")]
     public MonsterRegion[] regions; // 10스테이지씩 반복할 몬스터 구간이다.

@@ -1,0 +1,6 @@
+{
+    "name": "BalanceTool.Editor",
+    "rootNamespace": "BalanceTool",
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

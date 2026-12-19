@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d41ca3adaa4b444a9a9fee451d4a20f1, type: 3}
+  m_Name: SpiritResonance
+  m_EditorClassIdentifier:
+  effectClip: {fileID: 7400000, guid: 59423c1a2155428dde82f20177aed435, type: 2}
+  _effectSize: {x: 187, y: 187}
+  _effectOffset: {x: 23, y: 8}
+  _effectSpeed: 1
+  _impactClip: {fileID: 7400000, guid: 67696e6edddb27156b79e14abf2b0a58, type: 2}
+  _impactSize: {x: 244, y: 244}
+  _impactOffset: {x: 0, y: 0}
+  _impactDelay: 0
+  _impactSpeed: 1.35
+  _anchor: 3
+  _shakeScale: 0
+  _projectile: {fileID: 21300000, guid: e7bc3021b79e3a78b4a79f887fa69100, type: 3}
+  _projectileWidth: 202

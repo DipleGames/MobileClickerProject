@@ -10,9 +10,10 @@ public class BasicAttackImpact : MonoBehaviour, IPoolable
     private float _startTime; // 이번 적중 연출을 시작한 게임 시각이다.
     private int _frameIndex; // 현재 표시하는 프레임 번호다.
 
-    /// <summary>검기 도착 위치에서 첫 섬광을 즉시 표시한다.</summary>
-    public void PlayImpact(Vector3 worldPosition)
+    /// <summary>검기 또는 정령 투사체의 도착 위치에서 지정한 크기로 첫 섬광을 표시한다.</summary>
+    public void PlayImpact(Vector3 worldPosition, float scale = 1f)
     {
+        _image.rectTransform.localScale = Vector3.one * scale;
         _image.rectTransform.position = worldPosition;
         _startTime = Time.time;
         _frameIndex = 0;

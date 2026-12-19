@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -7,6 +8,7 @@ public class SkillManager : SingleTon<SkillManager>
     public event System.Action<int> OnSkillUpgraded; // 강화한 스킬 ID를 알린다.
     [SerializeField] private List<SkillConfig> _skillConfigs;
     private Dictionary<int, SkillRuntime> _skills = new();
+    private readonly List<(SkillRuntime Skill, MonsterData Target, float HitAt)> _pendingHits = new(6); // 시전 후 적중을 기다리는 스킬과 대상이다.
 
 
     // 읽기전용
@@ -14,11 +16,18 @@ public class SkillManager : SingleTon<SkillManager>
     public Dictionary<int, SkillRuntime> Skiils => _skills;
 
 
+    /// <summary>이전 공격 스킬 ID 0~5만 101~106으로 옮기고 빈 슬롯과 새 ID는 보존한다.</summary>
+    public static int ResolveSavedSkillId(int id)
+    {
+        return id >= 0 && id <= 5 ? 101 + id : id;
+    }
+
     /// <summary>
-    /// 설정과 저장 데이터를 읽어 스킬의 런타임 상태를 초기화한다.
+    /// 대기 중인 적중을 비우고 이전 ID를 변환해 저장 원본과 분리된 스킬 상태를 초기화한다.
     /// </summary>
     public void InitializeSkills(List<SkillData> savedSkillDatas)
     {
+        _pendingHits.Clear();
         _skills.Clear();
 
         Dictionary<int, SkillData> savedDict = new();
@@ -27,7 +36,11 @@ public class SkillManager : SingleTon<SkillManager>
         {
             foreach (SkillData data in savedSkillDatas)
             {
-                savedDict[data.skillID] = data;
+                int id = ResolveSavedSkillId(data.skillID);
+                if (id == data.skillID || !savedDict.ContainsKey(id))
+                {
+                    savedDict[id] = data;
+                }
             }
         }
 
@@ -48,7 +61,12 @@ public class SkillManager : SingleTon<SkillManager>
             // 저장된 데이터가 있으면 사용
             if (savedDict.TryGetValue(config.skillID, out SkillData savedData))
             {
-                data = savedData;
+                data = new SkillData
+                {
+                    skillID = config.skillID,
+                    skillLevel = savedData.skillLevel,
+                    isUnlocked = savedData.isUnlocked
+                };
             }
             else
             {
@@ -67,25 +85,79 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
+    /// <summary>현재 전투에서만 지정한 간격으로 타격 또는 소환탄 발사를 반복한다.</summary>
+    public void StartRepeatedAttack(int count, float interval, System.Action<int> attack)
+    {
+        StartCoroutine(RepeatAttackRoutine(count, interval, attack));
+    }
+
+    /// <summary>시전 시각에 맞춰 타격하되 한 프레임에 여러 타격을 처리하더라도 전투가 끝나는 순간 멈춘다.</summary>
+    private IEnumerator RepeatAttackRoutine(int count, float interval, System.Action<int> attack)
+    {
+        StageManager stage = StageManager.Instance;
+        int combatId = stage.CombatId;
+        float start = Time.time;
+        int index = 0;
+        while (index < count && stage.CombatId == combatId)
+        {
+            if (Time.time < start + index * interval)
+            {
+                yield return null;
+                continue;
+            }
+            attack(index);
+            index++;
+        }
+    }
+
+    /// <summary>계층 보스가 등장하면 준비한 스킬을 모두 사용할 수 있게 한다.</summary>
+    public void ResetLayerCooldowns()
+    {
+        foreach (SkillRuntime skill in _skills.Values)
+        {
+            skill.ReduceCoolTime(skill.RemainingCoolTime);
+        }
+    }
+
+    /// <summary>쿨타임을 갱신하고 사망하거나 교체된 대상의 예약 타격을 취소한다.</summary>
     private void Update()
     {
         foreach (SkillRuntime skill in _skills.Values)
         {
             skill.Tick(Time.deltaTime);
         }
+
+        for (int i = 0; i < _pendingHits.Count;)
+        {
+            var hit = _pendingHits[i];
+            Monster target = StageManager.Instance.CurrentMonster;
+            if (target.IsDie || target.currentMonsterData != hit.Target)
+            {
+                _pendingHits.RemoveAt(i);
+                continue;
+            }
+            if (Time.time < hit.HitAt)
+            {
+                i++;
+                continue;
+            }
+            _pendingHits.RemoveAt(i);
+            ResolveSkillHit(hit.Skill, target);
+        }
     }
 
     /// <summary>
-    /// 축복·유물 쿨타임 배율로 스킬을 실행하고 이펙트와 사운드를 재생한다.
+    /// 기절 중에는 쿨타임을 소비하지 않고 그 외에는 시전 후 효과를 적중 시각에 예약한다.
     /// </summary>
     public void UseSkill(int skillID)
     {
-        if (!_skills.TryGetValue(skillID, out SkillRuntime skill))
+        if (Player.Instance.IsStunned || !_skills.TryGetValue(skillID, out SkillRuntime skill))
         {
             return;
         }
         
-        if (skill.Config.skillEffect == null)
+        Monster target = StageManager.Instance.CurrentMonster;
+        if (skill.Config.skillEffect == null || target == null || target.currentMonsterData == null || target.IsDie)
         {
             return;
         }
@@ -106,15 +178,37 @@ public class SkillManager : SingleTon<SkillManager>
         {
             AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillCast);
         }
-        effect.Execute(skill);
-        Player.Instance.PlaySkillAnimation();
-        ScreenShakeManager.Instance.Shake();
-        ArtifactProgressTracker.Instance.AddSkillUseCount(); // 유물 진행도 갱신
-        if (effect.effectClip != null)
+        if (skill.Config.Category == SkillCategory.Spirit)
         {
-            PoolManager.Instance.Get<SkillEffectPlayer>().Play(effect);
+            Player.Instance.spirit.PlaySkillAnimation(skillID);
         }
-        Debug.Log($"{skill.Config.skillName} 사용!");
+        else if (skill.Config.Category == SkillCategory.Curse)
+        {
+            Player.Instance.PlayBuffAnimation();
+        }
+        else
+        {
+            Player.Instance.PlaySkillAnimation();
+        }
+        ArtifactProgressTracker.Instance.AddSkillUseCount();
+        SkillEffectPlayer.PlayCast(effect, target);
+        if (effect.ImpactDelay > 0f)
+        {
+            _pendingHits.Add((skill, target.currentMonsterData, Time.time + effect.ImpactDelay));
+        }
+        else
+        {
+            ResolveSkillHit(skill, target);
+        }
+    }
+
+    /// <summary>피해 처리로 적이 바뀌기 전에 적중 연출과 흔들림을 시작한다.</summary>
+    private static void ResolveSkillHit(SkillRuntime skill, Monster target)
+    {
+        SkillEffect effect = skill.Config.skillEffect;
+        SkillEffectPlayer.PlayImpact(effect, target);
+        ScreenShakeManager.Instance.ShakeSkill(effect.ShakeScale);
+        effect.Execute(skill);
     }
 
     /// <summary>

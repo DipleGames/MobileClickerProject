@@ -25,3 +25,5 @@ MonoBehaviour:
   _refinementSuccess: {fileID: 8300000, guid: 3a3ad4e6227535841b5e5d4894c7131e, type: 3}
   _refinementFailure: {fileID: 8300000, guid: 911c5b797f135e64e9578f529394b231, type: 3}
   _refinementMaintain: {fileID: 8300000, guid: 79dd2681fd984e93a39b7f4260c62723, type: 3}
+  _skillEquip: {fileID: 8300000, guid: 27d8aeaec2e0450498ec279a9b0786be, type: 3}
+  _skillUnequip: {fileID: 8300000, guid: ea133d979ca0423f825b4a2e452ba1e4, type: 3}

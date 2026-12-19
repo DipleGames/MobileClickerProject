@@ -31,7 +31,7 @@ public class SkillManagement : SingleTon<SkillManagement>
     }
 
     /// <summary>
-    /// 선택한 스킬과 교체 대상이 재사용 대기 중이 아닐 때 장착 또는 이동한다.
+    /// 재사용 대기 중인 스킬을 제외하고 슬롯의 장착 상태가 실제로 바뀌면 장착음을 한 번 재생한다.
     /// </summary>
     public bool TryEquipSelectedSkill(SkillExecutor target)
     {
@@ -60,6 +60,7 @@ public class SkillManagement : SingleTon<SkillManagement>
             }
         }
         target.SetSkill(skill);
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillEquip);
         CancelSelection();
         SaveDataChanges.Notify();
         return true;
@@ -103,7 +104,7 @@ public class SkillManagement : SingleTon<SkillManagement>
     }
 
     /// <summary>
-    /// 저장된 습득 스킬을 슬롯 순서대로 복원하고 빈 슬롯과 중복 장착을 정리한다.
+    /// 이전 스킬 ID를 변환해 슬롯 순서대로 복원하고 빈 슬롯과 중복 장착을 정리한다.
     /// </summary>
     public void RestoreEquippedSkills(int[] equippedIDs)
     {
@@ -116,7 +117,7 @@ public class SkillManagement : SingleTon<SkillManagement>
             {
                 continue;
             }
-            int skillId = equippedIDs != null && i < equippedIDs.Length ? equippedIDs[i] : -1;
+            int skillId = equippedIDs != null && i < equippedIDs.Length ? SkillManager.ResolveSavedSkillId(equippedIDs[i]) : -1;
             SkillRuntime skill = skillId >= 0 ? SkillManager.Instance.GetSkill(skillId) : null;
             bool canEquip = skill != null && skill.Config != null && skill.Data.isUnlocked && restored.Add(skillId);
             executor.SetSkill(canEquip ? skill : null);

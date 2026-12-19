@@ -3,15 +3,15 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "DropConfig", menuName = "Config/Stat/Player/DropConfig")]
 public class DropConfig : PlayerStatConfig
 {
-    [Min(0)]
-    public float baseProb = 1f;
+    [Range(0, 100)] public float baseProb = 5f; // 1레벨 골드 드롭 확률이다.
+    [Range(0, 100)] public float maxChance = 50f; // 외부 보정을 제외한 최종 강화 확률이다.
+    [Min(2)] public int maxLevel = 500; // 마지막으로 도달할 수 있는 강화 레벨이다.
 
-    [Min(1)]
-    public float dropProbBonus = 0.1f;
+    public override int MaxLevel => maxLevel;
 
-    /// <summary>드롭 확률의 레벨별 수치를 계산한다.</summary>
+    /// <summary>골드 드롭 확률을 1레벨부터 설정된 상한까지 선형으로 계산한다.</summary>
     public override double CalculateLevelValue(int level)
     {
-        return StatCalculator.CalculateLinearValue(baseProb, dropProbBonus, level, 0);
+        return StatCalculator.CalculateCappedValue(baseProb, maxChance, level, MaxLevel);
     }
 }

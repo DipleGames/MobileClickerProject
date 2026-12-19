@@ -6,8 +6,8 @@ using System.Collections;
 
 public class StageManager : SingleTon<StageManager>
 {
-    // 나중에 이벤트 처리 용
     public event Action<int> OnChangedStage;
+    public event Action OnLayerCleared; // 계층 보스 처치와 보상 정산이 확정된 순간을 알린다.
     public event Action OnGoldSettled; // 보유 골드 반영 후 바닥 동전의 흡수 연출을 요청한다.
     [SerializeField] private List<StageData> _stageDatas = new List<StageData>();
 
@@ -20,58 +20,139 @@ public class StageManager : SingleTon<StageManager>
     [SerializeField] private bool _isClear = false;
     [SerializeField] private Monster _currentMonster;
 
+    [SerializeField] private LayerBossEncounter _layer = new(); // 계층 도전의 설정과 전투 흐름을 관리한다.
+    private StageDataGenerator _generator; // 일반 몬스터와 계층 보스의 전투 데이터를 생성한다.
+    private Coroutine _bossRoutine; // 현재 적의 보스 제한시간을 관리한다.
 
-    // 읽기전용 프로퍼티
+    public int CombatId { get; private set; } // 계층 도전 대기와 계층 보스전 종료 때만 바뀌는 전투 번호다.
+    public bool IsLayerBoss => _layer?.IsBossActive == true;
     public List<StageData> StageDatas => _stageDatas;
     public int CurrentStage => _currentStage;
+    public int ResumeStage => IsLayerBoss && _isClear ? _currentStage + 1 : _currentStage; // 계층 승리 연출 중에도 다음 단계에서 재개한다.
     public bool IsClear => _isClear;
     public Monster CurrentMonster => _currentMonster;
     public StageConfig StageConfig => _stageConfig;
 
-    
-    private StageDataGenerator _generator;
-    /// <summary>
-    /// 싱글턴과 스테이지 데이터 생성기를 초기화한다.
-    /// </summary>
+    /// <summary>공용 생성기와 전투 대상을 연결하고 보스 타이머 시작과 스테이지 이동을 구독한다.</summary>
     protected override void Awake()
     {
         base.Awake();
-
-        OnChangedStage += SpawnMonster;
-        OnChangedStage += HUDManager.Instance.UpdateStageUI;
-        OnChangedStage += Player.Instance.spirit.HandleStageChanged;
-        OnChangedStage += ArtifactProgressTracker.Instance.UpdateHighestStage;
+        if (Instance != this)
+        {
+            return;
+        }
 
         _generator = new StageDataGenerator(_stageConfig);
+        _currentMonster.Defeated += HandleMonsterDied;
+        _layer.Initialize(_currentMonster, _generator);
+        _layer.BattleStarted += StartBossTimer;
+        _layer.VictoryCompleted += ChangeStage;
+        OnChangedStage += Player.Instance.spirit.HandleStageChanged;
+        OnChangedStage += ArtifactProgressTracker.Instance.UpdateHighestStage;
     }
 
-    /// <summary>
-    /// 몬스터 처치를 처리하고 다음 스테이지로 이동한다.
-    /// </summary>
-    public void HandleMonsterDied(bool isDie)
+    /// <summary>씬을 떠날 때 전투 시작, 처치 및 다음 스테이지 요청 구독을 해제한다.</summary>
+    protected override void OnDestroy()
     {
-        if (!isDie || _isClear)
+        if (_currentMonster != null)
+        {
+            _currentMonster.Defeated -= HandleMonsterDied;
+        }
+        if (_layer != null)
+        {
+            _layer.BattleStarted -= StartBossTimer;
+            _layer.VictoryCompleted -= ChangeStage;
+            _layer.Dispose();
+        }
+        base.OnDestroy();
+    }
+
+    /// <summary>계층 승리는 즉시 정산하고 일반 처치 효과는 마지막 타격이 끝난 뒤 전달한다.</summary>
+    private void HandleMonsterDied(float delay, Action<Monster> nextTargetEffect)
+    {
+        if (_isClear)
         {
             return;
         }
 
         _isClear = true;
+        StopBossTimer();
+        if (IsLayerBoss)
+        {
+            EndCombat();
+            SettleGold();
+            OnLayerCleared?.Invoke();
+            _layer.PlayVictory(delay);
+            return;
+        }
 
-        // 몬스터 처치 즉시 다음 스테이지 이동
-        ChangeStage(_currentStage + 1);
+        if (delay > 0f)
+        {
+            StartCoroutine(WaitForDefeatRoutine(_currentMonster.currentMonsterData, delay, nextTargetEffect));
+            return;
+        }
+        AdvanceAfterDefeat(nextTargetEffect);
     }
 
-    /// <summary>
-    /// 실제 이동 전 골드를 정산하고 몬스터와 보스 제한시간 및 등장 소리를 설정한다.
-    /// </summary>
-    public void ChangeStage(int stage)
+    /// <summary>피격 연출 중 대상이 바뀌면 이전 처치에 따른 이동과 후속 효과를 함께 취소한다.</summary>
+    private IEnumerator WaitForDefeatRoutine(MonsterData defeated, float duration, Action<Monster> nextTargetEffect)
     {
-        bool stageChanged = _currentStage != stage;
+        yield return new WaitForSeconds(duration);
+        if (_isClear && _currentMonster.currentMonsterData == defeated)
+        {
+            AdvanceAfterDefeat(nextTargetEffect);
+        }
+    }
+
+    /// <summary>처치 효과를 계층 도전까지 보류하거나 다음 일반 몬스터에게 즉시 적용한다.</summary>
+    private void AdvanceAfterDefeat(Action<Monster> nextTargetEffect)
+    {
+        if (LayerBossEncounter.IsGateStage(_currentStage))
+        {
+            SettleGold();
+            EndCombat();
+            _layer.OpenGate(_currentStage, nextTargetEffect);
+            return;
+        }
+
+        ChangeStage(_currentStage + 1);
+        nextTargetEffect?.Invoke(_currentMonster);
+    }
+
+    /// <summary>일반 보스와 계층 보스 모두 전투가 준비된 시점부터 제한 시간을 시작한다.</summary>
+    private void StartBossTimer()
+    {
+        _isClear = false;
+        _bossRoutine = StartCoroutine(RunBossTimerRoutine(_currentStage));
+    }
+
+    /// <summary>계층 전투 경계에서만 이전 검기와 연속 공격을 무효화하고 정령의 공격 주기를 새로 시작한다.</summary>
+    private void EndCombat()
+    {
+        CombatId++;
+        Player.Instance.spirit.ResetCombat();
+    }
+
+    /// <summary>계층 문을 열거나 다른 스테이지로 갈 때 직전 보스의 시간 초과를 취소한다.</summary>
+    private void StopBossTimer()
+    {
         if (_bossRoutine != null)
         {
             StopCoroutine(_bossRoutine);
             _bossRoutine = null;
         }
+    }
+
+    /// <summary>진행 중인 도전을 닫고 골드를 정산한 뒤 새 스테이지의 몬스터를 배치한다.</summary>
+    public void ChangeStage(int stage)
+    {
+        bool stageChanged = _currentStage != stage;
+        StopBossTimer();
+        if (_layer.IsFighting)
+        {
+            EndCombat();
+        }
+        _layer.Close();
 
         if (stageChanged)
         {
@@ -81,6 +162,8 @@ public class StageManager : SingleTon<StageManager>
         _currentStage = stage;
         _isClear = false;
 
+        SpawnMonster(stage);
+        HUDManager.Instance.UpdateStageUI(stage, _currentMonster.currentMonsterData.isBoss, _stageConfig.stageRegions);
         OnChangedStage?.Invoke(stage);
 
         if (_currentMonster.currentMonsterData.isBoss)
@@ -89,7 +172,7 @@ public class StageManager : SingleTon<StageManager>
             {
                 AudioManager.Instance?.PlaySoundEffect(SoundEffectId.BossAppear);
             }
-            _bossRoutine = StartCoroutine(RunBossTimerRoutine(stage));
+            StartBossTimer();
         }
     }
 
@@ -113,28 +196,30 @@ public class StageManager : SingleTon<StageManager>
     /// <summary>
     /// 스테이지 데이터를 생성해 현재 몬스터를 초기화한다.
     /// </summary>
-    public void SpawnMonster(int stage)
+    private void SpawnMonster(int stage)
     {
         StageData stageData = _generator.Generate(stage);
         MonsterData monsterData = stageData.monsterData;
         _currentMonster.InitializeMonster(monsterData);
     }
 
-    private Coroutine _bossRoutine;
     [Header("보스 제한시간")]
     [SerializeField] private float _bossTimeLimit = 5f;
 
-    /// <summary>보스전의 남은 시간 비율을 표시하고 시간 초과 시 효과음과 함께 해당 구간의 첫 스테이지로 돌아간다.</summary>
+    /// <summary>빙결 시간을 제외한 제한 시간이 끝나면 현재 5단계 구간의 처음으로 돌아간다.</summary>
     private IEnumerator RunBossTimerRoutine(int bossStage)
     {
         HUDManager hud = HUDManager.Instance;
-        float duration = _bossTimeLimit;
+        float duration = IsLayerBoss ? _layer.TimeLimit : _bossTimeLimit;
         float remainingTime = duration;
 
         while (remainingTime > 0f)
         {
             hud.UpdateBossTimerUI(remainingTime / duration);
-            remainingTime -= Time.deltaTime;
+            float playerDelta = Time.deltaTime;
+            float bossDelta = _currentMonster.IsFrozen ? 0f : playerDelta;
+            _layer.UpdateBattle(remainingTime, bossDelta, playerDelta);
+            remainingTime -= bossDelta;
             yield return null;
         }
 

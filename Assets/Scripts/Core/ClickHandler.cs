@@ -5,10 +5,10 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
 {
     [SerializeField] private RectTransform _skillPanel; // 장착 전환 중 레이캐스트가 꺼지는 스킬 목록 영역이다.
 
-    /// <summary>용사의 치명타를 한 번 판정하고 분노 갱신 전의 탭 피해를 검기와 골드 드롭에 전달한다.</summary>
+    /// <summary>기절·일시정지·처치 대기 중에는 공격과 터치 보상을 모두 막는다.</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (GameManager.Instance.IsPaused)
+        if (GameManager.Instance.IsPaused || Player.Instance.IsStunned || StageManager.Instance.CurrentMonster.IsDie)
         {
             return;
         }

@@ -18,6 +18,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     private float _targetYOffset; // 이번 검기의 높이 오프셋
     private double _damage; // 검기 데미지
     private bool _isCritical;
+    private int _combatId; // 같은 전투의 일반 몬스터 사이에서만 남은 검기를 이어간다.
 
 
     /// <summary>
@@ -36,10 +37,16 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// 검기를 이동시키고 도착 시 적중 소리와 피해를 적용한 뒤 풀에 반환한다.
+    /// 종료된 전투의 검기를 회수하고 같은 전투라면 도착 시 적중 소리와 피해를 적용한다.
     /// </summary>
     private void Update()
     {
+        if (_combatId != StageManager.Instance.CombatId)
+        {
+            PoolManager.Instance.Return(this);
+            return;
+        }
+
         if (_targetRT == null || _rect == null || _parentRect == null || _canvas == null)
         {
             return;
@@ -76,11 +83,12 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// 검기를 발사 위치로 되돌리고 이번 공격의 목표를 설정한다.
+    /// 발사 위치를 복원하고 이번 공격의 전투 번호와 목표를 기록한다.
     /// </summary>
     public void Launch(RectTransform targetRT, bool isCritical, double damage)
     {
         _rect.anchoredPosition = _startPosition;
+        _combatId = StageManager.Instance.CombatId;
         _targetRT = targetRT;
         _targetYOffset = Random.Range(-_targetYOffsetRange, _targetYOffsetRange);
         _damage = damage;

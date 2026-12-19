@@ -13,12 +13,14 @@ MonoBehaviour:
   m_Name: Time Slash
   m_EditorClassIdentifier:
   effectClip: {fileID: 7400000, guid: fd696e964f6ed492c7d02f4f1a892576, type: 2}
-  _effectSize: {x: 620, y: 620}
+  _effectSize: {x: 536, y: 536}
   _effectOffset: {x: 0, y: 0}
   _effectSpeed: 1
   _impactClip: {fileID: 0}
   _impactSize: {x: 250, y: 250}
   _impactOffset: {x: 0, y: 0}
-  _impactDelay: 0
+  _impactDelay: 0.2
   _impactSpeed: 1
   _reductionSeconds: 2
+  _anchor: 0
+  _shakeScale: 0.5

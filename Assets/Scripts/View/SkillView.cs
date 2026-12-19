@@ -6,6 +6,9 @@ using UnityEngine.UI;
 public class SkillView : MonoBehaviour
 {
     [SerializeField] private SkillSlotUI[] _slots = new SkillSlotUI[6]; // 슬롯 순서로 묶은 UI 참조다.
+    [SerializeField] private Button[] _categoryTabs; // 공격, 저주, 정령 순서로 배치한 탭이다.
+    [SerializeField] private ScrollRect _skillScroll; // 계열을 전환할 때 첫 행으로 되돌릴 목록이다.
+    private SkillCategory _category = SkillCategory.Attack; // 마지막으로 연 계열이다.
     [SerializeField] private Transform _listRoot; // 스킬 목록 행의 부모다.
     [SerializeField] private SkillRowReferences _rowPrefab; // UI 참조가 연결된 목록 프리팹이다.
     [SerializeField] private SkillInfoPopup _infoPopup; // 모든 스킬 행이 공유하는 상세 정보 팝업이다.
@@ -14,6 +17,33 @@ public class SkillView : MonoBehaviour
     private SkillManagement _management; // 장착 선택을 관리하는 담당이다.
     [SerializeField] private TextMeshProUGUI _selectionHint; // 슬롯 선택 및 길게 누르기 안내다.
     [SerializeField] private Button _cancelSelectionButton; // 장착 선택 취소 버튼이다.
+
+    /// <summary>씬에 배치된 탭마다 계열 전환 동작을 한 번만 연결한다.</summary>
+    private void Awake()
+    {
+        for (int i = 0; i < _categoryTabs.Length; i++)
+        {
+            SkillCategory category = (SkillCategory)(i + 1);
+            _categoryTabs[i].onClick.AddListener(() => ShowCategory(category));
+        }
+    }
+
+    /// <summary>기존 행의 표시만 바꾸고 선택한 계열의 첫 스킬부터 보여 준다.</summary>
+    private void ShowCategory(SkillCategory category)
+    {
+        _category = category;
+        _infoPopup.Close();
+        for (int i = 0; i < _categoryTabs.Length; i++)
+        {
+            _categoryTabs[i].interactable = i + 1 != (int)category;
+        }
+        foreach (SkillRowReferences row in _rows)
+        {
+            row.gameObject.SetActive(row.Controller.Skill.Config.Category == category);
+        }
+        _skillScroll.StopMovement();
+        _skillScroll.content.anchoredPosition = Vector2.zero;
+    }
 
     /// <summary>
     /// 목록의 상세 정보·구매·장착 입력과 스킬 상태 알림을 연결한다.
@@ -90,7 +120,7 @@ public class SkillView : MonoBehaviour
     }
 
     /// <summary>
-    /// 기존 목록과 팝업을 정리하고 각 스킬의 구매·장착·상세 정보 버튼을 연결한다.
+    /// 계열별로 공유할 스킬 행의 구매·장착·상세 정보 버튼을 연결하고 현재 탭을 표시한다.
     /// </summary>
     public void CreateSkillButtons()
     {
@@ -129,6 +159,7 @@ public class SkillView : MonoBehaviour
             _rows.Add(row);
             UpdatePurchaseUI(row);
         }
+        ShowCategory(_category);
     }
 
     /// <summary>한 행의 구매·장착·상세 정보 입력을 연결한다.</summary>
