@@ -1,4 +1,5 @@
-﻿using System;
+﻿using BreakInfinity;
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -24,7 +25,7 @@ public class OfflineRewardPopup : Popup
     }
 
     /// <summary>이미 지급한 기본 보상과 적용 시간을 표시하고 광고 상태를 구독한다.</summary>
-    public void Show(double reward, TimeSpan duration)
+    public void Show(BigDouble reward, TimeSpan duration)
     {
         StopTrackingAds();
         _elapsedText.text = duration >= OfflineRewardCalculator.MaxDuration
@@ -69,7 +70,7 @@ public class OfflineRewardPopup : Popup
     /// <summary>광고 보상 콜백에서만 추가 골드를 지급하고 팝업에 합계를 표시한다.</summary>
     private void HandleRewardEarned()
     {
-        if (this == null || _bonusClaimed || !ScoreManager.Instance.TryClaimOfflineBonus(out double bonus))
+        if (this == null || _bonusClaimed || !GoldManager.Instance.TryClaimOfflineBonus(out BigDouble bonus))
         {
             return;
         }

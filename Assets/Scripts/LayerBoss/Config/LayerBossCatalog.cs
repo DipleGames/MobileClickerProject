@@ -19,7 +19,7 @@ public sealed class LayerBossDefinition
     public string epithet; // 등장 명패의 칭호
     public string line; // 클로즈업 대사
     public MonsterData monster; // 원본 ID, 체력과 후광 애니메이터
-    [Min(1f)] public float healthMultiplier = 30f; // 스테이지 체력에 곱할 기본 배율
+    [Min(1f)] public float healthMultiplier = 100f; // 스테이지 체력에 곱할 계층 보스의 기본 배율
     public Sprite portrait; // 등장과 전투에 공유할 원화
     public float size; // 후경 한 변의 길이
     public Vector2 position; // 지면 중앙에서 후경 하단까지의 거리

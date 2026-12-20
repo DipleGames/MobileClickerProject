@@ -81,6 +81,20 @@ public class SkillLoadout : SingleTon<SkillLoadout>
         OnSelectionChanged?.Invoke();
     }
 
+    /// <summary>지정한 스킬의 장착 위치를 찾고 미장착 상태이면 -1을 반환한다.</summary>
+    public int GetEquippedSlotIndex(int skillId)
+    {
+        for (int i = 0; i < _skillExecutors.Count; i++)
+        {
+            SkillExecutor executor = _skillExecutors[i];
+            if (executor != null && executor.Skill?.Config?.skillID == skillId)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     /// <summary>
     /// 슬롯별 장착 스킬 ID를 반환하고 빈 슬롯은 -1로 표시한다.
     /// </summary>
@@ -118,7 +132,8 @@ public class SkillLoadout : SingleTon<SkillLoadout>
             {
                 continue;
             }
-            int skillId = equippedIDs != null && i < equippedIDs.Length ? SkillManager.ResolveSavedSkillId(equippedIDs[i]) : -1;
+            int savedId = equippedIDs != null && i < equippedIDs.Length ? equippedIDs[i] : -1;
+            int skillId = SkillSaveMapper.ResolveSavedSkillId(savedId);
             SkillRuntime skill = skillId >= 0 ? SkillManager.Instance.GetSkill(skillId) : null;
             bool canEquip = skill != null && skill.Config != null && skill.Data.isUnlocked && restored.Add(skillId);
             executor.SetSkill(canEquip ? skill : null);

@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public enum SkillCategory
@@ -20,10 +21,11 @@ public class SkillConfig : ScriptableObject
     public float skillCoolTime = 5f; // 스킬 쿨타임
 
     [Header("스킬 피해 계수")]
-    public float skillMultiplier = 1.5f; // 주문력 또는 정령 공격력에 곱할 타격당 계수다.
+    public float skillMultiplier = 1.5f; // 주문력 또는 정령 공격력에 곱하는 1레벨 타격당 계수다.
+    [Min(1)] public double damageGrowthMultiplier = 1.2d; // 한 번 강화할 때마다 타격당 계수에 곱하는 배율이다.
 
     [Header("스킬 구매 설정")]
-    public SkillPurchaseSettings purchaseSettings; // 스킬을 습득하기 위한 골드 구매 설정이다.
+    public SkillPurchaseSettings purchaseSettings; // 최초 습득에 필요한 계층 돌파 수와 골드
 
     [Header("스킬 강화 설정")]
     public SkillUpgradeSettings upgradeSettings = new(); // 스킬 레벨 상한과 다음 강화 비용 규칙이다.
@@ -33,4 +35,10 @@ public class SkillConfig : ScriptableObject
 
     [Header("스킬 SFX")]
     public AudioClip skill_SFX;
+
+    /// <summary>1레벨 기본 계수에 강화 횟수만큼 피해 성장 배율을 적용한다.</summary>
+    public BigDouble CalculateDamageMultiplier(int level)
+    {
+        return StatCalculator.CalculateExponentialValue(skillMultiplier, damageGrowthMultiplier, System.Math.Max(1, level));
+    }
 }

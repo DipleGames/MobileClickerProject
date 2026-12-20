@@ -19,9 +19,11 @@ MonoBehaviour:
     \uC801\uC744 \uCC98\uCE58\uD558\uBA74 \uB0A8\uC740 \uD0C0\uACA9\uC774 \uB2E4\uC74C
     \uC801\uC5D0\uAC8C \uC774\uC5B4\uC9D1\uB2C8\uB2E4."
   skillCoolTime: 18
-  skillMultiplier: 51.2
+  skillMultiplier: 9
+  damageGrowthMultiplier: 1.2
   purchaseSettings:
-    requiredGold: 10
+    requiredClearedLayers: 4
+    requiredGold: 10000000000
   upgradeSettings:
     baseUpgradeCost: 10000000000
     upgradeCostMultiplier: 1.2

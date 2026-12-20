@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 
 [Serializable]
@@ -10,7 +11,7 @@ public class SkillUpgradeSettings
     /// <summary>
     /// 현재 레벨과 성장 배율로 다음 강화 비용을 계산하고 골드 단위로 올림한다.
     /// </summary>
-    public bool TryGetUpgradeCost(int currentLevel, out double upgradeCost)
+    public bool TryGetUpgradeCost(int currentLevel, out BigDouble upgradeCost)
     {
         upgradeCost = 0d;
         if (currentLevel < 1 || (maxLevel > 0 && currentLevel >= maxLevel) ||
@@ -21,21 +22,12 @@ public class SkillUpgradeSettings
         }
 
         upgradeCost = CostCalculator.CalculateExponentialCost(baseUpgradeCost, upgradeCostMultiplier, currentLevel);
-        if (double.IsNaN(upgradeCost) || double.IsInfinity(upgradeCost))
+        if (BigDouble.IsNaN(upgradeCost) || BigDouble.IsInfinity(upgradeCost))
         {
             upgradeCost = 0d;
             return false;
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// 다음 레벨이 허용되고 현재 골드로 비용을 지불할 수 있는지 확인한다.
-    /// </summary>
-    public bool CanUpgrade(int currentLevel, double currentGold)
-    {
-        return !double.IsNaN(currentGold) && !double.IsInfinity(currentGold) && currentGold >= 0d &&
-            TryGetUpgradeCost(currentLevel, out double upgradeCost) && currentGold >= upgradeCost;
     }
 }

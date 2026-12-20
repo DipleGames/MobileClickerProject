@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public enum ActionRowTone
@@ -20,6 +21,9 @@ public class ActionRowUI : MonoBehaviour
     [SerializeField] private Image _costIcon; // 골드 사용 행에서 표시할 통화 아이콘이다.
     [SerializeField] private Color _upgradeColor = new Color32(64, 85, 55, 255); // 강화 버튼 배경색이다.
     [SerializeField] private Color _purchaseColor = new Color32(118, 93, 42, 255); // 습득 버튼 배경색이다.
+    [SerializeField] private Color _lockedButtonColor; // 잠긴 행의 버튼 배경색이다.
+    [SerializeField] private Color _lockedIconColor; // 잠긴 행의 아이콘에 곱할 색이다.
+    [SerializeField] private Color _lockedTitleColor; // 잠긴 행의 이름 색이다.
     [SerializeField] private Color _detailColor = new Color32(195, 196, 200, 255); // 기본 보조 문구 색이다.
     [SerializeField] private Color _highlightColor = new Color32(170, 205, 126, 255); // 강조 상태 색이다.
     [SerializeField] private Color _mutedColor = new Color32(139, 143, 153, 255); // 미습득 상태 색이다.
@@ -30,11 +34,16 @@ public class ActionRowUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _statLevel; // 강화 행에만 보이는 레벨 표시다.
     [SerializeField] private Image _progressTrack; // 최대 레벨이 있는 행의 진행도 배경이다.
     [SerializeField] private Image _progressFill; // 현재 레벨만큼 채우는 진행 막대다.
-    [SerializeField] private TextMeshProUGUI _maxLabel; // 강화 완료 시 버튼 중앙에 보일 문구다.
+    [FormerlySerializedAs("_maxLabel")]
+    [SerializeField] private TextMeshProUGUI _centerLabel; // 프리팹에 지정한 강화 완료 또는 잠금 문구다.
+
+    private bool _isLocked; // 잠금 표시로 전환할 때만 원래 색을 보관한다.
+    private Color _originalIconColor; // 잠금 해제 시 복원할 아이콘 색이다.
+    private Color _originalTitleColor; // 잠금 해제 시 복원할 이름 색이다.
 
     public Button ActionButton => _actionButton;
 
-    /// <summary>레벨과 진행도를 표시하고 공용 강화 버튼을 최대 레벨에서만 완료 표시로 전환한다.</summary>
+    /// <summary>레벨과 진행도를 표시하고 최대 레벨이면 버튼 중앙에 완료 문구를 표시한다.</summary>
     public void SetStatDisplay(string title, int level, int limit, string current, string next, string cost)
     {
         bool complete = next == null;
@@ -55,9 +64,7 @@ public class ActionRowUI : MonoBehaviour
         }
 
         SetAction("강화", cost ?? string.Empty, !complete, showCurrencyIcon: !complete);
-        _actionLabel.enabled = !complete;
-        _cost.enabled = !complete;
-        _maxLabel.gameObject.SetActive(complete);
+        SetCenteredLabel(complete);
         if (complete)
         {
             _actionBackground.color = new Color32(119, 116, 105, 255);
@@ -90,18 +97,62 @@ public class ActionRowUI : MonoBehaviour
     }
 
     /// <summary>
-    /// 기능별 동작과 보조 값, 통화 아이콘 및 버튼 활성 상태를 표시한다.
+    /// 잠금 표시를 해제하고 동작 문구, 보조 값, 통화 아이콘과 버튼 상태를 갱신한다.
     /// </summary>
     public void SetAction(string label, string cost, bool interactable, ActionRowTone tone = ActionRowTone.Upgrade, bool showCurrencyIcon = true)
     {
         _actionLabel.text = label;
         _cost.text = cost;
         _actionButton.interactable = interactable;
+        SetLockedAppearance(false);
         _actionBackground.color = tone == ActionRowTone.Purchase ? _purchaseColor : _upgradeColor;
         if (_costIcon != null)
         {
             _costIcon.enabled = showCurrencyIcon;
         }
+    }
+
+    /// <summary>버튼을 비활성화하고 프리팹에 배치한 잠금 아이콘과 문구를 표시한다.</summary>
+    public void ShowLockedAction()
+    {
+        _actionButton.interactable = false;
+        _actionBackground.color = _lockedButtonColor;
+        SetLockedAppearance(true);
+    }
+
+    /// <summary>동작과 비용을 두 줄로 표시하거나 중앙 문구 한 줄만 표시한다.</summary>
+    private void SetCenteredLabel(bool visible)
+    {
+        _actionLabel.enabled = !visible;
+        _cost.enabled = !visible;
+        _centerLabel.gameObject.SetActive(visible);
+        if (visible && _costIcon != null)
+        {
+            _costIcon.enabled = false;
+        }
+    }
+
+    /// <summary>잠금 상태에 맞게 중앙 문구와 아이콘, 이름의 색을 전환한다.</summary>
+    private void SetLockedAppearance(bool locked)
+    {
+        if (_isLocked == locked)
+        {
+            return;
+        }
+
+        _isLocked = locked;
+        SetCenteredLabel(locked);
+        if (locked)
+        {
+            _originalIconColor = _icon.color;
+            _originalTitleColor = _title.color;
+            _icon.color = _lockedIconColor;
+            _title.color = _lockedTitleColor;
+            return;
+        }
+
+        _icon.color = _originalIconColor;
+        _title.color = _originalTitleColor;
     }
 
     /// <summary>

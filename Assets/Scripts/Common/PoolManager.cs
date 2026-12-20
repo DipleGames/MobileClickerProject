@@ -10,10 +10,13 @@ public class PoolManager : SingleTon<PoolManager>
     [SerializeField] private Transform _damageTextParent;
     [SerializeField] private int _damageTextPoolSize = 32;
 
-    [Header("추가 스코어 텍스트")]
-    [SerializeField] private AdditionScoreText _additionTextPrefab;
-    [SerializeField] private Transform _additionScoreTextParent;
-    [SerializeField] private int _additionScoreTextPoolSize = 32;
+    [Header("골드 획득 텍스트")]
+    [FormerlySerializedAs("_additionTextPrefab")]
+    [SerializeField] private GoldGainText _goldGainTextPrefab; // 정산한 골드 획득량을 표시할 프리팹이다.
+    [FormerlySerializedAs("_additionScoreTextParent")]
+    [SerializeField] private Transform _goldGainTextParent; // 골드 획득 문구를 띄울 부모다.
+    [FormerlySerializedAs("_additionScoreTextPoolSize")]
+    [SerializeField] private int _goldGainTextPoolSize = 32; // 미리 생성할 골드 획득 문구 수다.
 
     [Header("스킬 이펙트")]
     [SerializeField] private SkillEffectPlayer _skillEffectPlayerPrefab;
@@ -50,7 +53,7 @@ public class PoolManager : SingleTon<PoolManager>
         base.Awake();
 
         Register(_damageTextPrefab, _damageTextParent, _damageTextPoolSize);
-        Register(_additionTextPrefab, _additionScoreTextParent, _additionScoreTextPoolSize);
+        Register(_goldGainTextPrefab, _goldGainTextParent, _goldGainTextPoolSize);
         Register(_skillEffectPlayerPrefab, _skillEffectPlayerParent, _skillEffectPlayerPoolSize);
         Register(_basicAttackSlash_Prefab, _basicAttackSlashParent, _basicAttackSlashPoolSize);
         Register(_basicAttackImpact_Prefab, _basicAttackImpactParent, _basicAttackImpactPoolSize);

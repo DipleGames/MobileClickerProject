@@ -5,5 +5,7 @@
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="StageRules.csproj" />
+  <Project Path="Refinement.Config.csproj" />
   <Project Path="BalanceTool.Editor.csproj" />
+  <Project Path="BreakInfinity.csproj" />
 </Solution>

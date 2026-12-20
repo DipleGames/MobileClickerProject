@@ -1,3 +1,5 @@
+using BreakInfinity;
+
 /// <summary>도전 한 번에 필요한 전투 상태를 소유하고 패턴 선택, 효과 처리와 연출을 연결한다.</summary>
 public sealed class LayerBossBattle
 {
@@ -24,7 +26,7 @@ public sealed class LayerBossBattle
     {
         _patterns = new BossPatternController(challenge);
         Debuffs = new PartyDebuffs(Player.Instance, StatManager.Instance.Player);
-        _defense = new BossDefense(_monster, boss.monsterHP, Debuffs, challenge.HealthPatterns);
+        _defense = new BossDefense(_monster, boss.MaxHealth, Debuffs, challenge.HealthPatterns);
         _monster.InitializeMonster(boss, _view.Backdrop, _defense);
         _monster.HealthChanged += HandleHealthChanged;
         _skills = SkillManager.Instance;
@@ -34,10 +36,15 @@ public sealed class LayerBossBattle
         _view.BeginBattle();
     }
 
-    /// <summary>남은 체력에 따라 외형을 바꾸고 통과한 구간은 다음 시전 차례까지 기억한다.</summary>
-    private void HandleHealthChanged(double health, double maximum)
+    /// <summary>생존 중에만 외형을 바꾸고 통과한 체력 구간을 다음 시전 차례까지 기억한다.</summary>
+    private void HandleHealthChanged(BigDouble health, BigDouble maximum)
     {
-        double ratio = health / maximum;
+        if (health <= 0d)
+        {
+            return;
+        }
+
+        double ratio = (health / maximum).ToDouble();
         _patterns.RecordHealth(ratio);
         _view.UpdateHealth(ratio);
     }

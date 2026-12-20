@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using System.Linq;
 using System.Threading;
@@ -14,11 +15,13 @@ namespace BalanceTool
         private int _minutes = 60, _runs = 20, _seed = 42, _taps = 5; // 플레이 시간과 반복, 난수, 입력 조건이다.
         private int _stage = 1, _level = 1, _strategy, _curve, _metric; // 시작 위치, 강화 정책, 비교 곡선과 그래프 선택이다.
         private bool _spirit = true, _skills = true, _refine = true, _compare = true; // 전투 기능과 비교 실행 여부다.
-        private float _power = 2, _cost = 2, _drop = 5; // 비교안의 능력치·비용 성장률과 1레벨 드롭 확률
+        private GoldBasis _goldBasis = GoldBasis.HighestStage; // 두 안에 공통으로 적용할 드롭 골드 기준이다.
+        private int _baseAttackGoldPercent = 50; // 이전 공격력 비례 방식을 선택했을 때만 쓰는 지급률이다.
+        private float _power = 2, _cost = 2, _drop = 15; // 비교안의 능력치·비용 성장률과 1레벨 드롭 확률
         private float _firstHp = 3, _laterHp = 2; // 비교안의 첫 계층 및 이후 계층 내 스테이지 성장률(%)
         private float _layerTransition = 3, _laterRegionBoss = 3; // 비교안의 계층 돌파 배율과 2계층부터의 지역 보스 배율
         private float _attackFactor = 1, _goldFactor = 1, _boss = 10; // 공격·골드 가정 배율과 보스 제한 시간이다.
-        private float _layerBoss = 30f, _training; // 계층 도전의 제한 시간과 시도 전 샌드백 공격 시간
+        private float _layerBoss = Scenario.DefaultLayerBossSeconds, _training; // 계층 도전의 제한 시간과 시도 전 샌드백 공격 시간
         private float _fast = 0.18f, _gain = 0.03f, _loss = 0.1f; // GameScene 분노 설정의 초깃값이다.
         private bool _advanced, _dirty; // 추가 설정 표시와 실행 후 입력 변경 여부다.
         private Vector2 _scroll; // 결과 스크롤 위치다.
@@ -34,6 +37,12 @@ namespace BalanceTool
         {
             var window = GetWindow<BalanceWindow>("밸런스 시뮬레이터");
             window.minSize = new Vector2(620, 480);
+        }
+
+        /// <summary>결과 그래프를 탐색할 수 있도록 마우스 이동 이벤트를 받는다.</summary>
+        private void OnEnable()
+        {
+            wantsMouseMove = true;
         }
 
         /// <summary>창 종료와 스크립트 재로드 시 진행 중인 계산을 취소한다.</summary>
@@ -127,7 +136,7 @@ namespace BalanceTool
             EditorGUILayout.EndScrollView();
         }
 
-        /// <summary>전투와 훈련 조건을 받고 비교안의 계층 돌파 배율과 계층 내 성장률을 구분한다.</summary>
+        /// <summary>두 안에 공통으로 적용할 전투 조건과 드롭 골드 기준, 비교안의 성장률을 입력받는다.</summary>
         private void DrawOptions()
         {
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -144,6 +153,14 @@ namespace BalanceTool
                     _spirit = GUILayout.Toggle(_spirit, "정령");
                     _skills = GUILayout.Toggle(_skills, "공격 스킬 6종 구매·강화·시전");
                     _refine = GUILayout.Toggle(_refine, "재련");
+                }
+
+                _goldBasis = (GoldBasis)EditorGUILayout.Popup("드롭 골드 기준 (공통)", (int)_goldBasis,
+                    new[] { "최고 도달 스테이지 (게임 설정)", "순수 공격력", "최종 탭 피해" });
+                if (_goldBasis == GoldBasis.UpgradedAttack)
+                {
+                    _baseAttackGoldPercent = EditorGUILayout.IntSlider("드롭 1회 지급률 (%)", _baseAttackGoldPercent, 0, 100);
+                    EditorGUILayout.HelpBox("강화한 용사 공격력만 반영합니다. 재련·분노·치명타·탭 공격력 배율은 제외하며 드롭 확률은 유지합니다.", MessageType.None);
                 }
 
                 _advanced = EditorGUILayout.Foldout(_advanced, "보스·분노·추가 배율 가정", true);
@@ -173,9 +190,9 @@ namespace BalanceTool
                         _cost = EditorGUILayout.Slider("강화 비용 증가 (%)", _cost, 0, 10);
                     }
 
-                    _firstHp = EditorGUILayout.Slider("1계층 체력 증가 (%)", _firstHp, 0, 15);
+                    _firstHp = EditorGUILayout.Slider("1계층 체력 증가 (%)", _firstHp, 0, 20);
                     _layerTransition = EditorGUILayout.Slider("계층 돌파 배율", _layerTransition, 1, 10);
-                    _laterHp = EditorGUILayout.Slider("2계층부터 체력 증가 (%)", _laterHp, 0, 15);
+                    _laterHp = EditorGUILayout.Slider("2계층부터 체력 증가 (%)", _laterHp, 0, 20);
                     _laterRegionBoss = EditorGUILayout.Slider("2계층부터 지역 보스 배율", _laterRegionBoss, 1, 15);
                     _drop = EditorGUILayout.Slider("1레벨 드롭 확률 (%)", _drop, 0, 50);
                 }
@@ -185,7 +202,7 @@ namespace BalanceTool
                 "공격은 즉시 적중하고 스킬은 준비 즉시 사용합니다. 유물 해금·광고·오프라인 보상은 제외합니다.", MessageType.None);
         }
 
-        /// <summary>에셋의 체력 설정을 값으로 복사하고 비교안에만 창에서 지정한 배율을 적용한다.</summary>
+        /// <summary>실행 시점의 스테이지별 골드와 지급 기준을 공유하고 비교안에만 별도 성장률을 적용한다.</summary>
         private void StartSimulation()
         {
             _error = null;
@@ -212,7 +229,8 @@ namespace BalanceTool
                         Refine = _refine, BossSeconds = _boss, FastSeconds = _fast, RageGain = _gain,
                         RageLoss = _loss, Policy = (Strategy)_strategy, Growth = (Curve)_curve,
                         Compare = i == 1, PowerRate = 1 + _power / 100d, CostRate = 1 + _cost / 100d,
-                        HealthScaling = scaling, DropRate = Math.Min(_drop, data.Stats[2].EndValue),
+                        HealthScaling = scaling, DropRate = Math.Min(_drop, data.Stats[StatIndex.DropChance].EndValue),
+                        DropBasis = _goldBasis, BaseAttackGoldRatio = _baseAttackGoldPercent / 100d,
                         AttackFactor = _attackFactor, GoldFactor = _goldFactor
                     });
                 }
@@ -268,7 +286,7 @@ namespace BalanceTool
             rect.xMax -= 12;
             rect.yMin += 12;
             rect.yMax -= 20;
-            double max = Math.Max(1, _reports.Max(r => r.History[_metric].Max()));
+            BigDouble max = BigDouble.Max(1, _reports.Max(r => r.History[_metric].Max()));
             int size = _reports[0].History[_metric].Length;
             if (Event.current.type == EventType.Repaint)
             {
@@ -286,7 +304,7 @@ namespace BalanceTool
                     for (int j = 0; j < size; j++)
                     {
                         points[j] = new Vector3(rect.x + rect.width * j / (size - 1),
-                            rect.yMax - rect.height * (float)(_reports[i].History[_metric][j] / max), 0);
+                            rect.yMax - rect.height * (float)(_reports[i].History[_metric][j] / max).ToDouble(), 0);
                     }
 
                     using (new Handles.DrawingScope(i == 0 ? _live : _trial))
@@ -305,13 +323,7 @@ namespace BalanceTool
             }
         }
 
-        /// <summary>마우스로 그래프를 탐색할 수 있도록 이동 이벤트를 받는다.</summary>
-        private void OnEnable()
-        {
-            wantsMouseMove = true;
-        }
-
-        /// <summary>계층별 체력 조건과 도달 분포, 훈련 및 골드 정산 결과를 함께 표시한다.</summary>
+        /// <summary>실행한 골드 지급 기준과 체력 설정, 도달 분포 및 정산 결과를 표시한다.</summary>
         private static void DrawReport(SimulationReport report, bool live)
         {
             var options = report.Options;
@@ -319,8 +331,15 @@ namespace BalanceTool
             var stats = options.Data.Stats;
             var style = new GUIStyle(EditorStyles.boldLabel);
             style.normal.textColor = live ? _live : _trial;
-            GUILayout.Label(live ? "A   현재 에셋" : "B   비교안", style);
-            string power = live ? $"{stats[0].Growth - 1:P2}" : options.Growth == Curve.Exponential ?
+            GUILayout.Label(live ? "A   에셋 성장 설정" : "B   비교안", style);
+            string goldBasis = options.DropBasis switch
+            {
+                GoldBasis.UpgradedAttack => $"순수 공격력의 {options.BaseAttackGoldRatio:P0}",
+                GoldBasis.TapDamage => "최종 탭 피해",
+                _ => $"최고 도달 기준 (시작 {options.Data.GoldScaling.BaseGold:G4})"
+            };
+            GUILayout.Label($"드롭 골드   {goldBasis} ×{options.GoldFactor:G4}");
+            string power = live ? $"{stats[StatIndex.Attack].Growth - 1:P2}" : options.Growth == Curve.Exponential ?
                 $"{options.PowerRate - 1:P2}" : options.Growth.ToString();
             StageHealthScaling hp = options.HealthScaling;
             GUILayout.Label($"공격 {power}   ·   기본 체력 {options.Data.Health[0]:N0}");
@@ -349,7 +368,7 @@ namespace BalanceTool
             }
 
             GUILayout.Label("스킬 구매율 · 구매자 평균 시각", EditorStyles.boldLabel);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < options.Data.Skills.Length; i++)
             {
                 var times = runs.Select(r => r.Unlock[i]).Where(t => t >= 0).ToArray();
                 string value = times.Length == 0 ? "미구매" : $"{(double)times.Length / runs.Length:P0}  ·  {times.Average():0.0}초";
@@ -358,12 +377,12 @@ namespace BalanceTool
 
             GUILayout.Label("유효 피해 비중", EditorStyles.boldLabel);
             // 큰 체력에서도 반복 간 합계가 넘치지 않도록 같은 값으로 나눈 뒤 비율을 구한다.
-            double scale = Math.Max(1d, runs.Max(r => r.Damage.Max()));
-            double sum = runs.Sum(r => r.Damage.Sum(value => value / scale));
-            for (int i = 0; i < 8; i++)
+            BigDouble scale = BigDouble.Max(1d, runs.Max(r => r.Damage.Max()));
+            double sum = runs.Sum(r => r.Damage.Sum(value => (value / scale).ToDouble()));
+            for (int i = 0; i < options.Data.Skills.Length + 2; i++)
             {
                 string name = i == 0 ? "용사" : i == 1 ? "정령" : options.Data.Skills[i - 2].Name;
-                double share = sum > 0 ? runs.Sum(r => r.Damage[i] / scale) / sum : 0;
+                double share = sum > 0 ? runs.Sum(r => (r.Damage[i] / scale).ToDouble()) / sum : 0;
                 EditorGUI.ProgressBar(EditorGUILayout.GetControlRect(false, 18), (float)share, $"{name}   {share:P1}");
             }
 
@@ -375,13 +394,13 @@ namespace BalanceTool
         }
 
         /// <summary>수치가 커지면 과학적 표기법으로 줄여 열 안에 표시한다.</summary>
-        private static void DrawLine(string title, double value)
+        private static void DrawLine(string title, BigDouble value)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label(title);
                 GUILayout.FlexibleSpace();
-                GUILayout.Label(value < 1e8 ? value.ToString("N1") : value.ToString("G5"));
+                GUILayout.Label(value < 1e8 ? value.ToDouble().ToString("N1") : value.ToString("G5"));
             }
         }
     }

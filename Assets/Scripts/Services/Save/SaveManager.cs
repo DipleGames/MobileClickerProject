@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ public class SaveManager : SingleTon<SaveManager>
     private List<string> _ancestors = new(); // 저장 이력을 복제해 게임 상태와 분리한다.
     private string _lastJson; // 변경 없는 요청에서 미완료 동기화를 재개할 저장본이다.
     private string _lastContentHash; // 마지막으로 로컬에 기록한 진행 해시다.
+    private double _lastStandardGold; // 잔액이 그대로일 때 이전 저장본의 double 값을 보존한다.
 
     public LocalSaveService LocalSaveService => _localSaveService;
     public CloudSaveService CloudSaveService => _cloudSaveService;
@@ -64,10 +66,27 @@ public class SaveManager : SingleTon<SaveManager>
         PlayerId = playerId;
         _localSaveService = _profiles.Open(playerId);
         savePath = _localSaveService.SavePath;
+        ClearSnapshot();
+    }
+
+    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액을 비운다.</summary>
+    private void ClearSnapshot()
+    {
         _lastContentHash = null;
         _lastJson = null;
+        _lastStandardGold = 0;
         _saveRevision = 0;
         _ancestors.Clear();
+    }
+
+    /// <summary>마지막으로 읽거나 기록한 로컬 저장본을 다음 진행 비교의 기준으로 삼는다.</summary>
+    private void RememberSnapshot(SaveData data, string json, string hash)
+    {
+        _lastContentHash = hash;
+        _lastJson = json;
+        _lastStandardGold = data.currentScoreExponent == 0 ? data.currentScore : 0;
+        _saveRevision = data.saveRevision;
+        _ancestors = data.saveAncestors == null ? new List<string>() : new List<string>(data.saveAncestors);
     }
 
     /// <summary>
@@ -147,10 +166,7 @@ public class SaveManager : SingleTon<SaveManager>
         try
         {
             _localSaveService.SaveJson(json);
-            _lastContentHash = hash;
-            _lastJson = json;
-            _saveRevision = data.saveRevision;
-            _ancestors = new List<string>(data.saveAncestors);
+            RememberSnapshot(data, json, hash);
         }
         catch (Exception exception)
         {
@@ -181,10 +197,7 @@ public class SaveManager : SingleTon<SaveManager>
             _localSaveService.SaveJson(json);
             data.wasMigrated = false;
         }
-        _lastContentHash = SaveDataComparison.GetContentHash(data);
-        _lastJson = json;
-        _saveRevision = data.saveRevision;
-        _ancestors = data.saveAncestors == null ? new List<string>() : new List<string>(data.saveAncestors);
+        RememberSnapshot(data, json, SaveDataComparison.GetContentHash(data));
         return data;
     }
 
@@ -219,16 +232,15 @@ public class SaveManager : SingleTon<SaveManager>
         }
 
         StageManager stage = StageManager.Instance;
-        double gold = ScoreManager.Instance.CurrentScore;
+        BigDouble gold = GoldManager.Instance.CurrentGold;
         if (stage.IsTraining)
         {
             // 재접속 시 샌드백은 사라진다. 현재 지갑과 바닥 골드는 건드리지 않는다.
-            gold = Math.Min(double.MaxValue, gold + DropManager.Instance.PendingGold);
+            gold += DropManager.Instance.PendingGold;
         }
         SaveData saveData = new SaveData()
         {
             currentStage = stage.ResumeStage,
-            currentScore = gold,
             playerStatDatas = stats.GetPlayerStatSaveData(),
             spiritStatDatas = stats.GetSpiritStatSaveData(),
             lastSaveTime = DateTime.UtcNow.ToString("O"),
@@ -240,6 +252,7 @@ public class SaveManager : SingleTon<SaveManager>
             equippedSkillIDs = SkillLoadout.Instance.GetEquippedSkillIds()
         };
 
+        saveData.SetGold(gold, _lastStandardGold);
         SaveSnapshot(saveData, forceTime);
     }
 
@@ -279,10 +292,7 @@ public class SaveManager : SingleTon<SaveManager>
     {
         _cloudSaveService.DisableUploads();
         _localSaveService.DeleteSave();
-        _lastContentHash = null;
-        _lastJson = null;
-        _saveRevision = 0;
-        _ancestors.Clear();
+        ClearSnapshot();
     }
 
     /// <summary>

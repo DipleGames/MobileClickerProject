@@ -19,16 +19,16 @@ public class StageRegion
 public class StageConfig : ScriptableObject
 {
     [Header("1계층 체력")]
-    [Min(1)] public double hpMultiplier = 1.03d; // 1계층 안에서 매 스테이지 적용하는 성장 배율
-    [Min(1)] public double bossHpMultiplier = 8d; // 1계층의 지역 보스에게만 적용하는 배율
+    [Min(1)] public double hpMultiplier = 1.2d; // 1계층 안에서 매 스테이지 적용하는 성장 배율
+    [Min(1)] public double bossHpMultiplier = 4d; // 1계층의 지역 보스에게만 적용하는 배율
 
     [Header("2계층부터 적용할 체력")]
     [Tooltip("계층을 돌파할 때 직전 스테이지의 기본 체력에 곱합니다. 보스 전용 배율은 이어지지 않습니다.")]
-    [Min(1)] public double layerTransitionMultiplier = 3d; // 계층 돌파 직후 한 번 적용하는 기본 체력 배율
-    [Tooltip("새 계층의 두 번째 스테이지부터 적용합니다. 1.02는 스테이지마다 2% 증가합니다.")]
-    [Min(1)] public double laterStageHpMultiplier = 1.02d; // 같은 계층 안의 스테이지 성장 배율
+    [Min(1)] public double layerTransitionMultiplier = 10d; // 계층 돌파 직후 한 번 적용하는 기본 체력 배율
+    [Tooltip("새 계층의 두 번째 스테이지부터 적용합니다. 1.2를 입력하면 스테이지마다 체력이 20% 증가합니다.")]
+    [Min(1)] public double laterStageHpMultiplier = 1.2d; // 같은 계층 안의 스테이지 성장 배율
     [Tooltip("지역 보스에게만 적용합니다. 계층 보스는 보스 카탈로그의 배율을 사용합니다.")]
-    [Min(1)] public double laterRegionBossMultiplier = 3d; // 2계층 이후의 지역 보스에게만 적용하는 배율
+    [Min(1)] public double laterRegionBossMultiplier = 4d; // 2계층부터 지역 보스에게만 적용하는 배율
 
     [Header("Monster Data")]
     public MonsterRegion[] regions; // 10스테이지씩 반복할 몬스터 구간이다.

@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Skill/Effects/Damage/BladeRain")]
@@ -11,7 +12,7 @@ public sealed class BladeRain : SkillEffect
     /// <summary>시전 시 한 타의 피해와 후속 타격음을 정하고 연속 공격을 시작한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
-        double damage = CalculateHitDamage(skill);
+        BigDouble damage = CalculateHitDamage(skill);
         AudioClip hitSound = skill.Config.skill_SFX;
         SkillManager.Instance.StartRepeatedAttack(_hitCount, _hitInterval, index =>
         {

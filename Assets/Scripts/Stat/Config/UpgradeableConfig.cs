@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public abstract class UpgradeableConfig : ScriptableObject
@@ -9,5 +10,5 @@ public abstract class UpgradeableConfig : ScriptableObject
     public abstract double UpgradeCostMultiplier { get; }
 
     /// <summary>보정과 상한·하한을 적용하기 전의 레벨 수치를 계산한다.</summary>
-    public abstract double CalculateLevelValue(int level);
+    public abstract BigDouble CalculateLevelValue(int level);
 }

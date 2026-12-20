@@ -57,10 +57,10 @@ public sealed class SkillInfoPopup : Popup
         Open();
     }
 
-    /// <summary>주문력 또는 정령 공격력 기준으로 발동 단위와 타격 수를 표시한다.</summary>
+    /// <summary>전투와 같은 레벨별 계수를 스킬의 발동 단위와 타격 수에 맞춰 표시한다.</summary>
     private static string FormatDamage(SkillConfig config, int level)
     {
-        double factor = (double)config.skillMultiplier * level;
+        double factor = config.CalculateDamageMultiplier(level).ToDouble();
         return config.skillEffect switch
         {
             CurseEffect curse => curse.Kind switch

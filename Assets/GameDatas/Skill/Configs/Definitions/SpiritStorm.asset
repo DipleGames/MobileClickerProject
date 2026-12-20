@@ -17,9 +17,11 @@ MonoBehaviour:
   skillIcon: {fileID: 21300000, guid: fb94c87cc24a2b97af5e42e3b3b0904f, type: 3}
   skillDesc: "\ud604\uc7ac \uc815\ub839 \uacf5\uaca9 \uc18d\ub3c4\uc5d0 \ub530\ub77c 1~10\ud68c \uc5f0\uc18d \ud0c0\uaca9\ud569\ub2c8\ub2e4. \uacf5\uaca9 \uac04\uaca9\uc774 \uc9e7\uc744\uc218\ub85d \ud0c0\uaca9 \uc218\uac00 \ub298\uc5b4\ub0a9\ub2c8\ub2e4."
   skillCoolTime: 30
-  skillMultiplier: 240
+  skillMultiplier: 4.5
+  damageGrowthMultiplier: 1.2
   purchaseSettings:
-    requiredGold: 10
+    requiredClearedLayers: 4
+    requiredGold: 10000000000
   upgradeSettings:
     baseUpgradeCost: 10000000000
     upgradeCostMultiplier: 1.2

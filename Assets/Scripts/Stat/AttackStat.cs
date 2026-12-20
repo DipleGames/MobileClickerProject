@@ -1,11 +1,11 @@
-﻿/// <summary>용사와 정령의 공격력에 출처별 배율을 적용한다.</summary>
+﻿using BreakInfinity;
+
+/// <summary>용사와 정령의 공격력에 출처별 배율을 적용한다.</summary>
 public sealed class AttackStat : StatRuntime
 {
     private double _refineMultiplier = 1; // 용사의 재련 배율이다.
     private double _buffMultiplier = 1; // 공격력 축복 배율이다.
     private double _artifactMultiplier = 1; // 유물 공격력 배율이다.
-
-    public double UnbuffedValue => UpgradedValue * _refineMultiplier * _artifactMultiplier;
 
     /// <summary>용사 또는 정령의 공격력 설정을 연결한다.</summary>
     public AttackStat(UpgradeableConfig config) : base(config)
@@ -13,7 +13,7 @@ public sealed class AttackStat : StatRuntime
     }
 
     /// <summary>재련, 축복, 유물 순서대로 공격력에 곱한다.</summary>
-    protected override double ApplyModifiers(double value)
+    protected override BigDouble ApplyModifiers(BigDouble value)
     {
         return value * _refineMultiplier * _buffMultiplier * _artifactMultiplier;
     }

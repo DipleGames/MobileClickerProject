@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 
 /// <summary>강화 레벨과 외부 효과를 분리해 관리하는 한 개의 스탯이다.</summary>
@@ -9,11 +10,11 @@ public class StatRuntime : IUpgradeable, ISaveableStat
     // 상한을 넘긴 이전 저장 레벨은 Level에 보존하고 전투와 표시에는 적용 가능한 레벨만 사용한다.
     public int EffectiveLevel => MaxLevel > 0 ? Math.Min(Level, MaxLevel) : Level;
     public bool CanUpgrade => Level < (MaxLevel > 0 ? MaxLevel : int.MaxValue);
-    public double UpgradeCost => CostCalculator.CalculateExponentialCost(Config.BaseUpgradeCost, Config.UpgradeCostMultiplier, Level);
+    public BigDouble UpgradeCost => CostCalculator.CalculateExponentialCost(Config.BaseUpgradeCost, Config.UpgradeCostMultiplier, Level);
 
-    public double UpgradedValue => ClampValue(Config.CalculateLevelValue(EffectiveLevel));
-    public double NextUpgradedValue => CanUpgrade ? ClampValue(Config.CalculateLevelValue(Level + 1)) : UpgradedValue;
-    public double CurrentValue => ClampValue(ApplyModifiers(Config.CalculateLevelValue(EffectiveLevel)));
+    public BigDouble UpgradedValue => ClampValue(Config.CalculateLevelValue(EffectiveLevel));
+    public BigDouble NextUpgradedValue => CanUpgrade ? ClampValue(Config.CalculateLevelValue(Level + 1)) : UpgradedValue;
+    public BigDouble CurrentValue => ClampValue(ApplyModifiers(Config.CalculateLevelValue(EffectiveLevel)));
 
     public event Action OnLevelChanged; // 강화 행에 레벨 변경을 알린다.
     public event Action OnStatChanged; // 전투 수치에 영향을 주는 레벨과 보정 변경을 알린다.
@@ -42,13 +43,13 @@ public class StatRuntime : IUpgradeable, ISaveableStat
     }
 
     /// <summary>외부 보정이 없는 스탯은 레벨 수치를 그대로 사용한다.</summary>
-    protected virtual double ApplyModifiers(double value)
+    protected virtual BigDouble ApplyModifiers(BigDouble value)
     {
         return value;
     }
 
     /// <summary>상한이나 하한이 있는 스탯은 모든 계산이 끝난 후 값을 제한한다.</summary>
-    protected virtual double ClampValue(double value)
+    protected virtual BigDouble ClampValue(BigDouble value)
     {
         return value;
     }

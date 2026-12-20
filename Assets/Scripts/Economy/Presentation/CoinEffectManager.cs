@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
+using BreakInfinity;
 
 /// <summary>
 /// 골드 드롭과 정산 이벤트를 구독해 바닥 동전 생성 및 플레이어 흡수 연출을 담당한다.
 /// </summary>
 public class CoinEffectManager : MonoBehaviour
 {
-    [SerializeField] private DropManager _dropManager; // 임시 골드 드롭 이벤트를 전달하는 매니저다.
-    [SerializeField] private StageManager _stageManager; // 골드 정산 이벤트를 전달하는 매니저다.
+    [SerializeField] private DropManager _dropManager; // 동전 생성과 골드 정산 이벤트를 전달한다.
+    [SerializeField] private StageManager _stageManager; // 동전이 떨어질 몬스터와 지면 위치를 제공한다.
     [SerializeField] private RectTransform _dropPoint; // 일반 몬스터의 초기 배치에서 동전 착지 높이를 정하는 기준점이다.
     [SerializeField, Range(0f, 1f)] private float _spawnHeightRatio = 0.5f; // 몬스터 영역의 아래부터 위까지 중 동전이 생성될 높이 비율이다.
     [SerializeField] private RectTransform _collectionTarget; // 같은 캔버스에 있는 플레이어의 흡수 위치다.
@@ -18,17 +19,14 @@ public class CoinEffectManager : MonoBehaviour
     private readonly List<CoinEffect> _groundCoins = new(); // 현재 정산을 기다리는 바닥 동전이다.
 
     /// <summary>
-    /// 에디터에서 연결한 매니저들의 드롭과 정산 이벤트를 구독한다.
+    /// 골드가 떨어지거나 정산될 때 동전 연출을 재생하도록 연결한다.
     /// </summary>
     private void OnEnable()
     {
         if (_dropManager != null)
         {
             _dropManager.OnGoldDropped += HandleGoldDropped;
-        }
-        if (_stageManager != null)
-        {
-            _stageManager.OnGoldSettled += HandleGoldSettled;
+            _dropManager.OnGoldSettled += HandleGoldSettled;
         }
     }
 
@@ -76,10 +74,11 @@ public class CoinEffectManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 정산된 바닥 동전만 플레이어에게 흡수시키고 다음 몬스터의 동전 목록을 준비한다.
+    /// 정산음을 재생하고 바닥 동전을 플레이어에게 차례대로 이동시킨다.
     /// </summary>
-    private void HandleGoldSettled()
+    private void HandleGoldSettled(BigDouble _)
     {
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
         for (int i = 0; i < _groundCoins.Count; i++)
         {
             CoinEffect coin = _groundCoins[i];
@@ -99,10 +98,7 @@ public class CoinEffectManager : MonoBehaviour
         if (_dropManager != null)
         {
             _dropManager.OnGoldDropped -= HandleGoldDropped;
-        }
-        if (_stageManager != null)
-        {
-            _stageManager.OnGoldSettled -= HandleGoldSettled;
+            _dropManager.OnGoldSettled -= HandleGoldSettled;
         }
 
         PoolManager poolManager = PoolManager.Instance;

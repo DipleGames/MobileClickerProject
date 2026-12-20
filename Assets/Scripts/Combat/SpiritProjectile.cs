@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,7 +11,7 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
     private RectTransform _parentRect; // 발사 위치와 목표를 표현하는 정령의 좌표계다.
     private Monster _target; // 발사 시점의 공격 대상이다.
     private MonsterData _targetData; // 같은 몬스터 오브젝트가 재사용될 때 대상을 구분한다.
-    private double _damage; // 발사 시점에 계산한 피해량이다.
+    private BigDouble _damage; // 발사 시점에 계산한 피해량이다.
     private bool _isCritical;
     private Image _image; // 기존 평타 이미지에 스킬 탄 스프라이트를 일시적으로 덮어쓴다.
     private Vector2 _baseSize; // 풀에 반환할 때 복원하는 평타 크기다.
@@ -34,7 +35,7 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
     /// <summary>
     /// 발사 위치를 정령으로 초기화하고 현재 대상과 피해량을 기록한다.
     /// </summary>
-    public void Launch(Monster target, bool isCritical, double damage)
+    public void Launch(Monster target, bool isCritical, BigDouble damage)
     {
         _target = target;
         _targetData = target.currentMonsterData;
@@ -45,7 +46,7 @@ public class SpiritProjectile : MonoBehaviour, IPoolable
     }
 
     /// <summary>스킬별 탄의 모양과 출발점, 비행 시간을 정하고 첫 프레임부터 목표를 향하게 한다.</summary>
-    public void LaunchSkill(Monster target, double damage, SpiritSkillEffect skill, Vector3? origin, float arc)
+    public void LaunchSkill(Monster target, BigDouble damage, SpiritSkillEffect skill, Vector3? origin, float arc)
     {
         Launch(target, false, damage);
         _skill = skill;

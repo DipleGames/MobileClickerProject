@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ public sealed class PlayerStats : StatGroup
 {
     [SerializeField] private AttackConfig _attack; // 용사 공격력 설정이다.
     [SerializeField] private AbilityConfig _ability; // 주문력 설정이다.
-    [SerializeField] private DropConfig _dropChance; // 골드 드롭 확률 설정이다.
+    [SerializeField] private DropConfig _dropChance; // 골드 드롭 확률과 스테이지별 지급액 설정이다.
     [SerializeField] private CriticalChanceConfig _criticalChance; // 치명타 확률 설정이다.
     [SerializeField] private CriticalValueConfig _criticalDamage; // 치명타 피해 배율 설정이다.
 
@@ -15,6 +16,8 @@ public sealed class PlayerStats : StatGroup
     public DropChanceStat DropChance { get; private set; }
     public CriticalStat CriticalChance { get; private set; }
     public CriticalStat CriticalDamage { get; private set; }
+
+    public StageGoldScaling GoldScaling => _dropChance.GetGoldScaling(); // 전투와 오프라인 보상이 공유하는 골드 성장 규칙이다.
 
     /// <summary>용사의 스탯을 생성하고 플레이어 저장 ID에 연결한다.</summary>
     internal void Initialize()
@@ -42,9 +45,9 @@ public sealed class PlayerStats : StatGroup
     }
 
     /// <summary>전투 중 공격력 감소를 먼저 적용하고 분노와 치명타를 반영한다.</summary>
-    public double CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
+    public BigDouble CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
-        double criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : 1;
+        double criticalMultiplier = isCritical ? CriticalDamage.CurrentValue.ToDouble() : 1;
         return DamageCalculator.CalculateBasicAttackDamage(
             Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, 1, criticalMultiplier);
     }

@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public class Spirit : MonoBehaviour
@@ -11,7 +12,7 @@ public class Spirit : MonoBehaviour
     private Monster _target; // 현재 공격할 몬스터다.
     private SpiritResonance _resonance; // 공명탄과 명중 연출을 지정한 시전 스킬이다.
     private int _resonanceCharges; // 용사의 다음 공격에 동행할 정령 투사체 수다.
-    private double _resonanceDamage; // 공명 시전 당시의 발사당 피해다.
+    private BigDouble _resonanceDamage; // 공명 시전 당시의 발사당 피해다.
 
     /// <summary>정령 스킬 ID에 맞는 시전 동작을 첫 프레임부터 재생한다.</summary>
     public void PlaySkillAnimation(int skillId)
@@ -33,7 +34,7 @@ public class Spirit : MonoBehaviour
     }
 
     /// <summary>용사 공격에 동행할 공명 스킬과 발사 횟수, 시전 피해를 저장한다.</summary>
-    public void StartResonance(SpiritResonance skill, double damage)
+    public void StartResonance(SpiritResonance skill, BigDouble damage)
     {
         _resonanceDamage = damage;
         _resonance = skill;
@@ -67,7 +68,7 @@ public class Spirit : MonoBehaviour
         _target = StageManager.Instance.CurrentMonster;
     }
 
-    /// <summary>구속 중에는 공격을 멈추고 시간 왜곡에 맞춰 정령 평타 간격을 조절한다.</summary>
+    /// <summary>구속 중에는 공격을 멈추고 시간 왜곡에 맞춰 평타 간격을 조절한다. 치명타는 발사할 때 판정한다.</summary>
     private void Update()
     {
         if (StageManager.Instance == null)
@@ -88,7 +89,7 @@ public class Spirit : MonoBehaviour
 
         SpiritStats spirit = StatManager.Instance.Spirit;
         _attackTimer += Time.deltaTime * (debuffs?.SpiritSpeedRate ?? 1f);
-        if (_attackTimer < (float)spirit.AttackInterval.CurrentValue)
+        if (_attackTimer < (float)spirit.AttackInterval.CurrentValue.ToDouble())
         {
             return;
         }
@@ -101,9 +102,9 @@ public class Spirit : MonoBehaviour
         }
 
         SpiritProjectile projectile = PoolManager.Instance.Get<SpiritProjectile>();
-        bool isCritical = DamageCalculator.RollCriticalChance(spirit.CriticalChance.CurrentValue);
-        double criticalMultiplier = isCritical ? spirit.CriticalDamage.CurrentValue : 1;
-        double damage = DamageCalculator.CalculateSpiritDamage(spirit.Attack.CurrentValue, criticalMultiplier);
+        bool isCritical = CriticalHitChance.Roll(spirit.CriticalChance.CurrentValue.ToDouble());
+        double criticalMultiplier = isCritical ? spirit.CriticalDamage.CurrentValue.ToDouble() : 1;
+        BigDouble damage = DamageCalculator.CalculateSpiritDamage(spirit.Attack.CurrentValue, criticalMultiplier);
 
         if (projectile != null)
         {

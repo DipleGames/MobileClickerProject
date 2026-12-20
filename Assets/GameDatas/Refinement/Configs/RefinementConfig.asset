@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: RefinementConfig
   m_EditorClassIdentifier: 
   _rateConfig: {fileID: 2455241262943647136, guid: b8c265002055f65479f6df3575e32d50, type: 3}
-  _tapDamageCostMultiplier: 1
+  _efficiencyPerLayer: 0.05
   _attackBonusPerLevel: 0.1
+  _weaponChangeAttackBonus: 0.5
   _weaponImages:
   - {fileID: 21300000, guid: bc10af2cf2826494a952279f286be708, type: 3}
   - {fileID: 21300000, guid: 7bb6a59ea6828994b8dc345cd7111cb6, type: 3}

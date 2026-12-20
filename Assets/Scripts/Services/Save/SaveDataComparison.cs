@@ -45,11 +45,11 @@ public static class SaveDataComparison
         return true;
     }
 
-    /// <summary>기존 필수 필드와 선택 목록의 범위 및 중복 ID를 검증한다.</summary>
+    /// <summary>골드 저장 형태와 필수 필드, 선택 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
-                !double.IsNaN(data.currentScore) && !double.IsInfinity(data.currentScore) && data.currentScore >= 0 &&
+                data.HasValidGold() &&
                 data.saveVersion == SaveData.CurrentVersion &&
                 AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) &&
                 AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
@@ -141,7 +141,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 시각을 제외한 필드를 ID 순서로 기록해 JSON 복제 없이 내용 해시를 계산한다.
+    /// 기존 진행 해시의 입력 순서를 유지하고 확장 금액만 지수를 추가로 기록한다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -158,6 +158,10 @@ public static class SaveDataComparison
             {
                 writer.Write(data.currentStage);
                 writer.Write(data.currentScore == 0 ? 0d : data.currentScore);
+                if (data.currentScoreExponent != 0)
+                {
+                    writer.Write(data.currentScoreExponent);
+                }
                 // 기존 해시의 다섯 정수 순서와 크기를 유지한다.
                 WriteLegacyLevels(writer, data.playerStatDatas, SaveData.LegacyPlayerCount);
                 WriteLegacyLevels(writer, data.spiritStatDatas, SaveData.LegacySpiritCount);
@@ -408,7 +412,7 @@ public static class SaveDataComparison
 #endif
 
     /// <summary>
-    /// 저장 선택에 필요한 스테이지, 골드, 성장 수준과 시각을 반환한다.
+    /// 저장 선택 화면에 스테이지, 확장 골드를 포함한 잔액, 성장 수준과 시각을 표시한다.
     /// </summary>
     public static string Describe(SaveData data)
     {
@@ -416,7 +420,8 @@ public static class SaveDataComparison
             ? savedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "알 수 없음";
         var player = data.playerStatDatas;
         var spirit = data.spiritStatDatas;
-        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {data.currentScore:N0}\n" +
+        string gold = data.currentScoreExponent == 0 ? data.currentScore.ToString("N0") : NumberFormatter.Format(data.Gold);
+        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {gold}\n" +
             $"공격 {StatSaveData.GetLevel(player, 1)} · 주문 {StatSaveData.GetLevel(player, 2)} · 드롭 {StatSaveData.GetLevel(player, 3)}\n" +
             $"정령 공격 {StatSaveData.GetLevel(spirit, 1)} · 속도 {StatSaveData.GetLevel(spirit, 2)}\n저장: {time}";
     }

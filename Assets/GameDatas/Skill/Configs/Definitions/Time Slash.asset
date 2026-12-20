@@ -18,9 +18,11 @@ MonoBehaviour:
   skillDesc: "\uC801\uC744 \uACF5\uACA9\uD558\uACE0 \uB2E4\uB978 \uC7A5\uCC29 \uC2A4\uD0AC\uC758
     \uB0A8\uC740 \uC7AC\uC0AC\uC6A9 \uB300\uAE30 \uC2DC\uAC04\uC744 2\uCD08 \uC904\uC785\uB2C8\uB2E4."
   skillCoolTime: 45
-  skillMultiplier: 960
+  skillMultiplier: 135
+  damageGrowthMultiplier: 1.2
   purchaseSettings:
-    requiredGold: 10
+    requiredClearedLayers: 5
+    requiredGold: 1000000000000
   upgradeSettings:
     baseUpgradeCost: 1000000000000
     upgradeCostMultiplier: 1.2

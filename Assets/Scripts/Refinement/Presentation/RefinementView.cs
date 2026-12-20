@@ -1,121 +1,239 @@
+using BreakInfinity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class RefinementView : MonoBehaviour
 {
-    [SerializeField] private Button _refinementButton; // 패널 내부의 재련 시도 버튼이다.
-    [SerializeField] private TextMeshProUGUI _buttonText; // 재련 가능 상태를 표시하는 버튼 문구다.
+    [SerializeField] private Button _refinementButton; // 수동 재련을 한 번 시도한다.
+    [SerializeField] private TextMeshProUGUI _buttonText; // 수동 재련의 결제 가능 상태를 표시한다.
     [SerializeField] private Image _weaponIcon; // 현재 단계의 무기 이미지다.
     [SerializeField] private TextMeshProUGUI _levelText; // 현재 단계와 다음 단계 표시다.
     [SerializeField] private TextMeshProUGUI _successRateText; // 성공 확률 표시다.
     [SerializeField] private TextMeshProUGUI _maintainRateText; // 단계 유지 확률 표시다.
     [SerializeField] private TextMeshProUGUI _failureRateText; // 실패 확률 표시다.
     [SerializeField] private TextMeshProUGUI _attackMultiplierText; // 공격력 배율 표시다.
+    [SerializeField] private TextMeshProUGUI _costText; // 수동과 자동에 공통인 1회 비용이다.
 
+    [Header("자동 재련")]
+    [SerializeField] private Button _decreaseTargetButton; // 목표를 한 단계 낮춘다.
+    [SerializeField] private Button _increaseTargetButton; // 목표를 한 단계 높인다.
+    [SerializeField] private TextMeshProUGUI _targetText; // 자동으로 도달할 목표 단계다.
+    [SerializeField] private Button _autoButton; // 자동 재련을 시작하거나 중지한다.
+    [SerializeField] private TextMeshProUGUI _autoButtonText; // 현재 가능한 자동 재련 동작이다.
+    [SerializeField] private TextMeshProUGUI _statusText; // 자동 재련 결과와 실제 결제 횟수다.
+
+    [Header("상태별 글자색")]
+    [SerializeField] private Color _disabledTextColor = new Color32(212, 196, 174, 255); // 비활성 버튼의 글자색이다.
+    [SerializeField] private Color _insufficientGoldColor = new Color32(255, 150, 135, 255); // 잔액이 부족할 때의 안내색이다.
+
+    private Color _manualTextColor; // 씬에서 지정한 수동 재련 버튼의 기본 글자색이다.
+    private Color _autoTextColor; // 씬에서 지정한 자동 재련 버튼의 기본 글자색이다.
+    private Color _statusTextColor; // 씬에서 지정한 진행 안내의 기본 글자색이다.
     private RefinementManager _manager; // 재련 단계 변경을 구독한 매니저다.
-    private ScoreManager _scoreManager; // 보유 골드 변경을 구독한 매니저다.
-    private AttackStat _attack; // 재련 비용에 반영되는 용사 공격력이다.
-    private double _cost; // 현재 버튼에 표시할 재련 비용이다.
-    private bool _canAttempt; // 확률 설정과 단계 상한을 기준으로 재련 가능한 상태다.
+    private GoldManager _goldManager; // 보유 골드 변경을 구독한 매니저다.
+    private StageManager _stageManager; // 최고 기록과 계층 돌파에 따른 비용 변경을 알린다.
+    private AutoRefinement _auto; // 패널이 열려 있는 동안에만 진행하는 자동 재련이다.
+    private BigDouble _cost; // 표시한 1회 비용이다.
+    private bool _canAttempt; // 확률표와 단계 상한에 따른 시도 가능 여부다.
+    private bool _canPay; // 마지막으로 표시한 결제 가능 여부다.
 
-    /// <summary>재련 입력과 단계·골드·공격력 변경을 구독하고 현재 정보를 표시한다.</summary>
+    /// <summary>패널을 다시 열 때도 원래 색으로 돌아갈 수 있도록 첫 표시 전에 기본 글자색을 기억한다.</summary>
+    private void Awake()
+    {
+        _manualTextColor = _buttonText.color;
+        _autoTextColor = _autoButtonText.color;
+        _statusTextColor = _statusText.color;
+    }
+
+    /// <summary>패널을 열면 다음 무기 교체 단계를 제안하고 재련 입력과 가격 변동을 구독한다.</summary>
     private void OnEnable()
     {
         _manager = RefinementManager.Instance;
-        _scoreManager = ScoreManager.Instance;
-        _attack = StatManager.Instance.Player.Attack;
-        _attack.OnStatChanged += HandleAttackChanged;
+        _goldManager = GoldManager.Instance;
+        _stageManager = StageManager.Instance;
+        if (_auto == null || _auto.TargetReached)
+        {
+            _auto = new AutoRefinement(_manager);
+        }
+
         _manager.OnRefinementChanged += UpdateRefinementUI;
-        _scoreManager.OnGoldChanged += HandleGoldChanged;
+        _goldManager.OnGoldChanged += HandleGoldChanged;
+        _stageManager.OnChangedStage += HandleStageChanged;
+        _stageManager.OnClearedLayerCountChanged += UpdateCost;
         _refinementButton.onClick.AddListener(HandleRefinementButtonClicked);
+        _decreaseTargetButton.onClick.AddListener(DecreaseTarget);
+        _increaseTargetButton.onClick.AddListener(IncreaseTarget);
+        _autoButton.onClick.AddListener(ToggleAutoRefinement);
         UpdateRefinementUI();
+        UpdateCost();
     }
 
-    /// <summary>패널을 닫으면 재련·공격력·골드 이벤트와 버튼 구독을 해제한다.</summary>
+    /// <summary>메뉴를 닫거나 전환하면 자동 결제를 중지하고 이벤트와 입력 구독을 해제한다.</summary>
     private void OnDisable()
     {
-        if (_attack != null)
-        {
-            _attack.OnStatChanged -= HandleAttackChanged;
-        }
+        _auto?.Stop();
         if (_manager != null)
         {
             _manager.OnRefinementChanged -= UpdateRefinementUI;
         }
-        if (_scoreManager != null)
+        if (_goldManager != null)
         {
-            _scoreManager.OnGoldChanged -= HandleGoldChanged;
+            _goldManager.OnGoldChanged -= HandleGoldChanged;
+        }
+        if (_stageManager != null)
+        {
+            _stageManager.OnChangedStage -= HandleStageChanged;
+            _stageManager.OnClearedLayerCountChanged -= UpdateCost;
         }
         _refinementButton.onClick.RemoveListener(HandleRefinementButtonClicked);
+        _decreaseTargetButton.onClick.RemoveListener(DecreaseTarget);
+        _increaseTargetButton.onClick.RemoveListener(IncreaseTarget);
+        _autoButton.onClick.RemoveListener(ToggleAutoRefinement);
     }
 
-    /// <summary>재련을 요청하고 시도가 거절되면 현재 조건을 다시 표시한다.</summary>
+    /// <summary>게임이 진행되는 동안 정산이 끝난 시점에만 횟수와 버튼을 갱신한다.</summary>
+    private void Update()
+    {
+        if (_auto.TryAdvance(Time.deltaTime))
+        {
+            UpdateControls();
+        }
+    }
+
+    /// <summary>앱이 백그라운드로 이동하면 자동 재련을 종료하고 복귀 후에도 다시 시작하지 않는다.</summary>
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused && _auto != null && _auto.IsRunning)
+        {
+            _auto.Stop();
+            UpdateControls();
+        }
+    }
+
+    /// <summary>수동 재련 후 목표가 현재 단계보다 낮아지지 않도록 조정한다.</summary>
     private void HandleRefinementButtonClicked()
     {
-        if (!_manager.TryRefine())
+        if (!_auto.IsRunning && _manager.TryRefine())
         {
-            UpdateRefinementUI();
+            _auto.SetTarget(_auto.TargetLevel);
+            UpdateControls();
         }
     }
 
-    /// <summary>공격력 변경으로 결제 금액이 달라질 때 버튼을 갱신한다.</summary>
-    private void HandleAttackChanged()
+    /// <summary>목표를 현재 단계보다 높은 범위에서 한 단계 낮춘다.</summary>
+    private void DecreaseTarget()
     {
-        if (_canAttempt && _cost != _manager.RefineCost)
-        {
-            UpdateRefinementButton();
-        }
+        _auto.SetTarget(_auto.TargetLevel - 1);
+        UpdateControls();
     }
 
-    /// <summary>골드 변동으로 결제 가능 여부가 바뀐 경우에만 버튼을 다시 그린다.</summary>
+    /// <summary>목표를 최고 단계 이내에서 한 단계 올린다.</summary>
+    private void IncreaseTarget()
+    {
+        _auto.SetTarget(_auto.TargetLevel + 1);
+        UpdateControls();
+    }
+
+    /// <summary>자동 재련 중에는 잔액과 관계없이 중지 입력을 우선 처리한다.</summary>
+    private void ToggleAutoRefinement()
+    {
+        if (_auto.IsRunning)
+        {
+            _auto.Stop();
+        }
+        else if (_canAttempt && _canPay)
+        {
+            _auto.Start();
+        }
+        UpdateControls();
+    }
+
+    /// <summary>스테이지 전환 직후 최고 도달 기록으로 가격을 갱신한다.</summary>
+    private void HandleStageChanged(int stage)
+    {
+        UpdateCost();
+    }
+
+    /// <summary>골드 변경으로 결제 가능 여부가 바뀐 경우에만 조작부를 갱신한다.</summary>
     private void HandleGoldChanged()
     {
-        if (_canAttempt && _refinementButton.interactable != (_scoreManager.CurrentScore >= _cost))
+        if (!_auto.IsRunning && _canPay != (_goldManager.CurrentGold >= _cost))
         {
-            UpdateRefinementButton();
+            UpdateControls();
         }
     }
 
-    /// <summary>현재 탭 공격력 기준 비용과 결제 가능 여부를 버튼에 표시한다.</summary>
-    private void UpdateRefinementButton()
+    /// <summary>수동과 자동이 공유하는 재련 한 번의 비용을 표시한다.</summary>
+    private void UpdateCost()
     {
         _cost = _manager.RefineCost;
-        bool canPay = _scoreManager.CurrentScore >= _cost;
-        _refinementButton.interactable = canPay;
-        string action = canPay ? "재련하기" : "골드 부족";
-        _buttonText.text = $"{action}   |   {NumberFormatter.Format(_cost)} 골드";
-        _buttonText.color = canPay ? new Color32(55, 30, 12, 255) : new Color32(255, 234, 200, 255);
+        _costText.text = _canAttempt ? $"{NumberFormatter.Format(_cost)} 골드" : "—";
+        UpdateControls();
     }
 
-    /// <summary>무기와 단계, 성공 전후 배율과 확률을 표시하고 최종 단계에서는 결제를 막는다.</summary>
+    /// <summary>목표와 잔액에 맞춰 버튼을 잠그고, 비활성 문구와 골드 부족 안내를 구분한다.</summary>
+    private void UpdateControls()
+    {
+        bool running = _auto.IsRunning;
+        _canPay = _goldManager.CurrentGold >= _cost;
+        bool canStart = _canAttempt && _canPay && !running;
+        _refinementButton.interactable = canStart;
+        _decreaseTargetButton.interactable = !running && _auto.TargetLevel > _manager.CurrentLevel + 1;
+        _increaseTargetButton.interactable = !running && _auto.TargetLevel < RefinementConfig.MaxLevel;
+        _autoButton.interactable = running || (canStart && !_auto.TargetReached);
+        _targetText.text = $"+{_auto.TargetLevel}";
+        _buttonText.text = _canAttempt ? "1회 재련" : "재련 종료";
+        _autoButtonText.text = running ? "자동 중지" : "자동 재련";
+        _statusText.text = GetStatusText();
+        _buttonText.color = _refinementButton.interactable ? _manualTextColor : _disabledTextColor;
+        _autoButtonText.color = _autoButton.interactable ? _autoTextColor : _disabledTextColor;
+        bool insufficientGold = _canAttempt && !_canPay && !running && !_auto.TargetReached;
+        _statusText.color = insufficientGold ? _insufficientGoldColor : _statusTextColor;
+    }
+
+    /// <summary>현재 진행 상태와 이번 자동 재련에서 실제로 시도한 횟수를 안내한다.</summary>
+    private string GetStatusText()
+    {
+        if (_auto.IsRunning)
+        {
+            return $"진행 중 · {_auto.Attempts:N0}회";
+        }
+        if (_auto.TargetReached && _auto.Attempts > 0)
+        {
+            return $"목표 달성 · {_auto.Attempts:N0}회";
+        }
+        if (!_canAttempt)
+        {
+            return _manager.CurrentLevel == RefinementConfig.MaxLevel ? "최고 단계 달성" : "재련 불가";
+        }
+        if (!_canPay)
+        {
+            return _auto.Attempts > 0 ? $"골드 부족 · {_auto.Attempts:N0}회" : "골드 부족";
+        }
+        return _auto.Attempts > 0 ? $"중지 · {_auto.Attempts:N0}회" : "1회 비용";
+    }
+
+    /// <summary>현재 단계의 무기와 다음 공격력 배율, 성공·유지·실패 확률을 표시한다.</summary>
     public void UpdateRefinementUI()
     {
         int level = _manager.CurrentLevel;
-        bool isMax = level == RefinementConfig.MaxLevel;
         bool hasRates = _manager.TryGetRefinementRates(level, out RefinementRates rates);
-        _canAttempt = hasRates && !isMax;
+        _canAttempt = hasRates && level < RefinementConfig.MaxLevel;
         _weaponIcon.sprite = _manager.GetCurrentWeaponImage();
         _weaponIcon.enabled = _weaponIcon.sprite != null;
 
         if (!_canAttempt)
         {
-            _refinementButton.interactable = false;
-            _buttonText.color = new Color32(255, 234, 200, 255);
-            _buttonText.text = hasRates ? "최고 단계 달성" : "재련 불가";
             _levelText.text = hasRates ? $"+{level} MAX" : "—";
             _attackMultiplierText.text = hasRates ? $"x{_manager.RefineValue:0.00}" : "—";
             _successRateText.text = "—";
             _maintainRateText.text = "—";
             _failureRateText.text = "—";
-            if (!hasRates)
-            {
-                Debug.LogError($"재련 +{level} 단계의 확률 설정을 확인하세요.", this);
-            }
+            _costText.text = "—";
             return;
         }
 
-        UpdateRefinementButton();
         _levelText.text = $"+{level} → <color=#80E5BD>+{level + 1}</color>";
         _attackMultiplierText.text = $"x{_manager.RefineValue:0.00} → <color=#80E5BD>x{_manager.NextRefineValue:0.00}</color>";
         _successRateText.text = $"{rates.SuccessRate:0.##}%";

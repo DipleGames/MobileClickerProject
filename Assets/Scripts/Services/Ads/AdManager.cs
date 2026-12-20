@@ -14,6 +14,7 @@ public class AdManager : SingleTon<AdManager>
     public bool CanRetryPreparation => !_requestInProgress && (_service is AdMobService adMob
         ? adMob.CanRetryPreparation : State == AdState.Failed);
     public event Action<AdState> OnAdStateChanged; // 패널이 광고 준비 상태를 표시한다.
+    public event Action RewardGranted; // 보상 전달이 끝난 광고만 한 번 알린다.
 
     /// <summary>
     /// 실행 환경에 맞는 광고 서비스를 선택하고 첫 광고를 준비한다.
@@ -34,7 +35,7 @@ public class AdManager : SingleTon<AdManager>
     }
 
     /// <summary>
-    /// 보상을 한 번 전달한 뒤 시청 횟수를 기록하고 거절·동기 예외 시 요청 잠금을 해제한다.
+    /// 보상을 한 번 전달한 뒤 지급을 알리고 거절·동기 예외 시 요청 잠금을 해제한다.
     /// </summary>
     public bool TryShowRewardedAd(Action onRewardEarned)
     {
@@ -55,7 +56,7 @@ public class AdManager : SingleTon<AdManager>
                 }
                 rewarded = true;
                 onRewardEarned?.Invoke();
-                ArtifactProgressTracker.Instance?.AddAdWatchCount(); // 보상 전달 후 유물 진행도를 갱신한다.
+                RewardGranted?.Invoke();
             }, () => _requestInProgress = false);
             return accepted;
         }

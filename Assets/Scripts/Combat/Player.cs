@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public class Player : SingleTon<Player>
@@ -82,7 +83,7 @@ public class Player : SingleTon<Player>
     /// <summary>
     /// 클릭마다 네 가지 기본 공격을 순환하며 검기와 활성화된 정령 공명을 발사한다.
     /// </summary>
-    public void PlayAttack(RectTransform target, bool isCritical, double damage)
+    public void PlayAttack(RectTransform target, bool isCritical, BigDouble damage)
     {
         _anim.Play(_attackHashes[_nextAttackIndex], 0, 0f);
         _nextAttackIndex = (_nextAttackIndex + 1) % _attackHashes.Length;
@@ -107,7 +108,7 @@ public class Player : SingleTon<Player>
     /// <summary>
     /// 플레이어의 칼 휘두름 위치에서 몬스터 몸통 방향으로 검기를 날린다.
     /// </summary>
-    private void LaunchBasicAttackSlash(RectTransform target, bool isCritical, double damage)
+    private void LaunchBasicAttackSlash(RectTransform target, bool isCritical, BigDouble damage)
     {
         BasicAttackSlash slash = PoolManager.Instance.Get<BasicAttackSlash>();
         slash.Launch(target, isCritical, damage);

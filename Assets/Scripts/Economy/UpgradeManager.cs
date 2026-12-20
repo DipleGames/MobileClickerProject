@@ -1,4 +1,5 @@
-﻿using System;
+﻿using BreakInfinity;
+using System;
 using UnityEngine;
 
 public class UpgradeManager : SingleTon<UpgradeManager>
@@ -15,32 +16,25 @@ public class UpgradeManager : SingleTon<UpgradeManager>
             return false;
         }
 
-        return TryUpgrade(stat.UpgradeCost, stat.Upgrade, true);
+        return TryUpgrade(stat.UpgradeCost, stat.Upgrade);
     }
 
-    /// <summary>골드 결제 후 스탯 또는 스킬을 강화하고 저장을 요청한다.</summary>
-    public bool TryUpgrade(double cost, Action applyUpgrade, bool playSound = false)
+    /// <summary>결제 결과에 따라 효과음을 재생하고 강화에 성공하면 저장을 요청한다.</summary>
+    public bool TryUpgrade(BigDouble cost, Action applyUpgrade)
     {
-        if (applyUpgrade == null || cost < 0 || double.IsNaN(cost) || double.IsInfinity(cost))
+        if (applyUpgrade == null || cost < 0 || BigDouble.IsNaN(cost) || BigDouble.IsInfinity(cost))
         {
             return false;
         }
 
-        if (!ScoreManager.Instance.TrySubtractGold(cost))
+        if (!GoldManager.Instance.TrySubtractGold(cost))
         {
-            if (playSound)
-            {
-                AudioManager.Instance.PlaySoundEffect(_upgradeFail);
-            }
+            AudioManager.Instance.PlaySoundEffect(_upgradeFail);
             return false;
         }
 
         applyUpgrade();
-        if (playSound)
-        {
-            AudioManager.Instance.PlaySoundEffect(_upgradeSuccess);
-        }
-
+        AudioManager.Instance.PlaySoundEffect(_upgradeSuccess);
         SaveDataChanges.Notify();
         return true;
     }

@@ -1,4 +1,4 @@
-using System;
+using BreakInfinity;
 
 /// <summary>골드 드롭 확률에만 축복을 적용한다.</summary>
 public sealed class DropChanceStat : StatRuntime
@@ -18,14 +18,14 @@ public sealed class DropChanceStat : StatRuntime
     }
 
     /// <summary>기존 확률 계산의 float 정밀도로 축복을 곱한다.</summary>
-    protected override double ApplyModifiers(double value)
+    protected override BigDouble ApplyModifiers(BigDouble value)
     {
-        return (float)value * _buffMultiplier;
+        return (float)value.ToDouble() * _buffMultiplier;
     }
 
     /// <summary>드롭 확률을 최대 100%로 제한한다.</summary>
-    protected override double ClampValue(double value)
+    protected override BigDouble ClampValue(BigDouble value)
     {
-        return Math.Min(100, value);
+        return BigDouble.Min(100, value);
     }
 }

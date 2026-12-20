@@ -1,45 +1,46 @@
 using System;
+using BreakInfinity;
 
 public static class NumberFormatter
 {
     private static readonly string[] _suffixes = { "", "K", "M", "B", "T" };
 
-    /// <summary>기본 수치를 축약 단위와 소수 한 자리까지 표시한다.</summary>
-    public static string Format(double value)
+    /// <summary>큰 수를 천 단위 기호와 소수 한 자리까지 표시한다.</summary>
+    public static string Format(BigDouble value)
     {
         return FormatCompact(value, "0.#");
     }
 
     /// <summary>인접한 강화 수치가 같은 값으로 보이지 않도록 소수 두 자리까지 표시한다.</summary>
-    public static string FormatUpgradeValue(double value)
+    public static string FormatUpgradeValue(BigDouble value)
     {
         return FormatCompact(value, "0.##");
     }
 
-    /// <summary>지정한 숫자 형식에 천 단위 축약 기호를 붙인다.</summary>
-    private static string FormatCompact(double value, string format)
+    /// <summary>지수에서 단위를 바로 구하고 세 자리 이내의 표시 숫자만 계산한다.</summary>
+    private static string FormatCompact(BigDouble value, string format)
     {
-        if (double.IsNaN(value) || double.IsInfinity(value))
+        if (BigDouble.IsNaN(value) || BigDouble.IsInfinity(value))
         {
             return value.ToString();
         }
 
-        int index = 0;
-
-        while (Math.Abs(value) >= 1000)
+        if (value.Exponent < 3)
         {
-            value /= 1000;
-            index++;
+            return value.ToDouble().ToString(format);
         }
 
+        long index = value.Exponent / 3;
+        double display = value.Mantissa * Math.Pow(10, value.Exponent % 3);
         string suffix = index < _suffixes.Length
             ? _suffixes[index]
             : GetAlphabetSuffix(index - _suffixes.Length);
 
-        return value.ToString(format) + suffix;
+        return display.ToString(format) + suffix;
     }
 
-    private static string GetAlphabetSuffix(int index)
+    /// <summary>기본 단위 이후의 천 단위 순번을 aa, ab 순서로 변환한다.</summary>
+    private static string GetAlphabetSuffix(long index)
     {
         index += 26;
         string suffix = "";

@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Skill/Effects/Damage/Execution")]
@@ -12,8 +13,8 @@ public sealed class Execution : SkillEffect
     public override void Execute(SkillRuntime skill)
     {
         Monster target = StageManager.Instance.CurrentMonster;
-        double damage = CalculateHitDamage(skill);
-        if (target.CurrentMonsterHP <= target.currentMonsterData.monsterHP * _healthThreshold)
+        BigDouble damage = CalculateHitDamage(skill);
+        if (target.CurrentMonsterHP <= target.currentMonsterData.MaxHealth * _healthThreshold)
         {
             damage *= _damageMultiplier;
         }

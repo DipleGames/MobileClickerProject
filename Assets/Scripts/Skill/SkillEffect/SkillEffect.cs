@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public enum SkillAnchor
@@ -39,16 +40,14 @@ public abstract class SkillEffect : ScriptableObject
     public float ImpactDelay => _impactDelay;
     public float ImpactSpeed => _impactSpeed;
 
-    /// <summary>정령 계열은 정령 공격력, 나머지는 용사 주문력에 스킬 레벨과 유물 보너스를 적용한다.</summary>
-    protected static double CalculateHitDamage(SkillRuntime skill)
+    /// <summary>스킬 계열에 맞는 능력치와 현재 레벨의 계수로 한 타의 피해를 계산한다.</summary>
+    protected static BigDouble CalculateHitDamage(SkillRuntime skill)
     {
-        return DamageCalculator.CalculateSkillDamage(
-            skill.Config.skillMultiplier,
-            skill.Config.Category == SkillCategory.Spirit
-                ? StatManager.Instance.Spirit.Attack.CurrentValue
-                : StatManager.Instance.Player.Ability.CurrentValue,
-            skill.Data.skillLevel,
-            ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
+        BigDouble multiplier = skill.Config.CalculateDamageMultiplier(skill.Data.skillLevel);
+        BigDouble power = skill.Config.Category == SkillCategory.Spirit
+            ? StatManager.Instance.Spirit.Attack.CurrentValue
+            : StatManager.Instance.Player.Ability.CurrentValue;
+        return DamageCalculator.CalculateSkillDamage(multiplier, power, ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
     }
 
     public abstract void Execute(SkillRuntime skill);

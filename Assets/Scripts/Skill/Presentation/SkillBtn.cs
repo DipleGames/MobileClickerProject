@@ -2,31 +2,31 @@ using UnityEngine;
 
 public class SkillBtn : MonoBehaviour
 {
-    private SkillRuntime _skill; // 구매 요청 대상 스킬이다.
-    public event System.Action OnSkillChanged; // 연결된 스킬 변경을 알린다.
-    public SkillRuntime Skill => _skill;
+    public SkillRuntime Skill { get; private set; }
 
     /// <summary>
-    /// 구매 요청 대상 스킬을 연결하고 변경을 알린다.
+    /// 구매와 강화 요청을 보낼 스킬을 지정한다.
     /// </summary>
     public void SetSkill(SkillRuntime skill)
     {
-        _skill = skill;
-        OnSkillChanged?.Invoke();
+        Skill = skill;
     }
 
-    /// <summary>
-    /// 미습득 스킬의 골드 구매를 요청한다.
-    /// </summary>
+    /// <summary>보유 스킬은 강화를, 미습득 스킬은 구매를 요청한다.</summary>
     public void HandleSkillButtonClicked()
     {
-        if (_skill != null && !_skill.Data.isUnlocked)
+        if (Skill == null)
         {
-            SkillManager.Instance.TryPurchaseSkill(_skill.Config.skillID);
+            return;
         }
-        else if(_skill != null && _skill.Data.isUnlocked)
+
+        if (Skill.Data.isUnlocked)
         {
-            SkillManager.Instance.TryUpgradeSkill(_skill.Config.skillID);
+            SkillManager.Instance.TryUpgradeSkill(Skill.Config.skillID);
+        }
+        else
+        {
+            SkillManager.Instance.TryPurchaseSkill(Skill.Config.skillID);
         }
     }
 }

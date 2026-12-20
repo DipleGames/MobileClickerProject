@@ -1,13 +1,17 @@
+using BreakInfinity;
 using System;
 using UnityEngine;
 
 /// <summary>한 몬스터의 저주와 남은 발동 횟수를 관리한다. 새 적이 등장하면 모든 상태를 비운다.</summary>
 public sealed class MonsterCurses
 {
+    public event Action<int, int> CounterChanged; // 저주 종류별 남은 시간이나 중첩 수가 바뀌면 알린다.
+    public event Action<CurseEffect> MarkTriggered; // 열 번째 타격에 발동한 낙인의 설정을 전달한다.
+
     private struct Status
     {
         public CurseEffect Effect; // 발동 때 시전 위치와 폭발 클립을 함께 참조한다.
-        public double Damage; // 시전 시 확정한 발동당 피해다.
+        public BigDouble Damage; // 시전 시 확정한 발동당 피해다.
         public float ExpiresAt; // 저주가 끝나는 게임 시각이다.
         public int Count; // 남은 지속 피해 횟수 또는 낙인 타격 수다.
         public int Stacks; // 출혈 중첩 수다.
@@ -45,7 +49,7 @@ public sealed class MonsterCurses
     }
 
     /// <summary>저주를 활성화하고 효과 설정과 지속 시간, 피해를 기록한다.</summary>
-    public void Apply(CurseEffect effect, double damage)
+    public void Apply(CurseEffect effect, BigDouble damage)
     {
         int index = (int)effect.Kind;
         ActiveMask |= 1 << index;
@@ -60,8 +64,8 @@ public sealed class MonsterCurses
         UpdateCounter(index);
     }
 
-    /// <summary>직격 추가 피해를 정산하고 열 번째 타격에서 시전 위치에 낙인을 폭발시킨다.</summary>
-    public double HandleHit(Monster target)
+    /// <summary>직격 추가 피해를 정산하고 열 번째 타격에 낙인 발동을 알린다.</summary>
+    public BigDouble HandleHit()
     {
         if (ActiveMask == 0)
         {
@@ -75,14 +79,14 @@ public sealed class MonsterCurses
             UpdateCounter((int)CurseKind.Bleed);
         }
 
-        double bonus = 0d;
+        BigDouble bonus = 0d;
         if (IsActive(CurseKind.Mark))
         {
             ref Status mark = ref _states[(int)CurseKind.Mark];
             if (--mark.Count == 0)
             {
                 bonus += mark.Damage;
-                SkillEffectPlayer.PlayCurseTrigger(mark.Effect, target);
+                MarkTriggered?.Invoke(mark.Effect);
                 Remove((int)CurseKind.Mark);
             }
             else
@@ -98,14 +102,14 @@ public sealed class MonsterCurses
     }
 
     /// <summary>활성 저주가 있으면 지속 피해를 정산한 뒤 만료된 저주와 표시를 제거한다.</summary>
-    public double Tick()
+    public BigDouble Tick()
     {
         if (ActiveMask == 0)
         {
             return 0d;
         }
 
-        double damage = 0d;
+        BigDouble damage = 0d;
         for (int i = 0; i < _states.Length; i++)
         {
             ref Status state = ref _states[i];
@@ -138,7 +142,7 @@ public sealed class MonsterCurses
         return _states[(int)kind].ExpiresAt > Time.time;
     }
 
-    /// <summary>출혈은 중첩 수, 낙인은 남은 타격 수, 나머지는 남은 초가 바뀔 때만 표시한다.</summary>
+    /// <summary>출혈은 중첩 수, 낙인은 남은 타격 수, 나머지는 남은 초가 바뀔 때만 알린다.</summary>
     private void UpdateCounter(int index)
     {
         ref Status state = ref _states[index];
@@ -151,11 +155,11 @@ public sealed class MonsterCurses
         if (state.Displayed != counter)
         {
             state.Displayed = counter;
-            ViewContainer.Instance.monsterView.UpdateCurse(index, counter);
+            CounterChanged?.Invoke(index, counter);
         }
     }
 
-    /// <summary>해당 종류의 상태와 활성 비트, 아이콘을 함께 지운다.</summary>
+    /// <summary>저주 상태와 활성 비트를 지우고 해당 카운터가 끝났음을 알린다.</summary>
     private void Remove(int index)
     {
         if (_states[index].ExpiresAt == 0f)
@@ -164,6 +168,6 @@ public sealed class MonsterCurses
         }
         _states[index] = default;
         ActiveMask &= ~(1 << index);
-        ViewContainer.Instance.monsterView.UpdateCurse(index, 0);
+        CounterChanged?.Invoke(index, 0);
     }
 }

@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Serialization;
-using System.Collections.Generic;
 using System;
 using System.Collections;
 
@@ -8,8 +7,7 @@ public class StageManager : SingleTon<StageManager>
 {
     public event Action<int> OnChangedStage;
     public event Action OnLayerCleared; // 계층 보스 처치와 보상 정산이 확정된 순간을 알린다.
-    public event Action OnGoldSettled; // 보유 골드 반영 후 바닥 동전의 흡수 연출을 요청한다.
-    [SerializeField] private List<StageData> _stageDatas = new List<StageData>();
+    public event Action OnClearedLayerCountChanged; // 저장 복원이나 계층 돌파로 개방 조건이 달라졌음을 알린다.
 
     [FormerlySerializedAs("stageConfig")]
     [Header("StageConfig")]
@@ -28,9 +26,10 @@ public class StageManager : SingleTon<StageManager>
     public PartyDebuffs Debuffs => _layer?.Debuffs;
     public bool IsTraining => _layer.IsTraining;
     public bool IsLayerBoss => _layer?.IsBossActive == true;
-    public List<StageData> StageDatas => _stageDatas;
     public int CurrentStage => _currentStage;
+    public int ClearedLayerCount { get; private set; } // 최고 도달 기록과 승리 확정 시점까지 반영한 계층 돌파 수
     public int ResumeStage => IsLayerBoss && _isClear ? _currentStage + 1 : _currentStage; // 계층 승리 연출 중에도 다음 단계에서 재개한다.
+    public int HighestReachedStage => Math.Max(ResumeStage, ArtifactProgressTracker.Instance.HighestStage); // 승리 연출 중에도 스킬 개방과 재련 비용에 같은 기록을 적용한다.
     public bool IsClear => _isClear;
     public Monster CurrentMonster => _currentMonster;
     public StageConfig StageConfig => _stageConfig;
@@ -51,7 +50,19 @@ public class StageManager : SingleTon<StageManager>
         _layer.BattleStarted += StartBossTimer;
         _layer.VictoryCompleted += ChangeStage;
         OnChangedStage += Player.Instance.spirit.HandleStageChanged;
-        OnChangedStage += ArtifactProgressTracker.Instance.UpdateHighestStage;
+    }
+
+    /// <summary>복원한 최고 기록과 이번 계층 승리를 반영해 돌파 수가 바뀔 때만 알린다.</summary>
+    private void UpdateClearedLayerCount()
+    {
+        int clearedLayers = StageProgression.GetClearedLayerCount(HighestReachedStage);
+        if (ClearedLayerCount == clearedLayers)
+        {
+            return;
+        }
+
+        ClearedLayerCount = clearedLayers;
+        OnClearedLayerCountChanged?.Invoke();
     }
 
     /// <summary>씬을 떠날 때 훈련, 전투와 스테이지 이동 구독을 해제한다.</summary>
@@ -71,7 +82,7 @@ public class StageManager : SingleTon<StageManager>
         base.OnDestroy();
     }
 
-    /// <summary>계층 승리는 즉시 정산하고 일반 처치 효과는 마지막 타격이 끝난 뒤 전달한다.</summary>
+    /// <summary>계층 승리는 연출 전에 정산하고 돌파 수를 반영한다. 일반 처치 효과는 마지막 타격 후에 전달한다.</summary>
     private void HandleMonsterDied(float delay, Action<Monster> nextTargetEffect)
     {
         if (_isClear)
@@ -84,7 +95,8 @@ public class StageManager : SingleTon<StageManager>
         if (IsLayerBoss)
         {
             EndCombat();
-            SettleGold();
+            DropManager.Instance.SettleGold();
+            UpdateClearedLayerCount();
             OnLayerCleared?.Invoke();
             _layer.PlayVictory(delay);
             return;
@@ -124,7 +136,7 @@ public class StageManager : SingleTon<StageManager>
         StopBossTimer();
         EndCombat();
         _layer.ReturnToGate();
-        SettleGold();
+        DropManager.Instance.SettleGold();
         SaveDataChanges.Notify();
     }
 
@@ -152,7 +164,7 @@ public class StageManager : SingleTon<StageManager>
         }
     }
 
-    /// <summary>이동과 저장 복원 모두 계층 입구를 먼저 판정하고 일반 전투일 때만 적을 생성한다.</summary>
+    /// <summary>이동과 저장 복원 시 돌파 수를 갱신하고 계층 입구를 열거나 해당 스테이지의 몬스터를 초기화한다.</summary>
     public void ChangeStage(int stage)
     {
         bool stageChanged = _currentStage != stage;
@@ -165,11 +177,12 @@ public class StageManager : SingleTon<StageManager>
         _layer.Close();
         if (stageChanged || leavingBattle)
         {
-            SettleGold();
+            DropManager.Instance.SettleGold();
         }
 
         _currentStage = stage;
         _isClear = false;
+        UpdateClearedLayerCount();
         if (_layer.TryOpenGate(stage))
         {
             if (!leavingBattle)
@@ -181,11 +194,11 @@ public class StageManager : SingleTon<StageManager>
             return;
         }
 
-        SpawnMonster(stage);
-        bool isBoss = _currentMonster.currentMonsterData.isBoss;
-        HUDManager.Instance.UpdateStageUI(stage, isBoss, _stageConfig.stageRegions);
+        MonsterData monster = _generator.CreateStageMonster(stage);
+        _currentMonster.InitializeMonster(monster);
+        HUDManager.Instance.UpdateStageUI(stage, monster.isBoss, _stageConfig.stageRegions);
         OnChangedStage?.Invoke(stage);
-        if (isBoss)
+        if (monster.isBoss)
         {
             if (stageChanged && GameManager.Instance != null && GameManager.Instance.IsGameInitialized)
             {
@@ -193,33 +206,6 @@ public class StageManager : SingleTon<StageManager>
             }
             StartBossTimer();
         }
-    }
-
-    /// <summary>
-    /// 누적 골드를 지급하고 정산 소리와 동전 연출을 요청한다.
-    /// </summary>
-    private void SettleGold()
-    {
-        double gold = DropManager.Instance.CollectPendingGold();
-        if (gold <= 0)
-        {
-            return;
-        }
-
-        ScoreManager.Instance.AddGold(gold);
-        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
-        OnGoldSettled?.Invoke();
-        ViewContainer.Instance.gameView.ShowAdditionScoreText(gold);
-    }
-
-    /// <summary>
-    /// 스테이지 데이터를 생성해 현재 몬스터를 초기화한다.
-    /// </summary>
-    private void SpawnMonster(int stage)
-    {
-        StageData stageData = _generator.Generate(stage);
-        MonsterData monsterData = stageData.monsterData;
-        _currentMonster.InitializeMonster(monsterData);
     }
 
     [Header("보스 제한시간")]

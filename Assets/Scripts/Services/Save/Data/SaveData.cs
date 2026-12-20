@@ -1,11 +1,14 @@
-using UnityEngine;
+using System;
 using System.Collections.Generic;
+using System.Globalization;
+using BreakInfinity;
 
 public class SaveData
 {
-    public const int CurrentVersion = 2; // 현재 기록하는 JSON 형식이다.
+    public const int CurrentVersion = 3; // V3부터 기존 금액 범위를 벗어나면 지수를 함께 기록한다.
     public const int LegacyPlayerCount = 3; // 기존 해시에서 플레이어가 차지한 레벨 수다.
     public const int LegacySpiritCount = 2; // 기존 해시에서 정령이 차지한 레벨 수다.
+    private const long MaxGoldExponent = 9_000_000_000_000_000L; // BreakInfinity가 지원하는 골드 지수 상한이다.
     public int saveVersion = CurrentVersion; // 진행 Revision과 독립적인 저장 형식 버전이다.
     [System.NonSerialized] internal bool wasMigrated; // 원본 백업과 형식 교체가 필요한지 표시한다.
 
@@ -13,8 +16,9 @@ public class SaveData
     public List<string> saveAncestors = new(); // 선후 관계를 증명하는 이전 Revision·내용 해시 목록이다.
     
     public int currentStage; // 현재 스테이지
-    public double currentScore; // 현재 스코어
-    public string lastSaveTime; // 마지막 끌떄 시간
+    public double currentScore; // 일반 금액은 기존 잔액 그대로, 초대형 금액은 가수만 기록한다.
+    public long currentScoreExponent; // 일반 금액은 0이며 큰 금액에만 10의 지수를 사용한다.
+    public string lastSaveTime; // 마지막 저장 시각이다.
 
     public List<StatSaveData> playerStatDatas = StatSaveData.CreateDefaults(LegacyPlayerCount); // 플레이어 강화 레벨이다.
     public List<StatSaveData> spiritStatDatas = StatSaveData.CreateDefaults(LegacySpiritCount); // 정령 강화 레벨이다.
@@ -27,4 +31,58 @@ public class SaveData
     // 스킬 장착 정보 (슬롯 6개)
     public int[] equippedSkillIDs = { -1, -1, -1, -1, -1, -1 };
 
+    public BigDouble Gold => new BigDouble(currentScore, currentScoreExponent);
+
+    /// <summary>복귀 스테이지와 유물 진행도에 남은 최고 도달 기록 중 더 높은 값을 반환한다.</summary>
+    public int GetHighestReachedStage()
+    {
+        return Math.Max(currentStage, artifactProgressData?.highestStage ?? 0);
+    }
+
+    /// <summary>시간대가 없는 기록은 UTC로 읽고 저장 시각이 잘못됐거나 미래라면 경과 시간을 0으로 본다.</summary>
+    public TimeSpan GetElapsedSinceLastSave(DateTimeOffset now)
+    {
+        if (!DateTimeOffset.TryParse(lastSaveTime, CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal, out DateTimeOffset savedAt) || savedAt >= now)
+        {
+            return TimeSpan.Zero;
+        }
+
+        return now - savedAt;
+    }
+
+    /// <summary>바뀌지 않은 잔액은 원본을 유지하고 double 범위를 넘는 금액만 가수와 지수로 나눈다.</summary>
+    public void SetGold(BigDouble value, double previousAmount = 0)
+    {
+        if (value.Exponent > 308 || (value.Exponent == 308 && value.Mantissa > double.MaxValue / 1e308))
+        {
+            currentScore = value.Mantissa;
+            currentScoreExponent = value.Exponent;
+            return;
+        }
+
+        currentScoreExponent = 0;
+        if (value == previousAmount)
+        {
+            currentScore = previousAmount;
+            return;
+        }
+
+        // 정수로 되돌려도 같은 BigDouble일 때만 변환 오차를 제거한다.
+        double amount = value.Exponent < 0 ? value.ToDouble() : value.Mantissa * System.Math.Pow(10d, value.Exponent);
+        double rounded = System.Math.Round(amount);
+        currentScore = value == rounded ? rounded : amount;
+    }
+
+    /// <summary>일반 잔액의 범위와 큰 금액의 가수 및 지수 범위를 검사한다.</summary>
+    internal bool HasValidGold()
+    {
+        if (currentScoreExponent == 0)
+        {
+            return currentScore >= 0 && currentScore <= double.MaxValue;
+        }
+
+        return currentScoreExponent >= 308 && currentScoreExponent <= MaxGoldExponent &&
+            currentScore >= 1 && currentScore < 10;
+    }
 }

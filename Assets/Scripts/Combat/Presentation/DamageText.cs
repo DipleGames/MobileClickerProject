@@ -1,3 +1,4 @@
+using BreakInfinity;
 using TMPro;
 using UnityEngine;
 using DG.Tweening;
@@ -18,7 +19,7 @@ public class DamageText : MonoBehaviour, IPoolable
     /// <summary>
     /// 피해량을 분산해 표시하고 오브젝트가 파괴되면 이동과 페이드 연출을 중단한다.
     /// </summary>
-    public void SetText(double amount, Vector3 healthBarBottom, DamageType damageType)
+    public void SetText(BigDouble amount, Vector3 healthBarBottom, DamageType damageType)
     {
         CanvasGroup cg = _text.GetComponent<CanvasGroup>();
         cg.alpha = 1f;

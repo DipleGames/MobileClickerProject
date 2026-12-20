@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using System.Collections.Generic;
 
@@ -5,15 +6,15 @@ using System.Collections.Generic;
 public sealed class DamageMeter
 {
     private const double Window = 5d; // 현재 DPS에 포함할 전투 시간
-    private readonly Queue<(double time, double damage)> _hits = new(); // 최근 구간에 들어온 유효 피해
+    private readonly Queue<(double time, BigDouble damage)> _hits = new(); // 최근 구간에 들어온 유효 피해
     private double _startedAt; // 첫 타격이 들어온 시각
 
-    public double Total { get; private set; } // 측정 초기화 이후의 누적 피해
+    public BigDouble Total { get; private set; } // 측정 초기화 이후의 누적 피해
 
     /// <summary>정상적인 피해만 기록하고 지난 구간의 타격은 버린다.</summary>
-    public void Record(double damage, double now)
+    public void Record(BigDouble damage, double now)
     {
-        if (damage <= 0d || double.IsNaN(damage) || double.IsInfinity(damage))
+        if (damage <= 0d || BigDouble.IsNaN(damage) || BigDouble.IsInfinity(damage))
         {
             return;
         }
@@ -22,23 +23,23 @@ public sealed class DamageMeter
         {
             _startedAt = now;
         }
-        Total = Math.Min(double.MaxValue, Total + damage);
+        Total += damage;
         RemoveExpiredHits(now);
         _hits.Enqueue((now, damage));
     }
 
     /// <summary>첫 1초의 급격한 변동을 줄이고 타격이 끊겨도 최근 DPS가 0으로 내려가게 한다.</summary>
-    public (double current, double average) GetDps(double now)
+    public (BigDouble current, BigDouble average) GetDps(double now)
     {
         RemoveExpiredHits(now);
-        double recent = 0d;
+        BigDouble recent = 0d;
         foreach (var hit in _hits)
         {
             recent += hit.damage;
         }
 
         double elapsed = Math.Max(1d, now - _startedAt);
-        return (Math.Min(double.MaxValue, recent) / Math.Min(Window, elapsed), Total / elapsed);
+        return (recent / Math.Min(Window, elapsed), Total / elapsed);
     }
 
     /// <summary>새 측정의 시작 시각은 다음 유효 타격으로 정한다.</summary>

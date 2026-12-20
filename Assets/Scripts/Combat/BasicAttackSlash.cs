@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public class BasicAttackSlash : MonoBehaviour, IPoolable
@@ -16,7 +17,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     private RectTransform _rect; // 검기의 RectTransform
     private Vector2 _startPosition; // 프리팹에 설정된 발사 위치
     private float _targetYOffset; // 이번 검기의 높이 오프셋
-    private double _damage; // 검기 데미지
+    private BigDouble _damage; // 검기 데미지
     private bool _isCritical;
     private int _combatId; // 같은 전투의 일반 몬스터 사이에서만 남은 검기를 이어간다.
 
@@ -86,7 +87,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     /// <summary>
     /// 발사 위치를 복원하고 이번 공격의 전투 번호와 목표를 기록한다.
     /// </summary>
-    public void Launch(RectTransform targetRT, bool isCritical, double damage)
+    public void Launch(RectTransform targetRT, bool isCritical, BigDouble damage)
     {
         _rect.anchoredPosition = _startPosition;
         _combatId = StageManager.Instance.CombatId;

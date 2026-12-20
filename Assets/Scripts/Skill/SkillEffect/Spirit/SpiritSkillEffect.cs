@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 /// <summary>정령 계열이 공유하는 투사체와 소환 공격을 처리한다.</summary>
@@ -17,10 +18,10 @@ public abstract class SpiritSkillEffect : SkillEffect
     }
 
     /// <summary>시전 당시의 피해로 개별 정령 스킬을 발동한다.</summary>
-    protected abstract void Attack(double damage);
+    protected abstract void Attack(BigDouble damage);
 
     /// <summary>시전한 자리에 소환물을 고정하고 클립의 1초 반복에 맞춰 여섯 번 발사한다.</summary>
-    protected void StartSummonAttack(double damage, Vector2 muzzle)
+    protected void StartSummonAttack(BigDouble damage, Vector2 muzzle)
     {
         RectTransform target = (RectTransform)StageManager.Instance.CurrentMonster.transform;
         Transform arena = target.parent;
@@ -33,7 +34,7 @@ public abstract class SpiritSkillEffect : SkillEffect
     }
 
     /// <summary>정령이나 소환물의 발사점에서 스킬 전용 탄과 명중 연출을 함께 전달한다.</summary>
-    public void LaunchProjectile(double damage, Vector3? origin = null, float arc = 0f)
+    public void LaunchProjectile(BigDouble damage, Vector3? origin = null, float arc = 0f)
     {
         SpiritProjectile shot = PoolManager.Instance.Get<SpiritProjectile>();
         shot.LaunchSkill(StageManager.Instance.CurrentMonster, damage, this, origin, arc);

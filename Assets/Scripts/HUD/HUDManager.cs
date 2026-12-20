@@ -8,27 +8,37 @@ public class HUDManager : SingleTon<HUDManager>
     [SerializeField] private RectTransform _contentUIContainer;
 
     [Header("UI")]
-    [SerializeField] private TextMeshProUGUI _scoreText; // 왼쪽 상단 첫 줄에 표시하는 보유 골드다.
+    [FormerlySerializedAs("_scoreText")]
+    [SerializeField] private TextMeshProUGUI _goldText; // 왼쪽 상단 첫 줄에 표시하는 보유 골드다.
     [SerializeField] private TextMeshProUGUI _tapDamageText; // 보유 골드 아래에 표시하는 기본 탭 피해다.
     [SerializeField] private TextMeshProUGUI _stageText;
     [SerializeField] private Slider _bossTimeSlider; // 보스전에서만 체력바 아래에 표시하는 남은 시간 비율이다.
     [SerializeField] private Image _background;
     [SerializeField] private Image _ground;
 
+    private GoldManager _goldManager; // HUD에 표시할 잔액과 변경 알림을 제공한다.
     private PlayerStats _player; // 기본 탭 피해를 표시하고 공격력 변화를 구독할 용사 스탯이다.
 
-    /// <summary>공격력과 전투 중 약화를 구독하고 첫 화면에 현재 탭 피해를 표시한다.</summary>
+    /// <summary>HUD를 열 때 잔액과 탭 피해를 표시하고 이후 변경을 구독한다.</summary>
     private void OnEnable()
     {
+        _goldManager = GoldManager.Instance;
+        _goldManager.OnGoldChanged += UpdateGoldUI;
+        UpdateGoldUI();
+
         _player = StatManager.Instance.Player;
         _player.Attack.OnStatChanged += UpdateTapDamageUI;
         _player.AttackPenaltyChanged += UpdateTapDamageUI;
         UpdateTapDamageUI();
     }
 
-    /// <summary>HUD가 비활성화되면 공격력과 전투 중 약화 구독을 해제한다.</summary>
+    /// <summary>HUD를 닫을 때 잔액과 탭 피해 변경 구독을 해제한다.</summary>
     private void OnDisable()
     {
+        if (_goldManager != null)
+        {
+            _goldManager.OnGoldChanged -= UpdateGoldUI;
+        }
         if (_player != null)
         {
             _player.Attack.OnStatChanged -= UpdateTapDamageUI;
@@ -42,12 +52,10 @@ public class HUDManager : SingleTon<HUDManager>
         _tapDamageText.text = NumberFormatter.Format(_player.CalculateTapDamage());
     }
 
-    /// <summary>
-    /// 현재 골드를 포맷하여 HUD에 표시한다.
-    /// </summary>
-    public void UpdateGoldUI(double currentScore)
+    /// <summary>정산이 끝난 보유 골드를 표시한다.</summary>
+    private void UpdateGoldUI()
     {
-        _scoreText.text = $"{NumberFormatter.Format(currentScore)}";
+        _goldText.text = NumberFormatter.Format(_goldManager.CurrentGold);
     }
 
     /// <summary>보스전의 남은 시간 비율을 슬라이더에 표시한다.</summary>
@@ -99,20 +107,13 @@ public class HUDManager : SingleTon<HUDManager>
         return index >= 0 && index < _contentUIContainer.childCount && _contentUIContainer.GetChild(index).gameObject.activeSelf;
     }
 
-    /// <summary>
-    /// 버튼입력에 따라 컨텐츠 패널을 보여주는 메서드 
-    /// </summary>
+    /// <summary>선택한 메뉴만 열고, 이미 열린 메뉴를 다시 누르면 닫는다.</summary>
     public void ShowContentPanelUI(int index)
     {
+        bool open = !IsContentPanelOpen(index);
         for (int i = 0; i < _contentUIContainer.childCount; i++)
         {
-            bool active = i == index ? true : false;
-            if (_contentUIContainer.GetChild(i).gameObject.activeSelf) // 만약 이미 켜져있는 패널인데 또 메뉴버튼입력이 들어오면 꺼버린다.
-            {
-                _contentUIContainer.GetChild(i).gameObject.SetActive(false);
-                continue;
-            }
-            _contentUIContainer.GetChild(i).gameObject.SetActive(active);
+            _contentUIContainer.GetChild(i).gameObject.SetActive(open && i == index);
         }
     }
 }

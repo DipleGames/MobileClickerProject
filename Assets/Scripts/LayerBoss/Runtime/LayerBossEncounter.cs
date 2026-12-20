@@ -21,7 +21,7 @@ public sealed class LayerBossEncounter : IDisposable
     [SerializeField] private LayerBossView _view; // 보스 컷신과 전투 연출
     [SerializeField] private BossPatternView _patternView; // 패턴 예고, 보스 강화와 아군 상태 표시
     [SerializeField] private LayerBossCatalog _catalog; // 스테이지별 보스와 등급 설정
-    [SerializeField, Min(1f)] private float _timeLimit = 30f; // 컷신을 제외한 제한 시간(초)
+    [SerializeField, Min(1f)] private float _timeLimit = 60f; // 컷신이 끝난 뒤부터 적용할 전투 제한 시간(초)
 
     private Monster _monster; // 일반 스테이지와 공유하는 공격 대상
     private StageDataGenerator _generator; // 스테이지별 보스 데이터 생성
@@ -80,14 +80,14 @@ public sealed class LayerBossEncounter : IDisposable
         ShowGate();
     }
 
-    /// <summary>공격 대상을 비우고 대기 화면에 이번 도전과 샌드백 소환 가능 여부를 표시한다.</summary>
+    /// <summary>공격 대상을 비우고 입구에 계층 번호와 샌드백 소환 가능 여부를 전달한다.</summary>
     private void ShowGate()
     {
         _state = State.Gate;
         _monster.DeactivateTarget(_view.Portrait);
         _dummy = _generator.CreateTrainingDummy();
         HUDManager.Instance.ShowLayerGate(_challenge.Stage);
-        _gateView.Show(_challenge, _dummy != null);
+        _gateView.Show(_challenge.Layer, _dummy != null);
     }
 
     /// <summary>훈련 대상에게만 무한 체력과 새 측정기를 부여한다.</summary>

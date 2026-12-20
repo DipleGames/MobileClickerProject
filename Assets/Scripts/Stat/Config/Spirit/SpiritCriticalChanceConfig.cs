@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "SpiritCriticalChanceConfig", menuName = "Config/Stat/Spirit/SpiritCriticalChanceConfig")]
@@ -10,7 +11,7 @@ public class SpiritCriticalChanceConfig : SpiritStatConfig
     public override int MaxLevel => maxLevel;
 
     /// <summary>정령 치명타 확률을 1레벨부터 설정된 상한까지 선형으로 계산한다.</summary>
-    public override double CalculateLevelValue(int level)
+    public override BigDouble CalculateLevelValue(int level)
     {
         return StatCalculator.CalculateCappedValue(baseChance, maxChance, level, MaxLevel);
     }

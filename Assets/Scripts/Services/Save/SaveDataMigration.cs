@@ -11,7 +11,7 @@ internal static class SaveDataMigration
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>구조가 확인된 저장만 읽고 지원하지 않는 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>지원하는 저장의 골드와 스탯을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -48,14 +48,18 @@ internal static class SaveDataMigration
                 json = root.ToString(Formatting.None);
             }
 
-            if (root["currentStage"] == null || root["currentScore"] == null || root["lastSaveTime"] == null ||
+            if (root["currentStage"] == null || root["lastSaveTime"] == null ||
+                !(root["currentScore"]?.Type is JTokenType.Float or JTokenType.Integer) ||
+                root["currentScoreExponent"]?.Type != JTokenType.Integer ||
                 !(root["skillDatas"] is JArray) || !(root["equippedSkillIDs"] is JArray))
             {
                 return false;
             }
 
             SaveData result = JsonUtility.FromJson<SaveData>(json);
-            if (HasLegacyFields(root) ||
+            // JsonUtility가 소수점 끝자리를 바꾸면 진행 해시가 달라지므로 원문에서 읽은 값을 쓴다.
+            result.currentScore = (double)root["currentScore"];
+            if (result.currentScoreExponent != (long)root["currentScoreExponent"] || HasLegacyFields(root) ||
                 !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||
                 !MatchesList(root["spiritStatDatas"], result.spiritStatDatas))
             {
@@ -77,7 +81,7 @@ internal static class SaveDataMigration
         }
     }
 
-    /// <summary>한 단계씩 변환하고 중간 버전의 처리기가 없으면 원본 교체를 중단한다.</summary>
+    /// <summary>구형 스탯과 골드 지수를 순서대로 변환하고 서로 다른 형식이 섞여 있으면 중단한다.</summary>
     private static bool TryMigrateToCurrentVersion(JObject root, int version)
     {
         while (version < SaveData.CurrentVersion)
@@ -89,6 +93,13 @@ internal static class SaveDataMigration
                     {
                         return false;
                     }
+                    break;
+                case 2:
+                    if (root["currentScoreExponent"] != null)
+                    {
+                        return false;
+                    }
+                    root["currentScoreExponent"] = 0L;
                     break;
                 default:
                     return false;

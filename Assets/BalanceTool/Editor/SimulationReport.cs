@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using System.Linq;
 using System.Threading;
@@ -10,7 +11,7 @@ namespace BalanceTool
         public string LimitMessage { get; private set; }
         public readonly Scenario Options; // 결과를 생성한 시점의 설정이다.
         public readonly RunResult[] Runs; // 최고 스테이지 순으로 정렬할 반복 결과다.
-        public readonly double[][] History; // 평균 최고 스테이지, 공격력 레벨, 누적 골드다.
+        public readonly BigDouble[][] History; // 평균 최고 스테이지, 공격력 레벨, 누적 골드다.
         public int[] Bottlenecks; // 체류 시간 상위 스테이지 번호다.
         public double[] Seconds; // 재도전을 포함한 스테이지별 평균 체류 시간이다.
 
@@ -20,7 +21,7 @@ namespace BalanceTool
             Options = options;
             Runs = new RunResult[options.Runs];
             int count = Math.Min(options.Minutes * 6, 360) + 1;
-            History = new[] { new double[count], new double[count], new double[count] };
+            History = new[] { new BigDouble[count], new BigDouble[count], new BigDouble[count] };
             Seconds = new double[options.StartStage + 128];
         }
 
@@ -99,9 +100,9 @@ namespace BalanceTool
         }
 
         /// <summary>큰 양수들을 모두 더하는 과정에서 범위를 넘지 않도록 평균을 순차 갱신한다.</summary>
-        public double CalculateMean(Func<RunResult, double> select)
+        public BigDouble CalculateMean(Func<RunResult, BigDouble> select)
         {
-            double mean = 0;
+            BigDouble mean = 0;
             for (int i = 0; i < Runs.Length; i++)
             {
                 mean += (select(Runs[i]) - mean) / (i + 1);

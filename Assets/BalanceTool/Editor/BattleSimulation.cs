@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using System.Threading;
 
@@ -9,11 +10,13 @@ namespace BalanceTool
         private readonly BalanceData _data; // 게임 설정 복사본이다.
         private readonly RunResult _result; // 현재 반복에서 누적할 기록이다.
         private readonly Random _random; // Unity 난수와 독립된 시드 난수다.
-        private readonly double[] _ready = new double[6]; // 각 스킬의 다음 시전 시각이다.
-        private readonly double[] _stats = new double[9]; // 레벨 변경 시 갱신하는 수치다.
-        private double _time, _entered, _health, _maxHealth, _pending; // 경과 시간, 진입 시각, 체력과 정산 대기 골드다.
+        private readonly double[] _ready; // 각 스킬의 다음 시전 시각이다.
+        private readonly BigDouble[] _stats; // 레벨 변경 시 갱신하는 수치다.
+        private double _time, _entered; // 경과 시간과 스테이지 진입 시각이다.
+        private BigDouble _health, _maxHealth, _pending; // 현재 체력, 최대 체력과 정산 대기 골드다.
         private double _rage, _lastTap = double.NegativeInfinity; // 분노 게이지와 직전 터치 시각이다.
-        private double _rainTime = double.PositiveInfinity, _rainDamage; // 다음 낙검 시각과 시전 시점의 피해다.
+        private double _rainTime = double.PositiveInfinity; // 다음 낙검 시각이다.
+        private BigDouble _rainDamage; // 시전 시점의 낙검 피해다.
         private bool _training; // 현재 계층 입구에서 샌드백을 공격 중인지 여부
         private double _phaseEnd; // 훈련 정산 또는 보스 시간 초과 시각
         private double _nextSpirit; // 전투 경계에서 다시 시작하는 정령 평타 시각
@@ -21,9 +24,9 @@ namespace BalanceTool
 
         public string LimitReason { get; private set; }
         public double Elapsed => _time;
-        public string Position => $"스테이지 {_result.Stage}, 공격력 Lv.{_result.Levels[0]}, 드롭 {_stats[2]:0.#}%";
+        public string Position => $"스테이지 {_result.Stage}, 공격력 Lv.{_result.Levels[StatIndex.Attack]}, 드롭 {_stats[StatIndex.DropChance].ToDouble():0.#}%";
 
-        private double Attack => _stats[0] * (1 + _result.Refine * _data.RefineBonus) * _options.AttackFactor;
+        private BigDouble Attack => _stats[StatIndex.Attack] * _data.RefineMultipliers[_result.Refine] * _options.AttackFactor;
         private double Rage => double.IsNegativeInfinity(_lastTap) ? 1 :
             1 + 2 * Math.Max(0, _rage - (_time - _lastTap) * _options.RageLoss);
 
@@ -34,6 +37,8 @@ namespace BalanceTool
             _data = options.Data;
             _random = new Random(seed);
             _result = new RunResult(options);
+            _ready = new double[_data.Skills.Length];
+            _stats = new BigDouble[_data.Stats.Length];
             Array.Fill(_ready, double.PositiveInfinity);
             for (int i = 0; i < _stats.Length; i++)
             {
@@ -47,12 +52,12 @@ namespace BalanceTool
         /// <summary>공격과 훈련 종료, 보스 시간 초과를 시간순으로 처리해 지정 시각까지 진행한다.</summary>
         public RunResult Run(double duration, CancellationToken token)
         {
-            if (_health >= double.MaxValue)
+            if (!IsFinite(_health))
             {
-                throw new InvalidOperationException("시작 체력이 double 범위를 넘습니다. 시작 스테이지나 체력 증가율을 낮춰 주세요.");
+                throw new InvalidOperationException("시작 체력을 계산할 수 없습니다. 스테이지 설정을 확인하세요.");
             }
 
-            if (_stats[6] <= 0 || Array.Exists(_stats, value => !IsFinite(value)) || !IsFinite(Attack))
+            if (_stats[StatIndex.SpiritInterval] <= 0 || Array.Exists(_stats, value => !IsFinite(value)) || !IsFinite(Attack))
             {
                 throw new InvalidOperationException("시작 스탯이 계산 범위를 벗어났습니다. 시작 레벨과 성장률을 확인하세요.");
             }
@@ -78,7 +83,7 @@ namespace BalanceTool
                 if (next > checkpoint)
                 {
                     _result.PeakHistory[sample] = _result.Peak;
-                    _result.AttackHistory[sample] = _result.Levels[0];
+                    _result.AttackHistory[sample] = _result.Levels[StatIndex.Attack];
                     _result.GoldHistory[sample++] = _result.Earned;
                     continue;
                 }
@@ -108,7 +113,8 @@ namespace BalanceTool
                 }
                 else if (next == _nextSpirit)
                 {
-                    ApplyHit(1, _stats[5] * RollCritical(7));
+                    BigDouble critical = RollCritical(StatIndex.SpiritCriticalChance, StatIndex.SpiritCriticalDamage);
+                    ApplyHit(1, _stats[StatIndex.SpiritAttack] * critical);
                     ResetSpiritTimer();
                 }
                 else
@@ -133,15 +139,15 @@ namespace BalanceTool
         }
 
         /// <summary>기록과 다음 계산에 사용할 수 있는 유한한 값인지 판별한다.</summary>
-        private static bool IsFinite(double value)
+        private static bool IsFinite(BigDouble value)
         {
-            return !double.IsInfinity(value) && !double.IsNaN(value);
+            return !BigDouble.IsInfinity(value) && !BigDouble.IsNaN(value);
         }
 
-        /// <summary>터치 피해와 드롭을 계산하고 누적 골드가 표현 범위를 벗어나기 전에 중단한다.</summary>
+        /// <summary>탭 피해를 계산하고 드롭에 성공하면 타격 전 최고 기록과 선택한 지급 기준에 따라 골드를 누적한다.</summary>
         private void ApplyTap()
         {
-            double damage = Math.Max(1, Attack * Rage) * RollCritical(3);
+            BigDouble damage = BigDouble.Max(1, Attack * Rage) * RollCritical(StatIndex.CriticalChance, StatIndex.CriticalDamage);
             double elapsed = _time - _lastTap;
             _rage = (Rage - 1) / 2;
             if (elapsed <= _options.FastSeconds + 1e-9)
@@ -150,9 +156,9 @@ namespace BalanceTool
             }
 
             _lastTap = _time;
-            if (_random.NextDouble() * 100 < _stats[2])
+            if (_random.NextDouble() * 100 < _stats[StatIndex.DropChance])
             {
-                double pending = _pending + damage * _options.GoldFactor;
+                BigDouble pending = _pending + _options.CalculateDropGold(_result.Peak, _stats[StatIndex.Attack], damage);
                 if (!IsFinite(pending) || !IsFinite(_result.Earned + pending) || !IsFinite(_result.Gold + pending))
                 {
                     LimitReason = "골드 누적 한계";
@@ -165,18 +171,20 @@ namespace BalanceTool
             ApplyHit(0, damage);
         }
 
-        /// <summary>용사 또는 정령의 확률과 해당 치명타 배율을 적용한다.</summary>
-        private double RollCritical(int index)
+        /// <summary>공격 주체의 치명타 확률로 추첨해 이번 타격에 적용할 배율을 구한다.</summary>
+        private BigDouble RollCritical(int chanceIndex, int damageIndex)
         {
-            return _random.NextDouble() * 100 < _stats[index] ? _stats[index + 1] : 1;
+            return _random.NextDouble() * 100 < _stats[chanceIndex] ? _stats[damageIndex] : 1;
         }
 
-        /// <summary>시전 시 피해를 확정하고 분노, 처형, 연속 타격과 쿨타임 단축을 처리한다.</summary>
+        /// <summary>강화 횟수에 따라 피해를 복리로 계산하고 스킬별 추가 효과를 처리한다.</summary>
         private void UseSkill(int id)
         {
             SkillData skill = _data.Skills[id];
             _ready[id] = _time + Math.Max(0.1, skill.Cooldown);
-            double damage = skill.Power * _stats[1] * _result.Skills[id];
+            int upgrades = _result.Skills[id] - 1;
+            BigDouble multiplier = skill.Power * BigDouble.Pow(skill.PowerGrowth, (long)upgrades);
+            BigDouble damage = multiplier * _stats[StatIndex.Ability];
             if (id == 2)
             {
                 damage *= Rage;
@@ -203,7 +211,7 @@ namespace BalanceTool
         }
 
         /// <summary>훈련 피해는 실제 전투 통계와 처치에서 제외하고 적 격파 시 다음 단계로 넘어간다.</summary>
-        private void ApplyHit(int source, double damage)
+        private void ApplyHit(int source, BigDouble damage)
         {
             if (!IsFinite(damage))
             {
@@ -216,7 +224,7 @@ namespace BalanceTool
                 return;
             }
 
-            double total = _result.Damage[source] + Math.Min(_health, damage);
+            BigDouble total = _result.Damage[source] + BigDouble.Min(_health, damage);
             if (!IsFinite(total))
             {
                 LimitReason = "유효 피해 누적 한계";
@@ -262,7 +270,7 @@ namespace BalanceTool
             _entered = _time;
             int stage = _result.Stage;
             _health = _maxHealth = _options.CalculateHealth(stage);
-            if (_health >= double.MaxValue)
+            if (!IsFinite(_health))
             {
                 LimitReason = "몬스터 체력 계산 한계";
                 return;
@@ -321,7 +329,7 @@ namespace BalanceTool
         /// <summary>현재 공격 간격에 맞춰 다음 정령 공격을 예약한다.</summary>
         private void ResetSpiritTimer()
         {
-            _nextSpirit = _options.Spirit ? _time + Math.Max(0.01, _stats[6]) : double.PositiveInfinity;
+            _nextSpirit = _options.Spirit ? _time + Math.Max(0.01, _stats[StatIndex.SpiritInterval].ToDouble()) : double.PositiveInfinity;
         }
 
         /// <summary>수령한 드롭만 보유량에 더하고 설정한 정책으로 강화한다.</summary>
@@ -339,110 +347,65 @@ namespace BalanceTool
             }
         }
 
-        /// <summary>상한에 도달했거나 더 늘지 않는 확률을 제외하고 구매 우선순위에 따라 결제한다.</summary>
+        /// <summary>전략이 고른 항목을 차례로 결제한다. 재련은 한 번의 정산에 한 번만 허용한다.</summary>
         private void SpendGold()
         {
-            // 한 번의 정산에서 재련은 한 번만 시도한다.
-            bool refine = _options.Refine && _result.Refine < _data.Success.Length;
+            int clearedLayers = StageProgression.GetClearedLayerCount(_result.Peak);
+            BigDouble? refinementCost = null;
+            if (_options.Refine && _result.Refine < _data.RefineRates.Length)
+            {
+                BigDouble baseGold = _data.GoldScaling.CalculateGold(_result.Peak);
+                refinementCost = RefinementCost.Calculate(baseGold, clearedLayers, _data.RefinementEfficiencyPerLayer);
+            }
+
             for (int step = 0; step < 1000; step++)
             {
-                double best = double.PositiveInfinity, price = 0;
-                int choice = -1;
-                for (int i = 0; i < 9; i++)
-                {
-                    StatData stat = _data.Stats[i];
-                    if ((i >= 5 && !_options.Spirit) || (i == 1 && !_options.Skills) ||
-                        (stat.Limit > 0 && _result.Levels[i] >= stat.Limit) ||
-                        (i == 2 && _stats[i] >= stat.EndValue))
-                    {
-                        continue;
-                    }
-
-                    double cost = _options.CalculateCost(stat.Cost, stat.CostGrowth, _result.Levels[i]);
-                    bool priority = (_options.Policy == Strategy.Attack && i == 0) ||
-                        (_options.Policy == Strategy.Magic && i == 1) || (_options.Policy == Strategy.Spirit && i >= 5);
-                    double score = priority ? cost / 2 : cost;
-                    if (cost <= _result.Gold && score < best)
-                    {
-                        best = score;
-                        choice = i;
-                        price = cost;
-                    }
-                }
-
-                for (int id = 0; _options.Skills && id < 6; id++)
-                {
-                    SkillData skill = _data.Skills[id];
-                    int level = _result.Skills[id];
-                    if (skill.Limit > 0 && level >= skill.Limit)
-                    {
-                        continue;
-                    }
-
-                    double cost = level == 0 ? skill.Price : _options.CalculateCost(skill.Cost, skill.CostGrowth, level);
-                    double score = _options.Policy == Strategy.Magic ? cost / 2 : cost;
-                    if (cost <= _result.Gold && score < best)
-                    {
-                        best = score;
-                        choice = 9 + id;
-                        price = cost;
-                    }
-                }
-
-                double fee = Math.Max(1, Math.Round(Attack * _data.RefineCost, MidpointRounding.AwayFromZero));
-                if (refine && fee <= _result.Gold && fee < best)
-                {
-                    refine = false;
-                    _result.Gold -= fee;
-                    _result.RefineCost += fee;
-                    ApplyRefinement();
-                    continue;
-                }
-
-                if (choice < 0)
+                PurchaseChoice choice = PurchaseChoice.Select(_options, _result, _stats[StatIndex.DropChance],
+                    clearedLayers, refinementCost);
+                if (choice.Kind == PurchaseKind.None)
                 {
                     return;
                 }
 
-                _result.Gold -= price;
-                if (choice < 9)
+                _result.Gold -= choice.Cost;
+                int index = choice.Index;
+                switch (choice.Kind)
                 {
-                    _result.StatCost += price;
-                    _stats[choice] = _options.CalculateStat(choice, ++_result.Levels[choice]);
-                    if (!IsFinite(_stats[choice]) || !IsFinite(Attack))
-                    {
-                        LimitReason = "강화 수치 계산 한계";
-                        return;
-                    }
-                }
-                else
-                {
-                    int id = choice - 9;
-                    _result.SkillCost += price;
-                    if (++_result.Skills[id] == 1)
-                    {
-                        _result.Unlock[id] = _time;
-                        _ready[id] = _time;
-                    }
+                    case PurchaseKind.Stat:
+                        _result.StatCost += choice.Cost;
+                        _stats[index] = _options.CalculateStat(index, ++_result.Levels[index]);
+                        if (!IsFinite(_stats[index]) || !IsFinite(Attack))
+                        {
+                            LimitReason = "강화 수치 계산 한계";
+                            return;
+                        }
+                        break;
+                    case PurchaseKind.Skill:
+                        _result.SkillCost += choice.Cost;
+                        if (++_result.Skills[index] == 1)
+                        {
+                            _result.Unlock[index] = _time;
+                            _ready[index] = _time;
+                        }
+                        break;
+                    case PurchaseKind.Refinement:
+                        _result.RefineCost += choice.Cost;
+                        ApplyRefinement();
+                        refinementCost = null;
+                        break;
                 }
             }
 
             LimitReason = "정산 1회당 자동 구매 1,000회 도달";
         }
 
-        /// <summary>만분율로 재련 성공과 하락을 판정하고 나머지 경우에는 단계를 유지한다.</summary>
+        /// <summary>반복별 시드로 난수를 뽑고 게임의 재련 확률표로 단계 변화를 판정한다.</summary>
         private void ApplyRefinement()
         {
             int level = _result.Refine;
-            int roll = _random.Next(10000);
-            if (roll < _data.Success[level])
-            {
-                _result.Refine++;
-            }
-            else if (roll >= 10000 - _data.Failure[level])
-            {
-                _result.Refine = Math.Max(0, level - 1);
-            }
+            int roll = _random.Next(RefinementRates.RollRange);
+            int change = _data.RefineRates[level].CalculateLevelChange(roll);
+            _result.Refine = Math.Max(0, level + change);
         }
     }
 }

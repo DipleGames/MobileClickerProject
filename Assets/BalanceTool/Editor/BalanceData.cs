@@ -1,9 +1,22 @@
 using System;
 using UnityEditor;
-using UnityEngine;
 
 namespace BalanceTool
 {
+    /// <summary>설정에서 읽어 온 스탯과 시뮬레이션의 레벨, 전투 수치가 공유하는 배열 순서다.</summary>
+    internal static class StatIndex
+    {
+        public const int Attack = 0; // 용사 공격력
+        public const int Ability = 1; // 주문력
+        public const int DropChance = 2; // 골드 드롭 확률
+        public const int CriticalChance = 3; // 용사 치명타 확률
+        public const int CriticalDamage = 4; // 용사 치명타 피해 배율
+        public const int SpiritAttack = 5; // 정령 공격력부터 정령 전용 스탯이 시작된다.
+        public const int SpiritInterval = 6; // 정령 공격 간격
+        public const int SpiritCriticalChance = 7; // 정령 치명타 확률
+        public const int SpiritCriticalDamage = 8; // 정령 치명타 피해 배율
+    }
+
     internal sealed class StatData
     {
         public int Limit; // 최대 강화 레벨이며 0은 무제한이다.
@@ -14,24 +27,29 @@ namespace BalanceTool
     internal sealed class SkillData
     {
         public string Name; // 게임에 표시되는 스킬명이다.
-        public double Price, Cost, CostGrowth, Power, Cooldown; // 구매가, 강화 규칙, 피해 계수와 쿨타임이다.
+        public int RequiredClearedLayers; // 처음 구매하기 전에 돌파해야 하는 계층 수다.
+        public double Price, Cost, CostGrowth; // 습득 가격과 첫 강화 비용, 비용 증가 배율이다.
+        public double Power, PowerGrowth, Cooldown; // 1레벨 타격당 계수와 피해 성장 배율, 기본 쿨타임이다.
         public int Limit; // 강화 상한이다.
     }
 
     internal sealed class BalanceData
     {
+        private const string DropConfigPath = "Player/Configs/DropConfig"; // 드롭 확률과 스테이지별 골드를 함께 관리하는 설정이다.
         public StatData[] Stats; // 용사 5종, 정령 4종 순서다.
-        public SkillData[] Skills = new SkillData[6]; // 공격 계열 ID 101~106을 순서대로 복사한 시뮬레이션 슬롯이다.
+        public SkillData[] Skills; // 공격 계열 ID 101~106을 순서대로 복사한 시뮬레이션 슬롯이다.
         private readonly double[] _bossHealth = new double[5]; // 보스별 기본 체력과 개별 배율의 곱
         private double[] _rankFactors; // 순환별로 실제 적용할 준비된 등급 배율
         public double[] Health; // 순환하는 지역별 일반·보스 기본 체력이다.
         public StageHealthScaling HealthScaling; // 시뮬레이션을 시작할 때 복사한 계층별 체력 설정
+        public StageGoldScaling GoldScaling; // 시뮬레이션을 시작할 때 복사한 최고 도달 스테이지별 골드 설정
         public double Threshold, ExecutionFactor, HitInterval, Reduction; // 처형 조건과 배율, 낙검 간격, 시간 절단 효과다.
         public int Hits; // 검의 비 타격 수다.
-        public double RefineBonus, RefineCost; // 재련 단계 보너스와 비용 배율이다.
-        public int[] Success, Failure; // 재련 확률을 만분율로 저장한다.
+        public double[] RefineMultipliers; // +0부터 최고 단계까지 게임 설정에서 계산한 공격력 배율이다.
+        public double RefinementEfficiencyPerLayer; // 계층 하나를 돌파할 때 더하는 재련 효율이다.
+        public RefinementRates[] RefineRates; // 재련을 시도할 수 있는 각 단계의 확률표다.
 
-        /// <summary>실행 전 일반 스테이지와 계층 설정, 강화 수치를 작업 스레드용 데이터로 복사한다.</summary>
+        /// <summary>실행 전 스테이지와 계층 설정, 드롭 골드와 강화 수치를 작업 스레드용 데이터로 복사한다.</summary>
         public static BalanceData Load()
         {
             var data = new BalanceData();
@@ -39,7 +57,7 @@ namespace BalanceTool
             {
                 LoadStat("Player/Configs/AttackConfig", "baseAttack", "attackMultiplier"),
                 LoadStat("Player/Configs/AbilityConfig", "baseAbility", "abilityMultiplier"),
-                LoadStat("Player/Configs/DropConfig", "baseProb", endField: "maxChance"),
+                LoadStat(DropConfigPath, "baseProb", endField: "maxChance"),
                 LoadStat("Player/Configs/CriticalChanceConfig", "baseChance", endField: "maxChance"),
                 LoadStat("Player/Configs/CriticalValueConfig", "baseValue", "valueBonus"),
                 LoadStat("Spirit/Configs/SpiritAttackPowerConfig", "baseAttackPower", "attackMultiplier"),
@@ -47,11 +65,32 @@ namespace BalanceTool
                 LoadStat("Spirit/Configs/SpiritCriticalChanceConfig", "baseChance", endField: "maxChance"),
                 LoadStat("Spirit/Configs/SpiritCriticalValueConfig", "baseValue", "valueBonus")
             };
+            data.LoadGoldScaling();
             data.LoadStages();
             data.LoadLayerBosses();
             data.LoadSkills();
             data.LoadRefinement();
             return data;
+        }
+
+        /// <summary>게임의 드롭 설정에서 기본 금액과 스테이지 성장, 계층 진입 배율을 복사한다.</summary>
+        private void LoadGoldScaling()
+        {
+            using var drop = OpenAsset(DropConfigPath);
+            var entries = ReadProperty(drop, "layerEntryGoldMultipliers");
+            var multipliers = new double[entries.arraySize];
+            for (int i = 0; i < multipliers.Length; i++)
+            {
+                multipliers[i] = entries.GetArrayElementAtIndex(i).doubleValue;
+            }
+
+            GoldScaling = new StageGoldScaling
+            {
+                BaseGold = ReadNumber(drop, "baseGold"),
+                StageMultiplier = ReadNumber(drop, "stageGoldMultiplier"),
+                SecondLayerMultiplier = ReadNumber(drop, "secondLayerGoldMultiplier"),
+                LayerEntryMultipliers = multipliers
+            };
         }
 
         /// <summary>계층별 성장 설정과 지역별 몬스터의 원본 체력을 출현 순서로 읽는다.</summary>
@@ -144,10 +183,11 @@ namespace BalanceTool
             return _bossHealth[index % _bossHealth.Length] * _rankFactors[rank];
         }
 
-        /// <summary>공격 계열의 저장 ID를 확인하고 구매·강화·효과 설정을 0번부터 채운다.</summary>
+        /// <summary>공격 스킬의 저장 ID를 확인하고 개방 계층, 가격, 피해 성장과 효과 설정을 읽는다.</summary>
         private void LoadSkills()
         {
             string[] names = { "Critical Hit", "Thunder Bolt", "Rage Burst", "Execution", "Blade Rain", "Time Slash" };
+            Skills = new SkillData[names.Length];
             for (int id = 0; id < names.Length; id++)
             {
                 using var skill = OpenAsset("Skill/Configs/Definitions/" + names[id]);
@@ -159,11 +199,13 @@ namespace BalanceTool
                 Skills[id] = new SkillData
                 {
                     Name = ReadProperty(skill, "skillName").stringValue,
+                    RequiredClearedLayers = ReadProperty(skill, "purchaseSettings.requiredClearedLayers").intValue,
                     Price = ReadNumber(skill, "purchaseSettings.requiredGold"),
                     Cost = ReadNumber(skill, "upgradeSettings.baseUpgradeCost"),
                     CostGrowth = ReadNumber(skill, "upgradeSettings.upgradeCostMultiplier"),
                     Limit = ReadProperty(skill, "upgradeSettings.maxLevel").intValue,
                     Power = ReadNumber(skill, "skillMultiplier"),
+                    PowerGrowth = ReadNumber(skill, "damageGrowthMultiplier"),
                     Cooldown = ReadNumber(skill, "skillCoolTime")
                 };
                 using var effect = new SerializedObject(ReadProperty(skill, "skillEffect").objectReferenceValue);
@@ -184,21 +226,30 @@ namespace BalanceTool
             }
         }
 
-        /// <summary>재련 설정과 연결된 확률 표에서 시도 가능한 단계만 읽는다.</summary>
+        /// <summary>게임 설정에서 계층별 재련 효율, 단계별 공격력 배율과 확률표를 복사한다.</summary>
         private void LoadRefinement()
         {
-            using var config = OpenAsset("Refinement/Configs/RefinementConfig");
-            RefineBonus = ReadNumber(config, "_attackBonusPerLevel");
-            RefineCost = ReadNumber(config, "_tapDamageCostMultiplier");
-            using var rates = new SerializedObject(ReadProperty(config, "_rateConfig").objectReferenceValue);
-            int count = ReadProperty(rates, "_rates").arraySize - 1;
-            Success = new int[count];
-            Failure = new int[count];
-            for (int i = 0; i < count; i++)
+            const string path = "Assets/GameDatas/Refinement/Configs/RefinementConfig.asset";
+            var config = AssetDatabase.LoadAssetAtPath<RefinementConfig>(path);
+            if (config == null)
             {
-                string row = $"_rates.Array.data[{i}].";
-                Success[i] = Mathf.RoundToInt(ReadProperty(rates, row + "_successRate").floatValue * 100);
-                Failure[i] = Mathf.RoundToInt(ReadProperty(rates, row + "_failureRate").floatValue * 100);
+                throw new InvalidOperationException("재련 설정을 찾을 수 없습니다. " + path);
+            }
+
+            RefinementEfficiencyPerLayer = config.EfficiencyPerLayer;
+            RefineMultipliers = new double[RefinementConfig.MaxLevel + 1];
+            for (int level = 0; level < RefineMultipliers.Length; level++)
+            {
+                RefineMultipliers[level] = config.CalculateAttackMultiplier(level);
+            }
+
+            RefineRates = new RefinementRates[RefinementConfig.MaxLevel];
+            for (int level = 0; level < RefineRates.Length; level++)
+            {
+                if (!config.TryGetRates(level, out RefineRates[level]))
+                {
+                    throw new InvalidOperationException($"재련 +{level} 단계의 확률 설정을 확인하세요.");
+                }
             }
         }
 

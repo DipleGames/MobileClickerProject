@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 
 public enum CurseKind
@@ -28,7 +29,7 @@ public sealed class CurseEffect : SkillEffect
     public override void Execute(SkillRuntime skill)
     {
         Monster target = StageManager.Instance.CurrentMonster;
-        double damage = CalculateHitDamage(skill);
+        BigDouble damage = CalculateHitDamage(skill);
         target.ApplyCurse(this, damage);
         HapticManager.Instance?.Vibrate(18, 90);
         if (_kind == CurseKind.Freeze)

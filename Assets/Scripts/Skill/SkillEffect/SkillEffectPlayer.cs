@@ -30,9 +30,37 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
         AudioManager.Instance?.PlaySoundEffect(clip);
     }
 
-    /// <summary>죽음의 저주를 걸 때는 손을 드는 사신만, 나머지 스킬은 설정된 시전 연출을 재생한다.</summary>
-    public static void PlayCast(SkillEffect effect, Monster monster)
+    /// <summary>스킬별 효과음과 계열에 맞는 용사 또는 정령의 시전 동작을 재생한다.</summary>
+    private static void PlayCastAnimationAndSound(SkillConfig config)
     {
+        if (config.skill_SFX != null)
+        {
+            AudioManager.Instance?.PlaySoundEffect(config.skill_SFX);
+        }
+        else
+        {
+            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillCast);
+        }
+
+        switch (config.Category)
+        {
+            case SkillCategory.Spirit:
+                Player.Instance.spirit.PlaySkillAnimation(config.skillID);
+                break;
+            case SkillCategory.Curse:
+                Player.Instance.PlayBuffAnimation();
+                break;
+            default:
+                Player.Instance.PlaySkillAnimation();
+                break;
+        }
+    }
+
+    /// <summary>시전 동작과 효과음에 맞춰 스킬을 표시한다. 죽음의 저주는 사신이 손을 드는 부분만 재생한다.</summary>
+    public static void PlayCast(SkillConfig config, Monster monster)
+    {
+        PlayCastAnimationAndSound(config);
+        SkillEffect effect = config.skillEffect;
         if (effect is CurseEffect curse && curse.Kind == CurseKind.Death)
         {
             PlayLayers(effect, monster, null, curse.InvocationClip);
@@ -104,8 +132,15 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
             Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
     }
 
+    /// <summary>시전 후 첫 타격에만 화면 흔들림을 적용한다.</summary>
+    public static void PlayInitialImpact(SkillEffect effect, Monster monster)
+    {
+        PlayImpact(effect, monster, null);
+        ScreenShakeManager.Instance.ShakeSkill(effect.ShakeScale);
+    }
+
     /// <summary>정령포의 종단 폭발과 스킬별 타격 클립을 실제 적중 위치에서 재생한다.</summary>
-    public static void PlayImpact(SkillEffect effect, Monster monster, Vector3? contact = null)
+    public static void PlayImpact(SkillEffect effect, Monster monster, Vector3? contact)
     {
         RectTransform target = (RectTransform)monster.transform;
         if (effect.Anchor == SkillAnchor.Beam)

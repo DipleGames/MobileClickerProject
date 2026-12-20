@@ -13,8 +13,18 @@ MonoBehaviour:
   m_Name: DropConfig
   m_EditorClassIdentifier: 
   _statId: 3
-  baseProb: 5
+  baseProb: 15
   maxChance: 50
   maxLevel: 500
+  baseGold: 50
+  stageGoldMultiplier: 1.2
+  secondLayerGoldMultiplier: 1.16
+  layerEntryGoldMultipliers:
+  - 1.2
+  - 6
+  - 6
+  - 6.5
+  - 6.5
+  - 8
   baseUpgradeCost: 100
-  upgradeCostMultiplier: 1.02
+  upgradeCostMultiplier: 1.1

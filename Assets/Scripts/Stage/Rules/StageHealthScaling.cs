@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 
 /// <summary>게임과 밸런스 시뮬레이터가 스테이지 번호만으로 같은 체력을 계산하는 데 쓰는 성장 설정이다.</summary>
@@ -15,19 +16,19 @@ public struct StageHealthScaling
         return stage <= StageProgression.StagesPerLayer ? FirstRegionBossFactor : LaterRegionBossFactor;
     }
 
-    /// <summary>돌파 배율과 계층 안의 성장률을 따로 계산하고 마지막에 몬스터별 배율을 적용한다.</summary>
-    public double CalculateHealth(int stage, double baseHealth, double monsterFactor = 1d)
+    /// <summary>계층 안의 성장과 돌파 배율을 큰 수로 누적한 뒤 몬스터별 배율을 적용한다.</summary>
+    public BigDouble CalculateHealth(int stage, double baseHealth, double monsterFactor = 1d)
     {
         int firstLayerSteps = Math.Min(stage, StageProgression.StagesPerLayer) - 1;
-        double health = baseHealth * Math.Pow(FirstLayerGrowth, firstLayerSteps);
+        BigDouble health = baseHealth * BigDouble.Pow(FirstLayerGrowth, (long)firstLayerSteps);
         int clearedLayers = StageProgression.GetClearedLayerCount(stage);
         if (clearedLayers > 0)
         {
             // 50 → 51처럼 계층을 넘는 구간은 스테이지 성장 횟수에서 뺀다.
             int withinLayerSteps = stage - StageProgression.StagesPerLayer - clearedLayers;
-            health *= Math.Pow(LayerTransition, clearedLayers) * Math.Pow(LaterLayerGrowth, withinLayerSteps);
+            health *= BigDouble.Pow(LayerTransition, (long)clearedLayers) * BigDouble.Pow(LaterLayerGrowth, (long)withinLayerSteps);
         }
 
-        return Math.Min(health * monsterFactor, double.MaxValue);
+        return health * monsterFactor;
     }
 }

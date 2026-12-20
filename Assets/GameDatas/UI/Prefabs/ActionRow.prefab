@@ -990,6 +990,9 @@ MonoBehaviour:
   _costIcon: {fileID: 7040840955239783912}
   _upgradeColor: {r: 0.2509804, g: 0.33333334, b: 0.21568628, a: 1}
   _purchaseColor: {r: 0.4627451, g: 0.3647059, b: 0.16470589, a: 1}
+  _lockedButtonColor: {r: 0.16862746, g: 0.18039216, b: 0.21176471, a: 1}
+  _lockedIconColor: {r: 0.4509804, g: 0.4509804, b: 0.4509804, a: 1}
+  _lockedTitleColor: {r: 0.6392157, g: 0.6392157, b: 0.6666667, a: 1}
   _detailColor: {r: 0.7647059, g: 0.76862746, b: 0.78431374, a: 1}
   _highlightColor: {r: 0.6666667, g: 0.8039216, b: 0.49411765, a: 1}
   _mutedColor: {r: 0.54509807, g: 0.56078434, b: 0.6, a: 1}
@@ -998,7 +1001,7 @@ MonoBehaviour:
   _statLevel: {fileID: 5301710000000000103}
   _progressTrack: {fileID: 5301710000000000113}
   _progressFill: {fileID: 5301710000000000123}
-  _maxLabel: {fileID: 5301710000000000133}
+  _centerLabel: {fileID: 5301710000000000133}
 --- !u!1 &8418726164172488932
 GameObject:
   m_ObjectHideFlags: 0

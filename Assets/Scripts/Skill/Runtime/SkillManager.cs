@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
@@ -7,82 +8,29 @@ public class SkillManager : SingleTon<SkillManager>
     public event System.Action SkillUsed; // 실제로 사용에 성공한 스킬마다 한 번 알린다.
     public event System.Action<int> OnSkillPurchased; // 구매한 스킬 ID를 알린다.
     public event System.Action<int> OnSkillUpgraded; // 강화한 스킬 ID를 알린다.
-    [SerializeField] private List<SkillConfig> _skillConfigs;
-    private Dictionary<int, SkillRuntime> _skills = new();
+    [SerializeField] private List<SkillConfig> _skillConfigs; // 목록에 표시할 순서대로 배치한 스킬 설정이다.
+    private readonly Dictionary<int, SkillRuntime> _skills = new(); // 스킬 ID로 전투와 구매에 사용할 상태를 찾는다.
     private readonly List<(SkillRuntime Skill, MonsterData Target, float HitAt)> _pendingHits = new(6); // 시전 후 적중을 기다리는 스킬과 대상이다.
 
+    public IReadOnlyList<SkillConfig> SkillConfigs => _skillConfigs;
 
-    // 읽기전용
-    public List<SkillConfig> SkillConfigs => _skillConfigs;
-    public Dictionary<int, SkillRuntime> Skiils => _skills;
-
-
-    /// <summary>이전 공격 스킬 ID 0~5만 101~106으로 옮기고 빈 슬롯과 새 ID는 보존한다.</summary>
-    public static int ResolveSavedSkillId(int id)
-    {
-        return id >= 0 && id <= 5 ? 101 + id : id;
-    }
-
-    /// <summary>
-    /// 대기 중인 적중을 비우고 이전 ID를 변환해 저장 원본과 분리된 스킬 상태를 초기화한다.
-    /// </summary>
+    /// <summary>대기 중인 적중을 비우고 등록된 스킬마다 저장 원본과 독립된 상태를 만든다.</summary>
     public void InitializeSkills(List<SkillData> savedSkillDatas)
     {
         _pendingHits.Clear();
         _skills.Clear();
 
-        Dictionary<int, SkillData> savedDict = new();
-
-        if (savedSkillDatas != null)
-        {
-            foreach (SkillData data in savedSkillDatas)
-            {
-                int id = ResolveSavedSkillId(data.skillID);
-                if (id == data.skillID || !savedDict.ContainsKey(id))
-                {
-                    savedDict[id] = data;
-                }
-            }
-        }
-
+        Dictionary<int, SkillData> savedSkills = SkillSaveMapper.IndexSavedSkills(savedSkillDatas);
         foreach (SkillConfig config in _skillConfigs)
         {
-            if (config == null)
+            if (config == null || _skills.ContainsKey(config.skillID))
             {
                 continue;
             }
 
-            if (_skills.ContainsKey(config.skillID))
-            {
-                continue;
-            }
-
-            SkillData data;
-
-            // 저장된 데이터가 있으면 사용
-            if (savedDict.TryGetValue(config.skillID, out SkillData savedData))
-            {
-                data = new SkillData
-                {
-                    skillID = config.skillID,
-                    skillLevel = savedData.skillLevel,
-                    isUnlocked = savedData.isUnlocked
-                };
-            }
-            else
-            {
-                // 신규 스킬은 기본 데이터 생성
-                data = new SkillData
-                {
-                    skillID = config.skillID,
-                    skillLevel = 1,
-                    isUnlocked = false
-                };
-            }
-
-            SkillRuntime runtime = new SkillRuntime(config, data);
-
-            _skills.Add(config.skillID, runtime);
+            savedSkills.TryGetValue(config.skillID, out SkillData saved);
+            SkillData data = SkillSaveMapper.CreateSkillData(config.skillID, saved);
+            _skills.Add(config.skillID, new SkillRuntime(config, data));
         }
     }
 
@@ -148,16 +96,14 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
-    /// <summary>
-    /// 상태 이상으로 막힌 시전은 쿨타임을 소비하지 않고 성공한 시전만 구독자에게 알린다.
-    /// </summary>
+    /// <summary>상태 이상과 대상, 쿨타임을 확인한 뒤 시전 연출을 시작하고 적중을 처리한다.</summary>
     public void UseSkill(int skillID)
     {
         if (Player.Instance.IsStunned || !_skills.TryGetValue(skillID, out SkillRuntime skill))
         {
             return;
         }
-        
+
         if (StageManager.Instance.Debuffs?.BlocksSkill(skill.Config.Category) == true)
         {
             return;
@@ -178,28 +124,7 @@ public class SkillManager : SingleTon<SkillManager>
 
         SkillUsed?.Invoke();
         SkillEffect effect = skill.Config.skillEffect;
-        if (skill.Config.skill_SFX != null)
-        {
-            AudioManager.Instance?.PlaySoundEffect(skill.Config.skill_SFX);
-        }
-        else
-        {
-            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillCast);
-        }
-        if (skill.Config.Category == SkillCategory.Spirit)
-        {
-            Player.Instance.spirit.PlaySkillAnimation(skillID);
-        }
-        else if (skill.Config.Category == SkillCategory.Curse)
-        {
-            Player.Instance.PlayBuffAnimation();
-        }
-        else
-        {
-            Player.Instance.PlaySkillAnimation();
-        }
-        ArtifactProgressTracker.Instance.AddSkillUseCount();
-        SkillEffectPlayer.PlayCast(effect, target);
+        SkillEffectPlayer.PlayCast(skill.Config, target);
         if (effect.ImpactDelay > 0f)
         {
             _pendingHits.Add((skill, target.currentMonsterData, Time.time + effect.ImpactDelay));
@@ -214,36 +139,26 @@ public class SkillManager : SingleTon<SkillManager>
     private static void ResolveSkillHit(SkillRuntime skill, Monster target)
     {
         SkillEffect effect = skill.Config.skillEffect;
-        SkillEffectPlayer.PlayImpact(effect, target);
-        ScreenShakeManager.Instance.ShakeSkill(effect.ShakeScale);
+        SkillEffectPlayer.PlayInitialImpact(effect, target);
         effect.Execute(skill);
     }
 
-    /// <summary>
-    /// 구매 조건을 충족하면 골드를 차감하고 스킬을 습득한 뒤 저장 변경을 알린다.
-    /// </summary>
+    /// <summary>계층 조건과 가격을 확인하고 결제가 끝난 스킬만 습득 처리한다.</summary>
     public bool TryPurchaseSkill(int skillID)
     {
         SkillRuntime skill = GetSkill(skillID);
-
-        if (skill == null)
-        {
-            return false;
-        }
-
-        if (skill.Data.isUnlocked)
+        if (skill == null || skill.Config == null || skill.Data.isUnlocked)
         {
             return false;
         }
 
         SkillPurchaseSettings settings = skill.Config.purchaseSettings;
-
-        if (settings == null || !settings.CanPurchase(ScoreManager.Instance.CurrentScore))
+        if (settings == null || !settings.CanPurchase(StageManager.Instance.ClearedLayerCount))
         {
             return false;
         }
 
-        if (!ScoreManager.Instance.TrySubtractGold(settings.requiredGold))
+        if (!GoldManager.Instance.TrySubtractGold(settings.requiredGold))
         {
             return false;
         }
@@ -256,7 +171,7 @@ public class SkillManager : SingleTon<SkillManager>
     }
 
     /// <summary>
-    /// 강화 가능 여부와 비용을 확인하고 공통 업그레이드 매니저로 레벨을 올린다.
+    /// 다음 강화 비용을 확인한 뒤 결제가 성공하면 레벨을 올리고 목록에 알린다.
     /// </summary>
     public bool TryUpgradeSkill(int skillID)
     {
@@ -267,7 +182,7 @@ public class SkillManager : SingleTon<SkillManager>
         }
 
         SkillUpgradeSettings settings = skill.Config.upgradeSettings;
-        if (settings == null || !settings.TryGetUpgradeCost(skill.Data.skillLevel, out double cost))
+        if (settings == null || !settings.TryGetUpgradeCost(skill.Data.skillLevel, out BigDouble cost))
         {
             return false;
         }
@@ -276,7 +191,7 @@ public class SkillManager : SingleTon<SkillManager>
         {
             skill.Data.skillLevel++;
             OnSkillUpgraded?.Invoke(skillID);
-        }, true);
+        });
     }
 
     /// <summary>
@@ -284,24 +199,15 @@ public class SkillManager : SingleTon<SkillManager>
     /// </summary>
     public List<SkillData> GetSkillSaveData()
     {
-        List<SkillData> result = new();
-
+        List<SkillData> result = new(_skills.Count);
         foreach (SkillRuntime skill in _skills.Values)
         {
-            SkillData data = new SkillData
-            {
-                skillID = skill.Data.skillID,
-                skillLevel = skill.Data.skillLevel,
-                isUnlocked = skill.Data.isUnlocked
-            };
-
-            result.Add(data);
+            result.Add(SkillSaveMapper.CreateSkillData(skill.Data.skillID, skill.Data));
         }
-
         return result;
     }
 
-    // 스킬 런타임 상태 얻는 메서드
+    /// <summary>등록된 스킬의 현재 상태를 찾고 알 수 없는 ID는 경고로 남긴다.</summary>
     public SkillRuntime GetSkill(int skillID)
     {
         if (_skills.TryGetValue(skillID, out SkillRuntime skill))

@@ -1,4 +1,6 @@
-﻿/// <summary>치명타 확률과 피해 배율에 유물의 추가 수치를 적용한다.</summary>
+﻿using BreakInfinity;
+
+/// <summary>치명타 확률과 피해 배율에 유물의 추가 수치를 적용한다.</summary>
 public sealed class CriticalStat : StatRuntime
 {
     private double _artifactBonus; // 확률에는 퍼센트 포인트, 피해에는 배율을 더한다.
@@ -9,7 +11,7 @@ public sealed class CriticalStat : StatRuntime
     }
 
     /// <summary>레벨별 수치에 유물 보너스를 더한다.</summary>
-    protected override double ApplyModifiers(double value)
+    protected override BigDouble ApplyModifiers(BigDouble value)
     {
         return value + _artifactBonus;
     }

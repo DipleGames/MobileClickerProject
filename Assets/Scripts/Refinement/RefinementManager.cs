@@ -1,3 +1,4 @@
+using BreakInfinity;
 using UnityEngine;
 using System;
 
@@ -5,21 +6,25 @@ public class RefinementManager : SingleTon<RefinementManager>
 {
     [SerializeField] private RefinementConfig _config; // 재련 확률과 배율, 무기 이미지를 제공하는 설정이다.
 
-    [SerializeField] private int _currentLevel;
+    [SerializeField] private int _currentLevel; // 마지막으로 결제가 끝났거나 저장에서 복원한 재련 단계다.
     public int CurrentLevel => _currentLevel;
-    /// <summary>분노와 치명타 적용 전 탭 공격력에 비용 배율을 곱하고 가장 가까운 골드 단위로 반올림한다.</summary>
-    public double RefineCost => Math.Max(1d, Math.Round(
-        StatManager.Instance.Player.Attack.CurrentValue * _config.TapDamageCostMultiplier, MidpointRounding.AwayFromZero));
-    public double RefineValue => CalculateAttackMultiplier(CurrentLevel);
-    public double NextRefineValue => CalculateAttackMultiplier(Math.Min(CurrentLevel + 1, RefinementConfig.MaxLevel));
+
+    /// <summary>스킬 개방과 같은 최고 도달 기록으로 재련 한 번의 비용을 구한다.</summary>
+    public BigDouble RefineCost
+    {
+        get
+        {
+            int highestStage = StageManager.Instance.HighestReachedStage;
+            int clearedLayers = StageProgression.GetClearedLayerCount(highestStage);
+            BigDouble baseGold = StatManager.Instance.Player.GoldScaling.CalculateGold(highestStage);
+            return RefinementCost.Calculate(baseGold, clearedLayers, _config.EfficiencyPerLayer);
+        }
+    }
+
+    public double RefineValue => _config.CalculateAttackMultiplier(CurrentLevel);
+    public double NextRefineValue => _config.CalculateAttackMultiplier(CurrentLevel + 1);
 
     public event Action OnRefinementChanged; // 재련 단계 복원과 변경을 화면에 알린다.
-
-    /// <summary>재련 0단계의 1배에 단계별 보너스를 더해 현재와 다음 공격력 배율을 계산한다.</summary>
-    private double CalculateAttackMultiplier(int level)
-    {
-        return StatCalculator.CalculateLinearValue(1d, _config.AttackBonusPerLevel, level, 0);
-    }
 
     /// <summary>재련 설정에서 현재 단계의 무기 이미지를 조회한다.</summary>
     public Sprite GetCurrentWeaponImage()
@@ -49,52 +54,77 @@ public class RefinementManager : SingleTon<RefinementManager>
         return _config != null && _config.TryGetRates(level, out rates);
     }
 
-    /// <summary>
-    /// 재련 결과에 따라 용사 공격력과 단계를 갱신하고 성공·실패·유지마다 해당 효과음을 재생한다.
-    /// 상한 도달, 확률 조회 불가 또는 골드 부족 시 false를 반환하고, 결제 후에는 결과를 반영해 화면에 알린다.
-    /// </summary>
+    /// <summary>수동 재련을 한 번 시도하고 골드를 지불한 경우에만 바로 저장을 요청한다.</summary>
     public bool TryRefine()
     {
-        if (CurrentLevel >= RefinementConfig.MaxLevel || !TryGetRefinementRates(CurrentLevel, out RefinementRates rates))
+        if (RefineUpTo(CurrentLevel + 1, 1, out _) == 0)
         {
             return false;
         }
 
-        if (!ScoreManager.Instance.TrySubtractGold(RefineCost))
-        {
-            return false;
-        }
-
-        // 0.01% 단위로 한 번만 추첨하고 성공과 실패 구간 사이는 현재 단계를 유지한다.
-        int roll = UnityEngine.Random.Range(0, 10000);
-        if (roll < Mathf.RoundToInt(rates.SuccessRate * 100f))
-        {
-            _currentLevel++;
-            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RefinementSuccess);
-        }
-        else if (roll >= 10000 - Mathf.RoundToInt(rates.FailureRate * 100f))
-        {
-            _currentLevel = Mathf.Max(0, _currentLevel - 1);
-            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RefinementFailure);
-        }
-        else
-        {
-            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RefinementMaintain);
-        }
-
-        StatManager.Instance.Player.Attack.SetRefineMultiplier(RefineValue);
         SaveDataChanges.Notify();
-        OnRefinementChanged?.Invoke();
         return true;
     }
 
-    /// <summary>
-    /// 저장된 재련 단계를 복원하고 용사 공격력에 배율을 적용한다.
-    /// </summary>
+    /// <summary>실제 시도한 만큼 결제하고 재련 결과를 반영한다. 저장 시점은 수동·자동 재련에서 정한다.</summary>
+    internal int RefineUpTo(int targetLevel, int attemptLimit, out bool canContinue)
+    {
+        canContinue = false;
+        if (targetLevel <= CurrentLevel || targetLevel > RefinementConfig.MaxLevel || attemptLimit <= 0)
+        {
+            return 0;
+        }
+
+        GoldManager wallet = GoldManager.Instance;
+        BigDouble cost = RefineCost;
+        int level = CurrentLevel;
+        int attempts = 0;
+        int change = 0;
+        while (attempts < attemptLimit && level < targetLevel && cost * (attempts + 1) <= wallet.CurrentGold)
+        {
+            if (!TryGetRefinementRates(level, out RefinementRates rates))
+            {
+                break;
+            }
+
+            int roll = UnityEngine.Random.Range(0, RefinementRates.RollRange);
+            change = rates.CalculateLevelChange(roll);
+            level = Math.Max(0, level + change);
+            attempts++;
+        }
+
+        if (attempts == 0 || !wallet.TrySubtractGold(cost * attempts))
+        {
+            return 0;
+        }
+
+        canContinue = attempts == attemptLimit && level < targetLevel && wallet.CurrentGold >= cost;
+        ApplyLevel(level);
+        if (attemptLimit == 1 || level == targetLevel)
+        {
+            AudioManager.Instance?.PlaySoundEffect(change switch
+            {
+                1 => SoundEffectId.RefinementSuccess,
+                -1 => SoundEffectId.RefinementFailure,
+                _ => SoundEffectId.RefinementMaintain
+            });
+        }
+
+        OnRefinementChanged?.Invoke();
+        return attempts;
+    }
+
+    /// <summary>저장된 단계를 복원하고 재련 화면에 알린다.</summary>
     public void InitializeRefinement(int level)
+    {
+        ApplyLevel(level);
+        OnRefinementChanged?.Invoke();
+    }
+
+    /// <summary>재련 단계와 용사 공격력 배율을 함께 갱신한다.</summary>
+    private void ApplyLevel(int level)
     {
         _currentLevel = level;
         StatManager.Instance.Player.Attack.SetRefineMultiplier(RefineValue);
-        OnRefinementChanged?.Invoke();
     }
 }

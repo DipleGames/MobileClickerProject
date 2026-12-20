@@ -84,6 +84,12 @@ public sealed class MonsterPresentation
         }
     }
 
+    /// <summary>처치한 적의 종류에 따라 일반 또는 보스 처치음을 재생한다.</summary>
+    public void PlayDefeatSound(bool isBoss)
+    {
+        AudioManager.Instance?.PlaySoundEffect(isBoss ? SoundEffectId.BossDefeat : SoundEffectId.MonsterDefeat);
+    }
+
     /// <summary>이전 적의 표시와 피격을 끊고 후경에 같은 머티리얼을 연결한다.</summary>
     public void Hide(Image portrait)
     {

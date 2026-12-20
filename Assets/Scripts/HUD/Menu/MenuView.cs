@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using BreakInfinity;
+using UnityEngine;
 
 public class MenuView : MonoBehaviour
 {
@@ -31,7 +32,7 @@ public class MenuView : MonoBehaviour
             new(_spiritPowerRow, spirit.Attack, "정령 공격력", NumberFormatter.FormatUpgradeValue),
             new(_spiritCriticalValueRow, spirit.CriticalDamage, "정령 치명타 피해", FormatCriticalDamage),
             new(_spiritCriticalChanceRow, spirit.CriticalChance, "정령 치명타 확률", FormatChance),
-            new(_spiritIntervalRow, spirit.AttackInterval, "정령 공격 간격", value => $"{value:0.###}초")
+            new(_spiritIntervalRow, spirit.AttackInterval, "정령 공격 간격", value => $"{value.ToDouble():0.###}초")
         };
     }
 
@@ -54,21 +55,15 @@ public class MenuView : MonoBehaviour
     }
 
     /// <summary>현재와 다음 확률을 구별할 수 있도록 소수 두 자리까지 표시한다.</summary>
-    private static string FormatChance(double value)
+    private static string FormatChance(BigDouble value)
     {
-        return $"{value:0.##}%";
+        return $"{value.ToDouble():0.##}%";
     }
 
     /// <summary>치명타 피해를 배율로 표시한다.</summary>
-    private static string FormatCriticalDamage(double value)
+    private static string FormatCriticalDamage(BigDouble value)
     {
-        return $"{value:0.##}배";
-    }
-
-    /// <summary>스킬 전용 View에 목록 생성을 요청한다.</summary>
-    public void CreateSkillButtons()
-    {
-        ViewContainer.Instance.skillView.CreateSkillButtons();
+        return $"{value.ToDouble():0.##}배";
     }
 
     /// <summary>개인정보 처리방침 페이지를 연다.</summary>

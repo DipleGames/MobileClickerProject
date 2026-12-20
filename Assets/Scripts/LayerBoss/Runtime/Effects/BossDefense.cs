@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 using System.Collections.Generic;
 
@@ -5,14 +6,14 @@ using System.Collections.Generic;
 public sealed class BossDefense : IMonsterDefense
 {
     private readonly Monster _monster; // 이번 도전의 체력과 저주를 관리하는 대상
-    private readonly double _maxHealth; // 스테이지와 등급 배율이 반영된 최대 체력
+    private readonly BigDouble _maxHealth; // 스테이지와 등급 배율이 반영된 최대 체력
     private readonly PartyDebuffs _debuffs; // 정령이 받는 공격력 감소 보정
     private readonly BossHealthHistory _history; // 시간 회귀가 있는 도전에서만 기록하는 체력
     private readonly List<(BuffPattern buff, float end)> _active = new(2); // 유지 시간이 있는 강화와 종료 시각
     private float _elapsed; // 빙결을 제외한 보스 시간
     private float _regenStart; // 초재생을 시작한 보스 시각
     private int _healsApplied; // 이미 정산한 초재생 횟수
-    private double _remainingDrain; // 영혼 포식으로 더 회복할 수 있는 양
+    private BigDouble _remainingDrain; // 영혼 포식으로 더 회복할 수 있는 양
     private int _blocks; // 무효화할 수 있는 용사 평타 횟수
 
     public BossShield Shield { get; } = new(); // 체력보다 먼저 소진되는 보호막
@@ -22,7 +23,7 @@ public sealed class BossDefense : IMonsterDefense
     public event Action Changed; // 화면에 표시할 강화 목록이나 남은 방어 횟수가 바뀐 시점
 
     /// <summary>현재 도전에서 사용하는 회복 기록만 준비한다.</summary>
-    public BossDefense(Monster monster, double maxHealth, PartyDebuffs debuffs, HealthPattern[] patterns)
+    public BossDefense(Monster monster, BigDouble maxHealth, PartyDebuffs debuffs, HealthPattern[] patterns)
     {
         _monster = monster;
         _maxHealth = maxHealth;
@@ -42,8 +43,8 @@ public sealed class BossDefense : IMonsterDefense
                 Shield.Refill(_maxHealth * buff.ratio);
                 return;
             case BuffKind.TimeRewind:
-                double past = _history.GetPastHealth(buff.rewindSeconds);
-                _monster.Heal(Math.Min(past - _monster.CurrentMonsterHP, _maxHealth * buff.ratio));
+                BigDouble past = _history.GetPastHealth(buff.rewindSeconds);
+                _monster.Heal(BigDouble.Min(past - _monster.CurrentMonsterHP, _maxHealth * buff.ratio));
                 return;
             case BuffKind.AttackAbsorption:
                 _blocks = buff.blockCount;
@@ -104,7 +105,7 @@ public sealed class BossDefense : IMonsterDefense
     }
 
     /// <summary>용사 평타는 횟수만큼 막고 영혼 포식 중에는 정령의 유효 피해로 체력을 회복한다.</summary>
-    public bool TryBlock(DamageSource source, double damage)
+    public bool TryBlock(DamageSource source, BigDouble damage)
     {
         if (source == DamageSource.HeroBasic && Find(BuffKind.AttackAbsorption) != null)
         {
@@ -119,7 +120,7 @@ public sealed class BossDefense : IMonsterDefense
 
         if (IsSpiritAttack(source) && Find(BuffKind.SoulFeast) != null)
         {
-            double amount = Math.Min(_remainingDrain, GetDamage(damage, source));
+            BigDouble amount = BigDouble.Min(_remainingDrain, GetDamage(damage, source));
             _remainingDrain -= _monster.Heal(amount);
             if (_remainingDrain <= 0d)
             {
@@ -132,7 +133,7 @@ public sealed class BossDefense : IMonsterDefense
     }
 
     /// <summary>정령 스킬에는 정령 쇠약과 스킬 저항을 각각 한 번씩 적용한다.</summary>
-    public double GetDamage(double damage, DamageSource source)
+    public BigDouble GetDamage(BigDouble damage, DamageSource source)
     {
         if (IsSpiritAttack(source))
         {
@@ -146,7 +147,7 @@ public sealed class BossDefense : IMonsterDefense
     }
 
     /// <summary>직격과 저주 피해를 합산한 뒤 보호막을 한 번만 소진한다.</summary>
-    public double AbsorbDamage(double damage)
+    public BigDouble AbsorbDamage(BigDouble damage)
     {
         return Shield.AbsorbDamage(damage);
     }

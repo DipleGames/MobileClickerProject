@@ -1,13 +1,14 @@
+using BreakInfinity;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Skill/Effects/Spirit/SpiritStorm")]
 public sealed class SpiritStorm : SpiritSkillEffect
 {
     public override int HitCount => Mathf.Clamp(
-        Mathf.RoundToInt((float)(3d / StatManager.Instance.Spirit.AttackInterval.CurrentValue)), 1, 10);
+        Mathf.RoundToInt((float)(3d / StatManager.Instance.Spirit.AttackInterval.CurrentValue.ToDouble())), 1, 10);
 
     /// <summary>시전 시 정령 공격 간격으로 타격 수를 정하고 각 타격을 정령 스킬로 처리한다.</summary>
-    protected override void Attack(double damage)
+    protected override void Attack(BigDouble damage)
     {
         int hits = HitCount;
         SkillManager.Instance.StartRepeatedAttack(hits, 0.1f, i =>

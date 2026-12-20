@@ -1,3 +1,4 @@
+using BreakInfinity;
 using System;
 
 /// <summary>하나의 스탯을 강화 행의 표시와 버튼에 연결한다.</summary>
@@ -6,10 +7,10 @@ public sealed class StatUpgradeRow
     private readonly ActionRowUI _row; // 씬에 배치된 강화 행이다.
     private readonly StatRuntime _stat; // 표시와 결제에 함께 사용하는 스탯이다.
     private readonly string _title; // 아이콘 옆에 표시할 스탯 이름이다.
-    private readonly Func<double, string> _formatDetail; // 현재와 다음 수치에 같은 단위를 적용한다.
+    private readonly Func<BigDouble, string> _formatDetail; // 현재와 다음 수치에 같은 단위를 적용한다.
 
     /// <summary>강화 대상과 표시 형식을 지정한다.</summary>
-    public StatUpgradeRow(ActionRowUI row, StatRuntime stat, string title, Func<double, string> formatDetail)
+    public StatUpgradeRow(ActionRowUI row, StatRuntime stat, string title, Func<BigDouble, string> formatDetail)
     {
         _row = row;
         _stat = stat;
