@@ -22,14 +22,16 @@ namespace BalanceTool
     {
         public StatData[] Stats; // 용사 5종, 정령 4종 순서다.
         public SkillData[] Skills = new SkillData[6]; // 공격 계열 ID 101~106을 순서대로 복사한 시뮬레이션 슬롯이다.
+        private readonly double[] _bossHealth = new double[5]; // 보스별 기본 체력과 개별 배율의 곱
+        private double[] _rankFactors; // 순환별로 실제 적용할 준비된 등급 배율
         public double[] Health; // 순환하는 지역별 일반·보스 기본 체력이다.
-        public double HealthGrowth, BossFactor; // 스테이지와 보스 체력 배율이다.
+        public StageHealthScaling HealthScaling; // 시뮬레이션을 시작할 때 복사한 계층별 체력 설정
         public double Threshold, ExecutionFactor, HitInterval, Reduction; // 처형 조건과 배율, 낙검 간격, 시간 절단 효과다.
         public int Hits; // 검의 비 타격 수다.
         public double RefineBonus, RefineCost; // 재련 단계 보너스와 비용 배율이다.
         public int[] Success, Failure; // 재련 확률을 만분율로 저장한다.
 
-        /// <summary>에디터에서 스탯별 강화 상한과 전투 설정을 일반 C# 데이터로 복사한다.</summary>
+        /// <summary>실행 전 일반 스테이지와 계층 설정, 강화 수치를 작업 스레드용 데이터로 복사한다.</summary>
         public static BalanceData Load()
         {
             var data = new BalanceData();
@@ -46,17 +48,24 @@ namespace BalanceTool
                 LoadStat("Spirit/Configs/SpiritCriticalValueConfig", "baseValue", "valueBonus")
             };
             data.LoadStages();
+            data.LoadLayerBosses();
             data.LoadSkills();
             data.LoadRefinement();
             return data;
         }
 
-        /// <summary>지역마다 일반 8종과 보스 2종의 체력을 출현 순서로 읽는다.</summary>
+        /// <summary>계층별 성장 설정과 지역별 몬스터의 원본 체력을 출현 순서로 읽는다.</summary>
         private void LoadStages()
         {
-            using var stage = OpenAsset("Stage/SO/StageConfig");
-            HealthGrowth = ReadNumber(stage, "hpMultiplier");
-            BossFactor = ReadNumber(stage, "bossHpMultiplier");
+            using var stage = OpenAsset("Stage/Configs/StageConfig");
+            HealthScaling = new StageHealthScaling
+            {
+                FirstLayerGrowth = ReadNumber(stage, "hpMultiplier"),
+                FirstRegionBossFactor = ReadNumber(stage, "bossHpMultiplier"),
+                LayerTransition = ReadNumber(stage, "layerTransitionMultiplier"),
+                LaterLayerGrowth = ReadNumber(stage, "laterStageHpMultiplier"),
+                LaterRegionBossFactor = ReadNumber(stage, "laterRegionBossMultiplier")
+            };
             Health = new double[ReadProperty(stage, "regions").arraySize * 10];
             for (int i = 0; i < Health.Length; i++)
             {
@@ -67,13 +76,81 @@ namespace BalanceTool
             }
         }
 
+        /// <summary>편집기 전용 어셈블리에서 보스 순서와 등급 배율을 읽고 빈 슬롯의 대체값을 정한다.</summary>
+        private void LoadLayerBosses()
+        {
+            using var catalog = OpenAsset("LayerBoss/Configs/LayerBossCatalog");
+            SerializedProperty bosses = ReadProperty(catalog, "_bosses");
+            double fallback = 0d;
+            for (int i = 0; i < bosses.arraySize; i++)
+            {
+                var boss = bosses.GetArrayElementAtIndex(i);
+                if (boss.FindPropertyRelative("portrait").objectReferenceValue == null ||
+                    boss.FindPropertyRelative("monster.monsterAOC").objectReferenceValue == null ||
+                    boss.FindPropertyRelative("size").doubleValue <= 0 ||
+                    string.IsNullOrWhiteSpace(boss.FindPropertyRelative("name").stringValue))
+                {
+                    continue;
+                }
+
+                double health = boss.FindPropertyRelative("monster.monsterHP").doubleValue;
+                double multiplier = boss.FindPropertyRelative("healthMultiplier").doubleValue;
+                if (health <= 0d || multiplier <= 0d)
+                {
+                    continue;
+                }
+
+                if (fallback == 0d)
+                {
+                    fallback = health * multiplier;
+                }
+                if (i < _bossHealth.Length)
+                {
+                    _bossHealth[i] = health * multiplier;
+                }
+            }
+            for (int i = 0; i < _bossHealth.Length; i++)
+            {
+                if (_bossHealth[i] == 0d)
+                {
+                    _bossHealth[i] = fallback;
+                }
+            }
+
+            SerializedProperty ranks = ReadProperty(catalog, "_ranks");
+            _rankFactors = new double[Math.Max(1, ranks.arraySize)];
+            _rankFactors[0] = 1d;
+            for (int i = 0; i < ranks.arraySize; i++)
+            {
+                var rank = ranks.GetArrayElementAtIndex(i);
+                double factor = rank.FindPropertyRelative("healthMultiplier").doubleValue;
+                string prefix = rank.FindPropertyRelative("prefix").stringValue;
+                bool ready = factor > 0d && (i == 0 || !string.IsNullOrWhiteSpace(prefix));
+                _rankFactors[i] = ready ? factor : _rankFactors[Math.Max(0, i - 1)];
+            }
+        }
+
+        /// <summary>게임과 같은 계층 간격을 사용하고 보스가 없으면 지역 보스로 진행한다.</summary>
+        public bool IsLayerStage(int stage)
+        {
+            return StageProgression.IsLayerEntrance(stage) && _bossHealth[0] > 0d;
+        }
+
+        /// <summary>스테이지 번호에서 계층을 구해 순환과 등급을 반영한 성장 전 체력을 반환한다.</summary>
+        public double GetLayerHealth(int stage)
+        {
+            int index = StageProgression.GetClearedLayerCount(stage);
+            int rank = Math.Min(index / _bossHealth.Length, _rankFactors.Length - 1);
+            return _bossHealth[index % _bossHealth.Length] * _rankFactors[rank];
+        }
+
         /// <summary>공격 계열의 저장 ID를 확인하고 구매·강화·효과 설정을 0번부터 채운다.</summary>
         private void LoadSkills()
         {
             string[] names = { "Critical Hit", "Thunder Bolt", "Rage Burst", "Execution", "Blade Rain", "Time Slash" };
             for (int id = 0; id < names.Length; id++)
             {
-                using var skill = OpenAsset("Skill/SO/Configs/" + names[id]);
+                using var skill = OpenAsset("Skill/Configs/Definitions/" + names[id]);
                 if (ReadProperty(skill, "skillID").intValue != 101 + id)
                 {
                     throw new InvalidOperationException(names[id] + " 스킬 ID가 변경되었습니다.");
@@ -110,7 +187,7 @@ namespace BalanceTool
         /// <summary>재련 설정과 연결된 확률 표에서 시도 가능한 단계만 읽는다.</summary>
         private void LoadRefinement()
         {
-            using var config = OpenAsset("Refinement/RefinementConfig");
+            using var config = OpenAsset("Refinement/Configs/RefinementConfig");
             RefineBonus = ReadNumber(config, "_attackBonusPerLevel");
             RefineCost = ReadNumber(config, "_tapDamageCostMultiplier");
             using var rates = new SerializedObject(ReadProperty(config, "_rateConfig").objectReferenceValue);

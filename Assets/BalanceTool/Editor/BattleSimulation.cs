@@ -14,6 +14,9 @@ namespace BalanceTool
         private double _time, _entered, _health, _maxHealth, _pending; // 경과 시간, 진입 시각, 체력과 정산 대기 골드다.
         private double _rage, _lastTap = double.NegativeInfinity; // 분노 게이지와 직전 터치 시각이다.
         private double _rainTime = double.PositiveInfinity, _rainDamage; // 다음 낙검 시각과 시전 시점의 피해다.
+        private bool _training; // 현재 계층 입구에서 샌드백을 공격 중인지 여부
+        private double _phaseEnd; // 훈련 정산 또는 보스 시간 초과 시각
+        private double _nextSpirit; // 전투 경계에서 다시 시작하는 정령 평타 시각
         private int _remainingHits; // 아직 떨어지지 않은 검의 개수다.
 
         public string LimitReason { get; private set; }
@@ -24,7 +27,7 @@ namespace BalanceTool
         private double Rage => double.IsNegativeInfinity(_lastTap) ? 1 :
             1 + 2 * Math.Max(0, _rage - (_time - _lastTap) * _options.RageLoss);
 
-        /// <summary>독립된 플레이어와 난수 상태로 첫 몬스터를 생성한다.</summary>
+        /// <summary>시작 스테이지에도 계층 입구와 훈련 규칙을 적용하고 독립된 스탯과 난수를 준비한다.</summary>
         public BattleSimulation(Scenario options, int seed)
         {
             _options = options;
@@ -37,10 +40,11 @@ namespace BalanceTool
                 _stats[i] = options.CalculateStat(i, _result.Levels[i]);
             }
 
-            _health = _maxHealth = options.CalculateHealth(_result.Stage);
+            ResetSpiritTimer();
+            BeginStage();
         }
 
-        /// <summary>시작 체력과 스탯 범위를 확인한 뒤 지정 시간 또는 계산 한계까지 전투를 진행한다.</summary>
+        /// <summary>공격과 훈련 종료, 보스 시간 초과를 시간순으로 처리해 지정 시각까지 진행한다.</summary>
         public RunResult Run(double duration, CancellationToken token)
         {
             if (_health >= double.MaxValue)
@@ -54,14 +58,12 @@ namespace BalanceTool
             }
 
             double tap = _options.Taps > 0 ? 1d / _options.Taps : double.PositiveInfinity;
-            double spirit = _options.Spirit ? _stats[6] : double.PositiveInfinity;
             int tapCount = 1;
             int sample = 0;
             while (sample < _result.PeakHistory.Length && LimitReason == null)
             {
                 token.ThrowIfCancellationRequested();
-                double timeout = _result.Stage % 5 == 0 ? _entered + _options.BossSeconds : double.PositiveInfinity;
-                double next = Math.Min(Math.Min(tap, spirit), Math.Min(timeout, _rainTime));
+                double next = Math.Min(Math.Min(tap, _nextSpirit), Math.Min(_phaseEnd, _rainTime));
                 int skill = -1;
                 for (int i = 0; i < _ready.Length; i++)
                 {
@@ -86,25 +88,33 @@ namespace BalanceTool
                 {
                     UseSkill(skill);
                 }
-                else if (next == timeout)
+                else if (next == _phaseEnd)
                 {
-                    _result.Failures++;
-                    ChangeStage(_result.Stage - 4);
+                    if (_training)
+                    {
+                        FinishTraining();
+                    }
+                    else
+                    {
+                        _result.Failures++;
+                        int stage = _result.Stage;
+                        ChangeStage(_data.IsLayerStage(stage) ? stage : stage - 4);
+                    }
                 }
                 else if (next == tap)
                 {
                     ApplyTap();
                     tap = (double)++tapCount / _options.Taps;
                 }
-                else if (next == spirit)
+                else if (next == _nextSpirit)
                 {
                     ApplyHit(1, _stats[5] * RollCritical(7));
-                    spirit = _time + Math.Max(0.01, _stats[6]);
+                    ResetSpiritTimer();
                 }
                 else
                 {
-                    ApplyHit(6, _rainDamage);
                     _rainTime = --_remainingHits > 0 ? _time + _data.HitInterval : double.PositiveInfinity;
+                    ApplyHit(6, _rainDamage);
                 }
             }
 
@@ -113,6 +123,10 @@ namespace BalanceTool
                 return null;
             }
 
+            if (_training)
+            {
+                _result.TrainingTime += duration - _entered;
+            }
             _result.Duration = duration;
             _result.StageSeconds[_result.Stage] += duration - _entered;
             return _result;
@@ -188,12 +202,17 @@ namespace BalanceTool
             ApplyHit(id + 2, damage);
         }
 
-        /// <summary>유효 피해량을 기록하고 배정밀도로 체력을 차감해 처치 시 다음 대상으로 전환한다.</summary>
+        /// <summary>훈련 피해는 실제 전투 통계와 처치에서 제외하고 적 격파 시 다음 단계로 넘어간다.</summary>
         private void ApplyHit(int source, double damage)
         {
             if (!IsFinite(damage))
             {
                 LimitReason = "피해량 계산 한계";
+                return;
+            }
+
+            if (_training)
+            {
                 return;
             }
 
@@ -217,7 +236,7 @@ namespace BalanceTool
             }
         }
 
-        /// <summary>전환 시 체류 시간을 기록하고 새 체력의 계산 한계를 확인한 뒤 골드를 정산한다.</summary>
+        /// <summary>이전 전투의 체류 시간과 골드를 정산하고 다음 스테이지나 재도전을 시작한다.</summary>
         private void ChangeStage(int stage)
         {
             _result.StageSeconds[_result.Stage] += _time - _entered;
@@ -226,9 +245,22 @@ namespace BalanceTool
                 Array.Resize(ref _result.StageSeconds, stage * 2);
             }
 
-            _entered = _time;
+            bool leavingLayer = _data.IsLayerStage(_result.Stage);
             _result.Stage = stage;
             _result.Peak = Math.Max(stage, _result.Peak);
+            SettleGold();
+            if (leavingLayer && !_data.IsLayerStage(stage))
+            {
+                ClearRemainingAttacks();
+            }
+            BeginStage();
+        }
+
+        /// <summary>일반 전투와 계층을 구분하고 훈련 시간이 없으면 보스에게 바로 도전한다.</summary>
+        private void BeginStage()
+        {
+            _entered = _time;
+            int stage = _result.Stage;
             _health = _maxHealth = _options.CalculateHealth(stage);
             if (_health >= double.MaxValue)
             {
@@ -236,6 +268,65 @@ namespace BalanceTool
                 return;
             }
 
+            if (!_data.IsLayerStage(stage))
+            {
+                _phaseEnd = stage % 5 == 0 ? _time + _options.BossSeconds : double.PositiveInfinity;
+                return;
+            }
+
+            ClearRemainingAttacks();
+            if (_options.TrainingSeconds > 0d)
+            {
+                _training = true;
+                _phaseEnd = _time + _options.TrainingSeconds;
+                return;
+            }
+            StartLayerBoss();
+        }
+
+        /// <summary>샌드백을 제거하며 훈련 시간과 수령액을 기록하고 구매를 마친 뒤 도전한다.</summary>
+        private void FinishTraining()
+        {
+            _result.TrainingTime += _time - _entered;
+            _result.StageSeconds[_result.Stage] += _time - _entered;
+            _result.TrainingGold += _pending;
+            _training = false;
+            SettleGold();
+            ClearRemainingAttacks();
+            StartLayerBoss();
+        }
+
+        /// <summary>분노는 유지하고 보유 스킬의 쿨타임과 계층 전용 제한 시간을 초기화한다.</summary>
+        private void StartLayerBoss()
+        {
+            _entered = _time;
+            _phaseEnd = _time + _options.LayerBossSeconds;
+            for (int i = 0; i < _ready.Length; i++)
+            {
+                if (_result.Skills[i] > 0)
+                {
+                    _ready[i] = _time;
+                }
+            }
+        }
+
+        /// <summary>다음 전투에 이전 검의 비와 정령의 누적 공격 시간을 넘기지 않는다.</summary>
+        private void ClearRemainingAttacks()
+        {
+            _remainingHits = 0;
+            _rainTime = double.PositiveInfinity;
+            ResetSpiritTimer();
+        }
+
+        /// <summary>현재 공격 간격에 맞춰 다음 정령 공격을 예약한다.</summary>
+        private void ResetSpiritTimer()
+        {
+            _nextSpirit = _options.Spirit ? _time + Math.Max(0.01, _stats[6]) : double.PositiveInfinity;
+        }
+
+        /// <summary>수령한 드롭만 보유량에 더하고 설정한 정책으로 강화한다.</summary>
+        private void SettleGold()
+        {
             if (_pending > 0)
             {
                 _result.Gold += _pending;

@@ -83,7 +83,7 @@ namespace WeaponSprites
         /// <summary>SilverRush 자세 목록에서 손 위치, 레이어와 무기별 편집값을 복원한다.</summary>
         public void InitializeFrames(AnimationClip[] clips)
         {
-            var config = AssetDatabase.LoadAssetAtPath<RefinementConfig>("Assets/GameDatas/Refinement/RefinementConfig.asset");
+            var config = AssetDatabase.LoadAssetAtPath<RefinementConfig>("Assets/GameDatas/Refinement/Configs/RefinementConfig.asset");
             if (config == null)
             {
                 throw new InvalidOperationException("재련 설정 에셋을 찾지 못했습니다.");

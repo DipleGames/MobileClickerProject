@@ -1,6 +1,7 @@
 {
     "name": "BalanceTool.Editor",
     "rootNamespace": "BalanceTool",
+    "references": ["StageRules"],
     "includePlatforms": ["Editor"],
     "autoReferenced": false
 }

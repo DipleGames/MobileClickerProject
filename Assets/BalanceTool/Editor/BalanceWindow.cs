@@ -14,8 +14,11 @@ namespace BalanceTool
         private int _minutes = 60, _runs = 20, _seed = 42, _taps = 5; // 플레이 시간과 반복, 난수, 입력 조건이다.
         private int _stage = 1, _level = 1, _strategy, _curve, _metric; // 시작 위치, 강화 정책, 비교 곡선과 그래프 선택이다.
         private bool _spirit = true, _skills = true, _refine = true, _compare = true; // 전투 기능과 비교 실행 여부다.
-        private float _power = 2, _cost = 2, _hp = 2, _drop = 5; // 비교 설정의 성장률과 1레벨 드롭 확률이다.
+        private float _power = 2, _cost = 2, _drop = 5; // 비교안의 능력치·비용 성장률과 1레벨 드롭 확률
+        private float _firstHp = 3, _laterHp = 2; // 비교안의 첫 계층 및 이후 계층 내 스테이지 성장률(%)
+        private float _layerTransition = 3, _laterRegionBoss = 3; // 비교안의 계층 돌파 배율과 2계층부터의 지역 보스 배율
         private float _attackFactor = 1, _goldFactor = 1, _boss = 10; // 공격·골드 가정 배율과 보스 제한 시간이다.
+        private float _layerBoss = 30f, _training; // 계층 도전의 제한 시간과 시도 전 샌드백 공격 시간
         private float _fast = 0.18f, _gain = 0.03f, _loss = 0.1f; // GameScene 분노 설정의 초깃값이다.
         private bool _advanced, _dirty; // 추가 설정 표시와 실행 후 입력 변경 여부다.
         private Vector2 _scroll; // 결과 스크롤 위치다.
@@ -124,7 +127,7 @@ namespace BalanceTool
             EditorGUILayout.EndScrollView();
         }
 
-        /// <summary>공통 조건과 공격 계열 스킬의 사용 여부, 비교안의 성장률과 드롭 확률을 입력받는다.</summary>
+        /// <summary>전투와 훈련 조건을 받고 비교안의 계층 돌파 배율과 계층 내 성장률을 구분한다.</summary>
         private void DrawOptions()
         {
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -146,7 +149,10 @@ namespace BalanceTool
                 _advanced = EditorGUILayout.Foldout(_advanced, "보스·분노·추가 배율 가정", true);
                 if (_advanced)
                 {
-                    _boss = EditorGUILayout.Slider("보스 제한 (초)", _boss, 1, 60);
+                    _boss = EditorGUILayout.Slider("일반 보스 제한 (초)", _boss, 1, 60);
+                    _layerBoss = EditorGUILayout.Slider("계층 보스 제한 (초)", _layerBoss, 1, 120);
+                    _training = EditorGUILayout.Slider("매 도전 전 훈련 (초)", _training, 0, 300);
+                    EditorGUILayout.HelpBox("훈련 0초는 바로 도전합니다. 계층 보스는 체력과 시간 제한만 반영하며 패턴과 컷신은 제외합니다.", MessageType.Info);
                     _fast = EditorGUILayout.Slider("분노 터치 간격 (초)", _fast, 0.01f, 1);
                     _gain = EditorGUILayout.Slider("분노 증가", _gain, 0, 1);
                     _loss = EditorGUILayout.Slider("초당 분노 감소", _loss, 0, 1);
@@ -167,7 +173,10 @@ namespace BalanceTool
                         _cost = EditorGUILayout.Slider("강화 비용 증가 (%)", _cost, 0, 10);
                     }
 
-                    _hp = EditorGUILayout.Slider("스테이지 체력 증가 (%)", _hp, 0, 15);
+                    _firstHp = EditorGUILayout.Slider("1계층 체력 증가 (%)", _firstHp, 0, 15);
+                    _layerTransition = EditorGUILayout.Slider("계층 돌파 배율", _layerTransition, 1, 10);
+                    _laterHp = EditorGUILayout.Slider("2계층부터 체력 증가 (%)", _laterHp, 0, 15);
+                    _laterRegionBoss = EditorGUILayout.Slider("2계층부터 지역 보스 배율", _laterRegionBoss, 1, 15);
                     _drop = EditorGUILayout.Slider("1레벨 드롭 확률 (%)", _drop, 0, 50);
                 }
             }
@@ -176,7 +185,7 @@ namespace BalanceTool
                 "공격은 즉시 적중하고 스킬은 준비 즉시 사용합니다. 유물 해금·광고·오프라인 보상은 제외합니다.", MessageType.None);
         }
 
-        /// <summary>드롭 시작 확률을 상한 안으로 제한하고 비교에 사용할 독립 설정을 만들어 계산한다.</summary>
+        /// <summary>에셋의 체력 설정을 값으로 복사하고 비교안에만 창에서 지정한 배율을 적용한다.</summary>
         private void StartSimulation()
         {
             _error = null;
@@ -186,14 +195,25 @@ namespace BalanceTool
                 var reports = new SimulationReport[_compare ? 2 : 1];
                 for (int i = 0; i < reports.Length; i++)
                 {
+                    StageHealthScaling scaling = data.HealthScaling;
+                    if (i == 1)
+                    {
+                        scaling.FirstLayerGrowth = 1 + _firstHp / 100d;
+                        scaling.LayerTransition = _layerTransition;
+                        scaling.LaterLayerGrowth = 1 + _laterHp / 100d;
+                        scaling.LaterRegionBossFactor = _laterRegionBoss;
+                    }
+
                     reports[i] = new SimulationReport(new Scenario
                     {
                         Data = data, Minutes = _minutes, Taps = _taps, Seed = _seed, Runs = _runs,
                         StartLevel = _level, StartStage = _stage, Spirit = _spirit, Skills = _skills,
+                        LayerBossSeconds = _layerBoss, TrainingSeconds = _training,
                         Refine = _refine, BossSeconds = _boss, FastSeconds = _fast, RageGain = _gain,
                         RageLoss = _loss, Policy = (Strategy)_strategy, Growth = (Curve)_curve,
                         Compare = i == 1, PowerRate = 1 + _power / 100d, CostRate = 1 + _cost / 100d,
-                        HealthRate = 1 + _hp / 100d, DropRate = Math.Min(_drop, data.Stats[2].EndValue), AttackFactor = _attackFactor, GoldFactor = _goldFactor
+                        HealthScaling = scaling, DropRate = Math.Min(_drop, data.Stats[2].EndValue),
+                        AttackFactor = _attackFactor, GoldFactor = _goldFactor
                     });
                 }
 
@@ -291,7 +311,7 @@ namespace BalanceTool
             wantsMouseMove = true;
         }
 
-        /// <summary>적용된 체력 설정과 공통 종료 시각의 도달 분포, 소비, 유효 피해 및 정체 구간을 표시한다.</summary>
+        /// <summary>계층별 체력 조건과 도달 분포, 훈련 및 골드 정산 결과를 함께 표시한다.</summary>
         private static void DrawReport(SimulationReport report, bool live)
         {
             var options = report.Options;
@@ -302,15 +322,18 @@ namespace BalanceTool
             GUILayout.Label(live ? "A   현재 에셋" : "B   비교안", style);
             string power = live ? $"{stats[0].Growth - 1:P2}" : options.Growth == Curve.Exponential ?
                 $"{options.PowerRate - 1:P2}" : options.Growth.ToString();
-            double hp = live ? options.Data.HealthGrowth : options.HealthRate;
-            GUILayout.Label($"공격 {power}   ·   체력 {hp - 1:P2}");
-            GUILayout.Label($"기본 체력 {options.Data.Health[0]:N0}   ·   보스 ×{options.Data.BossFactor:G4}");
+            StageHealthScaling hp = options.HealthScaling;
+            GUILayout.Label($"공격 {power}   ·   기본 체력 {options.Data.Health[0]:N0}");
+            GUILayout.Label($"1계층  +{hp.FirstLayerGrowth - 1:P2}   ·   지역 보스 ×{hp.FirstRegionBossFactor:G4}");
+            GUILayout.Label($"돌파 ×{hp.LayerTransition:G4}   ·   이후 +{hp.LaterLayerGrowth - 1:P2}   ·   지역 보스 ×{hp.LaterRegionBossFactor:G4}");
             GUILayout.Label("최고 도달   하위 10% / 중앙 / 상위 10%", EditorStyles.miniLabel);
             GUILayout.Label($"{report.GetPercentile(0.1)}     /     {report.GetPercentile(0.5)}     /     {report.GetPercentile(0.9)}", EditorStyles.boldLabel);
 
             GUILayout.Label("반복 평균", EditorStyles.boldLabel);
             DrawLine("종료 스테이지", runs.Average(r => r.Stage));
             DrawLine("보스 처치", runs.Average(r => r.BossKills));
+            DrawLine("샌드백 훈련 (초)", runs.Average(r => r.TrainingTime));
+            DrawLine("샌드백 정산 골드", report.CalculateMean(r => r.TrainingGold));
             DrawLine("보스 실패", runs.Average(r => r.Failures));
             DrawLine("재련 단계", runs.Average(r => r.Refine));
             DrawLine("획득 골드", report.CalculateMean(r => r.Earned));

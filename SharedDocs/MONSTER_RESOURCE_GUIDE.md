@@ -8,6 +8,7 @@
 - 구간별 일반 몬스터 ID는 구간 번호와 순서로 정한다. 예를 들어 1구간은 `11`~`18`, 2구간은 `21`~`28`이다.
 - 보스 ID는 구간 번호에 `01`, `02`를 붙인다. 예를 들어 1구간 보스는 `101`, `102`, 2구간 보스는 `201`, `202`다. 첫 보스는 구간의 5번째, 두 번째 보스는 10번째 스테이지에 등장한다.
 - 각 ID는 하나의 몬스터 종류를 식별한다. 실제 StageConfig의 편성과 ID 연결은 작업 전에 확인한다.
+- 50의 배수에서는 계층 입구가 우선한다. 502는 입구에서 소환하는 샌드백과 공유한다. 계층 보스의 순서와 ID는 [LayerBossCatalog](../Assets/GameDatas/LayerBoss/Configs/LayerBossCatalog.asset)에서 확인한다.
 
 ## 아트와 구간 콘셉트
 
@@ -20,7 +21,13 @@
 - 보스는 일반 몬스터보다 웅장하게 표현한다. 10번째 스테이지의 보스는 5번째 스테이지의 중간 보스보다 더 강한 최종 보스의 인상을 준다.
 - 배경은 실제 투명 영역이어야 하며, 생성된 시트에 흰 배경, 그림자, 프레임 간 침범이나 잘린 신체가 없는지 확인한다.
 
-## 파일과 애니메이션
+## 계층 보스 파일과 애니메이션
+
+- 계층 보스는 [LayerBoss](../Assets/GameDatas/LayerBoss/) 아래에 보스 영문명으로 폴더를 만든다. `Sprites/{영문명}/{영문명}.png`가 컷신과 전투에 함께 쓰이는 원화다. `Patterns/{영문명}`도 같은 영문명을 쓴다.
+- 같은 스프라이트 폴더의 `{ID}_Idle_01.png`와 `{ID}_Hit_01.png` 등은 원화 위에 겹치는 투명 효과다. 클립과 오버라이드 컨트롤러는 `Anim/{영문명}/`에 두고 숫자 ID로 시작하는 파일명을 유지한다.
+- 예를 들어 볼카튼은 [Volkarn.png](../Assets/GameDatas/LayerBoss/Sprites/Volkarn/Volkarn.png)와 [9002_AC.overrideController](../Assets/GameDatas/LayerBoss/Anim/Volkarn/9002_AC.overrideController)를 사용한다. 보스별 원화와 컨트롤러는 카탈로그의 같은 보스 항목에 연결한다.
+
+## 일반 몬스터와 구간 보스 파일 및 애니메이션
 
 - 몬스터별 스프라이트는 `Assets/GameDatas/Monster/Sprites/{ID}/`에 저장한다. 예: `Sprites/11/11_Idle_01.png`.
 - 애니메이션 클립과 Animator Override Controller는 `Assets/GameDatas/Monster/Anim/{ID}/`에 저장한다. 예: `Anim/11/11_Idle.anim`, `11_Hit.anim`, `11_AC.overrideController`.

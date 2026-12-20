@@ -1,0 +1,99 @@
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>패턴 종류에 따라 실제 전투에서 읽는 값과 비율의 기준을 보여 준다.</summary>
+[CustomEditor(typeof(BossPattern), true)]
+public sealed class BossPatternEditor : Editor
+{
+    /// <summary>시전 시간과 효과음은 공통으로 표시하고 수치는 버프와 디버프에 맞춰 표시한다.</summary>
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+        DrawField(nameof(BossPattern.displayName), "표시 이름");
+        DrawField(nameof(BossPattern.windup), "시전 준비 (초)");
+        DrawField(nameof(BossPattern.recovery), "자세 복귀 (초)");
+        DrawField(nameof(BossPattern.sound), "발동 효과음");
+        EditorGUILayout.Space();
+
+        if (target is DebuffPattern)
+        {
+            DrawDebuff();
+        }
+        else
+        {
+            DrawBuff();
+        }
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    /// <summary>디버프 설명과 종류별 설정을 편집하고 설명에 넣을 수 있는 수치 표기를 안내한다.</summary>
+    private void DrawDebuff()
+    {
+        var kind = (DebuffKind)DrawField(nameof(DebuffPattern.kind), "공용 디버프").intValue;
+        DrawField(nameof(DebuffPattern.icon), "상태 아이콘");
+        DrawField(nameof(DebuffPattern.description), "효과 설명");
+        DrawField(nameof(BossPattern.duration), "지속 시간 (초)");
+        switch (kind)
+        {
+            case DebuffKind.SpiritChain:
+                DrawField(nameof(DebuffPattern.chainHits), "해제 터치 횟수");
+                EditorGUILayout.HelpBox("설명에 {횟수}를 넣으면 해제 터치 횟수로 표시됩니다.", MessageType.Info);
+                break;
+            case DebuffKind.Weakness:
+            case DebuffKind.SpiritWeakness:
+            case DebuffKind.ManaDisruption:
+            case DebuffKind.TimeDistortion:
+                DrawField(nameof(BossPattern.ratio), "감소 비율");
+                EditorGUILayout.HelpBox("설명에 {비율}을 넣으면 감소 비율이 % 단위로 표시됩니다.", MessageType.Info);
+                break;
+        }
+    }
+
+    /// <summary>보호막과 시간 회귀는 즉시 적용하고 나머지 강화에는 지속 시간을 표시한다.</summary>
+    private void DrawBuff()
+    {
+        var kind = (BuffKind)DrawField(nameof(BuffPattern.kind), "보스 강화").intValue;
+        DrawField(nameof(BuffPattern.applyOnCast), "시전 시작에 적용");
+        if (kind != BuffKind.Shield && kind != BuffKind.TimeRewind)
+        {
+            string label = kind == BuffKind.Purify ? "정화 후 면역 (초)" : "지속 시간 (초)";
+            DrawField(nameof(BossPattern.duration), label);
+        }
+
+        switch (kind)
+        {
+            case BuffKind.IronSkin:
+            case BuffKind.SkillResistance:
+                DrawField(nameof(BossPattern.ratio), "피해 감소 비율");
+                break;
+            case BuffKind.AttackAbsorption:
+                DrawField(nameof(BuffPattern.blockCount), "막을 평타 횟수");
+                break;
+            case BuffKind.Shield:
+                DrawField(nameof(BossPattern.ratio), "최대 체력 대비 보호막");
+                break;
+            case BuffKind.SoulFeast:
+                DrawField(nameof(BossPattern.ratio), "최대 체력 대비 회복 한도");
+                break;
+            case BuffKind.Regeneration:
+                DrawField(nameof(BossPattern.ratio), "최대 체력 대비 초당 회복");
+                break;
+            case BuffKind.TimeRewind:
+                DrawField(nameof(BuffPattern.rewindSeconds), "회귀 시점 (초 전)");
+                DrawField(nameof(BossPattern.ratio), "최대 체력 대비 회복 한도");
+                break;
+            case BuffKind.ReverseMana:
+                DrawField(nameof(BossPattern.ratio), "스킬당 보호막 비율");
+                DrawField(nameof(BuffPattern.shieldLimit), "보호막 상한 비율");
+                break;
+        }
+    }
+
+    /// <summary>직렬화된 속성을 그려 변경 사항을 에디터의 실행 취소 기록에 남긴다.</summary>
+    private SerializedProperty DrawField(string fieldName, string label)
+    {
+        SerializedProperty property = serializedObject.FindProperty(fieldName);
+        EditorGUILayout.PropertyField(property, new GUIContent(label));
+        return property;
+    }
+}

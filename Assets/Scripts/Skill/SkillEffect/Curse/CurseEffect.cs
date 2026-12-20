@@ -24,7 +24,7 @@ public sealed class CurseEffect : SkillEffect
     public CurseKind Kind => _kind;
     public int Seconds => _seconds;
 
-    /// <summary>적중 시 저주와 외형을 함께 적용하고 빙결은 즉시 한 번 타격한다.</summary>
+    /// <summary>저주를 부여하고 빙결의 직격은 저주 피해로 처리한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
         Monster target = StageManager.Instance.CurrentMonster;
@@ -33,7 +33,7 @@ public sealed class CurseEffect : SkillEffect
         HapticManager.Instance?.Vibrate(18, 90);
         if (_kind == CurseKind.Freeze)
         {
-            target.ApplyDamage(damage, DamageType.Skill);
+            target.ApplyDamage(damage, DamageType.Skill, source: DamageSource.Curse);
         }
     }
 }

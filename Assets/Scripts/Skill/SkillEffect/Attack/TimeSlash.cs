@@ -11,7 +11,7 @@ public sealed class TimeSlash : SkillEffect
         HapticManager.Instance?.Vibrate(22, 115);
         StageManager.Instance.CurrentMonster.ApplyDamage(CalculateHitDamage(skill), DamageType.Skill);
 
-        foreach (SkillExecutor slot in SkillManagement.Instance.SkillExecutors)
+        foreach (SkillExecutor slot in SkillLoadout.Instance.SkillExecutors)
         {
             SkillRuntime equipped = slot != null ? slot.Skill : null;
             if (equipped == null || equipped.Config == null || equipped.Config.skillID == skill.Config.skillID)

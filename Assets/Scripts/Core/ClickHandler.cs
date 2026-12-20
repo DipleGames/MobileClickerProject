@@ -5,7 +5,7 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
 {
     [SerializeField] private RectTransform _skillPanel; // 장착 전환 중 레이캐스트가 꺼지는 스킬 목록 영역이다.
 
-    /// <summary>기절·일시정지·처치 대기 중에는 공격과 터치 보상을 모두 막는다.</summary>
+    /// <summary>공격 가능한 터치만 처리하고 치명타 봉인 중에는 용사 평타의 치명타 판정을 건너뛴다.</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
         if (GameManager.Instance.IsPaused || Player.Instance.IsStunned || StageManager.Instance.CurrentMonster.IsDie)
@@ -21,7 +21,8 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
         }
 
         PlayerStats player = StatManager.Instance.Player;
-        bool isCritical = DamageCalculator.RollCriticalChance(player.CriticalChance.CurrentValue);
+        bool isCritical = StageManager.Instance.Debuffs?.IsCriticalSealed != true
+            && DamageCalculator.RollCriticalChance(player.CriticalChance.CurrentValue);
         double damage = player.CalculateTapDamage(RageClickManager.Instance.RageGaugeMultiplier, isCritical);
 
         Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, isCritical, damage);

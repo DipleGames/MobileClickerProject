@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99291be18dc24365845c3403f753f44d, type: 3}
+  m_Name: CriticalSeal
+  m_EditorClassIdentifier:
+  displayName: "치명타 봉인"
+  windup: 1.1
+  recovery: 0.55
+  duration: 3
+  ratio: 0
+  sound: {fileID: 8300000, guid: 28cfafe915d16c74fadfff90b32ce4d2, type: 3}
+  kind: 3
+  icon: {fileID: 21300000, guid: 82dd64e43aa44e1d9e1fdb35172107ad, type: 3}
+  description: "용사의 일반 공격에 치명타가 발생하지 않습니다."
+  chainHits: 5

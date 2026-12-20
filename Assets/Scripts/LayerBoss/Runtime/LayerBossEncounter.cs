@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-/// <summary>계층 문을 열고 등장 컷신, 전투, 승리 컷신을 순서대로 진행한다.</summary>
+/// <summary>계층 입구에서 훈련과 보스 도전을 전환하고 컷신과 전투의 수명을 관리한다.</summary>
 [Serializable]
 public sealed class LayerBossEncounter : IDisposable
 {
@@ -10,63 +10,111 @@ public sealed class LayerBossEncounter : IDisposable
     {
         Inactive,
         Gate,
+        Training,
         Intro,
         Fighting,
         Victory
     }
 
-    private const int StagesPerLayer = 50; // 계층당 일반 스테이지 수
-
-    [SerializeField] private LayerBossView _view; // 도전 버튼과 컷신
-    [SerializeField] private SelenePatternView _patternView; // 보호막과 용사 상태 표시
-    [SerializeField] private MonsterData _boss; // 보스 원본 데이터
-    [SerializeField, Min(1f)] private float _healthMultiplier = 30f; // 일반 몬스터 대비 체력 배율
+    [SerializeField] private LayerGateView _gateView; // 계층 입구의 도전 및 훈련 선택
+    [SerializeField] private TrainingView _trainingView; // 훈련 측정과 정산
+    [SerializeField] private LayerBossView _view; // 보스 컷신과 전투 연출
+    [SerializeField] private BossPatternView _patternView; // 패턴 예고, 보스 강화와 아군 상태 표시
+    [SerializeField] private LayerBossCatalog _catalog; // 스테이지별 보스와 등급 설정
     [SerializeField, Min(1f)] private float _timeLimit = 30f; // 컷신을 제외한 제한 시간(초)
 
     private Monster _monster; // 일반 스테이지와 공유하는 공격 대상
     private StageDataGenerator _generator; // 스테이지별 보스 데이터 생성
-    private SeleneBattle _battle; // 세레네 전투와 패턴
+    private LayerBossBattle _battle; // 현재 도전에서만 사용하는 전투 상태
 
     private State _state; // 현재 도전 단계
-    private int _gateStage; // 계층 문이 열린 스테이지
+    private LayerBossChallenge _challenge; // 도전부터 격파까지 유지할 보스와 등급
     private Coroutine _cutscene; // 강제 이동 시 중단할 컷신
-    private Action<Monster> _entryEffect; // 직전 보스 처치로 다음 적에게 넘어온 효과
+    private MonsterData _dummy; // 다음 소환을 위해 입구에서 준비한 독립 전투 데이터
 
+    public event Action TrainingRemovalRequested; // 샌드백 제거 시 전투 종료와 정산 요청
     public event Action BattleStarted; // 타이머 시작 요청
     public event Action<int> VictoryCompleted; // 다음 스테이지 이동 요청
 
     public float TimeLimit => _timeLimit;
+    public bool IsTraining => _state == State.Training;
     public bool IsFighting => _state == State.Fighting;
+    public PartyDebuffs Debuffs => IsFighting ? _battle.Debuffs : null;
     public bool IsBossActive => IsFighting || _state == State.Victory;
 
-    /// <summary>씬의 전투 대상과 화면을 연결하고 도전 입력을 구독한다.</summary>
+    /// <summary>공유 대상과 생성기를 받고 입구와 훈련에 필요한 버튼을 연결한다.</summary>
     public void Initialize(Monster monster, StageDataGenerator generator)
     {
         _monster = monster;
         _generator = generator;
-        _battle = new SeleneBattle(monster, _view, _patternView);
-        _view.ChallengeRequested += HandleChallengeRequested;
+        _gateView.ChallengeRequested.AddListener(HandleChallengeRequested);
+        _gateView.SummonRequested.AddListener(StartTraining);
+        _trainingView.RemovalRequested.AddListener(RequestTrainingRemoval);
     }
 
-    /// <summary>현재 스테이지가 계층의 마지막인지 확인한다.</summary>
-    public static bool IsGateStage(int stage)
+    /// <summary>도전 가능한 입구에만 일반 몬스터 대신 계층 선택 화면을 연다.</summary>
+    public bool TryOpenGate(int stage)
     {
-        return stage % StagesPerLayer == 0;
+        if (_catalog == null || !_catalog.TryGetChallenge(stage, out _challenge))
+        {
+            return false;
+        }
+
+        ShowGate();
+        return true;
     }
 
-    /// <summary>일반 보스를 숨기고 도전 버튼을 표시한다.</summary>
-    public void OpenGate(int stage, Action<Monster> entryEffect)
+    /// <summary>훈련 종료나 보스 실패 후 같은 계층의 입구로 복귀한다.</summary>
+    public void ReturnToGate()
     {
-        _gateStage = stage;
-        _entryEffect = entryEffect;
+        if (IsFighting)
+        {
+            _battle.End();
+            _battle = null;
+            _view.Hide();
+        }
+        else if (IsTraining)
+        {
+            _trainingView.Hide();
+        }
+        ShowGate();
+    }
+
+    /// <summary>공격 대상을 비우고 대기 화면에 이번 도전과 샌드백 소환 가능 여부를 표시한다.</summary>
+    private void ShowGate()
+    {
         _state = State.Gate;
-
-        _monster.HideDefeatedMonster();
-        HUDManager.Instance.UpdateBossTimerUI(0f);
-        _view.ShowGate(stage / StagesPerLayer);
+        _monster.DeactivateTarget(_view.Portrait);
+        _dummy = _generator.CreateTrainingDummy();
+        HUDManager.Instance.ShowLayerGate(_challenge.Stage);
+        _gateView.Show(_challenge, _dummy != null);
     }
 
-    /// <summary>도전 대기 중 첫 입력에만 등장 컷신을 시작한다.</summary>
+    /// <summary>훈련 대상에게만 무한 체력과 새 측정기를 부여한다.</summary>
+    private void StartTraining()
+    {
+        if (_state != State.Gate || _dummy == null || GameManager.Instance.IsPaused)
+        {
+            return;
+        }
+
+        _state = State.Training;
+        _gateView.Hide();
+        var defense = new TrainingDummyDefense();
+        _monster.InitializeMonster(_dummy, defense: defense);
+        _trainingView.Show(defense.Meter);
+    }
+
+    /// <summary>훈련 중인 경우에만 스테이지 관리자에게 제거와 정산을 맡긴다.</summary>
+    private void RequestTrainingRemoval()
+    {
+        if (IsTraining && !GameManager.Instance.IsPaused)
+        {
+            TrainingRemovalRequested?.Invoke();
+        }
+    }
+
+    /// <summary>샌드백이 없는 입구에서만 도전 요청을 받아 컷신을 시작한다.</summary>
     private void HandleChallengeRequested()
     {
         if (_state != State.Gate || GameManager.Instance.IsPaused)
@@ -75,24 +123,25 @@ public sealed class LayerBossEncounter : IDisposable
         }
 
         _state = State.Intro;
+        _gateView.Hide();
+        _view.PrepareChallenge(_challenge);
         _cutscene = _view.StartCoroutine(EnterBattleRoutine());
     }
 
-    /// <summary>컷신이 끝나면 전투와 타이머를 시작하고 직전 처치 효과를 전달한다.</summary>
+    /// <summary>컷신이 끝나면 새 보스와 패턴을 준비하고 스킬 쿨타임을 초기화한 뒤 제한 시간을 시작한다.</summary>
     private IEnumerator EnterBattleRoutine()
     {
         yield return _view.PlayIntro();
         _cutscene = null;
 
-        MonsterData boss = _generator.CreateLayerBoss(_gateStage, _boss, _healthMultiplier);
-        _battle.Begin(boss);
+        LayerBossDefinition definition = _challenge.Boss;
+        MonsterData boss = _generator.CreateLayerBoss(_challenge.Stage, definition.monster, _challenge.HealthMultiplier);
+        _battle = new LayerBossBattle(_monster, _view, _patternView);
+        _battle.Begin(boss, _challenge);
+        SkillManager.Instance.ResetLayerCooldowns();
+        HUDManager.Instance.ShowLayerBoss(_challenge.Name);
         _state = State.Fighting;
         BattleStarted?.Invoke();
-
-        // 이전 적의 저주로 보스가 즉사할 수 있어 호출 전에 예약을 비운다.
-        var effect = _entryEffect;
-        _entryEffect = null;
-        effect?.Invoke(_monster);
     }
 
     /// <summary>계층 보스가 싸우는 동안에만 남은 시간과 전투를 갱신한다.</summary>
@@ -115,7 +164,7 @@ public sealed class LayerBossEncounter : IDisposable
         _cutscene = _view.StartCoroutine(PlayVictoryRoutine(hitDelay));
     }
 
-    /// <summary>마지막 타격과 퇴장을 보여 준 뒤 새 전장 위에 계층 명패를 띄운다.</summary>
+    /// <summary>퇴장 후 스테이지를 이동하고 기존 도전 정보로 격파 명패를 띄운다.</summary>
     private IEnumerator PlayVictoryRoutine(float hitDelay)
     {
         if (hitDelay > 0f)
@@ -126,12 +175,12 @@ public sealed class LayerBossEncounter : IDisposable
 
         // 스테이지 이동 중 Close가 호출되므로 끝난 컷신을 먼저 해제한다.
         _cutscene = null;
-        int nextLayer = _gateStage / StagesPerLayer + 1;
-        VictoryCompleted?.Invoke(_gateStage + 1);
-        _view.ShowLayerStart(nextLayer);
+        LayerBossChallenge cleared = _challenge;
+        VictoryCompleted?.Invoke(cleared.Stage + 1);
+        _view.ShowLayerStart(cleared.Name, cleared.Layer + 1);
     }
 
-    /// <summary>일반 스테이지로 돌아갈 때 도전 화면을 닫는다.</summary>
+    /// <summary>다른 스테이지로 이동할 때 전투와 컷신을 먼저 중단하고 사용 중이던 화면을 닫는다.</summary>
     public void Close()
     {
         if (_state == State.Inactive)
@@ -139,11 +188,23 @@ public sealed class LayerBossEncounter : IDisposable
             return;
         }
 
+        State previous = _state;
         CancelEncounter();
-        _view.Hide();
+        switch (previous)
+        {
+            case State.Gate:
+                _gateView.Hide();
+                break;
+            case State.Training:
+                _trainingView.Hide();
+                break;
+            default:
+                _view.Hide();
+                break;
+        }
     }
 
-    /// <summary>중단된 단계에 남아 있는 컷신, 전투 또는 예약 효과를 정리한다.</summary>
+    /// <summary>활성 컷신과 보스 전투를 중단하고 이번 계층의 참조를 비운다.</summary>
     private void CancelEncounter()
     {
         if (_cutscene != null && _view != null)
@@ -156,16 +217,23 @@ public sealed class LayerBossEncounter : IDisposable
         }
 
         _cutscene = null;
-        _entryEffect = null;
+        _dummy = null;
+        _battle = null;
+        _challenge = default;
         _state = State.Inactive;
     }
 
-    /// <summary>씬 종료 시 입력 구독을 해제하고 진행 중인 도전을 중단한다.</summary>
+    /// <summary>씬 종료 시 남아 있는 화면의 버튼 구독과 전투를 정리한다.</summary>
     public void Dispose()
     {
-        if (_view != null)
+        if (_gateView != null)
         {
-            _view.ChallengeRequested -= HandleChallengeRequested;
+            _gateView.ChallengeRequested.RemoveListener(HandleChallengeRequested);
+            _gateView.SummonRequested.RemoveListener(StartTraining);
+        }
+        if (_trainingView != null)
+        {
+            _trainingView.RemovalRequested.RemoveListener(RequestTrainingRemoval);
         }
         CancelEncounter();
     }

@@ -9,6 +9,11 @@ Shader "Custom/UIHitFlash"
         [HideInInspector] _SelenePose ("Pose", Vector) = (0,0,0,0)
         [HideInInspector] _SeleneCast ("Cast", Vector) = (0,0,0,0)
         [HideInInspector] _SeleneFall ("Defeat", Vector) = (0,0,0,0)
+        [HideInInspector] _LayerCast ("Layer Cast", Vector) = (0,0,0,0)
+        [HideInInspector] _LayerPose ("Layer Pose", Vector) = (0,0,0,0)
+        [HideInInspector] _LayerLight ("Layer Light", Vector) = (0,0,0,0)
+        [HideInInspector] _LayerAccent ("Layer Accent", Color) = (1,1,1,1)
+        [HideInInspector] _LayerTarget ("Layer Target", Vector) = (0.5,0.5,0,0)
         [HideInInspector] _Curse ("Poison Bleed Mark Shock", Vector) = (0,0,0,0)
         [HideInInspector] _Seal ("Freeze Death Active MarkY", Vector) = (0,0,0,0)
     }
@@ -33,10 +38,13 @@ Shader "Custom/UIHitFlash"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_local _ SELENE_PORTRAIT
+            #pragma multi_compile_local _ SELENE_PORTRAIT VOLKARN_PORTRAIT NEREIA_PORTRAIT ERDANOK_PORTRAIT CHRONOS_PORTRAIT
             #include "UnityCG.cginc"
             #if defined(SELENE_PORTRAIT)
             #include "SeleneMotion.cginc"
+            #elif defined(VOLKARN_PORTRAIT) || defined(NEREIA_PORTRAIT) || defined(ERDANOK_PORTRAIT) || defined(CHRONOS_PORTRAIT)
+            #define LAYER_RIG
+            #include "LayerBossMotion.cginc"
             #endif
 
             struct appdata
@@ -63,6 +71,9 @@ Shader "Custom/UIHitFlash"
             v2f vert(appdata v)
             {
                 v2f o;
+                #if defined(LAYER_RIG)
+                v.vertex.xy += LayerRigOffset(v.uv);
+                #endif
                 o.vertex = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
                 o.color = v.color * _Color;
@@ -79,6 +90,9 @@ Shader "Custom/UIHitFlash"
                 ShadeSelene(col, sampleUV);
                 #else
                 fixed4 col = tex2D(_MainTex, i.uv) * i.color;
+                #if defined(LAYER_RIG)
+                ShadeLayerBoss(col, i.uv);
+                #endif
                 #endif
 
                 // One sprite sample and one pass. Keep transparent padding and the original silhouette.

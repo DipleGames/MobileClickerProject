@@ -37,10 +37,10 @@ public class SkillExecutor : MonoBehaviour
     /// </summary>
     public void HandleSkillSlotClicked()
     {
-        SkillManagement management = SkillManagement.Instance;
-        if (management.HasSelectedSkill)
+        SkillLoadout loadout = SkillLoadout.Instance;
+        if (loadout.HasSelectedSkill)
         {
-            management.TryEquipSelectedSkill(this);
+            loadout.TryEquipSelectedSkill(this);
             return;
         }
         if (_skill == null || _skill.Config == null)
