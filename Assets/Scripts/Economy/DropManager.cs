@@ -24,8 +24,8 @@ public class DropManager : SingleTon<DropManager>
         _buffGoldMultiplier = multiplier;
     }
 
-    /// <summary>드롭에 성공하면 최고 도달 스테이지의 골드에 축복과 유물 배율을 적용해 쌓는다.</summary>
-    public void DropGold(PlayerStats player, int highestStage)
+    /// <summary>드롭에 성공하면 축복과 유물을 반영하고 샌드백 훈련 배율까지 적용한 골드를 누적한다.</summary>
+    public void DropGold(PlayerStats player, int highestStage, bool isTraining)
     {
         double chance = player.DropChance.CurrentValue.ToDouble();
         if (UnityEngine.Random.value >= chance / 100)
@@ -33,8 +33,9 @@ public class DropManager : SingleTon<DropManager>
             return;
         }
 
-        BigDouble baseGold = player.GoldScaling.CalculateGold(highestStage);
-        BigDouble amount = baseGold * _buffGoldMultiplier * _artifactGoldMultiplier;
+        StageGoldScaling scaling = player.GoldScaling;
+        BigDouble gold = scaling.CalculateGold(highestStage) * _buffGoldMultiplier * _artifactGoldMultiplier;
+        BigDouble amount = scaling.ApplyTrainingMultiplier(gold, isTraining);
         if (amount <= 0 || BigDouble.IsNaN(amount) || BigDouble.IsInfinity(amount))
         {
             return;

@@ -73,7 +73,7 @@ namespace BalanceTool
             return data;
         }
 
-        /// <summary>게임의 드롭 설정에서 기본 금액과 스테이지 성장, 계층 진입 배율을 복사한다.</summary>
+        /// <summary>게임의 드롭 설정에서 기본 금액과 스테이지 성장, 계층 진입, 샌드백 훈련 배율을 복사한다.</summary>
         private void LoadGoldScaling()
         {
             using var drop = OpenAsset(DropConfigPath);
@@ -89,7 +89,8 @@ namespace BalanceTool
                 BaseGold = ReadNumber(drop, "baseGold"),
                 StageMultiplier = ReadNumber(drop, "stageGoldMultiplier"),
                 SecondLayerMultiplier = ReadNumber(drop, "secondLayerGoldMultiplier"),
-                LayerEntryMultipliers = multipliers
+                LayerEntryMultipliers = multipliers,
+                TrainingGoldMultiplier = ReadNumber(drop, "trainingGoldMultiplier")
             };
         }
 

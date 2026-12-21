@@ -17,8 +17,8 @@ MonoBehaviour:
   maxChance: 50
   maxLevel: 500
   baseGold: 50
-  stageGoldMultiplier: 1.18
-  secondLayerGoldMultiplier: 1.16
+  stageGoldMultiplier: 1.15
+  secondLayerGoldMultiplier: 1.14
   layerEntryGoldMultipliers:
   - 1.2
   - 6
@@ -26,5 +26,6 @@ MonoBehaviour:
   - 6.5
   - 6.5
   - 8
+  trainingGoldMultiplier: 0.5
   baseUpgradeCost: 100
   upgradeCostMultiplier: 1.1

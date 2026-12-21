@@ -110,13 +110,20 @@ public sealed class LobbyView : MonoBehaviour
     }
 
     /// <summary>
-    /// 클라우드 상태를 표시하고 확인 완료 시에만 구름 체크를 함께 보여준다.
+    /// 정상 저장 중에는 구름 체크와 연결 표시를 유지하고, 연결 대기와 저장 충돌은 구분해 안내한다.
     /// </summary>
     public void SetCloudSaveStatus(string message)
     {
-        bool confirmed = message == "클라우드 저장 확인 완료";
-        _cloudStatusText.text = confirmed ? $"<color=#A5E6DA>{message}</color>" : message;
-        _cloudIcon.SetActive(confirmed);
+        bool connected = message is "클라우드 저장 확인 완료" or "클라우드 저장 요청 중"
+            or "SDK 저장 접수 완료 · 서버 반영은 별도 동기화";
+        _cloudIcon.SetActive(connected);
+        _cloudStatusText.text = message switch
+        {
+            _ when connected => "<color=#A5E6DA>클라우드 연결됨</color>",
+            "클라우드 저장 확인 전" or "클라우드 저장 확인 중" => "클라우드 연결 중…",
+            "기기 저장 완료 · 업로드 대기 중" or "클라우드 재연결 대기 중" => "동기화 대기 중",
+            _ => message
+        };
     }
 
     /// <summary>인증된 계정 이름 또는 게스트 표시를 상단에 연결한다.</summary>

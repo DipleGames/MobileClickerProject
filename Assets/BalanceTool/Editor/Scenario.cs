@@ -48,8 +48,8 @@ namespace BalanceTool
             return stat.Base + stat.Growth * (level - 1);
         }
 
-        /// <summary>최고 도달 스테이지 또는 선택한 비교 기준으로 드롭 한 번의 보상을 계산한다.</summary>
-        public BigDouble CalculateDropGold(int highestStage, BigDouble baseAttack, BigDouble tapDamage)
+        /// <summary>선택한 드롭 기준과 골드 효과를 반영한 뒤 게임과 같은 샌드백 훈련 배율을 적용한다.</summary>
+        public BigDouble CalculateDropGold(int highestStage, BigDouble baseAttack, BigDouble tapDamage, bool isTraining)
         {
             BigDouble amount = DropBasis switch
             {
@@ -57,7 +57,7 @@ namespace BalanceTool
                 GoldBasis.TapDamage => tapDamage,
                 _ => Data.GoldScaling.CalculateGold(highestStage)
             };
-            return amount * GoldFactor;
+            return Data.GoldScaling.ApplyTrainingMultiplier(amount * GoldFactor, isTraining);
         }
 
         /// <summary>강화 직전 레벨로 비용을 계산하고 올림한다.</summary>
