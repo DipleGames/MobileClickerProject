@@ -1,0 +1,1798 @@
+fileFormatVersion: 2
+guid: abe626e55a136df4bb71bd621fb6834c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5004931612817119434
+    second: LobbyAtmosphere_0
+  - first:
+      213: -9169015779427843747
+    second: LobbyAtmosphere_1
+  - first:
+      213: 4253904577947771783
+    second: LobbyAtmosphere_2
+  - first:
+      213: -7209762306008701949
+    second: LobbyAtmosphere_3
+  - first:
+      213: 8022238336946839212
+    second: LobbyAtmosphere_4
+  - first:
+      213: -2935536225639972663
+    second: LobbyAtmosphere_5
+  - first:
+      213: 6325676378401619138
+    second: LobbyAtmosphere_6
+  - first:
+      213: -3380833250950835765
+    second: LobbyAtmosphere_7
+  - first:
+      213: -4248411849089383876
+    second: LobbyAtmosphere_8
+  - first:
+      213: 594810101027871556
+    second: LobbyAtmosphere_9
+  - first:
+      213: -4067977948074036940
+    second: LobbyAtmosphere_10
+  - first:
+      213: -8367762934083955231
+    second: LobbyAtmosphere_11
+  - first:
+      213: 8095077797801074611
+    second: LobbyAtmosphere_12
+  - first:
+      213: -6256189918402880508
+    second: LobbyAtmosphere_13
+  - first:
+      213: -1709124958886663401
+    second: LobbyAtmosphere_14
+  - first:
+      213: 4599073688025111531
+    second: LobbyAtmosphere_15
+  - first:
+      213: -913054697978811771
+    second: LobbyAtmosphere_16
+  - first:
+      213: 5467594757808091500
+    second: LobbyAtmosphere_17
+  - first:
+      213: -988993021359888302
+    second: LobbyAtmosphere_18
+  - first:
+      213: 6548876637932295754
+    second: LobbyAtmosphere_19
+  - first:
+      213: 968036848743660034
+    second: LobbyAtmosphere_20
+  - first:
+      213: -5383926474941254758
+    second: LobbyAtmosphere_21
+  - first:
+      213: 1142875603684928518
+    second: LobbyAtmosphere_22
+  - first:
+      213: -426803575312999120
+    second: LobbyAtmosphere_23
+  - first:
+      213: -3928840003586346328
+    second: LobbyAtmosphere_24
+  - first:
+      213: -2715547361505094413
+    second: LobbyAtmosphere_25
+  - first:
+      213: -715392234809902133
+    second: LobbyAtmosphere_26
+  - first:
+      213: -5687240168393229946
+    second: LobbyAtmosphere_27
+  - first:
+      213: -7402750734365986192
+    second: LobbyAtmosphere_28
+  - first:
+      213: 6393964590948555430
+    second: LobbyAtmosphere_29
+  - first:
+      213: -9196471800863089560
+    second: LobbyAtmosphere_30
+  - first:
+      213: -7450111509007889241
+    second: LobbyAtmosphere_31
+  - first:
+      213: 3957897442581521441
+    second: LobbyAtmosphere_32
+  - first:
+      213: -4361157704188026320
+    second: LobbyAtmosphere_33
+  - first:
+      213: -502312025255507985
+    second: LobbyAtmosphere_34
+  - first:
+      213: 8306594352762204154
+    second: LobbyAtmosphere_35
+  - first:
+      213: -2630260515480220297
+    second: LobbyAtmosphere_36
+  - first:
+      213: -3681998968958806101
+    second: LobbyAtmosphere_37
+  - first:
+      213: -3615508733847577067
+    second: LobbyAtmosphere_38
+  - first:
+      213: -9155036698567363824
+    second: LobbyAtmosphere_39
+  - first:
+      213: -735993023664762041
+    second: LobbyAtmosphere_40
+  - first:
+      213: -5020957100102790057
+    second: LobbyAtmosphere_41
+  - first:
+      213: 885758515337769194
+    second: LobbyAtmosphere_42
+  - first:
+      213: 7909055522117330223
+    second: LobbyAtmosphere_43
+  - first:
+      213: -4529353436890214369
+    second: LobbyAtmosphere_44
+  - first:
+      213: 2492998111151668940
+    second: LobbyAtmosphere_45
+  - first:
+      213: -3169673024796020229
+    second: LobbyAtmosphere_46
+  - first:
+      213: 7024059441434357335
+    second: LobbyAtmosphere_47
+  - first:
+      213: 3942115951394611437
+    second: LobbyAtmosphere_48
+  - first:
+      213: -83941129418318656
+    second: LobbyAtmosphere_49
+  - first:
+      213: -6492869940990204154
+    second: LobbyAtmosphere_50
+  - first:
+      213: -4705042674546151056
+    second: LobbyAtmosphere_51
+  - first:
+      213: 1301598959314006547
+    second: LobbyAtmosphere_52
+  - first:
+      213: 8230097825168972809
+    second: LobbyAtmosphere_53
+  - first:
+      213: -1286262516492516961
+    second: LobbyAtmosphere_54
+  - first:
+      213: 7772826186429005546
+    second: LobbyAtmosphere_55
+  - first:
+      213: 2296445688136984895
+    second: LobbyAtmosphere_56
+  - first:
+      213: 7121184518458765330
+    second: LobbyAtmosphere_57
+  - first:
+      213: -6704185986421691649
+    second: LobbyAtmosphere_58
+  - first:
+      213: 5557368639529322029
+    second: LobbyAtmosphere_59
+  - first:
+      213: -6142431443681433148
+    second: LobbyAtmosphere_60
+  - first:
+      213: 921790383762648778
+    second: LobbyAtmosphere_61
+  - first:
+      213: -7306523583899051581
+    second: LobbyAtmosphere_62
+  - first:
+      213: 2437318815535673187
+    second: LobbyAtmosphere_63
+  - first:
+      213: -9062301585965344424
+    second: LobbyAtmosphere_64
+  - first:
+      213: 6487156767733076069
+    second: LobbyAtmosphere_65
+  - first:
+      213: 679278072707584484
+    second: LobbyAtmosphere_66
+  - first:
+      213: -5048790673436303702
+    second: LobbyAtmosphere_67
+  - first:
+      213: 4310128165198732445
+    second: LobbyAtmosphere_68
+  - first:
+      213: -4723046262949662379
+    second: LobbyAtmosphere_69
+  - first:
+      213: 8352573170506918918
+    second: LobbyAtmosphere_70
+  - first:
+      213: -5190998639073604955
+    second: LobbyAtmosphere_71
+  - first:
+      213: 1572203952769540323
+    second: LobbyAtmosphere_72
+  - first:
+      213: 3210091427380336493
+    second: LobbyAtmosphere_73
+  - first:
+      213: -1611156596444954564
+    second: LobbyAtmosphere_74
+  - first:
+      213: 557162814738764493
+    second: LobbyAtmosphere_75
+  - first:
+      213: 847756427295776850
+    second: LobbyAtmosphere_76
+  - first:
+      213: 6224496962703253958
+    second: LobbyAtmosphere_77
+  - first:
+      213: -1205572277731609780
+    second: LobbyAtmosphere_78
+  - first:
+      213: -5780960362589330411
+    second: LobbyAtmosphere_79
+  - first:
+      213: 2314804491730620930
+    second: LobbyAtmosphere_80
+  - first:
+      213: -400930795188965016
+    second: LobbyAtmosphere_81
+  - first:
+      213: 5005350317640991397
+    second: LobbyAtmosphere_82
+  - first:
+      213: 3873627295779245938
+    second: LobbyAtmosphere_83
+  - first:
+      213: 7435186405189851751
+    second: LobbyAtmosphere_84
+  - first:
+      213: -6870831342738758072
+    second: LobbyAtmosphere_85
+  - first:
+      213: -2927159089849560553
+    second: LobbyAtmosphere_86
+  - first:
+      213: 122679255964962034
+    second: LobbyAtmosphere_87
+  - first:
+      213: 4982704881367258927
+    second: LobbyAtmosphere_88
+  - first:
+      213: 1633800829308293293
+    second: LobbyAtmosphere_89
+  - first:
+      213: -4887242138249921604
+    second: LobbyAtmosphere_90
+  - first:
+      213: -1011743876352419738
+    second: LobbyAtmosphere_91
+  - first:
+      213: 8509114312841762590
+    second: LobbyAtmosphere_92
+  - first:
+      213: 1074065478277402972
+    second: LobbyAtmosphere_93
+  - first:
+      213: 447260908570223271
+    second: LobbyAtmosphere_94
+  - first:
+      213: 7671120824474699703
+    second: LobbyAtmosphere_95
+  - first:
+      213: -8474412510112425014
+    second: LobbyAtmosphere_96
+  - first:
+      213: 6264311424821651085
+    second: LobbyAtmosphere_97
+  - first:
+      213: 1472351716932521354
+    second: LobbyAtmosphere_98
+  - first:
+      213: -5456436907757666146
+    second: LobbyAtmosphere_99
+  - first:
+      213: 3894329956204798977
+    second: LobbyAtmosphere_100
+  - first:
+      213: -3273150409282972431
+    second: LobbyAtmosphere_101
+  - first:
+      213: 7958233003501767051
+    second: LobbyAtmosphere_102
+  - first:
+      213: 4005693180352409206
+    second: LobbyAtmosphere_103
+  - first:
+      213: -999979461593292652
+    second: LobbyAtmosphere_104
+  - first:
+      213: -8881274425280005921
+    second: LobbyAtmosphere_105
+  - first:
+      213: 187124155708197990
+    second: LobbyAtmosphere_106
+  - first:
+      213: 8204960437568473639
+    second: LobbyAtmosphere_107
+  - first:
+      213: 4416203002477624156
+    second: LobbyAtmosphere_108
+  - first:
+      213: -250954001566491291
+    second: LobbyAtmosphere_109
+  - first:
+      213: -9184450955225720119
+    second: LobbyAtmosphere_110
+  - first:
+      213: 4374543659692106464
+    second: LobbyAtmosphere_111
+  - first:
+      213: 6998088039465064506
+    second: LobbyAtmosphere_112
+  - first:
+      213: -2139686087553264661
+    second: LobbyAtmosphere_113
+  - first:
+      213: 6508127905979720589
+    second: LobbyAtmosphere_114
+  - first:
+      213: 2534532003149231359
+    second: LobbyAtmosphere_115
+  - first:
+      213: 2033683367867892401
+    second: LobbyAtmosphere_116
+  - first:
+      213: -1575519394474736610
+    second: LobbyAtmosphere_117
+  - first:
+      213: -3114161874296288021
+    second: LobbyAtmosphere_118
+  - first:
+      213: 6509317530137145555
+    second: LobbyAtmosphere_119
+  - first:
+      213: -4748611196143851621
+    second: LobbyAtmosphere_120
+  - first:
+      213: 7417652292104112030
+    second: LobbyAtmosphere_121
+  - first:
+      213: 4777272587430179448
+    second: LobbyAtmosphere_122
+  - first:
+      213: 3570330186385095467
+    second: LobbyAtmosphere_123
+  - first:
+      213: 3867771823672802860
+    second: LobbyAtmosphere_124
+  - first:
+      213: -8504666824266391554
+    second: LobbyAtmosphere_125
+  - first:
+      213: 9043773141346454773
+    second: LobbyAtmosphere_126
+  - first:
+      213: 8294230841063226945
+    second: LobbyAtmosphere_127
+  - first:
+      213: 8157108066593462763
+    second: LobbyAtmosphere_128
+  - first:
+      213: 1248465668656296943
+    second: LobbyAtmosphere_129
+  - first:
+      213: 1406955374758771889
+    second: LobbyAtmosphere_130
+  - first:
+      213: -3353353109767548978
+    second: LobbyAtmosphere_131
+  - first:
+      213: -1755043783836051687
+    second: LobbyAtmosphere_132
+  - first:
+      213: 5871963698878720037
+    second: LobbyAtmosphere_133
+  - first:
+      213: 8961072827032879473
+    second: LobbyAtmosphere_134
+  - first:
+      213: -657255572090089566
+    second: LobbyAtmosphere_135
+  - first:
+      213: 446634560328328526
+    second: LobbyAtmosphere_136
+  - first:
+      213: 11583835480942084
+    second: LobbyAtmosphere_137
+  - first:
+      213: 2672756131535390098
+    second: LobbyAtmosphere_138
+  - first:
+      213: 4321613784247461475
+    second: LobbyAtmosphere_139
+  - first:
+      213: 3543855600983603747
+    second: LobbyAtmosphere_140
+  - first:
+      213: 9213604818168862557
+    second: LobbyAtmosphere_141
+  - first:
+      213: -5509427592139661780
+    second: LobbyAtmosphere_142
+  - first:
+      213: 5406045196164309193
+    second: LobbyAtmosphere_143
+  - first:
+      213: 983435352992499026
+    second: LobbyAtmosphere_144
+  - first:
+      213: 2547773224642548916
+    second: LobbyAtmosphere_145
+  - first:
+      213: 2155025868863358956
+    second: LobbyAtmosphere_146
+  - first:
+      213: -5525310979145918982
+    second: LobbyAtmosphere_147
+  - first:
+      213: -8298404739838210117
+    second: LobbyAtmosphere_148
+  - first:
+      213: -4449300045758677604
+    second: LobbyAtmosphere_149
+  - first:
+      213: 3757321570555473035
+    second: LobbyAtmosphere_150
+  - first:
+      213: 2874512304398645874
+    second: LobbyAtmosphere_151
+  - first:
+      213: 7148190551074163055
+    second: LobbyAtmosphere_152
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Brazier_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87f9c760f933c034696f3614caa7f6aa
+      internalID: -42995643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_01
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b163b83c9d9d32498bb965f37a8abaa
+      internalID: 443724879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_02
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37cf9e4f19f1fe742ae27da2989634a3
+      internalID: -389994187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_03
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 486839e9cc3847f4e8b00e4260f2dd80
+      internalID: 883418008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e580ddef1d5810042861ab0d3c1f0568
+      internalID: 1411454294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_05
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1b169285e4134e4ca6d5703ea1d4539
+      internalID: 1929257070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_06
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbecc0a241df47d49af993d297fbaa4c
+      internalID: 1707131129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_07
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 896
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 375a22265f2608146bf47c62d3667f97
+      internalID: 34964001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af930449b5632ca4fb83406587762db6
+      internalID: -1511656806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_09
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea5f71334651ce545a6a51061cfcee41
+      internalID: 1478606754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_10
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2be5b888038bd61428739750c6db48cc
+      internalID: 775978204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_11
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c4a2eafbf035a6429a3c913fb23c1bb
+      internalID: -1119608103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_12
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c956638aaa2d0e949a58a77b9e219536
+      internalID: -1171340398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_13
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 930cf5bbf0309ba46a10254bf5ef946f
+      internalID: -168872021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_14
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad4e27a1589fc9a4185e5c2b115e07f1
+      internalID: 188209843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_15
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 768
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0459a8e35a640eb43982b122bfe883d7
+      internalID: -1248715791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68233d92050add044a72ad8e691c32ca
+      internalID: 11490732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_17
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6aa665ada9e80c84fb9d893fbdeecf4b
+      internalID: -194016444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_18
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97f7da3fd1824b5469060c2aeb2dd8b9
+      internalID: -570483512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_19
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6041cb5b131f48f4a9e1b3be809bae8f
+      internalID: 546529757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_20
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e63cf20efe56b244d88acccbadf50275
+      internalID: -695806254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_21
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdeeb5ae4075db34bbab94ba687f76d5
+      internalID: -623435242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_22
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f7ff6559c33a724a8ef82f9062ace81
+      internalID: -1465356085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_23
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 640
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98b82fe7ca794104e9c05315c29dea54
+      internalID: -803776269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7eba4e0a728587e4f89adf2a91adfca1
+      internalID: -1202937058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_25
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d762181cf9330c4b90d347f71dd8c81
+      internalID: -692993296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_26
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95ef8b5b178c6374a8a2aca8aeb54b9e
+      internalID: -728789892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_27
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f642d8f6d035e4d49ad8924d1b963700
+      internalID: -1865282622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_28
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3863626f1c6c1048b957e4facee584b
+      internalID: -246370252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_29
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34b50b5809e8c6b4fabc640e62ab2997
+      internalID: -2126897934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_30
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1088b76401828df488998a19e77e51f8
+      internalID: -1122820669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_31
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 512
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afbc819543294d94986cd9a8f3a3239c
+      internalID: 1005492516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f7e9efe6a0adce4a96e74a8af7d69f2
+      internalID: -1248146220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_33
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e89487686cfbfc42af39e6b62f1134e
+      internalID: 181304752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_34
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af4f7b713ee203546b77b45886125a61
+      internalID: 1088512711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_35
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 924d267fc4e9fd547bc067fc2b6b52e2
+      internalID: -1746241480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_36
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64e0d8342956ab749b55375f6d048b5d
+      internalID: 7504263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_37
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9a2021e34522d34680ea81502398d8e
+      internalID: 397734267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_38
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4952a20686042248adb57def63e41f6
+      internalID: 597957818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_39
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 384
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 607355ee9dbd22748ac2275cb6ac2b27
+      internalID: 605688396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 686cb75dec6ca354ca5944b1d1202c72
+      internalID: -1429811551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_41
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8a94cf25f7a57a4c88f50e6ddd214d9
+      internalID: -1582240122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_42
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b68fd40585fd34f4783058d801c7f11f
+      internalID: -1464242228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_43
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0145029dc309edc449735dd8eff63f24
+      internalID: 1514530998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_44
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b1778e4731816d4aadc15b9957110a0
+      internalID: 1464170061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_45
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbd470758bb31be49bdf5cacb867720b
+      internalID: -137400011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_46
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70371612c21c8aa4ea3bab28629bf60a
+      internalID: -205225273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brazier_47
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f2e229b6b403e244a75bd35a3c39bd1
+      internalID: 297399180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mist
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 899af4bb971a7164388ad230cd10d9dd
+      internalID: -454431062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Haze
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc6d875b815cd244856b8c261224079
+      internalID: 1033464983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gate
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aab728bc18f9c844e8ac43a00850ff34
+      internalID: 719778101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Window
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a56f8b186168774dabe09579add8d15
+      internalID: -1644409792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c38a8445c4aa9b846b03f01bdc30ce27
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Brazier_00: -42995643
+      Brazier_01: 443724879
+      Brazier_02: -389994187
+      Brazier_03: 883418008
+      Brazier_04: 1411454294
+      Brazier_05: 1929257070
+      Brazier_06: 1707131129
+      Brazier_07: 34964001
+      Brazier_08: -1511656806
+      Brazier_09: 1478606754
+      Brazier_10: 775978204
+      Brazier_11: -1119608103
+      Brazier_12: -1171340398
+      Brazier_13: -168872021
+      Brazier_14: 188209843
+      Brazier_15: -1248715791
+      Brazier_16: 11490732
+      Brazier_17: -194016444
+      Brazier_18: -570483512
+      Brazier_19: 546529757
+      Brazier_20: -695806254
+      Brazier_21: -623435242
+      Brazier_22: -1465356085
+      Brazier_23: -803776269
+      Brazier_24: -1202937058
+      Brazier_25: -692993296
+      Brazier_26: -728789892
+      Brazier_27: -1865282622
+      Brazier_28: -246370252
+      Brazier_29: -2126897934
+      Brazier_30: -1122820669
+      Brazier_31: 1005492516
+      Brazier_32: -1248146220
+      Brazier_33: 181304752
+      Brazier_34: 1088512711
+      Brazier_35: -1746241480
+      Brazier_36: 7504263
+      Brazier_37: 397734267
+      Brazier_38: 597957818
+      Brazier_39: 605688396
+      Brazier_40: -1429811551
+      Brazier_41: -1582240122
+      Brazier_42: -1464242228
+      Brazier_43: 1514530998
+      Brazier_44: 1464170061
+      Brazier_45: -137400011
+      Brazier_46: -205225273
+      Brazier_47: 297399180
+      Gate: 719778101
+      Haze: 1033464983
+      Mist: -454431062
+      Window: -1644409792
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

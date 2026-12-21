@@ -8,7 +8,7 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
 
     public static event System.Action AttackTapped; // 실제로 기본 공격을 시작한 터치만 알린다.
 
-    /// <summary>공격할 수 있는 터치만 받아 기본 공격을 시작한 뒤 분노와 골드 드롭을 처리한다.</summary>
+    /// <summary>공격 가능한 터치에 대해 기본 공격, 터치 알림, 분노 갱신, 골드 드롭을 순서대로 처리한다.</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
         StageManager stage = StageManager.Instance;
@@ -23,12 +23,13 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
         }
 
         PlayerStats stats = StatManager.Instance.Player;
+        bool isLayerBossAtTap = stage.IsLayerBoss;
         int highestStageAtTap = stage.HighestReachedStage;
 
         StartBasicAttack(stage, stats);
         AttackTapped?.Invoke();
         RageClickManager.Instance.HandleAttackClicked();
-        DropManager.Instance.DropGold(stats, highestStageAtTap);
+        HandleGoldDrop(stats, isLayerBossAtTap, highestStageAtTap);
     }
 
     /// <summary>터치가 화면에 열린 스킬 목록 안에 있는지 확인한다.</summary>
@@ -54,5 +55,16 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
         BigDouble damage = stats.CalculateTapDamage(rageMultiplier, isCritical);
         RectTransform target = (RectTransform)stage.CurrentMonster.transform;
         Player.Instance.PlayAttack(target, isCritical, damage);
+    }
+
+    /// <summary>계층 보스 전투를 제외하고 터치 시점의 최고 도달 기록으로 골드 드롭을 요청한다.</summary>
+    private static void HandleGoldDrop(PlayerStats stats, bool isLayerBoss, int highestStage)
+    {
+        if (isLayerBoss)
+        {
+            return;
+        }
+
+        DropManager.Instance.DropGold(stats, highestStage);
     }
 }

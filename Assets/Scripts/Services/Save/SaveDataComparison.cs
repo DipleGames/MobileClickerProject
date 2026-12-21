@@ -12,7 +12,7 @@ using System.Collections.Generic;
 public static class SaveDataComparison
 {
     /// <summary>
-    /// 현재 게임에서 복원할 수 있는 진행 데이터인지 검사한다.
+    /// 저장 형식과 진행 이력을 검사해 현재 게임에서 복원할 수 있는지 반환한다.
     /// </summary>
     public static bool TryRead(string json, out SaveData data)
     {
@@ -45,7 +45,7 @@ public static class SaveDataComparison
         return true;
     }
 
-    /// <summary>골드 저장 형태와 필수 필드, 선택 목록의 범위 및 중복 ID를 검사한다.</summary>
+    /// <summary>골드 저장 형태와 진행 이력, 필수 필드, 선택 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
@@ -68,9 +68,7 @@ public static class SaveDataComparison
             }
             foreach (string key in data.saveAncestors)
             {
-                int separator = key == null ? -1 : key.IndexOf(':');
-                if (separator <= 0 || !long.TryParse(key.Substring(0, separator), NumberStyles.None, CultureInfo.InvariantCulture, out long revision) ||
-                    revision < 0 || revision >= data.saveRevision || !IsValidHash(key.Substring(separator + 1)))
+                if (!TryReadHistoryKey(key, out long revision) || revision >= data.saveRevision)
                 {
                     return false;
                 }
@@ -244,6 +242,16 @@ public static class SaveDataComparison
                 writer.Write(stat.level);
             }
         }
+    }
+
+    /// <summary>저장 이력과 클라우드 확인 기록에서 같은 형식의 진행 번호와 해시를 검사한다.</summary>
+    internal static bool TryReadHistoryKey(string key, out long revision)
+    {
+        revision = 0;
+        int separator = key == null ? -1 : key.IndexOf(':');
+        return separator > 0 &&
+            long.TryParse(key.Substring(0, separator), NumberStyles.None, CultureInfo.InvariantCulture, out revision) &&
+            revision >= 0 && IsValidHash(key.Substring(separator + 1));
     }
 
     /// <summary>Revision과 내용 해시를 함께 사용해 저장본을 식별한다.</summary>

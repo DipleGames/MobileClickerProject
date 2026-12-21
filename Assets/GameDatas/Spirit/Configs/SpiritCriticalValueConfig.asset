@@ -16,4 +16,4 @@ MonoBehaviour:
   baseUpgradeCost: 125000
   upgradeCostMultiplier: 1.05
   baseValue: 1.5
-  valueBonus: 0.05
+  valueBonus: 0.03

@@ -43,8 +43,9 @@ public class ActionRowUI : MonoBehaviour
 
     public Button ActionButton => _actionButton;
 
-    /// <summary>레벨과 진행도를 표시하고 최대 레벨이면 버튼 중앙에 완료 문구를 표시한다.</summary>
-    public void SetStatDisplay(string title, int level, int limit, string current, string next, string cost)
+    /// <summary>수치 변화와 결제 문구를 표시하고 최대 레벨이면 버튼 중앙에 완료 문구를 표시한다.</summary>
+    public void SetStatDisplay(string title, int level, int limit, string current, string next,
+        string actionLabel, string cost, bool interactable)
     {
         bool complete = next == null;
         bool capped = limit > 0;
@@ -63,7 +64,7 @@ public class ActionRowUI : MonoBehaviour
             _progressFill.color = complete ? new Color32(255, 218, 115, 255) : new Color32(77, 210, 185, 255);
         }
 
-        SetAction("강화", cost ?? string.Empty, !complete, showCurrencyIcon: !complete);
+        SetAction(actionLabel, cost, interactable && !complete, showCurrencyIcon: !complete);
         SetCenteredLabel(complete);
         if (complete)
         {

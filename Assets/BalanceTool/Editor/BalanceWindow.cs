@@ -136,7 +136,7 @@ namespace BalanceTool
             EditorGUILayout.EndScrollView();
         }
 
-        /// <summary>두 안에 공통으로 적용할 전투 조건과 드롭 골드 기준, 비교안의 성장률을 입력받는다.</summary>
+        /// <summary>입구 훈련과 계층 보스의 드롭 차이를 안내하고 공통 전투 조건과 비교안의 성장률을 입력받는다.</summary>
         private void DrawOptions()
         {
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -169,7 +169,7 @@ namespace BalanceTool
                     _boss = EditorGUILayout.Slider("일반 보스 제한 (초)", _boss, 1, 60);
                     _layerBoss = EditorGUILayout.Slider("계층 보스 제한 (초)", _layerBoss, 1, 120);
                     _training = EditorGUILayout.Slider("매 도전 전 훈련 (초)", _training, 0, 300);
-                    EditorGUILayout.HelpBox("훈련 0초는 바로 도전합니다. 계층 보스는 체력과 시간 제한만 반영하며 패턴과 컷신은 제외합니다.", MessageType.Info);
+                    EditorGUILayout.HelpBox("훈련이 0초면 바로 도전합니다. 샌드백에서는 골드가 떨어지고 계층 보스전에서는 떨어지지 않습니다. 패턴과 컷신은 제외합니다.", MessageType.Info);
                     _fast = EditorGUILayout.Slider("분노 터치 간격 (초)", _fast, 0.01f, 1);
                     _gain = EditorGUILayout.Slider("분노 증가", _gain, 0, 1);
                     _loss = EditorGUILayout.Slider("초당 분노 감소", _loss, 0, 1);

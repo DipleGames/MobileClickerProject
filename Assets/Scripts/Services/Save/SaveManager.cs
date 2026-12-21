@@ -9,13 +9,13 @@ public class SaveManager : SingleTon<SaveManager>
     public string savePath; // 로컬 저장 파일 경로
     private LocalSaveService _localSaveService; // 로컬 JSON 저장을 담당하는 서비스
     private CloudSaveService _cloudSaveService; // 클라우드 저장 및 동기화를 담당하는 서비스
+    private CloudSaveRecovery _recovery; // 네트워크 복구 시 저장을 다시 비교하는 서비스
     private SaveProfileService _profiles; // 계정별 백업과 기존 공용 저장 연결을 담당하는 서비스
     private StageManager _trackedStageManager; // 진행 이벤트를 구독한 게임의 스테이지 매니저
     private int _lastObservedStage; // 마지막으로 확인한 스테이지
     private Coroutine _pendingProgressSave; // 현재 프레임 종료 후 진행을 저장하는 코루틴
     private long _saveRevision; // 마지막으로 로컬에 기록한 Revision이다.
-    private List<string> _ancestors = new(); // 저장 이력을 복제해 게임 상태와 분리한다.
-    private string _lastJson; // 변경 없는 요청에서 미완료 동기화를 재개할 저장본이다.
+    private readonly List<string> _ancestors = new(); // 가장 최근 저장 이력을 게임 상태와 분리해 보관한다.
     private string _lastContentHash; // 마지막으로 로컬에 기록한 진행 해시다.
     private double _lastStandardGold; // 잔액이 그대로일 때 이전 저장본의 double 값을 보존한다.
 
@@ -23,6 +23,7 @@ public class SaveManager : SingleTon<SaveManager>
     public CloudSaveService CloudSaveService => _cloudSaveService;
     public SaveProfileService Profiles => _profiles;
     public string PlayerId { get; private set; }
+    public event Action LobbySyncRequested; // 로비가 활성화된 동안 재접속 시 저장 선택을 다시 요청한다.
 
     /// <summary>
     /// 로비 진입 전 저장 매니저를 준비한다.
@@ -39,7 +40,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 계정별 백업과 클라우드 서비스를 준비하고 씬 이동 후에도 유지한다.
+    /// 계정별 저장 서비스를 준비하고 씬 이동 후에도 연결 상태 확인을 유지한다.
     /// </summary>
     protected override void Awake()
     {
@@ -53,7 +54,9 @@ public class SaveManager : SingleTon<SaveManager>
         savePath = _localSaveService.SavePath;
         _cloudSaveService = new CloudSaveService(() => GooglePlayManager.Instance != null
             ? GooglePlayManager.Instance.GetAuthenticatedPlayerId() : null);
+        _recovery = new CloudSaveRecovery(_cloudSaveService);
         SaveDataChanges.Changed += HandleSaveDataChanged;
+        StartCoroutine(MonitorConnectionRoutine());
         DontDestroyOnLoad(gameObject);
     }
 
@@ -62,10 +65,11 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public void SelectProfile(string playerId)
     {
-        _cloudSaveService.BindAccount(playerId);
+        _recovery.CancelRead();
         PlayerId = playerId;
         _localSaveService = _profiles.Open(playerId);
         savePath = _localSaveService.SavePath;
+        _cloudSaveService.BindAccount(playerId, savePath);
         ClearSnapshot();
     }
 
@@ -73,42 +77,76 @@ public class SaveManager : SingleTon<SaveManager>
     private void ClearSnapshot()
     {
         _lastContentHash = null;
-        _lastJson = null;
         _lastStandardGold = 0;
         _saveRevision = 0;
         _ancestors.Clear();
     }
 
-    /// <summary>마지막으로 읽거나 기록한 로컬 저장본을 다음 진행 비교의 기준으로 삼는다.</summary>
-    private void RememberSnapshot(SaveData data, string json, string hash)
+    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액을 다음 저장의 기준으로 삼는다.</summary>
+    private void RememberSnapshot(SaveData data, string hash)
     {
         _lastContentHash = hash;
-        _lastJson = json;
         _lastStandardGold = data.currentScoreExponent == 0 ? data.currentScore : 0;
         _saveRevision = data.saveRevision;
-        _ancestors = data.saveAncestors == null ? new List<string>() : new List<string>(data.saveAncestors);
+        _ancestors.Clear();
+        if (data.saveAncestors != null)
+        {
+            _ancestors.AddRange(data.saveAncestors);
+        }
+    }
+
+    /// <summary>실시간으로 2초마다 연결 변화를 살피고, 30초에 한 번 변경된 접수 기록만 쓴다.</summary>
+    private IEnumerator MonitorConnectionRoutine()
+    {
+        var interval = new WaitForSecondsRealtime(2f);
+        float nextFlush = Time.realtimeSinceStartup + 30f;
+        while (true)
+        {
+            yield return interval;
+            CheckConnection(false);
+            if (Time.realtimeSinceStartup >= nextFlush)
+            {
+                _cloudSaveService.FlushReceipt();
+                nextFlush = Time.realtimeSinceStartup + 30f;
+            }
+        }
+    }
+
+    /// <summary>로그인한 계정에 한해 게임 중에는 선택한 프로필로, 로비에서는 기존 선택 절차로 재연결을 처리한다.</summary>
+    private void CheckConnection(bool resumed)
+    {
+        if (string.IsNullOrEmpty(PlayerId))
+        {
+            return;
+        }
+
+        bool connected = Application.internetReachability != NetworkReachability.NotReachable;
+        LocalSaveService playingProfile = _trackedStageManager != null ? _localSaveService : null;
+        _recovery.CheckConnection(Time.realtimeSinceStartup, connected, resumed, playingProfile, LobbySyncRequested);
     }
 
     /// <summary>
-    /// 게임 종료 시 진행 상태를 저장한다.
+    /// 게임 종료 시 진행과 마지막 클라우드 접수 기록을 보존한다.
     /// </summary>
     private void OnApplicationQuit()
     {
         SaveCurrentProgress(true);
+        _cloudSaveService?.FlushReceipt();
     }
 
     /// <summary>
-    /// 백그라운드 전환 시 백업을 남기고 복귀 시 미완료 업로드를 다시 시도한다.
+    /// 백그라운드 전환 직전 저장하고 복귀하면 미전송 진행의 재조회를 요청한다.
     /// </summary>
     private void OnApplicationPause(bool isPaused)
     {
         if (isPaused)
         {
             SaveCurrentProgress(true);
+            _cloudSaveService?.FlushReceipt();
         }
-        else
+        else if (_recovery != null)
         {
-            _cloudSaveService?.RetryPending();
+            CheckConnection(true);
         }
     }
 
@@ -121,7 +159,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 내용이 같으면 일반 저장을 생략하고 수명 주기 저장은 시각을 갱신한다.
+    /// 변경된 진행을 먼저 로컬에 남기고 같은 원문을 전송한다. 수명 주기 저장은 시각도 갱신한다.
     /// </summary>
     private void SaveSnapshot(SaveData data, bool forceTime)
     {
@@ -134,14 +172,11 @@ public class SaveManager : SingleTon<SaveManager>
         bool changed = hash != _lastContentHash;
         if (!changed && !forceTime)
         {
-            if (_lastJson != null)
-            {
-                _cloudSaveService.RequestSnapshot(_lastJson, _saveRevision.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + hash);
-            }
             return;
         }
         data.saveRevision = _saveRevision;
-        data.saveAncestors = new List<string>(_ancestors);
+        data.saveAncestors = new List<string>(_ancestors.Count + 1);
+        data.saveAncestors.AddRange(_ancestors);
         if (changed)
         {
             if (_saveRevision == long.MaxValue)
@@ -154,26 +189,37 @@ public class SaveManager : SingleTon<SaveManager>
             {
                 data.saveAncestors.Add(_saveRevision.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + _lastContentHash);
             }
-            // 공통 시작점과 최근 클라우드 기준을 보존하면서 이력 크기를 제한한다.
-            string anchor = _cloudSaveService.BaseHistoryKey;
-            while (data.saveAncestors.Count > 128)
-            {
-                int index = data.saveAncestors[1] == anchor ? 2 : 1;
-                data.saveAncestors.RemoveAt(index);
-            }
+            TrimSaveHistory(data.saveAncestors);
         }
         string json = SaveDataComparison.Serialize(data);
         try
         {
             _localSaveService.SaveJson(json);
-            RememberSnapshot(data, json, hash);
+            RememberSnapshot(data, hash);
         }
         catch (Exception exception)
         {
             SaveDiagnostics.Warn($"로컬 백업 저장 실패: {exception}");
             return;
         }
-        _cloudSaveService.RequestSnapshot(json, SaveDataComparison.GetHistoryKey(data, hash));
+        _cloudSaveService.RequestSnapshot(json, data, hash);
+    }
+
+    /// <summary>전송 중 저장이 여러 번 발생해도 시작점, 확인한 원본과 전송 중인 이력을 보존한다.</summary>
+    private void TrimSaveHistory(List<string> history)
+    {
+        if (history.Count <= 128)
+        {
+            return;
+        }
+
+        int index = 1;
+        while (index < history.Count - 1 &&
+            (history[index] == _cloudSaveService.BaseHistoryKey || history[index] == _cloudSaveService.UploadHistoryKey))
+        {
+            index++;
+        }
+        history.RemoveAt(index);
     }
 
     /// <summary>
@@ -185,19 +231,19 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 계정별 로컬 저장을 읽고 로비에서 변환되지 않은 구형 진행은 백업 후 교체한다.
+    /// 로컬 진행과 이력을 복원하고 구형 저장을 교체할 때만 변환본을 직렬화한다.
     /// </summary>
     public SaveData LoadLocalSaveData()
     {
         SaveData data = _localSaveService.Load();
-        string json = SaveDataMigration.SerializeForReplacement(data);
         if (data.wasMigrated)
         {
+            string json = SaveDataMigration.SerializeForReplacement(data);
             _localSaveService.Archive();
             _localSaveService.SaveJson(json);
             data.wasMigrated = false;
         }
-        RememberSnapshot(data, json, SaveDataComparison.GetContentHash(data));
+        RememberSnapshot(data, SaveDataComparison.GetContentHash(data));
         return data;
     }
 
@@ -209,10 +255,11 @@ public class SaveManager : SingleTon<SaveManager>
         SaveCurrentProgress(false);
     }
 
-    /// <summary>로비로 나가는 시각까지 저장한 뒤 현재 씬의 진행 추적을 끝낸다.</summary>
+    /// <summary>로비로 나가는 시각과 접수 기록을 남긴 뒤 현재 씬의 진행 추적을 끝낸다.</summary>
     public void SaveAndStopTrackingProgress()
     {
         SaveCurrentProgress(true);
+        _cloudSaveService.FlushReceipt();
         StopTrackingProgress();
     }
 
@@ -286,11 +333,12 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 클라우드 업로드를 중단하고 로컬 저장 파일과 복구용 파일을 삭제한다.
+    /// 진행 중인 재조회와 전송을 중단하고 선택한 프로필의 로컬 저장과 접수 기록을 삭제한다.
     /// </summary>
     public void DeleteSave()
     {
-        _cloudSaveService.DisableUploads();
+        _recovery.CancelRead();
+        _cloudSaveService.BindAccount(null, savePath);
         _localSaveService.DeleteSave();
         ClearSnapshot();
     }
@@ -312,9 +360,10 @@ public class SaveManager : SingleTon<SaveManager>
         RequestProgressSave();
     }
 
-    /// <summary>스테이지 변경과 계층 승리 구독을 해제하고 이전 씬의 예약 저장을 취소한다.</summary>
+    /// <summary>스테이지 구독을 해제하고 이전 게임에 속한 재조회와 예약 저장을 취소한다.</summary>
     private void StopTrackingProgress()
     {
+        _recovery?.CancelRead();
         if (_trackedStageManager != null)
         {
             _trackedStageManager.OnChangedStage -= HandleStageChanged;

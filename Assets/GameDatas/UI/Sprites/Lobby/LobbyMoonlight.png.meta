@@ -1,0 +1,5914 @@
+fileFormatVersion: 2
+guid: 7edb745836acd7543b722224391123b6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4686218816110907269
+    second: LobbyMoonlight_0
+  - first:
+      213: 7565822776017940739
+    second: LobbyMoonlight_1
+  - first:
+      213: 6013082380539158073
+    second: LobbyMoonlight_2
+  - first:
+      213: -5222232679675021347
+    second: LobbyMoonlight_3
+  - first:
+      213: -7041277258755489014
+    second: LobbyMoonlight_4
+  - first:
+      213: 82588062859733095
+    second: LobbyMoonlight_5
+  - first:
+      213: 6868799579605494794
+    second: LobbyMoonlight_6
+  - first:
+      213: -6438192056530546932
+    second: LobbyMoonlight_7
+  - first:
+      213: 7404883036361030787
+    second: LobbyMoonlight_8
+  - first:
+      213: 3001227947697208893
+    second: LobbyMoonlight_9
+  - first:
+      213: 2456329551905642517
+    second: LobbyMoonlight_10
+  - first:
+      213: -9206262256245252766
+    second: LobbyMoonlight_11
+  - first:
+      213: -6727229887236262876
+    second: LobbyMoonlight_12
+  - first:
+      213: -908357527349556325
+    second: LobbyMoonlight_13
+  - first:
+      213: 5037600027265045334
+    second: LobbyMoonlight_14
+  - first:
+      213: -293821739140393599
+    second: LobbyMoonlight_15
+  - first:
+      213: -2662508040524306812
+    second: LobbyMoonlight_16
+  - first:
+      213: 1419907323782338208
+    second: LobbyMoonlight_17
+  - first:
+      213: 4147021945978010660
+    second: LobbyMoonlight_18
+  - first:
+      213: 6331280620542390371
+    second: LobbyMoonlight_19
+  - first:
+      213: 61842203600113010
+    second: LobbyMoonlight_20
+  - first:
+      213: -8833514855996179157
+    second: LobbyMoonlight_21
+  - first:
+      213: 4252499735168687137
+    second: LobbyMoonlight_22
+  - first:
+      213: 6687936924876484390
+    second: LobbyMoonlight_23
+  - first:
+      213: -2592632428450833350
+    second: LobbyMoonlight_24
+  - first:
+      213: -1619352166043788719
+    second: LobbyMoonlight_25
+  - first:
+      213: 8104094844369324895
+    second: LobbyMoonlight_26
+  - first:
+      213: 3958500608360914864
+    second: LobbyMoonlight_27
+  - first:
+      213: -3400442465886685691
+    second: LobbyMoonlight_28
+  - first:
+      213: 3789371876013360381
+    second: LobbyMoonlight_29
+  - first:
+      213: 1162244950573255059
+    second: LobbyMoonlight_30
+  - first:
+      213: 6544668126312452493
+    second: LobbyMoonlight_31
+  - first:
+      213: -7230813704004743271
+    second: LobbyMoonlight_32
+  - first:
+      213: -2690144764045576647
+    second: LobbyMoonlight_33
+  - first:
+      213: 5245468802548020900
+    second: LobbyMoonlight_34
+  - first:
+      213: 557095502678530987
+    second: LobbyMoonlight_35
+  - first:
+      213: -5330992248672802502
+    second: LobbyMoonlight_36
+  - first:
+      213: 1217373966262559564
+    second: LobbyMoonlight_37
+  - first:
+      213: 1535198736956990512
+    second: LobbyMoonlight_38
+  - first:
+      213: 5497386737474227699
+    second: LobbyMoonlight_39
+  - first:
+      213: -1953442997286763055
+    second: LobbyMoonlight_40
+  - first:
+      213: -7385528794272697412
+    second: LobbyMoonlight_41
+  - first:
+      213: -2973845676267494745
+    second: LobbyMoonlight_42
+  - first:
+      213: 4337783222718940619
+    second: LobbyMoonlight_43
+  - first:
+      213: -3372173305726151695
+    second: LobbyMoonlight_44
+  - first:
+      213: 3056980433411224461
+    second: LobbyMoonlight_45
+  - first:
+      213: 2276672260116483402
+    second: LobbyMoonlight_46
+  - first:
+      213: 6682693574968565027
+    second: LobbyMoonlight_47
+  - first:
+      213: 2230763201846604084
+    second: LobbyMoonlight_48
+  - first:
+      213: -3373554738978857897
+    second: LobbyMoonlight_49
+  - first:
+      213: -4892920128866462983
+    second: LobbyMoonlight_50
+  - first:
+      213: 1337167500488945589
+    second: LobbyMoonlight_51
+  - first:
+      213: 7915668914601369736
+    second: LobbyMoonlight_52
+  - first:
+      213: -5388680609491948462
+    second: LobbyMoonlight_53
+  - first:
+      213: 1268782970912020577
+    second: LobbyMoonlight_54
+  - first:
+      213: -5236835978236627302
+    second: LobbyMoonlight_55
+  - first:
+      213: -6029145866347812599
+    second: LobbyMoonlight_56
+  - first:
+      213: -728698841814805376
+    second: LobbyMoonlight_57
+  - first:
+      213: -9014939165831813811
+    second: LobbyMoonlight_58
+  - first:
+      213: 6099460955307786029
+    second: LobbyMoonlight_59
+  - first:
+      213: -6846799673912660610
+    second: LobbyMoonlight_60
+  - first:
+      213: -7432721995839674705
+    second: LobbyMoonlight_61
+  - first:
+      213: 8224511233710582127
+    second: LobbyMoonlight_62
+  - first:
+      213: -4192533720936791511
+    second: LobbyMoonlight_63
+  - first:
+      213: 6770965215255059439
+    second: LobbyMoonlight_64
+  - first:
+      213: 5677575426855576727
+    second: LobbyMoonlight_65
+  - first:
+      213: -1984299867307699978
+    second: LobbyMoonlight_66
+  - first:
+      213: 4023190134686791996
+    second: LobbyMoonlight_67
+  - first:
+      213: 7031521110687232890
+    second: LobbyMoonlight_68
+  - first:
+      213: 6399746340856106287
+    second: LobbyMoonlight_69
+  - first:
+      213: -3857402044189804715
+    second: LobbyMoonlight_70
+  - first:
+      213: 7316496740092734407
+    second: LobbyMoonlight_71
+  - first:
+      213: 4419393379082018846
+    second: LobbyMoonlight_72
+  - first:
+      213: -2250598190445218670
+    second: LobbyMoonlight_73
+  - first:
+      213: -8582340908990567353
+    second: LobbyMoonlight_74
+  - first:
+      213: 7746248272636538646
+    second: LobbyMoonlight_75
+  - first:
+      213: 4335475871492657437
+    second: LobbyMoonlight_76
+  - first:
+      213: -6668123294182228804
+    second: LobbyMoonlight_77
+  - first:
+      213: -8851886292902492366
+    second: LobbyMoonlight_78
+  - first:
+      213: 3310343490162447165
+    second: LobbyMoonlight_79
+  - first:
+      213: 8987054566496255758
+    second: LobbyMoonlight_80
+  - first:
+      213: -7325356259469932770
+    second: LobbyMoonlight_81
+  - first:
+      213: 3311170460966368976
+    second: LobbyMoonlight_82
+  - first:
+      213: 5844864856976426244
+    second: LobbyMoonlight_83
+  - first:
+      213: 486538740758039586
+    second: LobbyMoonlight_84
+  - first:
+      213: -6756347820485930208
+    second: LobbyMoonlight_85
+  - first:
+      213: 1711757405905323805
+    second: LobbyMoonlight_86
+  - first:
+      213: -8648746198501645586
+    second: LobbyMoonlight_87
+  - first:
+      213: -6689917431986718436
+    second: LobbyMoonlight_88
+  - first:
+      213: 5446975351574410921
+    second: LobbyMoonlight_89
+  - first:
+      213: -4212716841100831205
+    second: LobbyMoonlight_90
+  - first:
+      213: -2644050226781823312
+    second: LobbyMoonlight_91
+  - first:
+      213: 4337542599541341761
+    second: LobbyMoonlight_92
+  - first:
+      213: -7666495685395785360
+    second: LobbyMoonlight_93
+  - first:
+      213: 4129522388744900232
+    second: LobbyMoonlight_94
+  - first:
+      213: 1405455675176481328
+    second: LobbyMoonlight_95
+  - first:
+      213: 6103597942691256494
+    second: LobbyMoonlight_96
+  - first:
+      213: 5856063298944375647
+    second: LobbyMoonlight_97
+  - first:
+      213: 4979669817100347575
+    second: LobbyMoonlight_98
+  - first:
+      213: -7084744894811201999
+    second: LobbyMoonlight_99
+  - first:
+      213: -4605632892501196863
+    second: LobbyMoonlight_100
+  - first:
+      213: -7041434717891379031
+    second: LobbyMoonlight_101
+  - first:
+      213: -1732429558369810547
+    second: LobbyMoonlight_102
+  - first:
+      213: -6154302305607190747
+    second: LobbyMoonlight_103
+  - first:
+      213: -3538731725084862895
+    second: LobbyMoonlight_104
+  - first:
+      213: -1718541391489789276
+    second: LobbyMoonlight_105
+  - first:
+      213: 6344972101031667165
+    second: LobbyMoonlight_106
+  - first:
+      213: 5039675553156729398
+    second: LobbyMoonlight_107
+  - first:
+      213: -4280794090182033477
+    second: LobbyMoonlight_108
+  - first:
+      213: -6503285336055902221
+    second: LobbyMoonlight_109
+  - first:
+      213: -1991700275357836524
+    second: LobbyMoonlight_110
+  - first:
+      213: -1482480772176628479
+    second: LobbyMoonlight_111
+  - first:
+      213: -2837190919780745530
+    second: LobbyMoonlight_112
+  - first:
+      213: 5966831157900684287
+    second: LobbyMoonlight_113
+  - first:
+      213: 2434497729767542660
+    second: LobbyMoonlight_114
+  - first:
+      213: -3487009219497969226
+    second: LobbyMoonlight_115
+  - first:
+      213: 2973093673363781861
+    second: LobbyMoonlight_116
+  - first:
+      213: -4188052278927555875
+    second: LobbyMoonlight_117
+  - first:
+      213: 8266174722056467787
+    second: LobbyMoonlight_118
+  - first:
+      213: -9178581213095722769
+    second: LobbyMoonlight_119
+  - first:
+      213: -8007918988979282599
+    second: LobbyMoonlight_120
+  - first:
+      213: -2742370956342779462
+    second: LobbyMoonlight_121
+  - first:
+      213: -830345808767189074
+    second: LobbyMoonlight_122
+  - first:
+      213: 1129967311861267558
+    second: LobbyMoonlight_123
+  - first:
+      213: -76075291464671595
+    second: LobbyMoonlight_124
+  - first:
+      213: -1929173514491722841
+    second: LobbyMoonlight_125
+  - first:
+      213: 3179374334573961730
+    second: LobbyMoonlight_126
+  - first:
+      213: -3607627514062126131
+    second: LobbyMoonlight_127
+  - first:
+      213: 4550087753299654052
+    second: LobbyMoonlight_128
+  - first:
+      213: 8390392516590060329
+    second: LobbyMoonlight_129
+  - first:
+      213: 925063463157804441
+    second: LobbyMoonlight_130
+  - first:
+      213: -3457618716113007387
+    second: LobbyMoonlight_131
+  - first:
+      213: 313180270528407139
+    second: LobbyMoonlight_132
+  - first:
+      213: 5534795194158076920
+    second: LobbyMoonlight_133
+  - first:
+      213: -71825646915189109
+    second: LobbyMoonlight_134
+  - first:
+      213: 3754210061942085766
+    second: LobbyMoonlight_135
+  - first:
+      213: -3874341797797935603
+    second: LobbyMoonlight_136
+  - first:
+      213: -6738122447799356977
+    second: LobbyMoonlight_137
+  - first:
+      213: 7243047332403771293
+    second: LobbyMoonlight_138
+  - first:
+      213: -4922086234276213825
+    second: LobbyMoonlight_139
+  - first:
+      213: 3061752827681291552
+    second: LobbyMoonlight_140
+  - first:
+      213: 6350748203755511834
+    second: LobbyMoonlight_141
+  - first:
+      213: -3904013011176074184
+    second: LobbyMoonlight_142
+  - first:
+      213: 2476873208606907392
+    second: LobbyMoonlight_143
+  - first:
+      213: -7359493211764460355
+    second: LobbyMoonlight_144
+  - first:
+      213: 1697408695870694288
+    second: LobbyMoonlight_145
+  - first:
+      213: 1064079251472468740
+    second: LobbyMoonlight_146
+  - first:
+      213: 2743207637628720865
+    second: LobbyMoonlight_147
+  - first:
+      213: -133666623683658746
+    second: LobbyMoonlight_148
+  - first:
+      213: -188301997710356149
+    second: LobbyMoonlight_149
+  - first:
+      213: 4293401084978834324
+    second: LobbyMoonlight_150
+  - first:
+      213: -2158681175968246074
+    second: LobbyMoonlight_151
+  - first:
+      213: -6788225977581661919
+    second: LobbyMoonlight_152
+  - first:
+      213: -3303920221414188578
+    second: LobbyMoonlight_153
+  - first:
+      213: -6003218230767405403
+    second: LobbyMoonlight_154
+  - first:
+      213: -2975644785136386605
+    second: LobbyMoonlight_155
+  - first:
+      213: 3910762269396072216
+    second: LobbyMoonlight_156
+  - first:
+      213: -1075976487649845071
+    second: LobbyMoonlight_157
+  - first:
+      213: -6717078666230398407
+    second: LobbyMoonlight_158
+  - first:
+      213: 2110171671370350122
+    second: LobbyMoonlight_159
+  - first:
+      213: -8568290480266027218
+    second: LobbyMoonlight_160
+  - first:
+      213: 7568971769150547526
+    second: LobbyMoonlight_161
+  - first:
+      213: -1903836853328204444
+    second: LobbyMoonlight_162
+  - first:
+      213: 785277860292298006
+    second: LobbyMoonlight_163
+  - first:
+      213: 7350823452390486328
+    second: LobbyMoonlight_164
+  - first:
+      213: 7677409933623945063
+    second: LobbyMoonlight_165
+  - first:
+      213: -2068405424772982704
+    second: LobbyMoonlight_166
+  - first:
+      213: -7240206074445223923
+    second: LobbyMoonlight_167
+  - first:
+      213: 92472397055451996
+    second: LobbyMoonlight_168
+  - first:
+      213: -2759814037651695029
+    second: LobbyMoonlight_169
+  - first:
+      213: 5801445424040466036
+    second: LobbyMoonlight_170
+  - first:
+      213: 1994936425428046761
+    second: LobbyMoonlight_171
+  - first:
+      213: 2547735440245283020
+    second: LobbyMoonlight_172
+  - first:
+      213: -8765320830150962547
+    second: LobbyMoonlight_173
+  - first:
+      213: -1516188630006062603
+    second: LobbyMoonlight_174
+  - first:
+      213: -2436217497755575331
+    second: LobbyMoonlight_175
+  - first:
+      213: 3712230098040839478
+    second: LobbyMoonlight_176
+  - first:
+      213: 4918423077942393412
+    second: LobbyMoonlight_177
+  - first:
+      213: 162861745832672133
+    second: LobbyMoonlight_178
+  - first:
+      213: 7565490433771013104
+    second: LobbyMoonlight_179
+  - first:
+      213: -8341454693129059357
+    second: LobbyMoonlight_180
+  - first:
+      213: -5579464954905240740
+    second: LobbyMoonlight_181
+  - first:
+      213: -153523769748468070
+    second: LobbyMoonlight_182
+  - first:
+      213: 104540745671703865
+    second: LobbyMoonlight_183
+  - first:
+      213: 1243781111925544557
+    second: LobbyMoonlight_184
+  - first:
+      213: -4240415432629037346
+    second: LobbyMoonlight_185
+  - first:
+      213: -8137862107425622022
+    second: LobbyMoonlight_186
+  - first:
+      213: -47043271367853964
+    second: LobbyMoonlight_187
+  - first:
+      213: 2789718662298585595
+    second: LobbyMoonlight_188
+  - first:
+      213: -1699454291967047874
+    second: LobbyMoonlight_189
+  - first:
+      213: -4333099375453679738
+    second: LobbyMoonlight_190
+  - first:
+      213: -7526176906365546690
+    second: LobbyMoonlight_191
+  - first:
+      213: 7039395974013000358
+    second: LobbyMoonlight_192
+  - first:
+      213: 8558600339494118829
+    second: LobbyMoonlight_193
+  - first:
+      213: 8238949596817050398
+    second: LobbyMoonlight_194
+  - first:
+      213: -7082192224126391698
+    second: LobbyMoonlight_195
+  - first:
+      213: 8465589988398018951
+    second: LobbyMoonlight_196
+  - first:
+      213: 6945532454265496591
+    second: LobbyMoonlight_197
+  - first:
+      213: 4191812241423223554
+    second: LobbyMoonlight_198
+  - first:
+      213: 2646187465891615056
+    second: LobbyMoonlight_199
+  - first:
+      213: 5130458500193598149
+    second: LobbyMoonlight_200
+  - first:
+      213: 1717528359674765144
+    second: LobbyMoonlight_201
+  - first:
+      213: 8089242265552808103
+    second: LobbyMoonlight_202
+  - first:
+      213: -7026723074182968567
+    second: LobbyMoonlight_203
+  - first:
+      213: 5646076557225675954
+    second: LobbyMoonlight_204
+  - first:
+      213: 510961332583627808
+    second: LobbyMoonlight_205
+  - first:
+      213: 1935558218624676433
+    second: LobbyMoonlight_206
+  - first:
+      213: 6216812944517598612
+    second: LobbyMoonlight_207
+  - first:
+      213: -5776835825930044083
+    second: LobbyMoonlight_208
+  - first:
+      213: 3933837240855150469
+    second: LobbyMoonlight_209
+  - first:
+      213: 3064135461394333845
+    second: LobbyMoonlight_210
+  - first:
+      213: -8835802573139039042
+    second: LobbyMoonlight_211
+  - first:
+      213: 5884608449916872718
+    second: LobbyMoonlight_212
+  - first:
+      213: -5821523631226643630
+    second: LobbyMoonlight_213
+  - first:
+      213: 9137182270463901633
+    second: LobbyMoonlight_214
+  - first:
+      213: 4412221286001531513
+    second: LobbyMoonlight_215
+  - first:
+      213: 7088305307870371114
+    second: LobbyMoonlight_216
+  - first:
+      213: -730172258154650561
+    second: LobbyMoonlight_217
+  - first:
+      213: 417852781582093572
+    second: LobbyMoonlight_218
+  - first:
+      213: 1676283497195985247
+    second: LobbyMoonlight_219
+  - first:
+      213: 540564382144962134
+    second: LobbyMoonlight_220
+  - first:
+      213: 8618535733558749509
+    second: LobbyMoonlight_221
+  - first:
+      213: -2355738899024219970
+    second: LobbyMoonlight_222
+  - first:
+      213: -2399391093547672194
+    second: LobbyMoonlight_223
+  - first:
+      213: 2153054669510178909
+    second: LobbyMoonlight_224
+  - first:
+      213: -4961063121826670629
+    second: LobbyMoonlight_225
+  - first:
+      213: -9057838751271548821
+    second: LobbyMoonlight_226
+  - first:
+      213: -1662159265776397304
+    second: LobbyMoonlight_227
+  - first:
+      213: -7096978558937954146
+    second: LobbyMoonlight_228
+  - first:
+      213: 909122499046082156
+    second: LobbyMoonlight_229
+  - first:
+      213: 7831951334912889754
+    second: LobbyMoonlight_230
+  - first:
+      213: 2260303314349366681
+    second: LobbyMoonlight_231
+  - first:
+      213: -4211436212722395845
+    second: LobbyMoonlight_232
+  - first:
+      213: 1724990933132796150
+    second: LobbyMoonlight_233
+  - first:
+      213: -7291743579790628401
+    second: LobbyMoonlight_234
+  - first:
+      213: -2468536641899118094
+    second: LobbyMoonlight_235
+  - first:
+      213: 7333411357468527033
+    second: LobbyMoonlight_236
+  - first:
+      213: 4576713134852425384
+    second: LobbyMoonlight_237
+  - first:
+      213: -7063722869531864759
+    second: LobbyMoonlight_238
+  - first:
+      213: -5752439215430294710
+    second: LobbyMoonlight_239
+  - first:
+      213: 3358702722918614812
+    second: LobbyMoonlight_240
+  - first:
+      213: 1082241804115080496
+    second: LobbyMoonlight_241
+  - first:
+      213: 313471628721961171
+    second: LobbyMoonlight_242
+  - first:
+      213: 2235692879303779562
+    second: LobbyMoonlight_243
+  - first:
+      213: -8297147630623238511
+    second: LobbyMoonlight_244
+  - first:
+      213: 6586012326166253871
+    second: LobbyMoonlight_245
+  - first:
+      213: -2970765906558696439
+    second: LobbyMoonlight_246
+  - first:
+      213: -4215170852628204183
+    second: LobbyMoonlight_247
+  - first:
+      213: 8600163165686874097
+    second: LobbyMoonlight_248
+  - first:
+      213: -605709297800183096
+    second: LobbyMoonlight_249
+  - first:
+      213: -3543853410700426620
+    second: LobbyMoonlight_250
+  - first:
+      213: 4542081242369260007
+    second: LobbyMoonlight_251
+  - first:
+      213: 5147191797033442127
+    second: LobbyMoonlight_252
+  - first:
+      213: -4484781094006136493
+    second: LobbyMoonlight_253
+  - first:
+      213: 3436342064146103561
+    second: LobbyMoonlight_254
+  - first:
+      213: 3347196963402513713
+    second: LobbyMoonlight_255
+  - first:
+      213: 5236189726759445835
+    second: LobbyMoonlight_256
+  - first:
+      213: 8075956728667244175
+    second: LobbyMoonlight_257
+  - first:
+      213: -8246377562927353323
+    second: LobbyMoonlight_258
+  - first:
+      213: -5487354492809942484
+    second: LobbyMoonlight_259
+  - first:
+      213: 290893057851969592
+    second: LobbyMoonlight_260
+  - first:
+      213: -4052363059332519808
+    second: LobbyMoonlight_261
+  - first:
+      213: -8368776245267292513
+    second: LobbyMoonlight_262
+  - first:
+      213: 2846457027021458028
+    second: LobbyMoonlight_263
+  - first:
+      213: -3305032019010101979
+    second: LobbyMoonlight_264
+  - first:
+      213: 4051324357879807065
+    second: LobbyMoonlight_265
+  - first:
+      213: -586911529497429216
+    second: LobbyMoonlight_266
+  - first:
+      213: 2540684776637958286
+    second: LobbyMoonlight_267
+  - first:
+      213: -5335542987353825904
+    second: LobbyMoonlight_268
+  - first:
+      213: -3038732306583628830
+    second: LobbyMoonlight_269
+  - first:
+      213: 791259427542681809
+    second: LobbyMoonlight_270
+  - first:
+      213: -8080032092779307394
+    second: LobbyMoonlight_271
+  - first:
+      213: 6837395983571086446
+    second: LobbyMoonlight_272
+  - first:
+      213: 6175687604587251027
+    second: LobbyMoonlight_273
+  - first:
+      213: 2798568736989930966
+    second: LobbyMoonlight_274
+  - first:
+      213: 8877265266037558638
+    second: LobbyMoonlight_275
+  - first:
+      213: -796997112624756821
+    second: LobbyMoonlight_276
+  - first:
+      213: 1375814047256335840
+    second: LobbyMoonlight_277
+  - first:
+      213: 536971352819506632
+    second: LobbyMoonlight_278
+  - first:
+      213: 4618582249580020638
+    second: LobbyMoonlight_279
+  - first:
+      213: 2790216587608668957
+    second: LobbyMoonlight_280
+  - first:
+      213: -6318400857562224154
+    second: LobbyMoonlight_281
+  - first:
+      213: -194060036766345552
+    second: LobbyMoonlight_282
+  - first:
+      213: 1519776229128149097
+    second: LobbyMoonlight_283
+  - first:
+      213: 4197919710838597067
+    second: LobbyMoonlight_284
+  - first:
+      213: 2293445742569442873
+    second: LobbyMoonlight_285
+  - first:
+      213: 1154998388382603917
+    second: LobbyMoonlight_286
+  - first:
+      213: -821255350749986538
+    second: LobbyMoonlight_287
+  - first:
+      213: -5437987002926333171
+    second: LobbyMoonlight_288
+  - first:
+      213: 7243602051546938759
+    second: LobbyMoonlight_289
+  - first:
+      213: 1059200246923924796
+    second: LobbyMoonlight_290
+  - first:
+      213: 7224396964710988450
+    second: LobbyMoonlight_291
+  - first:
+      213: 2312181255546604040
+    second: LobbyMoonlight_292
+  - first:
+      213: 3765876206158113608
+    second: LobbyMoonlight_293
+  - first:
+      213: 1740619686382662229
+    second: LobbyMoonlight_294
+  - first:
+      213: 1386484168525461388
+    second: LobbyMoonlight_295
+  - first:
+      213: 6790551860543457536
+    second: LobbyMoonlight_296
+  - first:
+      213: -6987095574229252891
+    second: LobbyMoonlight_297
+  - first:
+      213: -6161281455413707945
+    second: LobbyMoonlight_298
+  - first:
+      213: 5988164539165465985
+    second: LobbyMoonlight_299
+  - first:
+      213: -256271306811250002
+    second: LobbyMoonlight_300
+  - first:
+      213: -3598866828164818171
+    second: LobbyMoonlight_301
+  - first:
+      213: -2192203034407171117
+    second: LobbyMoonlight_302
+  - first:
+      213: -3079552391772478491
+    second: LobbyMoonlight_303
+  - first:
+      213: 4167535679098018050
+    second: LobbyMoonlight_304
+  - first:
+      213: 5543641364147121664
+    second: LobbyMoonlight_305
+  - first:
+      213: 1460166345114215546
+    second: LobbyMoonlight_306
+  - first:
+      213: -1878064775079317910
+    second: LobbyMoonlight_307
+  - first:
+      213: 7350256967309142296
+    second: LobbyMoonlight_308
+  - first:
+      213: 7002044410646544084
+    second: LobbyMoonlight_309
+  - first:
+      213: -650584891939508552
+    second: LobbyMoonlight_310
+  - first:
+      213: 1330853770434683538
+    second: LobbyMoonlight_311
+  - first:
+      213: -8874632273771687215
+    second: LobbyMoonlight_312
+  - first:
+      213: -2106130521802545346
+    second: LobbyMoonlight_313
+  - first:
+      213: 4743767653354443124
+    second: LobbyMoonlight_314
+  - first:
+      213: 480295347026120532
+    second: LobbyMoonlight_315
+  - first:
+      213: -6554226135995148228
+    second: LobbyMoonlight_316
+  - first:
+      213: -8279657190641560323
+    second: LobbyMoonlight_317
+  - first:
+      213: -8083535554866391918
+    second: LobbyMoonlight_318
+  - first:
+      213: -3135983664232501110
+    second: LobbyMoonlight_319
+  - first:
+      213: 185015958156847077
+    second: LobbyMoonlight_320
+  - first:
+      213: 8888891410158743637
+    second: LobbyMoonlight_321
+  - first:
+      213: -8731052666866435549
+    second: LobbyMoonlight_322
+  - first:
+      213: -6287466674526513324
+    second: LobbyMoonlight_323
+  - first:
+      213: 2479134058486566189
+    second: LobbyMoonlight_324
+  - first:
+      213: -1292987260681930686
+    second: LobbyMoonlight_325
+  - first:
+      213: 2500825888946851971
+    second: LobbyMoonlight_326
+  - first:
+      213: -7649342764172327143
+    second: LobbyMoonlight_327
+  - first:
+      213: 883921297559538713
+    second: LobbyMoonlight_328
+  - first:
+      213: 6434338059768110485
+    second: LobbyMoonlight_329
+  - first:
+      213: 559731837654690731
+    second: LobbyMoonlight_330
+  - first:
+      213: -1280916182866968651
+    second: LobbyMoonlight_331
+  - first:
+      213: 2955333200418115806
+    second: LobbyMoonlight_332
+  - first:
+      213: -8715163167063365954
+    second: LobbyMoonlight_333
+  - first:
+      213: 852269697013277091
+    second: LobbyMoonlight_334
+  - first:
+      213: 5391939947055513940
+    second: LobbyMoonlight_335
+  - first:
+      213: -1457745574337569855
+    second: LobbyMoonlight_336
+  - first:
+      213: -6695388192195902636
+    second: LobbyMoonlight_337
+  - first:
+      213: 5189083941997761670
+    second: LobbyMoonlight_338
+  - first:
+      213: -1077813626663624447
+    second: LobbyMoonlight_339
+  - first:
+      213: -8316567475979162191
+    second: LobbyMoonlight_340
+  - first:
+      213: 7094790143534666613
+    second: LobbyMoonlight_341
+  - first:
+      213: 1582246362282336975
+    second: LobbyMoonlight_342
+  - first:
+      213: -1242037887696973842
+    second: LobbyMoonlight_343
+  - first:
+      213: -6671099915925782797
+    second: LobbyMoonlight_344
+  - first:
+      213: -8802952703024855064
+    second: LobbyMoonlight_345
+  - first:
+      213: -701211278209690336
+    second: LobbyMoonlight_346
+  - first:
+      213: 8383456812470140609
+    second: LobbyMoonlight_347
+  - first:
+      213: 8840155073404629339
+    second: LobbyMoonlight_348
+  - first:
+      213: -2071674531127611362
+    second: LobbyMoonlight_349
+  - first:
+      213: -4264765059265096583
+    second: LobbyMoonlight_350
+  - first:
+      213: -3704975030123325229
+    second: LobbyMoonlight_351
+  - first:
+      213: -9057800939034919397
+    second: LobbyMoonlight_352
+  - first:
+      213: -6149793498369798885
+    second: LobbyMoonlight_353
+  - first:
+      213: 7469045446864343564
+    second: LobbyMoonlight_354
+  - first:
+      213: -6112955672594593995
+    second: LobbyMoonlight_355
+  - first:
+      213: 2279833752445768772
+    second: LobbyMoonlight_356
+  - first:
+      213: 1463379618859196743
+    second: LobbyMoonlight_357
+  - first:
+      213: -3466276725729503193
+    second: LobbyMoonlight_358
+  - first:
+      213: -5184096431623019929
+    second: LobbyMoonlight_359
+  - first:
+      213: -6966417720975725245
+    second: LobbyMoonlight_360
+  - first:
+      213: -2005231476379780007
+    second: LobbyMoonlight_361
+  - first:
+      213: 9104717000343356620
+    second: LobbyMoonlight_362
+  - first:
+      213: 4882937586287574779
+    second: LobbyMoonlight_363
+  - first:
+      213: 4237869138028466854
+    second: LobbyMoonlight_364
+  - first:
+      213: -8524891067699362636
+    second: LobbyMoonlight_365
+  - first:
+      213: 7562407736746543827
+    second: LobbyMoonlight_366
+  - first:
+      213: -8474607634664363357
+    second: LobbyMoonlight_367
+  - first:
+      213: 3827996178791395925
+    second: LobbyMoonlight_368
+  - first:
+      213: 8111226028378495985
+    second: LobbyMoonlight_369
+  - first:
+      213: -7173891004367596502
+    second: LobbyMoonlight_370
+  - first:
+      213: 4906581893232201904
+    second: LobbyMoonlight_371
+  - first:
+      213: 5326668200041283483
+    second: LobbyMoonlight_372
+  - first:
+      213: 7914666884775772937
+    second: LobbyMoonlight_373
+  - first:
+      213: -269885499503242689
+    second: LobbyMoonlight_374
+  - first:
+      213: 850227277787546314
+    second: LobbyMoonlight_375
+  - first:
+      213: -7638143671801947580
+    second: LobbyMoonlight_376
+  - first:
+      213: 7089464273603682292
+    second: LobbyMoonlight_377
+  - first:
+      213: -7281236831668209813
+    second: LobbyMoonlight_378
+  - first:
+      213: -6012471019666542598
+    second: LobbyMoonlight_379
+  - first:
+      213: 1818973218314925295
+    second: LobbyMoonlight_380
+  - first:
+      213: -9021390006594733119
+    second: LobbyMoonlight_381
+  - first:
+      213: -6058849214232393838
+    second: LobbyMoonlight_382
+  - first:
+      213: 3054950730393346882
+    second: LobbyMoonlight_383
+  - first:
+      213: 7406471022605832311
+    second: LobbyMoonlight_384
+  - first:
+      213: 2302743408154259074
+    second: LobbyMoonlight_385
+  - first:
+      213: 1976997627892451016
+    second: LobbyMoonlight_386
+  - first:
+      213: -5988360795966199101
+    second: LobbyMoonlight_387
+  - first:
+      213: -7698950983113451669
+    second: LobbyMoonlight_388
+  - first:
+      213: 3013529317780832601
+    second: LobbyMoonlight_389
+  - first:
+      213: -408499065853742438
+    second: LobbyMoonlight_390
+  - first:
+      213: -2894954029423728112
+    second: LobbyMoonlight_391
+  - first:
+      213: 99971071387187512
+    second: LobbyMoonlight_392
+  - first:
+      213: 311883332322933800
+    second: LobbyMoonlight_393
+  - first:
+      213: -7080520574058409149
+    second: LobbyMoonlight_394
+  - first:
+      213: 8808797828435406410
+    second: LobbyMoonlight_395
+  - first:
+      213: -5254990574497822549
+    second: LobbyMoonlight_396
+  - first:
+      213: -5581914142066824343
+    second: LobbyMoonlight_397
+  - first:
+      213: -5943821534937796466
+    second: LobbyMoonlight_398
+  - first:
+      213: 4081550703168439501
+    second: LobbyMoonlight_399
+  - first:
+      213: -6541277527144023881
+    second: LobbyMoonlight_400
+  - first:
+      213: -6102341266148133575
+    second: LobbyMoonlight_401
+  - first:
+      213: 5013580029662740844
+    second: LobbyMoonlight_402
+  - first:
+      213: -8625458036278293869
+    second: LobbyMoonlight_403
+  - first:
+      213: 7697566696307562935
+    second: LobbyMoonlight_404
+  - first:
+      213: 2633503109454017351
+    second: LobbyMoonlight_405
+  - first:
+      213: 1991225330693538828
+    second: LobbyMoonlight_406
+  - first:
+      213: -6681863908314677948
+    second: LobbyMoonlight_407
+  - first:
+      213: -3564130522482825398
+    second: LobbyMoonlight_408
+  - first:
+      213: 8364052261819339637
+    second: LobbyMoonlight_409
+  - first:
+      213: 2111075736840348645
+    second: LobbyMoonlight_410
+  - first:
+      213: -3531370488276326588
+    second: LobbyMoonlight_411
+  - first:
+      213: -6866334549847459865
+    second: LobbyMoonlight_412
+  - first:
+      213: -16516007503439657
+    second: LobbyMoonlight_413
+  - first:
+      213: -4937695551662866011
+    second: LobbyMoonlight_414
+  - first:
+      213: -6212665377042755703
+    second: LobbyMoonlight_415
+  - first:
+      213: 88606533064321155
+    second: LobbyMoonlight_416
+  - first:
+      213: -7367418538857554730
+    second: LobbyMoonlight_417
+  - first:
+      213: -544359200053834386
+    second: LobbyMoonlight_418
+  - first:
+      213: -8128763003881952657
+    second: LobbyMoonlight_419
+  - first:
+      213: -4637887308626927886
+    second: LobbyMoonlight_420
+  - first:
+      213: 3054370464768149773
+    second: LobbyMoonlight_421
+  - first:
+      213: -8227132734669272253
+    second: LobbyMoonlight_422
+  - first:
+      213: 3558777231978986070
+    second: LobbyMoonlight_423
+  - first:
+      213: 3142993018260764341
+    second: LobbyMoonlight_424
+  - first:
+      213: 5359493333183641060
+    second: LobbyMoonlight_425
+  - first:
+      213: -4228034158718267028
+    second: LobbyMoonlight_426
+  - first:
+      213: 611367424646795653
+    second: LobbyMoonlight_427
+  - first:
+      213: -5937850762123702350
+    second: LobbyMoonlight_428
+  - first:
+      213: -7855954074393033809
+    second: LobbyMoonlight_429
+  - first:
+      213: -5252114960370693466
+    second: LobbyMoonlight_430
+  - first:
+      213: 360351471597795769
+    second: LobbyMoonlight_431
+  - first:
+      213: 2970693602549766852
+    second: LobbyMoonlight_432
+  - first:
+      213: 5017117521729767412
+    second: LobbyMoonlight_433
+  - first:
+      213: -6784120058268668885
+    second: LobbyMoonlight_434
+  - first:
+      213: -647917097514674622
+    second: LobbyMoonlight_435
+  - first:
+      213: -3921070448607884153
+    second: LobbyMoonlight_436
+  - first:
+      213: 7610159431110513367
+    second: LobbyMoonlight_437
+  - first:
+      213: -4289337627891734594
+    second: LobbyMoonlight_438
+  - first:
+      213: -6778171240633680728
+    second: LobbyMoonlight_439
+  - first:
+      213: -5870559997018202191
+    second: LobbyMoonlight_440
+  - first:
+      213: 7710074241991289265
+    second: LobbyMoonlight_441
+  - first:
+      213: -4416466981820069387
+    second: LobbyMoonlight_442
+  - first:
+      213: 3761685193722221352
+    second: LobbyMoonlight_443
+  - first:
+      213: -5865761803653882814
+    second: LobbyMoonlight_444
+  - first:
+      213: 8423234484280858716
+    second: LobbyMoonlight_445
+  - first:
+      213: 5780080781553653632
+    second: LobbyMoonlight_446
+  - first:
+      213: 3632334028890199935
+    second: LobbyMoonlight_447
+  - first:
+      213: 1953089525396695471
+    second: LobbyMoonlight_448
+  - first:
+      213: 5068244905535299462
+    second: LobbyMoonlight_449
+  - first:
+      213: 2653198114021777672
+    second: LobbyMoonlight_450
+  - first:
+      213: 8635728947909130360
+    second: LobbyMoonlight_451
+  - first:
+      213: 7595483290878323046
+    second: LobbyMoonlight_452
+  - first:
+      213: -4223392599519573072
+    second: LobbyMoonlight_453
+  - first:
+      213: -2408738286600480353
+    second: LobbyMoonlight_454
+  - first:
+      213: -6235632916021745713
+    second: LobbyMoonlight_455
+  - first:
+      213: 5092592449362299789
+    second: LobbyMoonlight_456
+  - first:
+      213: 7790356065137941016
+    second: LobbyMoonlight_457
+  - first:
+      213: 9071364380495224965
+    second: LobbyMoonlight_458
+  - first:
+      213: -8129605960837362815
+    second: LobbyMoonlight_459
+  - first:
+      213: -4923116787549244017
+    second: LobbyMoonlight_460
+  - first:
+      213: -2793494398794027738
+    second: LobbyMoonlight_461
+  - first:
+      213: -6690316299391088662
+    second: LobbyMoonlight_462
+  - first:
+      213: -1321488917767957835
+    second: LobbyMoonlight_463
+  - first:
+      213: 8639498084376879617
+    second: LobbyMoonlight_464
+  - first:
+      213: -1154037472546425652
+    second: LobbyMoonlight_465
+  - first:
+      213: -6166701005720349671
+    second: LobbyMoonlight_466
+  - first:
+      213: -5688626352624030099
+    second: LobbyMoonlight_467
+  - first:
+      213: 6224613162557157861
+    second: LobbyMoonlight_468
+  - first:
+      213: -6925776309398267551
+    second: LobbyMoonlight_469
+  - first:
+      213: -6948887215345596804
+    second: LobbyMoonlight_470
+  - first:
+      213: -2664169526761707232
+    second: LobbyMoonlight_471
+  - first:
+      213: -6961909347236016224
+    second: LobbyMoonlight_472
+  - first:
+      213: -4099982246716410069
+    second: LobbyMoonlight_473
+  - first:
+      213: -2370275050716187970
+    second: LobbyMoonlight_474
+  - first:
+      213: -433936020975425650
+    second: LobbyMoonlight_475
+  - first:
+      213: -3689170883861771936
+    second: LobbyMoonlight_476
+  - first:
+      213: 6067805516380987437
+    second: LobbyMoonlight_477
+  - first:
+      213: -1475238211532930435
+    second: LobbyMoonlight_478
+  - first:
+      213: -2746801212864873232
+    second: LobbyMoonlight_479
+  - first:
+      213: -8779463526716961823
+    second: LobbyMoonlight_480
+  - first:
+      213: 1211984569339889864
+    second: LobbyMoonlight_481
+  - first:
+      213: 7698295543087377451
+    second: LobbyMoonlight_482
+  - first:
+      213: 2743112114197285312
+    second: LobbyMoonlight_483
+  - first:
+      213: 5593365557205878782
+    second: LobbyMoonlight_484
+  - first:
+      213: -2223473322176756347
+    second: LobbyMoonlight_485
+  - first:
+      213: 8287769542036238980
+    second: LobbyMoonlight_486
+  - first:
+      213: 5021539554319083391
+    second: LobbyMoonlight_487
+  - first:
+      213: 3473477816283742727
+    second: LobbyMoonlight_488
+  - first:
+      213: 8498605471770593949
+    second: LobbyMoonlight_489
+  - first:
+      213: -1171974477704160067
+    second: LobbyMoonlight_490
+  - first:
+      213: 6358015031447394825
+    second: LobbyMoonlight_491
+  - first:
+      213: -2043361765596013684
+    second: LobbyMoonlight_492
+  - first:
+      213: -7476357086192720809
+    second: LobbyMoonlight_493
+  - first:
+      213: -3710310339692197729
+    second: LobbyMoonlight_494
+  - first:
+      213: 4605487393954375585
+    second: LobbyMoonlight_495
+  - first:
+      213: -6737065408325963581
+    second: LobbyMoonlight_496
+  - first:
+      213: 1994072540085120585
+    second: LobbyMoonlight_497
+  - first:
+      213: 7562535397841266922
+    second: LobbyMoonlight_498
+  - first:
+      213: -8686636995789498317
+    second: LobbyMoonlight_499
+  - first:
+      213: -4598005737488435868
+    second: LobbyMoonlight_500
+  - first:
+      213: 5165820911351341126
+    second: LobbyMoonlight_501
+  - first:
+      213: 3303908114771427051
+    second: LobbyMoonlight_502
+  - first:
+      213: 6495785139121670880
+    second: LobbyMoonlight_503
+  - first:
+      213: -681968075457224907
+    second: LobbyMoonlight_504
+  - first:
+      213: -3193168127797509452
+    second: LobbyMoonlight_505
+  - first:
+      213: -8477241959981884780
+    second: LobbyMoonlight_506
+  - first:
+      213: 8108749362613819265
+    second: LobbyMoonlight_507
+  - first:
+      213: 303452538530334874
+    second: LobbyMoonlight_508
+  - first:
+      213: 4599127567252759808
+    second: LobbyMoonlight_509
+  - first:
+      213: 4092989718273326187
+    second: LobbyMoonlight_510
+  - first:
+      213: -274009973740306517
+    second: LobbyMoonlight_511
+  - first:
+      213: -5377483644491500039
+    second: LobbyMoonlight_512
+  - first:
+      213: -2255081589450960561
+    second: LobbyMoonlight_513
+  - first:
+      213: -9128232622383874776
+    second: LobbyMoonlight_514
+  - first:
+      213: -2875546022814091774
+    second: LobbyMoonlight_515
+  - first:
+      213: 3996633167339096502
+    second: LobbyMoonlight_516
+  - first:
+      213: -3845475472535594398
+    second: LobbyMoonlight_517
+  - first:
+      213: -2479086780267491931
+    second: LobbyMoonlight_518
+  - first:
+      213: -5040961822528867141
+    second: LobbyMoonlight_519
+  - first:
+      213: -424542540306986305
+    second: LobbyMoonlight_520
+  - first:
+      213: -7349209740414689488
+    second: LobbyMoonlight_521
+  - first:
+      213: 3779704345366263201
+    second: LobbyMoonlight_522
+  - first:
+      213: 1089778504742763964
+    second: LobbyMoonlight_523
+  - first:
+      213: -6113250090588705245
+    second: LobbyMoonlight_524
+  - first:
+      213: -6274537290209757839
+    second: LobbyMoonlight_525
+  - first:
+      213: 7396946707672969755
+    second: LobbyMoonlight_526
+  - first:
+      213: 4974319726895061191
+    second: LobbyMoonlight_527
+  - first:
+      213: -2151859866396287331
+    second: LobbyMoonlight_528
+  - first:
+      213: 7229197819662129259
+    second: LobbyMoonlight_529
+  - first:
+      213: -8274655928186331559
+    second: LobbyMoonlight_530
+  - first:
+      213: -1903053602922186779
+    second: LobbyMoonlight_531
+  - first:
+      213: -689861642901962282
+    second: LobbyMoonlight_532
+  - first:
+      213: 2492635776095965720
+    second: LobbyMoonlight_533
+  - first:
+      213: 7218438016449663910
+    second: LobbyMoonlight_534
+  - first:
+      213: -7133852397745753134
+    second: LobbyMoonlight_535
+  - first:
+      213: -8629629942277970594
+    second: LobbyMoonlight_536
+  - first:
+      213: 1350198542867288763
+    second: LobbyMoonlight_537
+  - first:
+      213: -5043461664328199994
+    second: LobbyMoonlight_538
+  - first:
+      213: -8978412526457838187
+    second: LobbyMoonlight_539
+  - first:
+      213: 2385045719196782748
+    second: LobbyMoonlight_540
+  - first:
+      213: 7660683039394134526
+    second: LobbyMoonlight_541
+  - first:
+      213: -230248445184339131
+    second: LobbyMoonlight_542
+  - first:
+      213: 5932262367105599699
+    second: LobbyMoonlight_543
+  - first:
+      213: 5922276344080870746
+    second: LobbyMoonlight_544
+  - first:
+      213: -6063629640302161684
+    second: LobbyMoonlight_545
+  - first:
+      213: 2650623053197439357
+    second: LobbyMoonlight_546
+  - first:
+      213: 891274255116644527
+    second: LobbyMoonlight_547
+  - first:
+      213: 7874081487028918526
+    second: LobbyMoonlight_548
+  - first:
+      213: 9050541102452508458
+    second: LobbyMoonlight_549
+  - first:
+      213: 3281522950222863890
+    second: LobbyMoonlight_550
+  - first:
+      213: -3999934246683653570
+    second: LobbyMoonlight_551
+  - first:
+      213: -9058530787006674590
+    second: LobbyMoonlight_552
+  - first:
+      213: -7683013533657546940
+    second: LobbyMoonlight_553
+  - first:
+      213: -1323317311252309201
+    second: LobbyMoonlight_554
+  - first:
+      213: -7921827073871271395
+    second: LobbyMoonlight_555
+  - first:
+      213: 407834714057633204
+    second: LobbyMoonlight_556
+  - first:
+      213: 373783813052045798
+    second: LobbyMoonlight_557
+  - first:
+      213: 1162886161180127626
+    second: LobbyMoonlight_558
+  - first:
+      213: 2836005745226559362
+    second: LobbyMoonlight_559
+  - first:
+      213: 8060808797447957529
+    second: LobbyMoonlight_560
+  - first:
+      213: 8848453584445810273
+    second: LobbyMoonlight_561
+  - first:
+      213: 3439702577561154017
+    second: LobbyMoonlight_562
+  - first:
+      213: -2592710562456508840
+    second: LobbyMoonlight_563
+  - first:
+      213: -3803318472270478676
+    second: LobbyMoonlight_564
+  - first:
+      213: 7966639097576548634
+    second: LobbyMoonlight_565
+  - first:
+      213: 7968731597931940860
+    second: LobbyMoonlight_566
+  - first:
+      213: -2098217431859258703
+    second: LobbyMoonlight_567
+  - first:
+      213: -3326911211463812205
+    second: LobbyMoonlight_568
+  - first:
+      213: -7179843473025132429
+    second: LobbyMoonlight_569
+  - first:
+      213: -6354297765496550655
+    second: LobbyMoonlight_570
+  - first:
+      213: 4276438088123418942
+    second: LobbyMoonlight_571
+  - first:
+      213: 152547896590605501
+    second: LobbyMoonlight_572
+  - first:
+      213: -1353260290693348179
+    second: LobbyMoonlight_573
+  - first:
+      213: 5404074568576904371
+    second: LobbyMoonlight_574
+  - first:
+      213: 6106779930554383610
+    second: LobbyMoonlight_575
+  - first:
+      213: 1261382283134422998
+    second: LobbyMoonlight_576
+  - first:
+      213: -7602282761180717546
+    second: LobbyMoonlight_577
+  - first:
+      213: -4980151319935085788
+    second: LobbyMoonlight_578
+  - first:
+      213: 126574667153148528
+    second: LobbyMoonlight_579
+  - first:
+      213: -182084594520802478
+    second: LobbyMoonlight_580
+  - first:
+      213: 4179509223350306828
+    second: LobbyMoonlight_581
+  - first:
+      213: 7941912752164717903
+    second: LobbyMoonlight_582
+  - first:
+      213: 7210195237628048695
+    second: LobbyMoonlight_583
+  - first:
+      213: 6238540378024827857
+    second: LobbyMoonlight_584
+  - first:
+      213: -3655073790179515473
+    second: LobbyMoonlight_585
+  - first:
+      213: -8837704485444103617
+    second: LobbyMoonlight_586
+  - first:
+      213: 7372812685806201334
+    second: LobbyMoonlight_587
+  - first:
+      213: 7022914809338894680
+    second: LobbyMoonlight_588
+  - first:
+      213: 6968528464764379899
+    second: LobbyMoonlight_589
+  - first:
+      213: 2970072069301113151
+    second: LobbyMoonlight_590
+  - first:
+      213: 441417173098848661
+    second: LobbyMoonlight_591
+  - first:
+      213: -8771151030025537751
+    second: LobbyMoonlight_592
+  - first:
+      213: 5029191530697496452
+    second: LobbyMoonlight_593
+  - first:
+      213: 8962495928060293159
+    second: LobbyMoonlight_594
+  - first:
+      213: 3602481105494826881
+    second: LobbyMoonlight_595
+  - first:
+      213: -7424796853579424917
+    second: LobbyMoonlight_596
+  - first:
+      213: 4093727871309789186
+    second: LobbyMoonlight_597
+  - first:
+      213: 3601392695046037180
+    second: LobbyMoonlight_598
+  - first:
+      213: -4692333298881151993
+    second: LobbyMoonlight_599
+  - first:
+      213: -4218442055872224025
+    second: LobbyMoonlight_600
+  - first:
+      213: -8146568486964565854
+    second: LobbyMoonlight_601
+  - first:
+      213: -2705882530148852677
+    second: LobbyMoonlight_602
+  - first:
+      213: -6630366611838902327
+    second: LobbyMoonlight_603
+  - first:
+      213: 7188476052024964940
+    second: LobbyMoonlight_604
+  - first:
+      213: -6454962314577585579
+    second: LobbyMoonlight_605
+  - first:
+      213: 2586507792181791074
+    second: LobbyMoonlight_606
+  - first:
+      213: -9094610262594062619
+    second: LobbyMoonlight_607
+  - first:
+      213: -9011730820285385202
+    second: LobbyMoonlight_608
+  - first:
+      213: -9066574451111837330
+    second: LobbyMoonlight_609
+  - first:
+      213: 3049884893906866992
+    second: LobbyMoonlight_610
+  - first:
+      213: 3299569586710021312
+    second: LobbyMoonlight_611
+  - first:
+      213: -7713522820900221503
+    second: LobbyMoonlight_612
+  - first:
+      213: 107087422171035318
+    second: LobbyMoonlight_613
+  - first:
+      213: -5256141365862689662
+    second: LobbyMoonlight_614
+  - first:
+      213: 2600560087356640906
+    second: LobbyMoonlight_615
+  - first:
+      213: -3276164320323069376
+    second: LobbyMoonlight_616
+  - first:
+      213: 5889443846283861810
+    second: LobbyMoonlight_617
+  - first:
+      213: -8389916134272517596
+    second: LobbyMoonlight_618
+  - first:
+      213: 690672316131380520
+    second: LobbyMoonlight_619
+  - first:
+      213: -3079057059441517462
+    second: LobbyMoonlight_620
+  - first:
+      213: -3368418098209788298
+    second: LobbyMoonlight_621
+  - first:
+      213: -1472289990739184046
+    second: LobbyMoonlight_622
+  - first:
+      213: 2750343920762164259
+    second: LobbyMoonlight_623
+  - first:
+      213: -899475758989164283
+    second: LobbyMoonlight_624
+  - first:
+      213: -6658765076472645425
+    second: LobbyMoonlight_625
+  - first:
+      213: 7520944538862308922
+    second: LobbyMoonlight_626
+  - first:
+      213: -2965844780717901085
+    second: LobbyMoonlight_627
+  - first:
+      213: -7959659073921265299
+    second: LobbyMoonlight_628
+  - first:
+      213: -1072639423915451635
+    second: LobbyMoonlight_629
+  - first:
+      213: -5972845480407288923
+    second: LobbyMoonlight_630
+  - first:
+      213: 1713611689889138547
+    second: LobbyMoonlight_631
+  - first:
+      213: -1880419441595116588
+    second: LobbyMoonlight_632
+  - first:
+      213: 6261603864873622970
+    second: LobbyMoonlight_633
+  - first:
+      213: 4992450341678505283
+    second: LobbyMoonlight_634
+  - first:
+      213: 8664441368293068419
+    second: LobbyMoonlight_635
+  - first:
+      213: -830401263671116006
+    second: LobbyMoonlight_636
+  - first:
+      213: 1607558776601387754
+    second: LobbyMoonlight_637
+  - first:
+      213: 8191161470862155597
+    second: LobbyMoonlight_638
+  - first:
+      213: -1214438085520821212
+    second: LobbyMoonlight_639
+  - first:
+      213: -461107641498303003
+    second: LobbyMoonlight_640
+  - first:
+      213: 7367772124099029712
+    second: LobbyMoonlight_641
+  - first:
+      213: -6945218585418831941
+    second: LobbyMoonlight_642
+  - first:
+      213: 5984251242628698161
+    second: LobbyMoonlight_643
+  - first:
+      213: -563272150036735522
+    second: LobbyMoonlight_644
+  - first:
+      213: 290366172048648773
+    second: LobbyMoonlight_645
+  - first:
+      213: -6522454343890741342
+    second: LobbyMoonlight_646
+  - first:
+      213: 605064693286248984
+    second: LobbyMoonlight_647
+  - first:
+      213: -8254921076809162250
+    second: LobbyMoonlight_648
+  - first:
+      213: 6511780077510768328
+    second: LobbyMoonlight_649
+  - first:
+      213: 8184752256014762987
+    second: LobbyMoonlight_650
+  - first:
+      213: 1936600177058230799
+    second: LobbyMoonlight_651
+  - first:
+      213: 3960607775209191672
+    second: LobbyMoonlight_652
+  - first:
+      213: 2728383703490132988
+    second: LobbyMoonlight_653
+  - first:
+      213: 8533754308730793937
+    second: LobbyMoonlight_654
+  - first:
+      213: 8339712282998567689
+    second: LobbyMoonlight_655
+  - first:
+      213: 4937607541872118213
+    second: LobbyMoonlight_656
+  - first:
+      213: 5974827157715661686
+    second: LobbyMoonlight_657
+  - first:
+      213: 6904787472065939867
+    second: LobbyMoonlight_658
+  - first:
+      213: 8441627456350370558
+    second: LobbyMoonlight_659
+  - first:
+      213: -3541029601223536279
+    second: LobbyMoonlight_660
+  - first:
+      213: -2452265419977741733
+    second: LobbyMoonlight_661
+  - first:
+      213: 1932204625880174839
+    second: LobbyMoonlight_662
+  - first:
+      213: 4778779635565487878
+    second: LobbyMoonlight_663
+  - first:
+      213: 844194173188991604
+    second: LobbyMoonlight_664
+  - first:
+      213: -739909479924501048
+    second: LobbyMoonlight_665
+  - first:
+      213: 3667260588747730183
+    second: LobbyMoonlight_666
+  - first:
+      213: -5460134180532590849
+    second: LobbyMoonlight_667
+  - first:
+      213: 4466689868546963115
+    second: LobbyMoonlight_668
+  - first:
+      213: -144484917533185655
+    second: LobbyMoonlight_669
+  - first:
+      213: 8657664379518592785
+    second: LobbyMoonlight_670
+  - first:
+      213: -4889718451474756015
+    second: LobbyMoonlight_671
+  - first:
+      213: -2551408206072265089
+    second: LobbyMoonlight_672
+  - first:
+      213: 4714497756759822065
+    second: LobbyMoonlight_673
+  - first:
+      213: -2030003665122672247
+    second: LobbyMoonlight_674
+  - first:
+      213: -8550985796184679768
+    second: LobbyMoonlight_675
+  - first:
+      213: -6403009361320991081
+    second: LobbyMoonlight_676
+  - first:
+      213: 5950263952254859348
+    second: LobbyMoonlight_677
+  - first:
+      213: -3509899014967768606
+    second: LobbyMoonlight_678
+  - first:
+      213: 2602393207340436780
+    second: LobbyMoonlight_679
+  - first:
+      213: 8846849389816816200
+    second: LobbyMoonlight_680
+  - first:
+      213: 1677233502584005612
+    second: LobbyMoonlight_681
+  - first:
+      213: -8425379522076863442
+    second: LobbyMoonlight_682
+  - first:
+      213: -7811768273233600181
+    second: LobbyMoonlight_683
+  - first:
+      213: -7589859412820889718
+    second: LobbyMoonlight_684
+  - first:
+      213: 8690173384409810919
+    second: LobbyMoonlight_685
+  - first:
+      213: -458013132265963914
+    second: LobbyMoonlight_686
+  - first:
+      213: -4967168309166404593
+    second: LobbyMoonlight_687
+  - first:
+      213: -7055028308888934739
+    second: LobbyMoonlight_688
+  - first:
+      213: -6339561327831213947
+    second: LobbyMoonlight_689
+  - first:
+      213: -7031164722972740030
+    second: LobbyMoonlight_690
+  - first:
+      213: 461868325868802829
+    second: LobbyMoonlight_691
+  - first:
+      213: 4714490144256493022
+    second: LobbyMoonlight_692
+  - first:
+      213: 4630119744976541404
+    second: LobbyMoonlight_693
+  - first:
+      213: -8131791591052066994
+    second: LobbyMoonlight_694
+  - first:
+      213: -9149802067062962660
+    second: LobbyMoonlight_695
+  - first:
+      213: -8837154082834246900
+    second: LobbyMoonlight_696
+  - first:
+      213: -1216319987693545606
+    second: LobbyMoonlight_697
+  - first:
+      213: 82703077641578639
+    second: LobbyMoonlight_698
+  - first:
+      213: 6148704553571778900
+    second: LobbyMoonlight_699
+  - first:
+      213: 8147301133443580567
+    second: LobbyMoonlight_700
+  - first:
+      213: -4533512061786502987
+    second: LobbyMoonlight_701
+  - first:
+      213: -4456246286656330370
+    second: LobbyMoonlight_702
+  - first:
+      213: 6218473721662158922
+    second: LobbyMoonlight_703
+  - first:
+      213: 2008827976369145121
+    second: LobbyMoonlight_704
+  - first:
+      213: 4270369487546781483
+    second: LobbyMoonlight_705
+  - first:
+      213: -5119884503769199840
+    second: LobbyMoonlight_706
+  - first:
+      213: -7834155606820475098
+    second: LobbyMoonlight_707
+  - first:
+      213: -1419991945014437014
+    second: LobbyMoonlight_708
+  - first:
+      213: -8883686635100141741
+    second: LobbyMoonlight_709
+  - first:
+      213: -3089825263495822982
+    second: LobbyMoonlight_710
+  - first:
+      213: -1603387793185703548
+    second: LobbyMoonlight_711
+  - first:
+      213: -768397593432461676
+    second: LobbyMoonlight_712
+  - first:
+      213: 3015010417127163928
+    second: LobbyMoonlight_713
+  - first:
+      213: -2046216830104531816
+    second: LobbyMoonlight_714
+  - first:
+      213: -6493944939047157193
+    second: LobbyMoonlight_715
+  - first:
+      213: 242405787577708313
+    second: LobbyMoonlight_716
+  - first:
+      213: -8385342095696285611
+    second: LobbyMoonlight_717
+  - first:
+      213: -6367823005555352917
+    second: LobbyMoonlight_718
+  - first:
+      213: -5188737225571326581
+    second: LobbyMoonlight_719
+  - first:
+      213: 4959067249626595693
+    second: LobbyMoonlight_720
+  - first:
+      213: -164295927783983883
+    second: LobbyMoonlight_721
+  - first:
+      213: -6731821521349324237
+    second: LobbyMoonlight_722
+  - first:
+      213: -2744968257435462853
+    second: LobbyMoonlight_723
+  - first:
+      213: -410155433939698957
+    second: LobbyMoonlight_724
+  - first:
+      213: 6824037960148730483
+    second: LobbyMoonlight_725
+  - first:
+      213: -5397810631219302529
+    second: LobbyMoonlight_726
+  - first:
+      213: 7416170899577711479
+    second: LobbyMoonlight_727
+  - first:
+      213: 5197194279101090436
+    second: LobbyMoonlight_728
+  - first:
+      213: 2436154737781432968
+    second: LobbyMoonlight_729
+  - first:
+      213: 2294834432874114437
+    second: LobbyMoonlight_730
+  - first:
+      213: -1613925085931684934
+    second: LobbyMoonlight_731
+  - first:
+      213: 185275051747261174
+    second: LobbyMoonlight_732
+  - first:
+      213: 3063827427164096456
+    second: LobbyMoonlight_733
+  - first:
+      213: 605075866301027327
+    second: LobbyMoonlight_734
+  - first:
+      213: 4552606537145881454
+    second: LobbyMoonlight_735
+  - first:
+      213: -1867922262573752037
+    second: LobbyMoonlight_736
+  - first:
+      213: 6985667981471606279
+    second: LobbyMoonlight_737
+  - first:
+      213: -1783442243383208428
+    second: LobbyMoonlight_738
+  - first:
+      213: -3369287968784655543
+    second: LobbyMoonlight_739
+  - first:
+      213: 6922969128969749578
+    second: LobbyMoonlight_740
+  - first:
+      213: 4439640620566176499
+    second: LobbyMoonlight_741
+  - first:
+      213: 6010783432056712308
+    second: LobbyMoonlight_742
+  - first:
+      213: 8298196818438197841
+    second: LobbyMoonlight_743
+  - first:
+      213: -6503269732301063392
+    second: LobbyMoonlight_744
+  - first:
+      213: 1200355786509533820
+    second: LobbyMoonlight_745
+  - first:
+      213: -8903466129135135899
+    second: LobbyMoonlight_746
+  - first:
+      213: -7117823180386711448
+    second: LobbyMoonlight_747
+  - first:
+      213: -4516110340548757461
+    second: LobbyMoonlight_748
+  - first:
+      213: -8910391341460074775
+    second: LobbyMoonlight_749
+  - first:
+      213: -2617822257402331508
+    second: LobbyMoonlight_750
+  - first:
+      213: 5198662180199280498
+    second: LobbyMoonlight_751
+  - first:
+      213: 3906193617552912217
+    second: LobbyMoonlight_752
+  - first:
+      213: 4677888447413133401
+    second: LobbyMoonlight_753
+  - first:
+      213: 2039268138878193331
+    second: LobbyMoonlight_754
+  - first:
+      213: -6713442470603349762
+    second: LobbyMoonlight_755
+  - first:
+      213: -3434008884743170957
+    second: LobbyMoonlight_756
+  - first:
+      213: 1009941037164474169
+    second: LobbyMoonlight_757
+  - first:
+      213: -3896053013843661467
+    second: LobbyMoonlight_758
+  - first:
+      213: 4834128106493379649
+    second: LobbyMoonlight_759
+  - first:
+      213: 612452551968419606
+    second: LobbyMoonlight_760
+  - first:
+      213: 841876551001968913
+    second: LobbyMoonlight_761
+  - first:
+      213: 2027774453133575105
+    second: LobbyMoonlight_762
+  - first:
+      213: 9033511497094754079
+    second: LobbyMoonlight_763
+  - first:
+      213: 5010027808802205934
+    second: LobbyMoonlight_764
+  - first:
+      213: 1196144842747468648
+    second: LobbyMoonlight_765
+  - first:
+      213: -8959250260919510376
+    second: LobbyMoonlight_766
+  - first:
+      213: 8351041261465861449
+    second: LobbyMoonlight_767
+  - first:
+      213: -571266017555084433
+    second: LobbyMoonlight_768
+  - first:
+      213: 1538831644926917587
+    second: LobbyMoonlight_769
+  - first:
+      213: -241427589082126421
+    second: LobbyMoonlight_770
+  - first:
+      213: -419853136689733450
+    second: LobbyMoonlight_771
+  - first:
+      213: 3610657378944640534
+    second: LobbyMoonlight_772
+  - first:
+      213: -6761833243755604636
+    second: LobbyMoonlight_773
+  - first:
+      213: 6024251079576288344
+    second: LobbyMoonlight_774
+  - first:
+      213: 6858143572754403629
+    second: LobbyMoonlight_775
+  - first:
+      213: 8306868843442213646
+    second: LobbyMoonlight_776
+  - first:
+      213: -6541609465782978049
+    second: LobbyMoonlight_777
+  - first:
+      213: 2516767447767987976
+    second: LobbyMoonlight_778
+  - first:
+      213: -4560226902983036958
+    second: LobbyMoonlight_779
+  - first:
+      213: -3800832501531603746
+    second: LobbyMoonlight_780
+  - first:
+      213: 7537645064605771057
+    second: LobbyMoonlight_781
+  - first:
+      213: -4675609460266647062
+    second: LobbyMoonlight_782
+  - first:
+      213: 7517030445887809168
+    second: LobbyMoonlight_783
+  - first:
+      213: -1452867417666478857
+    second: LobbyMoonlight_784
+  - first:
+      213: -9106417526286342564
+    second: LobbyMoonlight_785
+  - first:
+      213: -5791160560460403877
+    second: LobbyMoonlight_786
+  - first:
+      213: 4308338407329383058
+    second: LobbyMoonlight_787
+  - first:
+      213: 9111991237662338029
+    second: LobbyMoonlight_788
+  - first:
+      213: -3552059604763937132
+    second: LobbyMoonlight_789
+  - first:
+      213: -7101856794775150732
+    second: LobbyMoonlight_790
+  - first:
+      213: 4712384036023343929
+    second: LobbyMoonlight_791
+  - first:
+      213: -4996923449318632598
+    second: LobbyMoonlight_792
+  - first:
+      213: 3146471221866539984
+    second: LobbyMoonlight_793
+  - first:
+      213: -2238202936206914782
+    second: LobbyMoonlight_794
+  - first:
+      213: 1418535404347201158
+    second: LobbyMoonlight_795
+  - first:
+      213: 7987115426477038240
+    second: LobbyMoonlight_796
+  - first:
+      213: 6293602219607385564
+    second: LobbyMoonlight_797
+  - first:
+      213: -6151701323827258457
+    second: LobbyMoonlight_798
+  - first:
+      213: 1608218424927157003
+    second: LobbyMoonlight_799
+  - first:
+      213: 1319263971694820441
+    second: LobbyMoonlight_800
+  - first:
+      213: 444267189228800542
+    second: LobbyMoonlight_801
+  - first:
+      213: -2868775680596288029
+    second: LobbyMoonlight_802
+  - first:
+      213: -5120015357601619259
+    second: LobbyMoonlight_803
+  - first:
+      213: -3486855693629186156
+    second: LobbyMoonlight_804
+  - first:
+      213: 39225789503251929
+    second: LobbyMoonlight_805
+  - first:
+      213: 4420672865951172149
+    second: LobbyMoonlight_806
+  - first:
+      213: 1351835978408397646
+    second: LobbyMoonlight_807
+  - first:
+      213: 8615954532390133554
+    second: LobbyMoonlight_808
+  - first:
+      213: 8760246485337037596
+    second: LobbyMoonlight_809
+  - first:
+      213: -7912835280013838568
+    second: LobbyMoonlight_810
+  - first:
+      213: 8205187173563834988
+    second: LobbyMoonlight_811
+  - first:
+      213: -6364434417302141375
+    second: LobbyMoonlight_812
+  - first:
+      213: 2262576171826226239
+    second: LobbyMoonlight_813
+  - first:
+      213: 7596935660453820749
+    second: LobbyMoonlight_814
+  - first:
+      213: 251659416551460206
+    second: LobbyMoonlight_815
+  - first:
+      213: 2114941653073001106
+    second: LobbyMoonlight_816
+  - first:
+      213: 8582190135769342207
+    second: LobbyMoonlight_817
+  - first:
+      213: 2723556555166988814
+    second: LobbyMoonlight_818
+  - first:
+      213: 2859833759801414239
+    second: LobbyMoonlight_819
+  - first:
+      213: 3185546056390356176
+    second: LobbyMoonlight_820
+  - first:
+      213: 8907793585577763371
+    second: LobbyMoonlight_821
+  - first:
+      213: 1330711547271230052
+    second: LobbyMoonlight_822
+  - first:
+      213: 5835540885482581152
+    second: LobbyMoonlight_823
+  - first:
+      213: 2241125969135047367
+    second: LobbyMoonlight_824
+  - first:
+      213: 9202260148623922427
+    second: LobbyMoonlight_825
+  - first:
+      213: -5228857297445147375
+    second: LobbyMoonlight_826
+  - first:
+      213: -8922815136180989552
+    second: LobbyMoonlight_827
+  - first:
+      213: 7779759638103056513
+    second: LobbyMoonlight_828
+  - first:
+      213: 5721729816196690442
+    second: LobbyMoonlight_829
+  - first:
+      213: 8251844731587287102
+    second: LobbyMoonlight_830
+  - first:
+      213: 6787521394103076277
+    second: LobbyMoonlight_831
+  - first:
+      213: -4167125372922443272
+    second: LobbyMoonlight_832
+  - first:
+      213: -3783415801590252930
+    second: LobbyMoonlight_833
+  - first:
+      213: -2988294502755434743
+    second: LobbyMoonlight_834
+  - first:
+      213: 2427780977904909010
+    second: LobbyMoonlight_835
+  - first:
+      213: 5069762285734604373
+    second: LobbyMoonlight_836
+  - first:
+      213: 8374487234848838601
+    second: LobbyMoonlight_837
+  - first:
+      213: 1198756870377888871
+    second: LobbyMoonlight_838
+  - first:
+      213: -4015052677670407025
+    second: LobbyMoonlight_839
+  - first:
+      213: -2456410355725483534
+    second: LobbyMoonlight_840
+  - first:
+      213: 6870078911202247056
+    second: LobbyMoonlight_841
+  - first:
+      213: 875431749927458931
+    second: LobbyMoonlight_842
+  - first:
+      213: 8475872196850855556
+    second: LobbyMoonlight_843
+  - first:
+      213: -6582146828965776052
+    second: LobbyMoonlight_844
+  - first:
+      213: -5091252820779439620
+    second: LobbyMoonlight_845
+  - first:
+      213: 3647752298142627635
+    second: LobbyMoonlight_846
+  - first:
+      213: 1746034354339886405
+    second: LobbyMoonlight_847
+  - first:
+      213: -6408170337941577846
+    second: LobbyMoonlight_848
+  - first:
+      213: 8874836272804678747
+    second: LobbyMoonlight_849
+  - first:
+      213: 8142614497385882217
+    second: LobbyMoonlight_850
+  - first:
+      213: 2201121130553235285
+    second: LobbyMoonlight_851
+  - first:
+      213: -270138348130650144
+    second: LobbyMoonlight_852
+  - first:
+      213: 6986528353244992829
+    second: LobbyMoonlight_853
+  - first:
+      213: 3859876598341924977
+    second: LobbyMoonlight_854
+  - first:
+      213: -7594212360967997353
+    second: LobbyMoonlight_855
+  - first:
+      213: -7516984208342671337
+    second: LobbyMoonlight_856
+  - first:
+      213: -5432015288674206445
+    second: LobbyMoonlight_857
+  - first:
+      213: -7431187592845058730
+    second: LobbyMoonlight_858
+  - first:
+      213: -1813164206755243235
+    second: LobbyMoonlight_859
+  - first:
+      213: -529659228063179725
+    second: LobbyMoonlight_860
+  - first:
+      213: 980511303606453989
+    second: LobbyMoonlight_861
+  - first:
+      213: 793330286822116257
+    second: LobbyMoonlight_862
+  - first:
+      213: 1303898614989946526
+    second: LobbyMoonlight_863
+  - first:
+      213: -96520535259880482
+    second: LobbyMoonlight_864
+  - first:
+      213: 803430152686808741
+    second: LobbyMoonlight_865
+  - first:
+      213: -4290611319476361676
+    second: LobbyMoonlight_866
+  - first:
+      213: 8341269206566049088
+    second: LobbyMoonlight_867
+  - first:
+      213: 4105969328413316880
+    second: LobbyMoonlight_868
+  - first:
+      213: -9096010796641455379
+    second: LobbyMoonlight_869
+  - first:
+      213: 28239911047312899
+    second: LobbyMoonlight_870
+  - first:
+      213: 1842270145839977212
+    second: LobbyMoonlight_871
+  - first:
+      213: -3267363411488256600
+    second: LobbyMoonlight_872
+  - first:
+      213: -4210895199256209571
+    second: LobbyMoonlight_873
+  - first:
+      213: 5585924913798534169
+    second: LobbyMoonlight_874
+  - first:
+      213: 1110360125282435976
+    second: LobbyMoonlight_875
+  - first:
+      213: -776560232288865100
+    second: LobbyMoonlight_876
+  - first:
+      213: -7149730640625102988
+    second: LobbyMoonlight_877
+  - first:
+      213: -7568008582245155601
+    second: LobbyMoonlight_878
+  - first:
+      213: 3734873335903793233
+    second: LobbyMoonlight_879
+  - first:
+      213: 3497006196466057534
+    second: LobbyMoonlight_880
+  - first:
+      213: 666741063899971536
+    second: LobbyMoonlight_881
+  - first:
+      213: -1908731154355330696
+    second: LobbyMoonlight_882
+  - first:
+      213: -8801819839649128107
+    second: LobbyMoonlight_883
+  - first:
+      213: 2375740869199558603
+    second: LobbyMoonlight_884
+  - first:
+      213: -2550774721784257258
+    second: LobbyMoonlight_885
+  - first:
+      213: 1199064968719654987
+    second: LobbyMoonlight_886
+  - first:
+      213: 6179419144488474423
+    second: LobbyMoonlight_887
+  - first:
+      213: 8786676496760389110
+    second: LobbyMoonlight_888
+  - first:
+      213: 6487485243731782593
+    second: LobbyMoonlight_889
+  - first:
+      213: 7002789228263297880
+    second: LobbyMoonlight_890
+  - first:
+      213: 8978330237769252157
+    second: LobbyMoonlight_891
+  - first:
+      213: -4474876659136268708
+    second: LobbyMoonlight_892
+  - first:
+      213: 6619281176843271065
+    second: LobbyMoonlight_893
+  - first:
+      213: 6433045843150248456
+    second: LobbyMoonlight_894
+  - first:
+      213: -1650965100532008059
+    second: LobbyMoonlight_895
+  - first:
+      213: -4633944893923926311
+    second: LobbyMoonlight_896
+  - first:
+      213: -2326577705133024140
+    second: LobbyMoonlight_897
+  - first:
+      213: 8363298343938502162
+    second: LobbyMoonlight_898
+  - first:
+      213: 8511337082075121965
+    second: LobbyMoonlight_899
+  - first:
+      213: -2306551861816007411
+    second: LobbyMoonlight_900
+  - first:
+      213: -2823866160125083132
+    second: LobbyMoonlight_901
+  - first:
+      213: -2855697577357106297
+    second: LobbyMoonlight_902
+  - first:
+      213: -3946959520763691356
+    second: LobbyMoonlight_903
+  - first:
+      213: 2936152181418989281
+    second: LobbyMoonlight_904
+  - first:
+      213: -8714423384425692159
+    second: LobbyMoonlight_905
+  - first:
+      213: 8631920689085536167
+    second: LobbyMoonlight_906
+  - first:
+      213: -5638521164911632593
+    second: LobbyMoonlight_907
+  - first:
+      213: 8770231779223046817
+    second: LobbyMoonlight_908
+  - first:
+      213: -2537096685961057383
+    second: LobbyMoonlight_909
+  - first:
+      213: -6174957716691265802
+    second: LobbyMoonlight_910
+  - first:
+      213: -79655827655769484
+    second: LobbyMoonlight_911
+  - first:
+      213: -9097050868321389478
+    second: LobbyMoonlight_912
+  - first:
+      213: -4158534369588845668
+    second: LobbyMoonlight_913
+  - first:
+      213: -3602972625334941433
+    second: LobbyMoonlight_914
+  - first:
+      213: -7772753472985139060
+    second: LobbyMoonlight_915
+  - first:
+      213: -6680930444288420811
+    second: LobbyMoonlight_916
+  - first:
+      213: 1476710119466559600
+    second: LobbyMoonlight_917
+  - first:
+      213: 7005809601839853546
+    second: LobbyMoonlight_918
+  - first:
+      213: 3375958116323684665
+    second: LobbyMoonlight_919
+  - first:
+      213: 5305647483128790839
+    second: LobbyMoonlight_920
+  - first:
+      213: 7939502565531716911
+    second: LobbyMoonlight_921
+  - first:
+      213: -3824884024904255260
+    second: LobbyMoonlight_922
+  - first:
+      213: -1602886593768153557
+    second: LobbyMoonlight_923
+  - first:
+      213: -382036246460442985
+    second: LobbyMoonlight_924
+  - first:
+      213: -1501186977665689611
+    second: LobbyMoonlight_925
+  - first:
+      213: -7280893575039656678
+    second: LobbyMoonlight_926
+  - first:
+      213: -8201359591264703575
+    second: LobbyMoonlight_927
+  - first:
+      213: 2626576657349338755
+    second: LobbyMoonlight_928
+  - first:
+      213: 8570822231789927646
+    second: LobbyMoonlight_929
+  - first:
+      213: -7710469844445084326
+    second: LobbyMoonlight_930
+  - first:
+      213: 5512960550912849026
+    second: LobbyMoonlight_931
+  - first:
+      213: -2835879861138193304
+    second: LobbyMoonlight_932
+  - first:
+      213: -35909095212214460
+    second: LobbyMoonlight_933
+  - first:
+      213: 8077302166511109627
+    second: LobbyMoonlight_934
+  - first:
+      213: 6269086349867137816
+    second: LobbyMoonlight_935
+  - first:
+      213: 3381648935139482776
+    second: LobbyMoonlight_936
+  - first:
+      213: 7953208519652445727
+    second: LobbyMoonlight_937
+  - first:
+      213: -4711122035611569221
+    second: LobbyMoonlight_938
+  - first:
+      213: -9157349434727641836
+    second: LobbyMoonlight_939
+  - first:
+      213: -581613063627069010
+    second: LobbyMoonlight_940
+  - first:
+      213: 9084361679260605910
+    second: LobbyMoonlight_941
+  - first:
+      213: 4780229342828913444
+    second: LobbyMoonlight_942
+  - first:
+      213: -8790298086405299032
+    second: LobbyMoonlight_943
+  - first:
+      213: -250362252352869870
+    second: LobbyMoonlight_944
+  - first:
+      213: -8897229764050928156
+    second: LobbyMoonlight_945
+  - first:
+      213: 4708575589787736164
+    second: LobbyMoonlight_946
+  - first:
+      213: 1820579221699510313
+    second: LobbyMoonlight_947
+  - first:
+      213: 9159494596837115159
+    second: LobbyMoonlight_948
+  - first:
+      213: -6760314272411083703
+    second: LobbyMoonlight_949
+  - first:
+      213: 446805993618804247
+    second: LobbyMoonlight_950
+  - first:
+      213: -7081606854072133830
+    second: LobbyMoonlight_951
+  - first:
+      213: 6480627521550398346
+    second: LobbyMoonlight_952
+  - first:
+      213: 919545579554449435
+    second: LobbyMoonlight_953
+  - first:
+      213: -183275112603242950
+    second: LobbyMoonlight_954
+  - first:
+      213: -6258251039450761786
+    second: LobbyMoonlight_955
+  - first:
+      213: -7774263124234490959
+    second: LobbyMoonlight_956
+  - first:
+      213: 1471940096301926269
+    second: LobbyMoonlight_957
+  - first:
+      213: -685211019251098818
+    second: LobbyMoonlight_958
+  - first:
+      213: 3839468208770384647
+    second: LobbyMoonlight_959
+  - first:
+      213: 361968560842290997
+    second: LobbyMoonlight_960
+  - first:
+      213: 6402333618896947846
+    second: LobbyMoonlight_961
+  - first:
+      213: -6542449700273801848
+    second: LobbyMoonlight_962
+  - first:
+      213: -5263381508571165366
+    second: LobbyMoonlight_963
+  - first:
+      213: -5168308110151834061
+    second: LobbyMoonlight_964
+  - first:
+      213: -4327827144189817528
+    second: LobbyMoonlight_965
+  - first:
+      213: -2857278619556816208
+    second: LobbyMoonlight_966
+  - first:
+      213: 1221761452405589252
+    second: LobbyMoonlight_967
+  - first:
+      213: -2380226884387256661
+    second: LobbyMoonlight_968
+  - first:
+      213: -507540809119274179
+    second: LobbyMoonlight_969
+  - first:
+      213: 8799751801900444315
+    second: LobbyMoonlight_970
+  - first:
+      213: 3247835298867165294
+    second: LobbyMoonlight_971
+  - first:
+      213: -1097969372405988626
+    second: LobbyMoonlight_972
+  - first:
+      213: -3044088320662598001
+    second: LobbyMoonlight_973
+  - first:
+      213: 8174719558513146448
+    second: LobbyMoonlight_974
+  - first:
+      213: 4622376291408006215
+    second: LobbyMoonlight_975
+  - first:
+      213: -3091557964325894340
+    second: LobbyMoonlight_976
+  - first:
+      213: 9180033868116707686
+    second: LobbyMoonlight_977
+  - first:
+      213: 3446199805682074665
+    second: LobbyMoonlight_978
+  - first:
+      213: 1650038183692076991
+    second: LobbyMoonlight_979
+  - first:
+      213: 7339753783964658526
+    second: LobbyMoonlight_980
+  - first:
+      213: -1510920066301646139
+    second: LobbyMoonlight_981
+  - first:
+      213: 8784873438166054606
+    second: LobbyMoonlight_982
+  - first:
+      213: 3278002458389163957
+    second: LobbyMoonlight_983
+  - first:
+      213: 4911988326466636433
+    second: LobbyMoonlight_984
+  - first:
+      213: 3708040354914649061
+    second: LobbyMoonlight_985
+  - first:
+      213: 4991639333252245483
+    second: LobbyMoonlight_986
+  - first:
+      213: -7450704949160418358
+    second: LobbyMoonlight_987
+  - first:
+      213: 1059246506334651902
+    second: LobbyMoonlight_988
+  - first:
+      213: -8913971777295653930
+    second: LobbyMoonlight_989
+  - first:
+      213: -93193355237633785
+    second: LobbyMoonlight_990
+  - first:
+      213: -7189293436096766063
+    second: LobbyMoonlight_991
+  - first:
+      213: 5572106227457804277
+    second: LobbyMoonlight_992
+  - first:
+      213: 9067155679641562470
+    second: LobbyMoonlight_993
+  - first:
+      213: -4357745181513957454
+    second: LobbyMoonlight_994
+  - first:
+      213: -6169216968992067589
+    second: LobbyMoonlight_995
+  - first:
+      213: -349311756408708622
+    second: LobbyMoonlight_996
+  - first:
+      213: -1057694950814075466
+    second: LobbyMoonlight_997
+  - first:
+      213: -5580204631573699138
+    second: LobbyMoonlight_998
+  - first:
+      213: -5158042558686658021
+    second: LobbyMoonlight_999
+  - first:
+      213: -4016147930785348387
+    second: LobbyMoonlight_1000
+  - first:
+      213: 2192874813375033639
+    second: LobbyMoonlight_1001
+  - first:
+      213: -4648493276944169499
+    second: LobbyMoonlight_1002
+  - first:
+      213: -4044624522567471855
+    second: LobbyMoonlight_1003
+  - first:
+      213: 5228222920675127863
+    second: LobbyMoonlight_1004
+  - first:
+      213: -1620128911569224845
+    second: LobbyMoonlight_1005
+  - first:
+      213: 4840432057035788014
+    second: LobbyMoonlight_1006
+  - first:
+      213: -6318186194935472059
+    second: LobbyMoonlight_1007
+  - first:
+      213: -880307328710133988
+    second: LobbyMoonlight_1008
+  - first:
+      213: 6619939204335505175
+    second: LobbyMoonlight_1009
+  - first:
+      213: -1014237025154131376
+    second: LobbyMoonlight_1010
+  - first:
+      213: 6498098698550646469
+    second: LobbyMoonlight_1011
+  - first:
+      213: 6935508591013077929
+    second: LobbyMoonlight_1012
+  - first:
+      213: 1062950538020768563
+    second: LobbyMoonlight_1013
+  - first:
+      213: 8970364841775375573
+    second: LobbyMoonlight_1014
+  - first:
+      213: -4129528610009864893
+    second: LobbyMoonlight_1015
+  - first:
+      213: 4504621912371470543
+    second: LobbyMoonlight_1016
+  - first:
+      213: -2051306887840297362
+    second: LobbyMoonlight_1017
+  - first:
+      213: -8794733513379893268
+    second: LobbyMoonlight_1018
+  - first:
+      213: 3679408500837693176
+    second: LobbyMoonlight_1019
+  - first:
+      213: -7595155378361580147
+    second: LobbyMoonlight_1020
+  - first:
+      213: 3245943418972340632
+    second: LobbyMoonlight_1021
+  - first:
+      213: -6150269570833006154
+    second: LobbyMoonlight_1022
+  - first:
+      213: -1811921386532085328
+    second: LobbyMoonlight_1023
+  - first:
+      213: -5416235174477075091
+    second: LobbyMoonlight_1024
+  - first:
+      213: 12047617777316286
+    second: LobbyMoonlight_1025
+  - first:
+      213: 4601899659915431475
+    second: LobbyMoonlight_1026
+  - first:
+      213: -2877847377499779635
+    second: LobbyMoonlight_1027
+  - first:
+      213: -8167800041737128469
+    second: LobbyMoonlight_1028
+  - first:
+      213: -8598697850091537041
+    second: LobbyMoonlight_1029
+  - first:
+      213: -1050366219419386567
+    second: LobbyMoonlight_1030
+  - first:
+      213: -8008270645480337762
+    second: LobbyMoonlight_1031
+  - first:
+      213: 6815184166687373636
+    second: LobbyMoonlight_1032
+  - first:
+      213: -815034509936247012
+    second: LobbyMoonlight_1033
+  - first:
+      213: 4574438753293339254
+    second: LobbyMoonlight_1034
+  - first:
+      213: -6727491654283523946
+    second: LobbyMoonlight_1035
+  - first:
+      213: -4136971577421965202
+    second: LobbyMoonlight_1036
+  - first:
+      213: -9169168462088966639
+    second: LobbyMoonlight_1037
+  - first:
+      213: 5576814803554992928
+    second: LobbyMoonlight_1038
+  - first:
+      213: -5317782742027502456
+    second: LobbyMoonlight_1039
+  - first:
+      213: -2140252714041915106
+    second: LobbyMoonlight_1040
+  - first:
+      213: -4800238792688369764
+    second: LobbyMoonlight_1041
+  - first:
+      213: 5045798316936842664
+    second: LobbyMoonlight_1042
+  - first:
+      213: -2964788032265148420
+    second: LobbyMoonlight_1043
+  - first:
+      213: -2382990137429079648
+    second: LobbyMoonlight_1044
+  - first:
+      213: -4158430476897522588
+    second: LobbyMoonlight_1045
+  - first:
+      213: -8385361499792051828
+    second: LobbyMoonlight_1046
+  - first:
+      213: -157093855291862255
+    second: LobbyMoonlight_1047
+  - first:
+      213: -735790987399580317
+    second: LobbyMoonlight_1048
+  - first:
+      213: 4268442223306059773
+    second: LobbyMoonlight_1049
+  - first:
+      213: 3676225031607812564
+    second: LobbyMoonlight_1050
+  - first:
+      213: -4703204108313178850
+    second: LobbyMoonlight_1051
+  - first:
+      213: -6214173783398839640
+    second: LobbyMoonlight_1052
+  - first:
+      213: -1621294240683889093
+    second: LobbyMoonlight_1053
+  - first:
+      213: 1753365383035744815
+    second: LobbyMoonlight_1054
+  - first:
+      213: -5042453888074588311
+    second: LobbyMoonlight_1055
+  - first:
+      213: 7750408240639751674
+    second: LobbyMoonlight_1056
+  - first:
+      213: 980987561884245057
+    second: LobbyMoonlight_1057
+  - first:
+      213: 2699852020051386321
+    second: LobbyMoonlight_1058
+  - first:
+      213: -5535461936113963701
+    second: LobbyMoonlight_1059
+  - first:
+      213: -3681277896723883981
+    second: LobbyMoonlight_1060
+  - first:
+      213: 7964570314921146969
+    second: LobbyMoonlight_1061
+  - first:
+      213: -6002078715137496913
+    second: LobbyMoonlight_1062
+  - first:
+      213: -8926097698895628403
+    second: LobbyMoonlight_1063
+  - first:
+      213: 7099174993346302275
+    second: LobbyMoonlight_1064
+  - first:
+      213: 3477770773267451569
+    second: LobbyMoonlight_1065
+  - first:
+      213: -1834253885833055771
+    second: LobbyMoonlight_1066
+  - first:
+      213: -5707520670632189973
+    second: LobbyMoonlight_1067
+  - first:
+      213: -7755761509914170270
+    second: LobbyMoonlight_1068
+  - first:
+      213: 6970146376804014411
+    second: LobbyMoonlight_1069
+  - first:
+      213: -3678409418254238951
+    second: LobbyMoonlight_1070
+  - first:
+      213: -2496823626341448847
+    second: LobbyMoonlight_1071
+  - first:
+      213: 376305059679889540
+    second: LobbyMoonlight_1072
+  - first:
+      213: -1504312927817089815
+    second: LobbyMoonlight_1073
+  - first:
+      213: 7284642340772650078
+    second: LobbyMoonlight_1074
+  - first:
+      213: -6115353920019534744
+    second: LobbyMoonlight_1075
+  - first:
+      213: -7233172945785946490
+    second: LobbyMoonlight_1076
+  - first:
+      213: -8097109251647229054
+    second: LobbyMoonlight_1077
+  - first:
+      213: 1541464215323105518
+    second: LobbyMoonlight_1078
+  - first:
+      213: 6365442352504725568
+    second: LobbyMoonlight_1079
+  - first:
+      213: -8730835519468869731
+    second: LobbyMoonlight_1080
+  - first:
+      213: 5854308668193117433
+    second: LobbyMoonlight_1081
+  - first:
+      213: 465304726367172381
+    second: LobbyMoonlight_1082
+  - first:
+      213: -6697696000636673687
+    second: LobbyMoonlight_1083
+  - first:
+      213: -8165033896952393522
+    second: LobbyMoonlight_1084
+  - first:
+      213: -8738455940061350861
+    second: LobbyMoonlight_1085
+  - first:
+      213: 4110442826346095812
+    second: LobbyMoonlight_1086
+  - first:
+      213: 6886058429015039177
+    second: LobbyMoonlight_1087
+  - first:
+      213: -8307029936045291242
+    second: LobbyMoonlight_1088
+  - first:
+      213: 8833534440287936495
+    second: LobbyMoonlight_1089
+  - first:
+      213: -157478540990359724
+    second: LobbyMoonlight_1090
+  - first:
+      213: 7760937365351518467
+    second: LobbyMoonlight_1091
+  - first:
+      213: 6976904495847970798
+    second: LobbyMoonlight_1092
+  - first:
+      213: -7258387956943463090
+    second: LobbyMoonlight_1093
+  - first:
+      213: -3387759209285105106
+    second: LobbyMoonlight_1094
+  - first:
+      213: 3867340270162556597
+    second: LobbyMoonlight_1095
+  - first:
+      213: 4164475744978794847
+    second: LobbyMoonlight_1096
+  - first:
+      213: 676883248187930647
+    second: LobbyMoonlight_1097
+  - first:
+      213: -2377787435610137179
+    second: LobbyMoonlight_1098
+  - first:
+      213: 8220783715424057428
+    second: LobbyMoonlight_1099
+  - first:
+      213: -907940061851825245
+    second: LobbyMoonlight_1100
+  - first:
+      213: -8973446822879975017
+    second: LobbyMoonlight_1101
+  - first:
+      213: 4464639557114016627
+    second: LobbyMoonlight_1102
+  - first:
+      213: 191163411555851564
+    second: LobbyMoonlight_1103
+  - first:
+      213: -1011536143603242744
+    second: LobbyMoonlight_1104
+  - first:
+      213: -5593666530988975979
+    second: LobbyMoonlight_1105
+  - first:
+      213: 1616308566681864504
+    second: LobbyMoonlight_1106
+  - first:
+      213: -6548236002728027609
+    second: LobbyMoonlight_1107
+  - first:
+      213: -561855500657166013
+    second: LobbyMoonlight_1108
+  - first:
+      213: -5942927231839167051
+    second: LobbyMoonlight_1109
+  - first:
+      213: 1991536035033210799
+    second: LobbyMoonlight_1110
+  - first:
+      213: -6847954788890180679
+    second: LobbyMoonlight_1111
+  - first:
+      213: 7182272815660746818
+    second: LobbyMoonlight_1112
+  - first:
+      213: -3167268547600437460
+    second: LobbyMoonlight_1113
+  - first:
+      213: 6603947270042050854
+    second: LobbyMoonlight_1114
+  - first:
+      213: -2092953879392238946
+    second: LobbyMoonlight_1115
+  - first:
+      213: -2671781536721829321
+    second: LobbyMoonlight_1116
+  - first:
+      213: 2003279165258370208
+    second: LobbyMoonlight_1117
+  - first:
+      213: -6021205109980256904
+    second: LobbyMoonlight_1118
+  - first:
+      213: 208001990755534878
+    second: LobbyMoonlight_1119
+  - first:
+      213: -4831896639097568349
+    second: LobbyMoonlight_1120
+  - first:
+      213: -5287609833851274514
+    second: LobbyMoonlight_1121
+  - first:
+      213: -8805254751395925153
+    second: LobbyMoonlight_1122
+  - first:
+      213: 2718683867345008974
+    second: LobbyMoonlight_1123
+  - first:
+      213: 1502460603418490576
+    second: LobbyMoonlight_1124
+  - first:
+      213: 6432507057573427527
+    second: LobbyMoonlight_1125
+  - first:
+      213: -5992345525295705835
+    second: LobbyMoonlight_1126
+  - first:
+      213: 623065416771181183
+    second: LobbyMoonlight_1127
+  - first:
+      213: -4268190769149702411
+    second: LobbyMoonlight_1128
+  - first:
+      213: 7415991195066045322
+    second: LobbyMoonlight_1129
+  - first:
+      213: 4456449998938074981
+    second: LobbyMoonlight_1130
+  - first:
+      213: 6282880117363952271
+    second: LobbyMoonlight_1131
+  - first:
+      213: 1026069239042835233
+    second: LobbyMoonlight_1132
+  - first:
+      213: 3538565618572944364
+    second: LobbyMoonlight_1133
+  - first:
+      213: -8267991080750786694
+    second: LobbyMoonlight_1134
+  - first:
+      213: -3738668893693131541
+    second: LobbyMoonlight_1135
+  - first:
+      213: -7548963607600790126
+    second: LobbyMoonlight_1136
+  - first:
+      213: -7323796258026497006
+    second: LobbyMoonlight_1137
+  - first:
+      213: 5910604186394272663
+    second: LobbyMoonlight_1138
+  - first:
+      213: 1960785331831256785
+    second: LobbyMoonlight_1139
+  - first:
+      213: -7954547628762053917
+    second: LobbyMoonlight_1140
+  - first:
+      213: 7160288330448768888
+    second: LobbyMoonlight_1141
+  - first:
+      213: 2905085188440820669
+    second: LobbyMoonlight_1142
+  - first:
+      213: 1378076293919756268
+    second: LobbyMoonlight_1143
+  - first:
+      213: 1076676873002769836
+    second: LobbyMoonlight_1144
+  - first:
+      213: 2759170551589831464
+    second: LobbyMoonlight_1145
+  - first:
+      213: -6077379627384644689
+    second: LobbyMoonlight_1146
+  - first:
+      213: -8905632176898983953
+    second: LobbyMoonlight_1147
+  - first:
+      213: -3310179326719152925
+    second: LobbyMoonlight_1148
+  - first:
+      213: 435534854397311965
+    second: LobbyMoonlight_1149
+  - first:
+      213: -2493434089769060784
+    second: LobbyMoonlight_1150
+  - first:
+      213: 6735778938978593744
+    second: LobbyMoonlight_1151
+  - first:
+      213: 4010469100606680686
+    second: LobbyMoonlight_1152
+  - first:
+      213: -319894694451245465
+    second: LobbyMoonlight_1153
+  - first:
+      213: 8091568741393440457
+    second: LobbyMoonlight_1154
+  - first:
+      213: -752460593321539781
+    second: LobbyMoonlight_1155
+  - first:
+      213: 5146472891011818084
+    second: LobbyMoonlight_1156
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cinder_00
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 214120ee939131f4a9969ea53fad1a7c
+      internalID: 1940456122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_01
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 424d5e1fd280dd74fbdfdd949466a72c
+      internalID: 1771840667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_02
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 543376dde8fe2b0409cdad269c3fdf94
+      internalID: 688161150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_03
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c80ef10a4f39354c9cb0447e306524e
+      internalID: -1110661832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e77f3b926e9a4d94ba19f47d9d381e0e
+      internalID: 2007732598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_05
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 340c6c12dd0285f4c8933d5f128f02f6
+      internalID: 114037831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_06
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d58db99acaec95e45b9304dd212b5ded
+      internalID: -677681082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_07
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d53d356980ab7e349a48be19e05e8aa6
+      internalID: 1759266634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_08
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 039ce8399ec0677478f4d6765e90edf1
+      internalID: 1272427071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_09
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f29b8b469d381594fbcb13c54ce53ac6
+      internalID: -1066520403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_10
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a450761ab9a4d3b42823f8f2bbb38235
+      internalID: 1423897056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_11
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 448
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d0ed31a598eefd4e9546d6845486359
+      internalID: -1841366784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_12
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eab6916f64b93fe4a935046e8804e643
+      internalID: 186560202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_13
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0efa6a4b197f28d44961febc504b61c4
+      internalID: 307658640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_14
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88f0c60e3d96dc74688c8f04cff256d3
+      internalID: 1545833177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_15
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e089c3781e38e7e41a8c8f85561aef12
+      internalID: -2067056729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_16
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05f19c1ccc3e05c42a7058b6198e4719
+      internalID: -385068377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_17
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7079202f4ff6ee445b97b5eb4726dd32
+      internalID: 677785130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_18
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c59e3ba374a8ac647bbcff4c18c5032d
+      internalID: -307491719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_19
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8361e4122a3c1ad4998d30c9d23a2481
+      internalID: 1658173954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d01596226b6eb6245b37ad5d9803e9c5
+      internalID: -1505848217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_21
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 487257f1459737f4c9ea395cac3ebf06
+      internalID: 1061456390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_22
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4a779c87cc049943a5cdd07dd38d19e
+      internalID: 2023860918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_23
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 384
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 113761de3a5cbf14abd8e0b383df599f
+      internalID: 1148375956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_24
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed6311ae84652cc4a864ce9fe619f25f
+      internalID: -1279310494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_25
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2e16ad7d7ec86948a180e098f2bb1f6
+      internalID: -1405955239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_26
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0091e58796da1c84199d1b199a80c167
+      internalID: -67991331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_27
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd0968e3316a4004fba67e2040cd39e3
+      internalID: -1148261891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_28
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a09f5ac3553043409aa73955abb0250
+      internalID: -1418510102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_29
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6c17c9f71010c9479588f3fe0f207e1
+      internalID: -706544736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_30
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14f87b49a649e2445a9b25474b677504
+      internalID: 1613645682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_31
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feacfe2f8e41708458dfd3c160675209
+      internalID: 1573550148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_32
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3625ccf6a2924ee4e95451ebf6fc5749
+      internalID: -328420604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_33
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 993b752bd5712ac4db7e0b8c85d27029
+      internalID: 677519385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_34
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f20e25ca2ebb3b148886ef336985644c
+      internalID: -2009100457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_35
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 320
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6ce1d6cbab20074da21c8270400188b
+      internalID: -1681139135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_36
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f940415629434946ac4a661326be641
+      internalID: 811869563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_37
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f00c3b96b76873744ac7b8327e7600ab
+      internalID: -2021268309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_38
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ac369f0fe78d6e4cbf697c17c25c6b9
+      internalID: -739225100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_39
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2a8e723c3cec784498dfdff1d271dad
+      internalID: -1158298449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_40
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e203087c287a93f469728327266ce77a
+      internalID: 1667888200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_41
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fec18559f324e2e48b15b6d846c00de9
+      internalID: -843279840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_42
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ac5a9a9f8d56f14e838da9f02111bd2
+      internalID: -1831517455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_43
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ebfc030f15bdb34c8c7b0e89a1f3fac
+      internalID: -278683628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_44
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d8eae0118f9ced42a6035a41c2a9122
+      internalID: 1940485195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_45
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1299469458892f4cb6d774ad33d2176
+      internalID: 1718311459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_46
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74ff1a4b747aa184186727facddf284b
+      internalID: -201893355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cinder_47
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 256
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bd1880dceb68e8409f0802871f567da
+      internalID: -1607621194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_00
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10f3a1448903bb144984af76272c231c
+      internalID: 743780787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_01
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4ff9694712385e40a0ce13900115804
+      internalID: 1670371619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_02
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7e7dbc4454dc714c8ad1687ee1bd9db
+      internalID: -396584561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_03
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c4ec52835229b542adaff5b5e0acfcc
+      internalID: -105513798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_04
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd0a9005e01efba4c8c3de5846c7f44f
+      internalID: 868187098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_05
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82300482d0722f040850ac96e2ea0e92
+      internalID: -379496733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_06
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 572d83a6fe15a9942b3f54ccc0f87d61
+      internalID: 396034088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_07
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 213b9e0bb080cae4eb229831e28fb0dd
+      internalID: 1826063513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_08
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e098d5a52980f2a44a14864bae3237a7
+      internalID: 1765662298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_09
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b0ffd21c1bbf704ea8e36d012ddabe9
+      internalID: -18007994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_10
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9599861795e6ebd4698310572cc95c6f
+      internalID: -349660112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_11
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 192
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 360c228d003b4724dab5d0c20f56ae8c
+      internalID: 911024270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_12
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcc46efe9ad3b7a43bca1c53e1f4a002
+      internalID: -2001823543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_13
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b7fa79a07b82d84da0bda06c4d685bb
+      internalID: -1986929235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_14
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c693831f371a1254da01d5b8e6165e3b
+      internalID: -765902728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_15
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c415f59192698e49acb1c6afec5a463
+      internalID: 1280459805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_16
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0734cd198f877b84c988d1f3545d4f00
+      internalID: 1662812897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_17
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d26c2b06547e9743900072588f489d8
+      internalID: 36212279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_18
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 012bc0505006484488d2defbf478d16f
+      internalID: 496911050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_19
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f5014ad0cb0d8c45b3d4b73f8c80948
+      internalID: 1455160359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_20
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3f3f675eb7e76c44b75f88dbee9f420
+      internalID: -1457990537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_21
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca6bbc003cf57b248841fd55054837ba
+      internalID: 19593711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_22
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43e661ff54529fe45b66d04768e0dc5c
+      internalID: 702572542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_23
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 128
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8ec898ca890fda41b5182f6df0c1498
+      internalID: 1263539075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_24
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 322edb671e5ca6749b18f8b0eb9256c3
+      internalID: 1518276053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_25
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 803c69e166d1b44499cd92dd82156a94
+      internalID: -1185774901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_26
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e038d1b6ba954d4287772d94ed60bbc
+      internalID: 667676016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_27
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e89ed09c79a172a47859deb6a9472b7d
+      internalID: 1976741560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_28
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac3ff514842bf304a8cb87807489d2bc
+      internalID: 1647928623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_29
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 532f1518865f724418af0704e8507d7e
+      internalID: 1653975098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_30
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fad1e0561542934d810036309fc7e0b
+      internalID: 177324880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_31
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 683ed57c6c83a3f4eb35a7b1da5cdc55
+      internalID: 952585587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_32
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11412943e1f84964b9646759a1a8a1be
+      internalID: -911912874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_33
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e300579d954aae74f88e59829320cfe0
+      internalID: -1405955467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_34
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 525faf78c2d45ed4a963f0933d3a066b
+      internalID: 461836036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_35
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 64
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68b53410c460e594b8a9d1a3feb43534
+      internalID: 225403570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_36
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 736ffc26a62123b4f85d9545a847ffc7
+      internalID: 1895807152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_37
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d3183168f748ed4ea78a25f11621090
+      internalID: 854385451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_38
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6347c9d0b3dff2c49a3467f9f5d2680c
+      internalID: -157863017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_39
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5a04f19130d01a4f9f110bf434d848a
+      internalID: -1402035307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_40
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fdc1706bf22c2946bd50ef38660e89f
+      internalID: -142067447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_41
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 145091ab6a26d6a47a5741c15440ff15
+      internalID: -1005312787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_42
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb347ec364116604eb2cf7597761cc42
+      internalID: 1365380913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_43
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a038f9809dac3b428e880ffb8560067
+      internalID: -2072746312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_44
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75d2911cb3dc037499913d43c1406ba5
+      internalID: 1370852073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_45
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67bee339e58c5d746ad7c074ff24b15c
+      internalID: -691349199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_46
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1127fd38b0d585740819086e6607bee1
+      internalID: 189261600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wisp_47
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f71d9bbd5ff9b924c810727649c9f0b7
+      internalID: -1769841074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MoonRim
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31e04b3ac9d31964fa1303a27a9d155b
+      internalID: -804710041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarsA
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ac4dc359bf705046abe962070a09e6e
+      internalID: -2020705707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StarsB
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 753ec4595384c1548b6534dde7c037ac
+      internalID: 634339480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FogBank
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92cf8f6af5d9b99498de2f106e3869c1
+      internalID: 1609084713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 555b493ff05fc484d80d1de9079ce4bc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cinder_00: 1940456122
+      Cinder_01: 1771840667
+      Cinder_02: 688161150
+      Cinder_03: -1110661832
+      Cinder_04: 2007732598
+      Cinder_05: 114037831
+      Cinder_06: -677681082
+      Cinder_07: 1759266634
+      Cinder_08: 1272427071
+      Cinder_09: -1066520403
+      Cinder_10: 1423897056
+      Cinder_11: -1841366784
+      Cinder_12: 186560202
+      Cinder_13: 307658640
+      Cinder_14: 1545833177
+      Cinder_15: -2067056729
+      Cinder_16: -385068377
+      Cinder_17: 677785130
+      Cinder_18: -307491719
+      Cinder_19: 1658173954
+      Cinder_20: -1505848217
+      Cinder_21: 1061456390
+      Cinder_22: 2023860918
+      Cinder_23: 1148375956
+      Cinder_24: -1279310494
+      Cinder_25: -1405955239
+      Cinder_26: -67991331
+      Cinder_27: -1148261891
+      Cinder_28: -1418510102
+      Cinder_29: -706544736
+      Cinder_30: 1613645682
+      Cinder_31: 1573550148
+      Cinder_32: -328420604
+      Cinder_33: 677519385
+      Cinder_34: -2009100457
+      Cinder_35: -1681139135
+      Cinder_36: 811869563
+      Cinder_37: -2021268309
+      Cinder_38: -739225100
+      Cinder_39: -1158298449
+      Cinder_40: 1667888200
+      Cinder_41: -843279840
+      Cinder_42: -1831517455
+      Cinder_43: -278683628
+      Cinder_44: 1940485195
+      Cinder_45: 1718311459
+      Cinder_46: -201893355
+      Cinder_47: -1607621194
+      FogBank: 1609084713
+      MoonRim: -804710041
+      StarsA: -2020705707
+      StarsB: 634339480
+      Wisp_00: 743780787
+      Wisp_01: 1670371619
+      Wisp_02: -396584561
+      Wisp_03: -105513798
+      Wisp_04: 868187098
+      Wisp_05: -379496733
+      Wisp_06: 396034088
+      Wisp_07: 1826063513
+      Wisp_08: 1765662298
+      Wisp_09: -18007994
+      Wisp_10: -349660112
+      Wisp_11: 911024270
+      Wisp_12: -2001823543
+      Wisp_13: -1986929235
+      Wisp_14: -765902728
+      Wisp_15: 1280459805
+      Wisp_16: 1662812897
+      Wisp_17: 36212279
+      Wisp_18: 496911050
+      Wisp_19: 1455160359
+      Wisp_20: -1457990537
+      Wisp_21: 19593711
+      Wisp_22: 702572542
+      Wisp_23: 1263539075
+      Wisp_24: 1518276053
+      Wisp_25: -1185774901
+      Wisp_26: 667676016
+      Wisp_27: 1976741560
+      Wisp_28: 1647928623
+      Wisp_29: 1653975098
+      Wisp_30: 177324880
+      Wisp_31: 952585587
+      Wisp_32: -911912874
+      Wisp_33: -1405955467
+      Wisp_34: 461836036
+      Wisp_35: 225403570
+      Wisp_36: 1895807152
+      Wisp_37: 854385451
+      Wisp_38: -157863017
+      Wisp_39: -1402035307
+      Wisp_40: -142067447
+      Wisp_41: -1005312787
+      Wisp_42: 1365380913
+      Wisp_43: -2072746312
+      Wisp_44: 1370852073
+      Wisp_45: -691349199
+      Wisp_46: 189261600
+      Wisp_47: -1769841074
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

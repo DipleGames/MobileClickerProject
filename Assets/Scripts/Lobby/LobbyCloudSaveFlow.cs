@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// 현재 계정의 클라우드를 우선 복원하고 미반영 백업은 명시적으로 선택받는다.
+/// 로비에서 계정별 저장본을 비교하고 자동 결정할 수 없는 진행만 선택받는다.
 /// </summary>
 public sealed class LobbyCloudSaveFlow
 {
@@ -15,12 +15,16 @@ public sealed class LobbyCloudSaveFlow
     private LocalSaveService _local; // 선택한 계정의 백업 서비스
     private string _playerId; // 준비를 시작할 때 확인한 로그인 계정
     private bool _active = true; // 요청이 아직 유효한지 여부
-    private bool _completed; // 게임 시작으로 전달을 마쳤는지 여부
+    private bool _accountChecked; // 인증 대기 이후 실제 계정 식별자를 확인했는지 여부
+    private bool _newAccount; // 양쪽 저장이 비어 있어 실제 전투 시작 시 최초 저장을 만들 계정
     private bool _choosing; // 서버 충돌 선택 대기 여부
     private bool _readFinished; // 클라우드 응답 완료 여부
     private bool _readSuccess; // 클라우드 읽기 성공 여부
     private string _cloudJson; // 읽어 온 클라우드 원문
     private float _deadline; // 이전 업로드 대기와 클라우드 조회에 함께 적용하는 제한 시각이다.
+
+    public bool IsReady { get; private set; }
+    public bool HasAccountChanged => _accountChecked && !IsSameAccount();
 
     /// <summary>
     /// 로비 화면과 저장 조율 매니저를 연결한다.
@@ -34,13 +38,10 @@ public sealed class LobbyCloudSaveFlow
         _isAuthenticationComplete = isAuthenticationComplete;
     }
 
-    /// <summary>
-    /// 진행 중인 업로드를 기다린 뒤 인증 계정의 저장본을 확인하고 게임을 시작한다.
-    /// </summary>
-    public IEnumerator PrepareSaveDataRoutine(Action ready)
+    /// <summary>인증 후 저장본을 준비하고 오프라인은 유효한 기기 백업만 허용한다. 게스트 확인은 시작 요청 후에 진행한다.</summary>
+    public IEnumerator PrepareSaveDataRoutine(Func<bool> startRequested)
     {
         float authenticationDeadline = Time.realtimeSinceStartup + 10f;
-        _view.ShowFeedbackMessage("클라우드 저장을 확인하고 있습니다.");
         while (_active && !_isAuthenticationComplete() && Time.realtimeSinceStartup < authenticationDeadline)
         {
             yield return null;
@@ -49,44 +50,114 @@ public sealed class LobbyCloudSaveFlow
         {
             yield break;
         }
+
         _playerId = _getPlayerId();
+        _accountChecked = true;
         _deadline = Time.realtimeSinceStartup + 30f;
         if (_playerId != _manager.PlayerId)
         {
             _cloud.DisableUploads();
         }
-        // 같은 계정의 마지막 저장과 대기본은 프로필 재설정 전에 전송을 마치도록 둔다.
-        while (_active && !string.IsNullOrEmpty(_playerId) && _cloud.IsWriting && Time.realtimeSinceStartup < _deadline)
+        // 연결이 끊겨 있으면 서버 대기를 생략하고 같은 계정의 백업으로 진행한다.
+        bool connected = Application.internetReachability != NetworkReachability.NotReachable;
+        while (_active && connected && !string.IsNullOrEmpty(_playerId) && _cloud.IsWriting && Time.realtimeSinceStartup < _deadline)
         {
             yield return null;
         }
-        if (!_active)
+        if (!_active || !IsSameAccount())
         {
             yield break;
         }
-        if (!IsSameAccount())
-        {
-            _cloud.UseBackupOnly();
-            _view.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 게임 시작을 다시 눌러주세요.");
-            yield break;
-        }
+
         _manager.SelectProfile(_playerId);
         _local = _manager.LocalSaveService;
         if (string.IsNullOrEmpty(_playerId))
         {
-            yield return ContinueWithBackupRoutine("로그인 계정을 확인하지 못했습니다.\n계정별 백업은 보호됩니다. 게스트로 진행할까요?", ready);
+            if (startRequested())
+            {
+                yield return ContinueWithBackupRoutine("로그인 계정을 확인하지 못했습니다.\n계정별 백업은 보호됩니다. 게스트로 진행할까요?");
+            }
             yield break;
         }
 
-        while (_active)
+        if (connected && !_cloud.IsWriting && Time.realtimeSinceStartup < _deadline)
         {
-            _readFinished = false;
-            _readSuccess = false;
-            if (!_cloud.IsWriting && Time.realtimeSinceStartup < _deadline)
-            {
-                _cloud.RequestLoad(HandleCloudReadCompleted, HandleServerConflict);
-            }
+            _cloud.RequestLoad(HandleCloudReadCompleted, HandleServerConflict);
             while (_active && !_readFinished && (_choosing || Time.realtimeSinceStartup < _deadline))
+            {
+                yield return null;
+            }
+        }
+        if (!_active || !IsSameAccount())
+        {
+            yield break;
+        }
+        if (!_readFinished || !_readSuccess)
+        {
+            IsReady = TryLoadBackup(out SaveData backup) && backup != null;
+            _cloud.DeferSync(backup);
+            if (!IsReady && startRequested())
+            {
+                _view.ShowFeedbackMessage("클라우드에 접근할 수 없고 유효한 로컬 저장도 없습니다. 다시 시도해주세요.");
+            }
+            yield break;
+        }
+
+        SaveData cloud = null;
+        if (_cloudJson != null && !SaveDataComparison.TryRead(_cloudJson, out cloud))
+        {
+            yield return ContinueWithBackupRoutine("클라우드 저장 형식을 읽지 못했습니다.\n클라우드를 보존하고 이 계정의 백업으로 진행할까요?");
+            yield break;
+        }
+        if (!TryLoadBackup(out SaveData local))
+        {
+            _view.ShowFeedbackMessage("백업을 안전하게 보존하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해주세요.");
+            yield break;
+        }
+
+        yield return SelectSaveRoutine(local, cloud);
+    }
+
+    /// <summary>입장 직전에 계정을 확인하고 빈 계정은 여기서만 생성해 로비 대기 시간을 보상에서 제외한다.</summary>
+    public bool TryStartGame()
+    {
+        if (!_active || !IsReady || !IsSameAccount() || _cloud.RequiresLobby)
+        {
+            return false;
+        }
+        if (!_newAccount || _local.HasSaveData())
+        {
+            return true;
+        }
+
+        var data = new SaveData { currentStage = 1, lastSaveTime = DateTime.UtcNow.ToString("O") };
+        if (!TryPrepareBackup(data, null, false, false, out string json))
+        {
+            return false;
+        }
+
+        _newAccount = false;
+        _cloud.RequestSnapshot(json, data, SaveDataComparison.GetContentHash(data));
+        return true;
+    }
+
+    /// <summary>같은 이력은 자동으로 이어 가고, 독립된 진행이나 이전 공용 백업만 사용자에게 확인한다.</summary>
+    private IEnumerator SelectSaveRoutine(SaveData local, SaveData cloud)
+    {
+        string localHash = SaveDataComparison.GetContentHash(local);
+        string cloudHash = SaveDataComparison.GetContentHash(cloud);
+        int choice = SaveDataComparison.ChooseSave(local, localHash, cloud, cloudHash);
+        SaveData selected = choice < 0 ? local : cloud;
+        bool restoreBackup = choice < 0;
+        bool needsChoice = choice == 0;
+        if (needsChoice)
+        {
+            SaveDataComparison.LogDifferences(local, cloud);
+            bool? useCloud = null;
+            _view.ShowSaveChoice("이 계정의 로컬 백업과 클라우드가 다릅니다. 안전한 자동 선택 근거가 부족합니다.\n기본 진행은 클라우드입니다. 백업 복원은 현재 계정의 클라우드를 교체합니다.\n\n[클라우드]\n" +
+                Describe(cloud) + "\n\n[이 계정 백업]\n" + Describe(local),
+                "클라우드 사용", "이 계정에 백업 복원", first => useCloud = first);
+            while (_active && !useCloud.HasValue)
             {
                 yield return null;
             }
@@ -94,117 +165,67 @@ public sealed class LobbyCloudSaveFlow
             {
                 yield break;
             }
-            if (!IsSameAccount())
+            restoreBackup = !useCloud.Value;
+            if (restoreBackup)
             {
-                _cloud.UseBackupOnly();
-                _view.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 게임 시작을 다시 눌러주세요.");
+                selected = local;
+            }
+        }
+        else if (cloud == null && local == null && CanRestoreLegacy())
+        {
+            bool? startNew = null;
+            _view.ShowSaveChoice("클라우드 저장이 없는 계정입니다.\n이 기기에 계정이 연결되지 않은 기존 백업이 있습니다.\n복원하면 현재 계정 한 곳에만 연결됩니다.",
+                "새 게임 선택", "기존 백업을 이 계정에 연결", first => startNew = first);
+            while (_active && !startNew.HasValue)
+            {
+                yield return null;
+            }
+            if (!_active)
+            {
                 yield break;
             }
-            if (!_readFinished || !_readSuccess)
+            if (!startNew.Value)
             {
-                _cloud.UseBackupOnly();
-                if (TryLoadBackup(out SaveData backup) && backup != null)
-                {
-                    CompletePreparation(ready);
-                }
-                else
-                {
-                    _view.ShowFeedbackMessage("클라우드에 접근할 수 없고 유효한 로컬 저장도 없습니다. 다시 시도해주세요.");
-                }
-                yield break;
-            }
-
-            SaveData cloud = null;
-            if (_cloudJson != null && !SaveDataComparison.TryRead(_cloudJson, out cloud))
-            {
-                yield return ContinueWithBackupRoutine("클라우드 저장 형식을 읽지 못했습니다.\n클라우드를 보존하고 이 계정의 백업으로 진행할까요?", ready);
-                yield break;
-            }
-            if (!TryLoadBackup(out SaveData local))
-            {
-                _view.ShowFeedbackMessage("백업을 안전하게 보존하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해주세요.");
-                yield break;
-            }
-            string localHash = SaveDataComparison.GetContentHash(local);
-            string cloudHash = SaveDataComparison.GetContentHash(cloud);
-            _cloud.BaseHistoryKey = cloud == null ? null : SaveDataComparison.GetHistoryKey(cloud, cloudHash);
-            int choice = SaveDataComparison.ChooseSave(local, localHash, cloud, cloudHash);
-            SaveData selected = choice < 0 ? local : cloud;
-            bool restoreBackup = choice < 0;
-            bool needsChoice = choice == 0;
-            if (needsChoice)
-            {
-                SaveDataComparison.LogDifferences(local, cloud);
-                bool? useCloud = null;
-                _view.ShowSaveChoice("이 계정의 로컬 백업과 클라우드가 다릅니다. 안전한 자동 선택 근거가 부족합니다.\n기본 진행은 클라우드입니다. 백업 복원은 현재 계정의 클라우드를 교체합니다.\n\n[클라우드]\n" +
-                    Describe(cloud) + "\n\n[이 계정 백업]\n" + Describe(local),
-                    "클라우드로 시작", "이 계정에 백업 복원", first => useCloud = first);
-                while (_active && !useCloud.HasValue)
-                {
-                    yield return null;
-                }
-                if (!_active)
+                if (!TryClaimLegacy(out selected))
                 {
                     yield break;
                 }
-                restoreBackup = !useCloud.Value;
-                if (restoreBackup)
-                {
-                    selected = local;
-                }
-            }
-            else if (cloud == null && local == null && CanRestoreLegacy())
-            {
-                bool? startNew = null;
-                _view.ShowSaveChoice("클라우드 저장이 없는 계정입니다.\n이 기기에 계정이 연결되지 않은 기존 백업이 있습니다.\n복원하면 현재 계정 한 곳에만 연결됩니다.",
-                    "새 게임 시작", "기존 백업을 이 계정에 연결", first => startNew = first);
-                while (_active && !startNew.HasValue)
-                {
-                    yield return null;
-                }
-                if (!_active)
-                {
-                    yield break;
-                }
-                if (!startNew.Value)
-                {
-                    if (!TryClaimLegacy(out selected))
-                    {
-                        yield break;
-                    }
-                    restoreBackup = true;
-                }
-            }
-
-            if (selected == null)
-            {
-                selected = new SaveData { currentStage = 1, lastSaveTime = DateTime.UtcNow.ToString("O") };
                 restoreBackup = true;
             }
-            if (!IsSameAccount())
-            {
-                _cloud.UseBackupOnly();
-                _view.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 게임 시작을 다시 눌러주세요.");
-                yield break;
-            }
-            bool keepLocal = ReferenceEquals(selected, local) || (local != null && localHash == cloudHash && SaveDataComparison.HaveSameMetadata(selected, local));
-            bool replaceCloud = restoreBackup || cloud?.wasMigrated == true;
-            if (!TryPrepareBackup(selected, local, replaceCloud, keepLocal, out string selectedJson))
-            {
-                yield break;
-            }
-            _cloud.EnableUploads();
-            if (replaceCloud)
-            {
-                string selectedHash = ReferenceEquals(selected, local) ? localHash :
-                    ReferenceEquals(selected, cloud) ? cloudHash : SaveDataComparison.GetContentHash(selected);
-                _cloud.RequestSnapshot(selectedJson, SaveDataComparison.GetHistoryKey(selected, selectedHash));
-            }
-            if (_active && IsSameAccount())
-            {
-                CompletePreparation(ready);
-            }
+        }
+
+        if (!IsSameAccount())
+        {
+            _cloud.UseBackupOnly();
+            _view.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 게임 시작을 다시 눌러주세요.");
             yield break;
+        }
+        if (selected == null)
+        {
+            _newAccount = true;
+            _cloud.EnableUploads(null, null);
+            IsReady = true;
+            yield break;
+        }
+
+        bool keepLocal = ReferenceEquals(selected, local) ||
+            (local != null && localHash == cloudHash && SaveDataComparison.HaveSameMetadata(selected, local));
+        bool replaceCloud = restoreBackup || cloud?.wasMigrated == true;
+        if (!TryPrepareBackup(selected, local, replaceCloud, keepLocal, out string selectedJson))
+        {
+            yield break;
+        }
+        _cloud.EnableUploads(cloud, cloudHash);
+        if (replaceCloud)
+        {
+            string selectedHash = ReferenceEquals(selected, local) ? localHash :
+                ReferenceEquals(selected, cloud) ? cloudHash : SaveDataComparison.GetContentHash(selected);
+            _cloud.RequestSnapshot(selectedJson, selected, selectedHash);
+        }
+        IsReady = _active && IsSameAccount();
+        if (IsReady && (!keepLocal || _local.WasRecovered))
+        {
+            _view.SetHighestStage(selected.GetHighestReachedStage());
         }
     }
 
@@ -213,7 +234,7 @@ public sealed class LobbyCloudSaveFlow
     /// </summary>
     private void HandleCloudReadCompleted(bool success, string json)
     {
-        if (_active && !_completed)
+        if (_active && !IsReady)
         {
             _readSuccess = success;
             _cloudJson = json;
@@ -276,15 +297,20 @@ public sealed class LobbyCloudSaveFlow
     }
 
     /// <summary>
-    /// 이전 백업을 보존하고 선택한 진행과 클라우드 비교 기준을 기록한다.
+    /// 교체 대상만 보관하고, 로컬 저장을 그대로 보낼 수 있으면 이미 검증한 원문을 사용한다.
     /// </summary>
     private bool TryPrepareBackup(SaveData selected, SaveData local, bool replaceCloud, bool keepLocal, out string selectedJson)
     {
         selectedJson = null;
         try
         {
-            selectedJson = SaveDataMigration.SerializeForReplacement(selected);
             bool replaceLocal = !keepLocal || local?.wasMigrated == true;
+            if (!replaceLocal && !replaceCloud)
+            {
+                return true;
+            }
+
+            selectedJson = replaceLocal ? SaveDataMigration.SerializeForReplacement(selected) : _local.LastJson;
             if (replaceLocal && local != null)
             {
                 _local.Archive();
@@ -362,20 +388,26 @@ public sealed class LobbyCloudSaveFlow
     }
 
     /// <summary>
-    /// 계정별 백업 또는 게스트 진행으로 시작하되 클라우드 업로드는 허용하지 않는다.
+    /// 기기 저장만 사용하도록 확인받고 계정 백업이 없으면 손상된 클라우드를 보존한다.
     /// </summary>
-    private IEnumerator ContinueWithBackupRoutine(string message, Action ready)
+    private IEnumerator ContinueWithBackupRoutine(string message)
     {
         _cloud.UseBackupOnly();
         bool? start = null;
-        _view.ShowSaveChoice(message, "백업으로 게임 시작", "로비로 돌아가기", first => start = first);
+        _view.ShowSaveChoice(message, "기기 저장 사용", "취소", first => start = first);
         while (_active && !start.HasValue)
         {
             yield return null;
         }
-        if (_active && start == true && IsSameAccount() && TryLoadBackup(out _))
+        if (!_active || start != true || !IsSameAccount())
         {
-            CompletePreparation(ready);
+            yield break;
+        }
+
+        IsReady = TryLoadBackup(out SaveData backup) && (backup != null || string.IsNullOrEmpty(_playerId));
+        if (!IsReady)
+        {
+            _view.ShowFeedbackMessage("사용할 수 있는 기기 백업이 없습니다.");
         }
     }
 
@@ -394,18 +426,9 @@ public sealed class LobbyCloudSaveFlow
     {
         _active = false;
         _view.HideSaveChoice();
-        if (!_completed)
+        if (!IsReady)
         {
             _cloud.DisableUploads();
         }
-    }
-
-    /// <summary>
-    /// 확인한 진행으로 게임을 시작하고 저장 계정 선택을 유지한다.
-    /// </summary>
-    private void CompletePreparation(Action ready)
-    {
-        _completed = true;
-        ready();
     }
 }

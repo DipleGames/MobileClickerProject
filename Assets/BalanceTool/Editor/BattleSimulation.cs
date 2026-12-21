@@ -144,7 +144,7 @@ namespace BalanceTool
             return !BigDouble.IsInfinity(value) && !BigDouble.IsNaN(value);
         }
 
-        /// <summary>탭 피해를 계산하고 드롭에 성공하면 타격 전 최고 기록과 선택한 지급 기준에 따라 골드를 누적한다.</summary>
+        /// <summary>탭 피해와 분노를 처리하고 일반 전투와 입구 훈련에서만 골드 드롭을 판정한다.</summary>
         private void ApplyTap()
         {
             BigDouble damage = BigDouble.Max(1, Attack * Rage) * RollCritical(StatIndex.CriticalChance, StatIndex.CriticalDamage);
@@ -156,7 +156,8 @@ namespace BalanceTool
             }
 
             _lastTap = _time;
-            if (_random.NextDouble() * 100 < _stats[StatIndex.DropChance])
+            bool canDropGold = _training || !_data.IsLayerStage(_result.Stage);
+            if (canDropGold && _random.NextDouble() * 100 < _stats[StatIndex.DropChance])
             {
                 BigDouble pending = _pending + _options.CalculateDropGold(_result.Peak, _stats[StatIndex.Attack], damage);
                 if (!IsFinite(pending) || !IsFinite(_result.Earned + pending) || !IsFinite(_result.Gold + pending))

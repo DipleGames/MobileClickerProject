@@ -13,16 +13,16 @@ public sealed class LobbyView : MonoBehaviour
     [SerializeField] private Button _startButton; // 게임 시작 버튼
     [SerializeField] private Button _leaderboardButton; // 순위표 버튼
     [SerializeField] private Button _privacyButton; // 개인정보 처리방침 버튼
-    [SerializeField] private TextMeshProUGUI _feedbackText; // 인증 상태 안내 문구
+    [SerializeField] private GameObject _feedbackPanel; // 일시 안내 문구와 배경을 함께 표시하는 패널
+    [SerializeField] private TextMeshProUGUI _feedbackText; // 인증과 저장 처리 안내 문구
     [SerializeField] private TextMeshProUGUI _authenticationStatusText; // 하이라키에 배치한 상시 인증 상태 문구
     [SerializeField] private Button _manualLoginButton; // 하이라키에 배치한 Google Play Games 수동 로그인 버튼
     [SerializeField] private CloudSaveChoiceView _saveChoiceView; // 씬에 배치한 클라우드 및 백업 선택 창
     [SerializeField] private TextMeshProUGUI _cloudStatusText; // 현재 클라우드 저장 처리 상태
+    [SerializeField] private TMP_Text _profileNameText; // 상단 프로필의 계정명 또는 게스트 표시
+    [SerializeField] private TMP_Text _bestStageText; // 이 기기에 저장된 계정별 최고 스테이지
     private bool _isManualLoginBusy; // 수동 로그인이 진행 중인지 여부
-    [SerializeField] private GameObject _signedInPanel; // 로그인 성공 상태를 표시하는 녹색 패널이다.
-    [SerializeField] private TMP_Text _profileNameText; // 인증 계정의 실제 표시 이름이다.
-    [SerializeField] private TMP_Text _signedInCloudText; // 로그인 패널의 실제 클라우드 상태다.
-    private bool _isSignedIn; // 로그인 성공 패널 표시 여부다.
+    private bool _isStarting; // 전투 시작을 위한 저장 선택 진행 여부
 
     public event Action StartGameRequested;
     public event Action LeaderboardRequested;
@@ -43,7 +43,7 @@ public sealed class LobbyView : MonoBehaviour
         _leaderboardButton.onClick.AddListener(RequestLeaderboard);
         _privacyButton.onClick.AddListener(RequestPrivacyPolicy);
         _manualLoginButton.onClick.AddListener(RequestManualAuthentication);
-        _feedbackText.gameObject.SetActive(false);
+        HideFeedbackMessage();
     }
 
     /// <summary>광고 개인정보 설정 요청을 컨트롤러에 전달한다.</summary>
@@ -108,29 +108,22 @@ public sealed class LobbyView : MonoBehaviour
     public void SetCloudSaveStatus(string message)
     {
         _cloudStatusText.text = message;
-        if (_signedInCloudText != null)
-        {
-            _signedInCloudText.text = message;
-        }
     }
 
     /// <summary>
-    /// 인증 결과에 따라 성공 패널과 실제 계정명 및 클라우드 상태를 표시한다.
+    /// 계정명과 현재 프로필에서 읽은 최고 기록을 함께 표시한다.
     /// </summary>
-    public void SetSignedInPresentation(bool signedIn, string displayName, bool cloudEnabled)
+    public void SetProfile(string displayName, int? highestStage)
     {
-        _isSignedIn = signedIn;
-        if (_signedInPanel == null)
-        {
-            return;
-        }
-        _signedInPanel.SetActive(signedIn);
-        _authenticationStatusText.gameObject.SetActive(!signedIn);
-        _cloudStatusText.gameObject.SetActive(!signedIn);
-        _manualLoginButton.gameObject.SetActive(!signedIn);
-        _profileNameText.text = string.IsNullOrWhiteSpace(displayName) ? "Google Play Games 계정" : displayName;
-        _signedInCloudText.text = cloudEnabled ? "클라우드 저장 ON" : _cloudStatusText.text;
-        _signedInCloudText.color = cloudEnabled ? new Color(0.45f, 1f, 0.32f) : new Color(0.8f, 0.87f, 0.8f);
+        _profileNameText.text = displayName;
+        SetHighestStage(highestStage);
+    }
+
+    /// <summary>클라우드 복원으로 달라진 최고 기록을 다시 파일을 읽지 않고 반영한다.</summary>
+    public void SetHighestStage(int? highestStage)
+    {
+        string stage = highestStage > 0 ? highestStage.ToString() : "-";
+        _bestStageText.text = $"최고 스테이지  <color=#FFD471>{stage}</color>";
     }
 
     /// <summary>
@@ -138,8 +131,7 @@ public sealed class LobbyView : MonoBehaviour
     /// </summary>
     public void SetManualLoginAvailable(bool available)
     {
-        _manualLoginButton.gameObject.SetActive(available && !_isSignedIn);
-        _manualLoginButton.interactable = available && !_isManualLoginBusy;
+        _manualLoginButton.gameObject.SetActive(available);
     }
 
     /// <summary>
@@ -148,7 +140,7 @@ public sealed class LobbyView : MonoBehaviour
     public void SetManualLoginBusy(bool busy)
     {
         _isManualLoginBusy = busy;
-        _manualLoginButton.interactable = !_isManualLoginBusy;
+        _manualLoginButton.interactable = !_isManualLoginBusy && !_isStarting;
     }
 
     /// <summary>
@@ -158,7 +150,7 @@ public sealed class LobbyView : MonoBehaviour
     {
         CancelInvoke(nameof(HideFeedbackMessage));
         _feedbackText.text = message;
-        _feedbackText.gameObject.SetActive(true);
+        _feedbackPanel.SetActive(true);
         Invoke(nameof(HideFeedbackMessage), 2.5f);
     }
 
@@ -167,7 +159,7 @@ public sealed class LobbyView : MonoBehaviour
     /// </summary>
     private void HideFeedbackMessage()
     {
-        _feedbackText.gameObject.SetActive(false);
+        _feedbackPanel.SetActive(false);
     }
 
     /// <summary>
@@ -175,13 +167,11 @@ public sealed class LobbyView : MonoBehaviour
     /// </summary>
     public void SetBusy(bool busy)
     {
+        _isStarting = busy;
         _startButton.interactable = !busy;
         _leaderboardButton.interactable = !busy;
         _privacyButton.interactable = !busy;
-        if (_manualLoginButton != null)
-        {
-            _manualLoginButton.interactable = !busy && !_isManualLoginBusy;
-        }
+        _manualLoginButton.interactable = !busy && !_isManualLoginBusy;
     }
 
     /// <summary>

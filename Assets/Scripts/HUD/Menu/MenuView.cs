@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class MenuView : MonoBehaviour
 {
+    [SerializeField] private StatUpgradePopup _upgradePopup; // 용사와 정령이 공유하는 강화 단위 선택창이다.
     [SerializeField] private ActionRowUI _attackRow; // 용사 공격력 강화 행이다.
     [SerializeField] private ActionRowUI _abilityRow; // 주문력 강화 행이다.
     [SerializeField] private ActionRowUI _dropRow; // 골드 드롭 확률 강화 행이다.
@@ -14,6 +15,7 @@ public class MenuView : MonoBehaviour
     [SerializeField] private ActionRowUI _spiritCriticalValueRow; // 정령 치명타 피해 강화 행이다.
 
     private StatUpgradeRow[] _rows; // 씬에 배치된 강화 행과 스탯의 연결이다.
+    private GoldManager _goldManager; // 잔액이 바뀌면 일괄 강화 가능 단계를 갱신한다.
 
     /// <summary>씬에 배치한 용사와 정령 강화 행에 스탯과 표시 형식을 연결한다.</summary>
     private void Awake()
@@ -36,21 +38,50 @@ public class MenuView : MonoBehaviour
         };
     }
 
-    /// <summary>강화 버튼과 레벨 변경을 연결하고 현재 수치를 표시한다.</summary>
+    /// <summary>강화 단위와 잔액 변경을 구독하고 각 행을 현재 선택에 맞춰 표시한다.</summary>
     private void OnEnable()
     {
+        _goldManager = GoldManager.Instance;
+        _goldManager.OnGoldChanged += HandleGoldChanged;
+        _upgradePopup.ModeChanged += UpdateUpgradeRows;
         foreach (var row in _rows)
         {
-            row.Bind();
+            row.Bind(_upgradePopup.Mode);
         }
     }
 
-    /// <summary>메뉴가 비활성화되면 강화 행의 구독을 정리한다.</summary>
+    /// <summary>메뉴가 비활성화되면 강화 단위, 잔액과 각 행의 구독을 해제한다.</summary>
     private void OnDisable()
     {
+        if (_goldManager != null)
+        {
+            _goldManager.OnGoldChanged -= HandleGoldChanged;
+        }
+        if (_upgradePopup != null)
+        {
+            _upgradePopup.ModeChanged -= UpdateUpgradeRows;
+        }
         foreach (var row in _rows)
         {
             row.Unbind();
+        }
+    }
+
+    /// <summary>현재 강화 단위로 용사와 정령의 예상 수치와 비용을 함께 갱신한다.</summary>
+    private void UpdateUpgradeRows()
+    {
+        foreach (var row in _rows)
+        {
+            row.UpdatePreview(_upgradePopup.Mode);
+        }
+    }
+
+    /// <summary>잔액에 따라 구매 수량이 달라지는 일괄 강화만 다시 계산한다.</summary>
+    private void HandleGoldChanged()
+    {
+        if (_upgradePopup.Mode != StatUpgradeMode.Single)
+        {
+            UpdateUpgradeRows();
         }
     }
 

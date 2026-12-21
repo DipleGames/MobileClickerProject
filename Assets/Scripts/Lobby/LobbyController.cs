@@ -9,11 +9,12 @@ public sealed class LobbyController : MonoBehaviour
 {
     [SerializeField] private LobbyView _lobbyView; // 버튼 이벤트를 전달하는 로비 화면
     [SerializeField] private string _gameSceneName = "GameScene"; // 게임 시작 버튼이 열 씬 이름
-    private bool _isStarting; // 저장 확인 중 중복 시작 방지
-    private LobbyCloudSaveFlow _cloudSaveFlow; // 게임 시작 전 저장 선택 흐름
+    private bool _isStarting; // 준비 중 한 번만 받을 전투 시작 요청
+    private LobbyCloudSaveFlow _cloudSaveFlow; // 현재 로그인 계정의 저장 선택 결과
+    private Coroutine _preparation; // 로비에서 시작한 조회가 끝날 때까지 중복 실행을 막는다.
 
     /// <summary>
-    /// 로비 화면 이벤트를 기능에 연결한다.
+    /// 로비 이벤트를 연결하고 이미 인증을 마친 계정이면 저장본을 미리 확인한다.
     /// </summary>
     private void OnEnable()
     {
@@ -37,16 +38,17 @@ public sealed class LobbyController : MonoBehaviour
         _lobbyView.ManualAuthenticationRequested += HandleManualAuthenticationRequested;
         GooglePlayManager.Instance.OnAuthenticationChanged += HandleAuthenticationChanged;
         SaveManager.Instance.CloudSaveService.OnStatusChanged += HandleCloudSaveStatusChanged;
+        SaveManager.Instance.LobbySyncRequested += HandleLobbySyncRequested;
         _lobbyView.SetCloudSaveStatus(SaveManager.Instance.CloudSaveService.StatusMessage);
-        UpdateAuthenticationUI(GooglePlayManager.Instance.IsAuthenticated, GooglePlayManager.Instance.IsAuthenticationComplete);
+        HandleAuthenticationChanged(GooglePlayManager.Instance.IsAuthenticated);
     }
 
     /// <summary>
-    /// 로비 화면 이벤트 구독을 해제한다.
+    /// 로비를 떠날 때 진행 중인 조회와 화면 이벤트 구독을 해제한다.
     /// </summary>
     private void OnDisable()
     {
-        _cloudSaveFlow?.Cancel();
+        CancelPreparation();
         AdConsentService.StateChanged -= UpdateAdPrivacyOptionsUI;
         if (_lobbyView == null)
         {
@@ -61,6 +63,7 @@ public sealed class LobbyController : MonoBehaviour
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.CloudSaveService.OnStatusChanged -= HandleCloudSaveStatusChanged;
+            SaveManager.Instance.LobbySyncRequested -= HandleLobbySyncRequested;
         }
         if (GooglePlayManager.Instance != null)
         {
@@ -81,39 +84,104 @@ public sealed class LobbyController : MonoBehaviour
         AdConsentService.ShowPrivacyOptions();
     }
 
-    /// <summary>
-    /// 저장 비교와 복원이 끝난 뒤 게임 씬 진입을 준비한다.
-    /// </summary>
+    /// <summary>준비된 계정은 바로 입장하고, 조회 중이면 현재 요청을 이어서 기다린다.</summary>
     private void HandleStartGameRequested()
     {
         if (_isStarting)
         {
             return;
         }
-        StartCoroutine(StartGameAfterSavePreparationRoutine());
-    }
+        if (_cloudSaveFlow != null && _cloudSaveFlow.HasAccountChanged)
+        {
+            CancelPreparation();
+        }
 
-    /// <summary>
-    /// 클라우드 저장 선택이 끝날 때까지 기다리고 게임 씬을 연다.
-    /// </summary>
-    private IEnumerator StartGameAfterSavePreparationRoutine()
-    {
         _isStarting = true;
         _lobbyView.SetBusy(true);
-        SaveManager manager = SaveManager.Instance;
-        if (manager == null || manager.LocalSaveService == null || manager.CloudSaveService == null)
+        if (_preparation == null && _cloudSaveFlow != null && _cloudSaveFlow.IsReady &&
+            !SaveManager.Instance.CloudSaveService.RequiresLobby)
         {
-            _lobbyView.ShowFeedbackMessage("저장 서비스를 준비하지 못했습니다. 다시 시도해주세요.");
+            StartPreparedGame();
+            return;
         }
-        else
+
+        _lobbyView.ShowFeedbackMessage("저장된 진행을 확인하고 있습니다.");
+        PrepareSaveData();
+    }
+
+    /// <summary>연결이 복구된 로비에서는 플레이 중 보류했던 진행도 기존 선택 절차로 비교한다.</summary>
+    private void HandleLobbySyncRequested()
+    {
+        if (_preparation == null && !_isStarting)
         {
-            _cloudSaveFlow = new LobbyCloudSaveFlow(_lobbyView, manager,
-                GooglePlayManager.Instance.GetAuthenticatedPlayerId, () => GooglePlayManager.Instance.IsAuthenticationComplete);
-            yield return _cloudSaveFlow.PrepareSaveDataRoutine(() => SceneManager.LoadScene(_gameSceneName));
+            PrepareSaveData();
         }
-        if (this != null && isActiveAndEnabled)
+    }
+
+    /// <summary>로비 진입, 로그인과 전투 시작 요청이 하나의 저장 조회를 공유하게 한다.</summary>
+    private void PrepareSaveData()
+    {
+        if (_preparation != null)
         {
-            _isStarting = false;
+            return;
+        }
+
+        GooglePlayManager google = GooglePlayManager.Instance;
+        _cloudSaveFlow = new LobbyCloudSaveFlow(_lobbyView, SaveManager.Instance,
+            google.GetAuthenticatedPlayerId, () => google.IsAuthenticationComplete);
+        _preparation = StartCoroutine(PrepareSaveDataRoutine());
+    }
+
+    /// <summary>저장 확인이 끝났을 때 전투 시작 요청이 있으면 같은 결과로 바로 입장한다.</summary>
+    private IEnumerator PrepareSaveDataRoutine()
+    {
+        // 모든 로비 화면의 Awake가 끝난 후에만 저장 선택 창을 열 수 있다.
+        yield return null;
+        yield return _cloudSaveFlow.PrepareSaveDataRoutine(() => _isStarting);
+        _preparation = null;
+
+        if (_cloudSaveFlow.HasAccountChanged)
+        {
+            CancelPreparation();
+            _lobbyView.ShowFeedbackMessage("로그인 계정이 변경되었습니다. 다시 시작해주세요.");
+            yield break;
+        }
+
+        if (_isStarting && _cloudSaveFlow.IsReady)
+        {
+            StartPreparedGame();
+            yield break;
+        }
+        _isStarting = false;
+        _lobbyView.SetBusy(false);
+    }
+
+    /// <summary>입장 직전까지 같은 계정의 진행이 유효할 때만 게임 씬을 연다.</summary>
+    private void StartPreparedGame()
+    {
+        if (_cloudSaveFlow.TryStartGame())
+        {
+            SceneManager.LoadScene(_gameSceneName);
+            return;
+        }
+
+        CancelPreparation();
+        _lobbyView.ShowFeedbackMessage("저장 상태를 다시 확인한 후 시작해주세요.");
+    }
+
+    /// <summary>이전 계정의 선택 창과 입장 예약을 해제한다. 완료된 계정의 업로드는 유지한다.</summary>
+    private void CancelPreparation()
+    {
+        if (_preparation != null)
+        {
+            StopCoroutine(_preparation);
+            _preparation = null;
+        }
+        _cloudSaveFlow?.Cancel();
+        _cloudSaveFlow = null;
+        _isStarting = false;
+        if (_lobbyView != null)
+        {
             _lobbyView.SetBusy(false);
         }
     }
@@ -142,12 +210,22 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 인증 결과에 맞춰 상태 문구와 수동 로그인 버튼을 갱신한다.
+    /// 인증 계정이 바뀌면 이전 준비 결과를 버리고 새 계정의 진행을 조회한다.
     /// </summary>
     private void HandleAuthenticationChanged(bool isAuthenticated)
     {
         GooglePlayManager manager = GooglePlayManager.Instance;
+        if (_cloudSaveFlow != null && _cloudSaveFlow.HasAccountChanged)
+        {
+            CancelPreparation();
+        }
+
         UpdateAuthenticationUI(isAuthenticated, manager != null && manager.IsAuthenticationComplete);
+        if (isAuthenticated && manager != null && manager.IsAuthenticationComplete &&
+            !string.IsNullOrEmpty(manager.GetAuthenticatedPlayerId()) && _cloudSaveFlow == null)
+        {
+            PrepareSaveData();
+        }
     }
 
     /// <summary>
@@ -156,24 +234,36 @@ public sealed class LobbyController : MonoBehaviour
     private void HandleCloudSaveStatusChanged(string message)
     {
         _lobbyView.SetCloudSaveStatus(message);
-        GooglePlayManager manager = GooglePlayManager.Instance;
-        _lobbyView.SetSignedInPresentation(manager.IsAuthenticated, manager.GetAuthenticatedDisplayName(),
-            SaveManager.Instance.CloudSaveService.IsCloudSaveEnabled);
     }
 
     /// <summary>
-    /// 인증 상태를 표시하고 미인증 상태에서는 수동 로그인 버튼을 유지한다.
+    /// 인증 상태를 표시하고 계정 확인이 끝난 뒤 해당 프로필의 로컬 기록을 보여준다.
     /// </summary>
     private void UpdateAuthenticationUI(bool isAuthenticated, bool isAuthenticationComplete)
     {
-        _lobbyView.SetSignedInPresentation(isAuthenticated, GooglePlayManager.Instance.GetAuthenticatedDisplayName(),
-            SaveManager.Instance.CloudSaveService.IsCloudSaveEnabled);
-        _lobbyView.SetAuthenticationStatus(isAuthenticated
-            ? "Google Play Games 로그인됨"
-            : isAuthenticationComplete
-                ? "Google Play Games 로그인 안 됨"
-                : "Google Play Games 로그인 확인 중…");
         _lobbyView.SetManualLoginAvailable(!isAuthenticated);
+        if (!isAuthenticationComplete)
+        {
+            _lobbyView.SetAuthenticationStatus("Google Play Games 로그인 확인 중…");
+            _lobbyView.SetProfile("확인 중", null);
+            return;
+        }
+
+        GooglePlayManager manager = GooglePlayManager.Instance;
+        string playerId = isAuthenticated ? manager.GetAuthenticatedPlayerId() : null;
+        string name = isAuthenticated ? manager.GetAuthenticatedDisplayName() : "게스트";
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            name = "Google Play Games 계정";
+        }
+
+        // 인증 직후 ID가 아직 없으면 게스트 기록을 대신 노출하지 않는다.
+        int? highestStage = isAuthenticated && string.IsNullOrEmpty(playerId)
+            ? null
+            : SaveManager.Instance.Profiles.Open(playerId).ReadHighestStage();
+
+        _lobbyView.SetProfile(name, highestStage);
+        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : "Google Play Games 로그인 안 됨");
     }
 
     /// <summary>

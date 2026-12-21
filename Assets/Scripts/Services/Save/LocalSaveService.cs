@@ -8,12 +8,27 @@ public class LocalSaveService
     private readonly string _savePath; // 계정별 저장 파일 경로다.
     private string _lastJson; // 마지막으로 읽거나 기록한 JSON이다.
     public string SavePath => _savePath;
+    internal string LastJson => _lastJson;
     public bool WasRecovered { get; private set; }
 
     /// <summary>계정별 로컬 저장과 복구, 동기화 기준을 관리한다.</summary>
     public LocalSaveService(string savePath)
     {
         _savePath = savePath;
+    }
+
+    /// <summary>백업을 복구하거나 저장 상태를 갱신하지 않고 현재 파일의 최고 스테이지만 읽는다.</summary>
+    public int? ReadHighestStage()
+    {
+        try
+        {
+            return TryReadFile(_savePath, out SaveData data, out _) ? data.GetHighestReachedStage() : null;
+        }
+        catch (Exception exception) when (exception is IOException || exception is InvalidDataException || exception is UnauthorizedAccessException)
+        {
+            SaveDiagnostics.Warn("최고 스테이지를 읽을 수 없습니다. " + exception.Message);
+            return null;
+        }
     }
 
     /// <summary>파일 부재와 읽기 실패를 구분하며 공용 백업 원문은 변경하지 않는다.</summary>
@@ -111,10 +126,15 @@ public class LocalSaveService
         }
     }
 
-    /// <summary>저장과 비교 기준을 함께 삭제한다.</summary>
+    /// <summary>현재 계정의 저장 파일과 복구 후보, 클라우드 확인 기록을 함께 삭제한다.</summary>
     public void DeleteSave()
     {
-        string[] paths = { _savePath, _savePath + ".tmp", _savePath + ".bak", _savePath + ".sync", _savePath + ".sync.tmp", _savePath + ".sync.bak" };
+        string[] paths =
+        {
+            _savePath, _savePath + ".tmp", _savePath + ".bak",
+            _savePath + ".sync", _savePath + ".sync.tmp", _savePath + ".sync.bak",
+            _savePath + ".cloud", _savePath + ".cloud.tmp", _savePath + ".cloud.bak"
+        };
         foreach (string path in paths)
         {
             if (File.Exists(path))
