@@ -20,7 +20,14 @@ public sealed class LobbyView : MonoBehaviour
     [SerializeField] private CloudSaveChoiceView _saveChoiceView; // 씬에 배치한 클라우드 및 백업 선택 창
     [SerializeField] private TextMeshProUGUI _cloudStatusText; // 현재 클라우드 저장 처리 상태
     [SerializeField] private TMP_Text _profileNameText; // 상단 프로필의 계정명 또는 게스트 표시
-    [SerializeField] private TMP_Text _bestStageText; // 이 기기에 저장된 계정별 최고 스테이지
+    [SerializeField] private TMP_Text _goldText; // 상단 골드 보유량이다.
+    [SerializeField] private TMP_Text _diamondText; // 다이아 재화 연결 전까지 표시할 잔액이다.
+    [SerializeField] private TMP_Text _stageText; // 전투 시작 버튼 위의 복귀 스테이지다.
+    [SerializeField] private TMP_Text _stageShadow; // 도트 글자 아래의 그림자다.
+    [SerializeField] private TMP_Text _loginLabel; // 수동 로그인 진행과 재시도를 안내한다.
+    [SerializeField] private GameObject _cloudIcon; // 확인된 클라우드 상태 옆의 아이콘이다.
+    [SerializeField] private ProfilePopup _profilePopup; // 상단 프로필을 누르면 열리는 플레이어 정보 창이다.
+    [SerializeField] private InventoryPopup _inventoryPopup; // 로비 가방 버튼으로 여는 보유 아이템 목록이다.
     private bool _isManualLoginBusy; // 수동 로그인이 진행 중인지 여부
     private bool _isStarting; // 전투 시작을 위한 저장 선택 진행 여부
 
@@ -103,27 +110,31 @@ public sealed class LobbyView : MonoBehaviour
     }
 
     /// <summary>
-    /// 클라우드 저장 처리 상태를 배치된 문구에 표시한다.
+    /// 클라우드 상태를 표시하고 확인 완료 시에만 구름 체크를 함께 보여준다.
     /// </summary>
     public void SetCloudSaveStatus(string message)
     {
-        _cloudStatusText.text = message;
+        bool confirmed = message == "클라우드 저장 확인 완료";
+        _cloudStatusText.text = confirmed ? $"<color=#A5E6DA>{message}</color>" : message;
+        _cloudIcon.SetActive(confirmed);
     }
 
-    /// <summary>
-    /// 계정명과 현재 프로필에서 읽은 최고 기록을 함께 표시한다.
-    /// </summary>
-    public void SetProfile(string displayName, int? highestStage)
+    /// <summary>인증된 계정 이름 또는 게스트 표시를 상단에 연결한다.</summary>
+    public void SetProfileName(string displayName)
     {
         _profileNameText.text = displayName;
-        SetHighestStage(highestStage);
     }
 
-    /// <summary>클라우드 복원으로 달라진 최고 기록을 다시 파일을 읽지 않고 반영한다.</summary>
-    public void SetHighestStage(int? highestStage)
+    /// <summary>확정한 저장본의 골드를 소수점 한 자리까지 표시하고 다이아, 복귀 스테이지, 상세 정보와 가방을 갱신한다.</summary>
+    internal void SetProfileProgress(SaveData data, LobbyProgress progress)
     {
-        string stage = highestStage > 0 ? highestStage.ToString() : "-";
-        _bestStageText.text = $"최고 스테이지  <color=#FFD471>{stage}</color>";
+        _goldText.text = data == null ? "-" : NumberFormatter.Format(data.Gold);
+        _diamondText.text = data == null ? "-" : "0";
+        string stage = data == null ? "-" : Mathf.Max(1, data.currentStage).ToString("N0");
+        _stageText.text = $"<color=#FFDE96>STAGE</color>  {stage}";
+        _stageShadow.text = $"STAGE  {stage}";
+        _profilePopup.SetProfile(_profileNameText.text, data, progress);
+        _inventoryPopup.SetItems(data?.itemDatas);
     }
 
     /// <summary>
@@ -140,7 +151,16 @@ public sealed class LobbyView : MonoBehaviour
     public void SetManualLoginBusy(bool busy)
     {
         _isManualLoginBusy = busy;
+        _loginLabel.text = busy ? "로그인 중" : "로그인";
+        _startButton.interactable = !busy && !_isStarting;
         _manualLoginButton.interactable = !_isManualLoginBusy && !_isStarting;
+    }
+
+    /// <summary>수동 인증에 실패하면 게스트 진행 유지와 재시도 방법을 표시한다.</summary>
+    public void ShowManualLoginRetry()
+    {
+        _loginLabel.text = "다시 로그인";
+        SetCloudSaveStatus("로그인 실패 · 게스트 유지");
     }
 
     /// <summary>
@@ -157,7 +177,7 @@ public sealed class LobbyView : MonoBehaviour
     /// <summary>
     /// 안내 메시지를 숨긴다.
     /// </summary>
-    private void HideFeedbackMessage()
+    internal void HideFeedbackMessage()
     {
         _feedbackPanel.SetActive(false);
     }
@@ -168,7 +188,7 @@ public sealed class LobbyView : MonoBehaviour
     public void SetBusy(bool busy)
     {
         _isStarting = busy;
-        _startButton.interactable = !busy;
+        _startButton.interactable = !busy && !_isManualLoginBusy;
         _leaderboardButton.interactable = !busy;
         _privacyButton.interactable = !busy;
         _manualLoginButton.interactable = !busy && !_isManualLoginBusy;

@@ -18,12 +18,17 @@ public class SaveManager : SingleTon<SaveManager>
     private readonly List<string> _ancestors = new(); // 가장 최근 저장 이력을 게임 상태와 분리해 보관한다.
     private string _lastContentHash; // 마지막으로 로컬에 기록한 진행 해시다.
     private double _lastStandardGold; // 잔액이 그대로일 때 이전 저장본의 double 값을 보존한다.
+    private int _lastAttendanceDay; // 로비에서 확정한 수령일을 전투 저장에도 보존한다.
+    private int _attendanceClaimedDays; // 첫 요일별 수령 전까지 구버전 출석 기록을 보존한다.
+    private int _attendanceWeekMask; // 로비에서 확정한 월~일 수령 기록을 전투 저장에 유지한다.
+    private readonly List<int> _claimedMailIds = new(); // 로비에서 수령한 우편 기록을 전투 저장에 유지한다.
 
     public LocalSaveService LocalSaveService => _localSaveService;
     public CloudSaveService CloudSaveService => _cloudSaveService;
     public SaveProfileService Profiles => _profiles;
     public string PlayerId { get; private set; }
     public event Action LobbySyncRequested; // 로비가 활성화된 동안 재접속 시 저장 선택을 다시 요청한다.
+    public event Action<SaveData> LobbyProgressSaved; // 로비에서 보상 수령이나 초기화를 기록한 뒤 화면을 갱신한다.
 
     /// <summary>
     /// 로비 진입 전 저장 매니저를 준비한다.
@@ -73,20 +78,29 @@ public class SaveManager : SingleTon<SaveManager>
         ClearSnapshot();
     }
 
-    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액을 비운다.</summary>
+    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액, 출석과 우편 수령 기록을 비운다.</summary>
     private void ClearSnapshot()
     {
         _lastContentHash = null;
         _lastStandardGold = 0;
+        _lastAttendanceDay = 0;
+        _attendanceClaimedDays = 0;
+        _attendanceWeekMask = 0;
+        _claimedMailIds.Clear();
         _saveRevision = 0;
         _ancestors.Clear();
     }
 
-    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액을 다음 저장의 기준으로 삼는다.</summary>
+    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액, 출석과 우편 수령 기록을 다음 저장의 기준으로 삼는다.</summary>
     private void RememberSnapshot(SaveData data, string hash)
     {
         _lastContentHash = hash;
         _lastStandardGold = data.currentScoreExponent == 0 ? data.currentScore : 0;
+        _lastAttendanceDay = data.lastAttendanceDay;
+        _attendanceClaimedDays = data.attendanceClaimedDays;
+        _attendanceWeekMask = data.attendanceWeekMask;
+        _claimedMailIds.Clear();
+        _claimedMailIds.AddRange(data.claimedMailIds);
         _saveRevision = data.saveRevision;
         _ancestors.Clear();
         if (data.saveAncestors != null)
@@ -151,28 +165,28 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 같은 진행 데이터를 로컬에 기록하고 클라우드 저장을 요청한다.
+    /// 변경된 진행을 로컬에 기록한 뒤 클라우드 저장을 요청한다.
     /// </summary>
     public void Save(SaveData saveData)
     {
-        SaveSnapshot(saveData, false);
+        TrySaveSnapshot(saveData, false);
     }
 
     /// <summary>
-    /// 변경된 진행을 먼저 로컬에 남기고 같은 원문을 전송한다. 수명 주기 저장은 시각도 갱신한다.
+    /// 변경된 진행을 로컬에 기록했을 때만 같은 원문을 전송하고 성공을 반환한다. 수명 주기 저장은 시각도 갱신한다.
     /// </summary>
-    private void SaveSnapshot(SaveData data, bool forceTime)
+    private bool TrySaveSnapshot(SaveData data, bool forceTime)
     {
         if (!SaveDataComparison.IsValid(data))
         {
             SaveDiagnostics.Warn("유효하지 않은 진행의 저장을 중단했습니다.");
-            return;
+            return false;
         }
         string hash = SaveDataComparison.GetContentHash(data);
         bool changed = hash != _lastContentHash;
         if (!changed && !forceTime)
         {
-            return;
+            return false;
         }
         data.saveRevision = _saveRevision;
         data.saveAncestors = new List<string>(_ancestors.Count + 1);
@@ -182,7 +196,7 @@ public class SaveManager : SingleTon<SaveManager>
             if (_saveRevision == long.MaxValue)
             {
                 SaveDiagnostics.Warn("저장 Revision의 허용 범위를 초과했습니다.");
-                return;
+                return false;
             }
             data.saveRevision = _saveRevision + 1;
             if (_lastContentHash != null)
@@ -200,9 +214,46 @@ public class SaveManager : SingleTon<SaveManager>
         catch (Exception exception)
         {
             SaveDiagnostics.Warn($"로컬 백업 저장 실패: {exception}");
-            return;
+            return false;
         }
         _cloudSaveService.RequestSnapshot(json, data, hash);
+        return true;
+    }
+
+    /// <summary>로비 저장을 다시 읽고 보상과 수령 기록을 한 번에 쓴다. 복귀 보상 기본 지급 시에만 기준 시각을 갱신한다.</summary>
+    internal bool TrySaveLobbyReward(Func<SaveData, bool> applyReward)
+    {
+        if (_trackedStageManager != null || _cloudSaveService.RequiresLobby)
+        {
+            return false;
+        }
+
+        SaveData data;
+        try
+        {
+            data = LoadLocalSaveData();
+        }
+        catch (Exception exception)
+        {
+            SaveDiagnostics.Warn($"로비 보상 수령 전 저장 읽기 실패: {exception.Message}");
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(data.lastSaveTime))
+        {
+            // 첫 전투 전에 보상을 받은 신규 프로필만 최초 저장 시각을 만든다.
+            data.currentStage = 1;
+            data.lastSaveTime = DateTime.UtcNow.ToString("O");
+            ClearSnapshot();
+        }
+
+        if (!applyReward(data) || !TrySaveSnapshot(data, false))
+        {
+            return false;
+        }
+
+        LobbyProgressSaved?.Invoke(data);
+        return true;
     }
 
     /// <summary>전송 중 저장이 여러 번 발생해도 시작점, 확인한 원본과 전송 중인 이력을 보존한다.</summary>
@@ -263,7 +314,7 @@ public class SaveManager : SingleTon<SaveManager>
         StopTrackingProgress();
     }
 
-    /// <summary>재개 단계와 훈련 중 미정산 골드를 저장본에 반영하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
+    /// <summary>재개 단계, 미정산 골드, 인벤토리와 출석·우편 기록을 함께 저장하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -296,14 +347,19 @@ public class SaveManager : SingleTon<SaveManager>
             artifactDatas = ArtifactManager.Instance.GetArtifactSaveData(),
             artifactProgressData = ArtifactProgressTracker.Instance.GetSaveData(),
             refinementLevel = RefinementManager.Instance.CurrentLevel,
+            itemDatas = GameManager.Instance.Inventory.GetSaveData(),
+            lastAttendanceDay = _lastAttendanceDay,
+            attendanceClaimedDays = _attendanceClaimedDays,
+            attendanceWeekMask = _attendanceWeekMask,
+            claimedMailIds = new List<int>(_claimedMailIds),
             equippedSkillIDs = SkillLoadout.Instance.GetEquippedSkillIds()
         };
 
         saveData.SetGold(gold, _lastStandardGold);
-        SaveSnapshot(saveData, forceTime);
+        TrySaveSnapshot(saveData, forceTime);
     }
 
-    /// <summary>로비에서 기존 이력에 기본 레벨의 초기 진행을 기록한다.</summary>
+    /// <summary>진행 초기화 후에도 같은 프로필의 우편은 다시 지급하지 않고 로비 화면을 갱신한다.</summary>
     public void ResetSaveData()
     {
         Debug.Log("[Reset] 초기화 버튼 호출 성공");
@@ -326,10 +382,14 @@ public class SaveManager : SingleTon<SaveManager>
         {
             currentStage = 1,
             currentScore = 0,
+            claimedMailIds = new List<int>(_claimedMailIds),
             lastSaveTime = DateTime.UtcNow.ToString("O")
         };
 
-        SaveSnapshot(resetData, true);
+        if (TrySaveSnapshot(resetData, true))
+        {
+            LobbyProgressSaved?.Invoke(resetData);
+        }
     }
 
     /// <summary>

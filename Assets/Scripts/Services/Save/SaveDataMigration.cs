@@ -11,7 +11,7 @@ internal static class SaveDataMigration
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>지원하는 저장의 골드와 스탯을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>진행과 출석·우편 수령 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -60,6 +60,11 @@ internal static class SaveDataMigration
             // JsonUtility가 소수점 끝자리를 바꾸면 진행 해시가 달라지므로 원문에서 읽은 값을 쓴다.
             result.currentScore = (double)root["currentScore"];
             if (result.currentScoreExponent != (long)root["currentScoreExponent"] || HasLegacyFields(root) ||
+                root["refinementStoneCount"] != null || !MatchesItems(root["itemDatas"], result.itemDatas) ||
+                ReadInteger(root["lastAttendanceDay"]) != result.lastAttendanceDay ||
+                ReadInteger(root["attendanceClaimedDays"]) != result.attendanceClaimedDays ||
+                ReadInteger(root["attendanceWeekMask"]) != result.attendanceWeekMask ||
+                !MatchesMailIds(root["claimedMailIds"], result.claimedMailIds) ||
                 !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||
                 !MatchesList(root["spiritStatDatas"], result.spiritStatDatas))
             {
@@ -81,7 +86,7 @@ internal static class SaveDataMigration
         }
     }
 
-    /// <summary>구형 스탯과 골드 지수를 순서대로 변환하고 서로 다른 형식이 섞여 있으면 중단한다.</summary>
+    /// <summary>스탯, 골드 지수, 누적 출석, 인벤토리, 주간 출석과 우편 기록을 순서대로 변환하고 형식이 섞여 있으면 중단한다.</summary>
     private static bool TryMigrateToCurrentVersion(JObject root, int version)
     {
         while (version < SaveData.CurrentVersion)
@@ -101,6 +106,33 @@ internal static class SaveDataMigration
                     }
                     root["currentScoreExponent"] = 0L;
                     break;
+                case 3:
+                    if (!TryMigrateV3ToV4(root))
+                    {
+                        return false;
+                    }
+                    break;
+                case 4:
+                    if (!TryMigrateV4ToV5(root))
+                    {
+                        return false;
+                    }
+                    break;
+                case 5:
+                    if (root["attendanceWeekMask"] != null)
+                    {
+                        return false;
+                    }
+                    // 구버전의 누적 일차로 실제 수령 요일을 추정하지 않는다. 첫 주간 수령 전에는 기존 진행 해시를 보존한다.
+                    root["attendanceWeekMask"] = 0;
+                    break;
+                case 6:
+                    if (root["claimedMailIds"] != null)
+                    {
+                        return false;
+                    }
+                    root["claimedMailIds"] = new JArray();
+                    break;
                 default:
                     return false;
             }
@@ -108,6 +140,40 @@ internal static class SaveDataMigration
             version++;
             root["saveVersion"] = version;
         }
+        return true;
+    }
+
+    /// <summary>기존 재련석 수량을 고정 ID로 옮기고 보유하지 않은 경우 빈 인벤토리를 만든다.</summary>
+    private static bool TryMigrateV4ToV5(JObject root)
+    {
+        int count = ReadInteger(root["refinementStoneCount"]);
+        if (count < 0 || root["itemDatas"] != null)
+        {
+            return false;
+        }
+
+        JArray items = new();
+        if (count > 0)
+        {
+            items.Add(new JObject { ["itemId"] = ItemSaveData.RefinementStoneId, ["count"] = count });
+        }
+        root.Remove("refinementStoneCount");
+        root["itemDatas"] = items;
+        return true;
+    }
+
+    /// <summary>이전 저장은 재련석이 없고 아직 출석 보상을 받지 않은 상태로 시작한다.</summary>
+    private static bool TryMigrateV3ToV4(JObject root)
+    {
+        if (root["refinementStoneCount"] != null || root["lastAttendanceDay"] != null ||
+            root["attendanceClaimedDays"] != null)
+        {
+            return false;
+        }
+
+        root["refinementStoneCount"] = 0;
+        root["lastAttendanceDay"] = 0;
+        root["attendanceClaimedDays"] = 0;
         return true;
     }
 
@@ -181,6 +247,42 @@ internal static class SaveDataMigration
             root.Remove(fields[i]);
         }
         return result;
+    }
+
+    /// <summary>누락되거나 잘못된 우편 기록이 빈 목록이나 다른 정수로 복원되는 것을 막는다.</summary>
+    private static bool MatchesMailIds(JToken token, List<int> ids)
+    {
+        if (token is not JArray entries || ids == null || entries.Count != ids.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (ReadInteger(entries[i]) != ids[i])
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>원문의 아이템 목록과 Unity가 읽은 모든 ID 및 수량이 일치하는지 확인한다.</summary>
+    private static bool MatchesItems(JToken token, List<ItemSaveData> items)
+    {
+        if (!(token is JArray entries) || items == null || entries.Count != items.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (!(entries[i] is JObject item) || ReadInteger(item["itemId"]) != items[i].itemId ||
+                ReadInteger(item["count"]) != items[i].count)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>Unity 역직렬화 과정에서 스탯 항목이나 필드가 누락되지 않았는지 확인한다.</summary>

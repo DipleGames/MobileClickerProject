@@ -119,15 +119,7 @@ public class ArtifactProgressTracker : SingleTon<ArtifactProgressTracker>
     /// </summary>
     public double GetProgress(ArtifactConditionType type)
     {
-        return type switch
-        {
-            ArtifactConditionType.TapCount => _data.totalTapCount,
-            ArtifactConditionType.BossKillCount => _data.totalBossKillCount,
-            ArtifactConditionType.AdWatchCount => _data.totalAdWatchCount,
-            ArtifactConditionType.SkillUseCount => _data.totalSkillUseCount,
-            ArtifactConditionType.HighestStage => _data.highestStage,
-            _ => 0
-        };
+        return _data.GetProgress(type);
     }
 
     /// <summary>

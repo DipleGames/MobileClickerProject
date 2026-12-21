@@ -1,12 +1,10 @@
-using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
-    [SerializeField] private OfflineRewardPopup _offlineRewardPopup; // 게임 시작 시 오프라인 보상을 표시할 팝업
-
     public bool IsGameInitialized { get; private set; }
+    public Inventory Inventory { get; } = new();
     public bool IsPaused => Time.timeScale == 0f;
 
     /// <summary>
@@ -23,7 +21,7 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 저장된 진행과 골드를 복원하고 복귀 보상을 지급한 뒤 저장과 랭킹 추적을 시작한다.
+    /// 로비에서 복귀 보상을 정산한 잔액과 진행을 복원한 뒤 저장과 랭킹 추적을 시작한다.
     /// </summary>
     private void InitializeGame()
     {
@@ -31,18 +29,8 @@ public class GameManager : SingleTon<GameManager>
         SaveData data = saveManager.LoadLocalSaveData();
         ApplySaveData(data);
 
-        // 복귀 보상은 불러온 스탯과 유물 효과를 기준으로 계산한다.
-        var reward = OfflineRewardCalculator.Calculate(
-            data.GetHighestReachedStage(),
-            data.GetElapsedSinceLastSave(DateTimeOffset.UtcNow),
-            StatManager.Instance.Player,
-            ArtifactManager.Instance.EffectSummary);
-
-        GoldManager.Instance.RestoreGold(data.Gold, reward.Gold);
-        if (reward.Gold > 0 && _offlineRewardPopup != null)
-        {
-            _offlineRewardPopup.Show(reward.Gold, reward.Duration);
-        }
+        // 복귀 보상과 광고 추가 지급액은 로비 저장본에 이미 포함되어 있다.
+        GoldManager.Instance.RestoreGold(data.Gold);
 
         // 골드까지 복원한 뒤부터 진행 상황을 기록한다.
         IsGameInitialized = true;
@@ -54,15 +42,18 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 스탯, 축복, 유물과 스킬을 복원한 뒤 첫 스테이지를 한 번 초기화한다.
+    /// 스탯, 인벤토리와 재련 단계, 축복, 유물과 스킬을 복원한 뒤 첫 스테이지를 초기화한다.
     /// </summary>
     private void ApplySaveData(SaveData saveData)
     {
         // 스탯 반영
         StatManager.Instance.InitializeStats(saveData);
 
+        // 재련석을 포함한 아이템은 현재 프로필의 인벤토리 한 곳에서 관리한다.
+        Inventory.RestoreItems(saveData.itemDatas);
+
         // 재련 반영
-        RefinementManager.Instance.InitializeRefinement(saveData.refinementLevel);
+        RefinementManager.Instance.InitializeRefinement(saveData.refinementLevel, Inventory);
 
         // 버프 초기화
         BuffManager.Instance.InitializeBuffs(saveData.buffDatas);

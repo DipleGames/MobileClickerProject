@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fe6896702377e440829f3486a75b8a8, type: 3}
+  m_Name: AttendanceConfig
+  m_EditorClassIdentifier: 
+  _rewards:
+  - _type: 0
+    _item: {fileID: 11400000, guid: 0e0941c97ba78534495207e558b5eb0f, type: 2}
+    _amount: 10
+  - _type: 0
+    _item: {fileID: 11400000, guid: 0e0941c97ba78534495207e558b5eb0f, type: 2}
+    _amount: 10
+  - _type: 0
+    _item: {fileID: 11400000, guid: 0e0941c97ba78534495207e558b5eb0f, type: 2}
+    _amount: 10
+  - _type: 0
+    _item: {fileID: 11400000, guid: 0e0941c97ba78534495207e558b5eb0f, type: 2}
+    _amount: 10
+  - _type: 0
+    _item: {fileID: 11400000, guid: 0e0941c97ba78534495207e558b5eb0f, type: 2}
+    _amount: 10
+  - _type: 0
+    _item: {fileID: 11400000, guid: 0e0941c97ba78534495207e558b5eb0f, type: 2}
+    _amount: 10
+  - _type: 0
+    _item: {fileID: 11400000, guid: e2c8c39d8bd76f44da83d36490474b45, type: 2}
+    _amount: 3

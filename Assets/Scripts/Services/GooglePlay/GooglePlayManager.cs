@@ -124,7 +124,7 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
-    /// Play Games Services v2 자동 인증을 시작한다.
+    /// Play Games Services v2 자동 인증을 시작하고 지원하지 않는 환경에서도 게스트 프로필 준비를 알린다.
     /// </summary>
     private void AuthenticateAutomatically()
     {
@@ -138,6 +138,7 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
 
         IsAuthenticated = false;
         IsAuthenticationComplete = true;
+        OnAuthenticationChanged?.Invoke(false);
         Debug.Log("Google Play Games 인증은 Android 기기와 플러그인 설정이 완료된 경우에만 시작됩니다.");
     }
 

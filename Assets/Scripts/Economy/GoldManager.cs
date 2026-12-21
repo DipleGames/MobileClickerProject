@@ -5,8 +5,6 @@ public class GoldManager : SingleTon<GoldManager>
 {
     public event System.Action OnGoldChanged; // 지급이나 결제로 보유 골드가 바뀌면 알린다.
 
-    private BigDouble _offlineBonus; // 이번 복귀에서 광고 시청으로 한 번 더 받을 수 있는 금액이다.
-
     public BigDouble CurrentGold { get; private set; }
     public BigDouble HighestGold { get; private set; }
 
@@ -36,25 +34,9 @@ public class GoldManager : SingleTon<GoldManager>
         return true;
     }
 
-    /// <summary>저장 잔액과 기본 복귀 보상을 한 번에 반영하고 광고 추가 지급액을 고정한다.</summary>
-    public void RestoreGold(BigDouble savedGold, BigDouble offlineReward)
+    /// <summary>로비에서 정산한 저장 잔액을 전투의 보유량과 최고 보유량에 반영한다.</summary>
+    public void RestoreGold(BigDouble savedGold)
     {
-        _offlineBonus = offlineReward;
-        SetGold(savedGold + offlineReward);
-    }
-
-    /// <summary>광고 보상 콜백에서 기본 복귀 보상과 같은 금액을 한 번만 더하고 저장을 요청한다.</summary>
-    public bool TryClaimOfflineBonus(out BigDouble bonus)
-    {
-        bonus = _offlineBonus;
-        if (bonus <= 0 || BigDouble.IsInfinity(CurrentGold + bonus))
-        {
-            return false;
-        }
-
-        _offlineBonus = 0;
-        AddGold(bonus);
-        SaveDataChanges.Notify();
-        return true;
+        SetGold(savedGold);
     }
 }

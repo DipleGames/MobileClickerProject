@@ -4,14 +4,7 @@ using UnityEngine;
 
 public class ArtifactManager : SingleTon<ArtifactManager>
 {
-    [System.Serializable]
-    public class ArtifactList
-    {
-        public List<ArtifactConfig> artifacts = new();
-    }
-
-
-    [SerializeField] private List<ArtifactList> _artifactConfigs = new();
+    [SerializeField] private ArtifactCatalog _catalog; // 로비와 전투가 함께 참조하는 유물 목록이다.
     [SerializeField] private int _testArtifactId;
 
     private readonly Dictionary<int, ArtifactRuntime> _artifacts = new();
@@ -49,45 +42,10 @@ public class ArtifactManager : SingleTon<ArtifactManager>
         _artifacts.Clear();
         _conditionMap.Clear();
 
-        Dictionary<int, ArtifactData> savedDict = new();
-
-        if (savedDatas != null)
+        foreach (ArtifactRuntime runtime in _catalog.RestoreArtifacts(savedDatas))
         {
-            foreach (var data in savedDatas)
-            {
-                if (data != null)
-                {
-                    savedDict[data.artifactId] = data;
-                }
-            }
-        }
-
-        for(int i=0; i<_artifactConfigs.Count; i++)
-        {
-            ArtifactList artifactConfigs = _artifactConfigs[i];
-            foreach (var config in artifactConfigs.artifacts)
-            {
-                if (config == null)
-                {
-                    continue;
-                }
-
-                if (_artifacts.ContainsKey(config.artifactId))
-                {
-                    continue;
-                }
-
-                if (!savedDict.TryGetValue(config.artifactId, out var data))
-                {
-                    data = new ArtifactData(config.artifactId);
-                }
-
-                var runtime = new ArtifactRuntime(config, data);
-
-                _artifacts.Add(config.artifactId, runtime);
-
-                RegisterCondition(runtime);
-            }
+            _artifacts.Add(runtime.Id, runtime);
+            RegisterCondition(runtime);
         }
 
         BindProgressTracker();
@@ -245,34 +203,7 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     /// </summary>
     private void RecalculateEffects()
     {
-        Dictionary<ArtifactEffectType, double> bonuses = new();
-        foreach (ArtifactRuntime artifact in _artifacts.Values)
-        {
-            if (!artifact.IsUnlocked || artifact.Config.effects == null)
-            {
-                continue;
-            }
-
-            foreach (ArtifactEffect effect in artifact.Config.effects)
-            {
-                if (effect == null)
-                {
-                    continue;
-                }
-
-                bonuses.TryGetValue(effect.effectType, out double previousBonus);
-                double bonus = previousBonus + effect.value;
-                if (!Enum.IsDefined(typeof(ArtifactEffectType), effect.effectType) || effect.value < 0d || double.IsNaN(bonus) || double.IsInfinity(bonus))
-                {
-                    Debug.LogWarning($"유물 {artifact.Id}의 유효하지 않은 효과를 제외합니다: {effect.effectType}, {effect.value}");
-                    continue;
-                }
-
-                bonuses[effect.effectType] = bonus;
-            }
-        }
-
-        EffectSummary = new ArtifactEffectSummary(bonuses);
+        EffectSummary = ArtifactEffectSummary.Calculate(_artifacts.Values);
         StatManager stats = StatManager.Instance;
         stats.Player.Attack.SetArtifactMultiplier(1d + EffectSummary.AttackPowerBonus);
         stats.Spirit.Attack.SetArtifactMultiplier(1d + EffectSummary.SpiritDamageBonus);

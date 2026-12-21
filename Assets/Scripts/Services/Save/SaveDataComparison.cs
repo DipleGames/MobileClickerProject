@@ -45,7 +45,29 @@ public static class SaveDataComparison
         return true;
     }
 
-    /// <summary>골드 저장 형태와 진행 이력, 필수 필드, 선택 목록의 범위 및 중복 ID를 검사한다.</summary>
+    /// <summary>미수령, 구버전 누적 출석, 요일별 출석 기록을 구분하고 마지막 수령 날짜와 일치하는지 검사한다.</summary>
+    private static bool IsValidAttendance(SaveData data)
+    {
+        int last = data.lastAttendanceDay;
+        if (last < 0 || last > DateTime.MaxValue.Ticks / TimeSpan.TicksPerDay)
+        {
+            return false;
+        }
+        if (last == 0)
+        {
+            return data.attendanceClaimedDays == 0 && data.attendanceWeekMask == 0;
+        }
+        if (data.attendanceWeekMask == 0)
+        {
+            return data.attendanceClaimedDays >= 1 && data.attendanceClaimedDays <= DailyAttendance.CycleLength;
+        }
+
+        // 마지막 수령 요일의 비트가 반드시 켜져 있고 그 뒤 요일에는 기록이 없어야 한다.
+        int lastBit = 1 << (last % DailyAttendance.CycleLength);
+        return data.attendanceClaimedDays == 0 && data.attendanceWeekMask >= lastBit && data.attendanceWeekMask < lastBit * 2;
+    }
+
+    /// <summary>골드와 아이템 수량, 출석과 우편 수령 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
@@ -55,6 +77,7 @@ public static class SaveDataComparison
                 AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
                 data.skillDatas != null && data.equippedSkillIDs != null && data.equippedSkillIDs.Length == 6 &&
                 data.refinementLevel >= 0 && data.refinementLevel <= RefinementConfig.MaxLevel &&
+                data.itemDatas != null && IsValidAttendance(data) && data.claimedMailIds != null &&
                 DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
         if (!valid)
         {
@@ -75,6 +98,22 @@ public static class SaveDataComparison
             }
         }
         HashSet<int> ids = new HashSet<int>();
+        foreach (int mailId in data.claimedMailIds)
+        {
+            if (mailId <= 0 || !ids.Add(mailId))
+            {
+                return false;
+            }
+        }
+        ids.Clear();
+        foreach (ItemSaveData item in data.itemDatas)
+        {
+            if (item.itemId <= 0 || item.count <= 0 || !ids.Add(item.itemId))
+            {
+                return false;
+            }
+        }
+        ids.Clear();
         foreach (SkillData skill in data.skillDatas)
         {
             if (skill == null || skill.skillID < 0 || skill.skillLevel < 0 || !ids.Add(skill.skillID))
@@ -139,7 +178,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 기존 진행 해시의 입력 순서를 유지하고 확장 금액만 지수를 추가로 기록한다.
+    /// V4의 재련석과 출석 기록 순서를 유지하고 주간 출석과 우편 기록이 생긴 뒤에만 추가한다. 아이템과 우편은 ID 순으로 기록한다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -204,6 +243,41 @@ public static class SaveDataComparison
                 if (data.refinementLevel > 0)
                 {
                     writer.Write(data.refinementLevel);
+                }
+                int stoneCount = ItemSaveData.GetCount(data.itemDatas, ItemSaveData.RefinementStoneId);
+                if (stoneCount > 0 || data.lastAttendanceDay > 0)
+                {
+                    writer.Write("attendance");
+                    writer.Write(stoneCount);
+                    writer.Write(data.lastAttendanceDay);
+                    writer.Write(data.attendanceClaimedDays);
+                    if (data.attendanceWeekMask != 0)
+                    {
+                        writer.Write(data.attendanceWeekMask);
+                    }
+                }
+                if (data.itemDatas.Count > (stoneCount > 0 ? 1 : 0))
+                {
+                    List<ItemSaveData> items = data.itemDatas.FindAll(item => item.itemId != ItemSaveData.RefinementStoneId);
+                    items.Sort((a, b) => a.itemId.CompareTo(b.itemId));
+                    writer.Write("items");
+                    writer.Write(items.Count);
+                    foreach (ItemSaveData item in items)
+                    {
+                        writer.Write(item.itemId);
+                        writer.Write(item.count);
+                    }
+                }
+                if (data.claimedMailIds.Count > 0)
+                {
+                    var mailIds = new List<int>(data.claimedMailIds);
+                    mailIds.Sort();
+                    writer.Write("claimedMailIds");
+                    writer.Write(mailIds.Count);
+                    foreach (int id in mailIds)
+                    {
+                        writer.Write(id);
+                    }
                 }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);

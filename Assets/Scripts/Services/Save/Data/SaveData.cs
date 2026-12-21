@@ -5,7 +5,7 @@ using BreakInfinity;
 
 public class SaveData
 {
-    public const int CurrentVersion = 3; // V3부터 기존 금액 범위를 벗어나면 지수를 함께 기록한다.
+    public const int CurrentVersion = 7; // V7부터 보상을 받은 우편 ID를 함께 저장한다.
     public const int LegacyPlayerCount = 3; // 기존 해시에서 플레이어가 차지한 레벨 수다.
     public const int LegacySpiritCount = 2; // 기존 해시에서 정령이 차지한 레벨 수다.
     private const long MaxGoldExponent = 9_000_000_000_000_000L; // BreakInfinity가 지원하는 골드 지수 상한이다.
@@ -27,6 +27,11 @@ public class SaveData
     public List<ArtifactData> artifactDatas = new();
     public ArtifactProgressData artifactProgressData = new();
     public int refinementLevel;
+    public List<ItemSaveData> itemDatas = new(); // 설정이 없는 아이템도 ID와 수량을 보존한다.
+    public int lastAttendanceDay; // 마지막 수령일의 한국 날짜를 일수로 기록하며 0은 미수령이다.
+    public int attendanceClaimedDays; // V4·V5 진행 비교를 위해 보존하고 첫 요일별 수령 때 비우는 누적 일차다.
+    public int attendanceWeekMask; // 마지막 수령일이 속한 주의 월요일부터 일요일을 비트 0~6에 기록한다.
+    public List<int> claimedMailIds = new(); // 선택한 프로필에서 보상을 받은 우편 고유 번호다.
 
     // 스킬 장착 정보 (슬롯 6개)
     public int[] equippedSkillIDs = { -1, -1, -1, -1, -1, -1 };

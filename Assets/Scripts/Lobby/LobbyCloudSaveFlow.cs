@@ -223,10 +223,6 @@ public sealed class LobbyCloudSaveFlow
             _cloud.RequestSnapshot(selectedJson, selected, selectedHash);
         }
         IsReady = _active && IsSameAccount();
-        if (IsReady && (!keepLocal || _local.WasRecovered))
-        {
-            _view.SetHighestStage(selected.GetHighestReachedStage());
-        }
     }
 
     /// <summary>

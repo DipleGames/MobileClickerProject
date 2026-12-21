@@ -1,3 +1,5 @@
+using System;
+using UnityEngine;
 using System.Collections.Generic;
 
 /// <summary>
@@ -30,5 +32,38 @@ public sealed class ArtifactEffectSummary
     public double GetBonus(ArtifactEffectType type)
     {
         return _bonuses.TryGetValue(type, out double bonus) ? bonus : 0d;
+    }
+
+    /// <summary>해금된 유물의 유효한 효과만 종류별로 합산한다.</summary>
+    internal static ArtifactEffectSummary Calculate(IEnumerable<ArtifactRuntime> artifacts)
+    {
+        Dictionary<ArtifactEffectType, double> bonuses = new();
+        foreach (ArtifactRuntime artifact in artifacts)
+        {
+            if (!artifact.IsUnlocked || artifact.Config.effects == null)
+            {
+                continue;
+            }
+
+            foreach (ArtifactEffect effect in artifact.Config.effects)
+            {
+                if (effect == null)
+                {
+                    continue;
+                }
+
+                bonuses.TryGetValue(effect.effectType, out double previousBonus);
+                double bonus = previousBonus + effect.value;
+                if (!Enum.IsDefined(typeof(ArtifactEffectType), effect.effectType) || effect.value < 0d || double.IsNaN(bonus) || double.IsInfinity(bonus))
+                {
+                    Debug.LogWarning($"유물 {artifact.Id}의 유효하지 않은 효과를 제외합니다: {effect.effectType}, {effect.value}");
+                    continue;
+                }
+
+                bonuses[effect.effectType] = bonus;
+            }
+        }
+
+        return new ArtifactEffectSummary(bonuses);
     }
 }
