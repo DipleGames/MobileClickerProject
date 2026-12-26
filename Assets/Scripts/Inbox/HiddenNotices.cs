@@ -9,10 +9,10 @@ internal sealed class HiddenNotices
     private readonly HashSet<string> _hidden = new(); // 한국 시간으로 오늘 숨긴 공지의 내용 식별자다.
     private string _day; // 다음 자정에 기존 숨김을 해제하기 위한 한국 날짜다.
 
-    /// <summary>날짜가 바뀐 경우에만 이 기기의 숨김 목록을 다시 읽는다.</summary>
+    /// <summary>공통 시계의 한국 날짜가 바뀌면 이 기기의 숨김 목록을 다시 읽는다.</summary>
     internal void RefreshDate()
     {
-        string today = DateTime.UtcNow.AddHours(9).ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+        string today = GameTimeService.UtcNow.AddHours(9).ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
         if (_day != today)
         {
             LoadHiddenNotices(today, PlayerPrefs.GetString(HiddenKey));

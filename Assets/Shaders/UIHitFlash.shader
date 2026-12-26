@@ -5,6 +5,7 @@ Shader "Custom/UIHitFlash"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _FlashAmount ("Flash Amount", Range(0,1)) = 0
+        [HideInInspector] _VeinStage ("Mine Damage Stage", Float) = 0
         [HideInInspector] _SelenePhase ("Health Phase", Float) = 0
         [HideInInspector] _SelenePose ("Pose", Vector) = (0,0,0,0)
         [HideInInspector] _SeleneCast ("Cast", Vector) = (0,0,0,0)
@@ -14,6 +15,9 @@ Shader "Custom/UIHitFlash"
         [HideInInspector] _LayerLight ("Layer Light", Vector) = (0,0,0,0)
         [HideInInspector] _LayerAccent ("Layer Accent", Color) = (1,1,1,1)
         [HideInInspector] _LayerTarget ("Layer Target", Vector) = (0.5,0.5,0,0)
+        [NoScaleOffset] _EmberSheet ("Spirit Ember (PixelFX)", 2D) = "black" {}
+        [HideInInspector] _EmberBounds ("Burn Sprite UV Bounds", Vector) = (0,0,1,1)
+        [HideInInspector] _Ember ("Burn Strength Pulse Ignition Time", Vector) = (0,0,0,0)
         [HideInInspector] _Curse ("Poison Bleed Mark Shock", Vector) = (0,0,0,0)
         [HideInInspector] _Seal ("Freeze Death Active MarkY", Vector) = (0,0,0,0)
     }
@@ -38,9 +42,12 @@ Shader "Custom/UIHitFlash"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_local _ SELENE_PORTRAIT VOLKARN_PORTRAIT NEREIA_PORTRAIT ERDANOK_PORTRAIT CHRONOS_PORTRAIT
+            #pragma multi_compile_local _ SELENE_PORTRAIT VOLKARN_PORTRAIT NEREIA_PORTRAIT ERDANOK_PORTRAIT CHRONOS_PORTRAIT MINE_VEIN
+            #pragma target 3.0 MINE_VEIN
             #include "UnityCG.cginc"
-            #if defined(SELENE_PORTRAIT)
+            #if defined(MINE_VEIN)
+            #include "MineVein.cginc"
+            #elif defined(SELENE_PORTRAIT)
             #include "SeleneMotion.cginc"
             #elif defined(VOLKARN_PORTRAIT) || defined(NEREIA_PORTRAIT) || defined(ERDANOK_PORTRAIT) || defined(CHRONOS_PORTRAIT)
             #define LAYER_RIG
@@ -67,6 +74,9 @@ Shader "Custom/UIHitFlash"
             float _FlashAmount;
             half4 _Curse;
             half4 _Seal;
+            float4 _Ember;
+            float4 _EmberBounds;
+            #include "SpiritEmber.cginc"
 
             v2f vert(appdata v)
             {
@@ -90,12 +100,24 @@ Shader "Custom/UIHitFlash"
                 ShadeSelene(col, sampleUV);
                 #else
                 fixed4 col = tex2D(_MainTex, i.uv) * i.color;
-                #if defined(LAYER_RIG)
+                #if defined(MINE_VEIN)
+                ShadeMineVein(col, i.uv);
+                #elif defined(LAYER_RIG)
                 ShadeLayerBoss(col, i.uv);
                 #endif
                 #endif
 
-                // One sprite sample and one pass. Keep transparent padding and the original silhouette.
+                UNITY_BRANCH
+                if (_Ember.x > 0.0)
+                {
+                    #if defined(SELENE_PORTRAIT)
+                    ShadeSpiritEmber(col, sampleUV, i.color.a);
+                    #else
+                    ShadeSpiritEmber(col, i.uv, i.color.a);
+                    #endif
+                }
+
+                // Keep the transparent padding and any chipped edges clear of curse effects.
                 UNITY_BRANCH
                 if (_Seal.z > 0.5h && col.a > 0.01h)
                 {

@@ -9,19 +9,35 @@ public class ArtifactInfoPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _name; // 유물 이름이다.
     [SerializeField] private TextMeshProUGUI _description; // 유물 설정에 작성된 설명이다.
     [SerializeField] private TextMeshProUGUI _effect; // 유물의 보유 효과와 수치다.
-    [SerializeField] private TextMeshProUGUI _condition; // 하단에 표시할 해금 조건이다.
+    [SerializeField] private TextMeshProUGUI _condition; // 이미 발견한 유물의 조건만 표시한다.
+    [SerializeField] private Sprite _emptyIcon; // 처음 발견하기 전까지 공통 자물쇠를 표시한다.
 
-    /// <summary>선택한 유물의 아이콘, 이름, 설명, 보유 효과와 해금 조건을 표시한다.</summary>
-    public void SetArtifactInfoPanel(int artifactId)
+    /// <summary>해금한 유물에 한해서만 아이콘과 설명, 효과, 달성한 조건을 표시한다.</summary>
+    public void ShowArtifact(ArtifactRuntime artifact)
     {
-        ArtifactConfig artifactConfig = ArtifactManager.Instance.Artifacts[artifactId].Config;
+        if (artifact == null || !artifact.IsUnlocked)
+        {
+            return;
+        }
 
+        ArtifactConfig artifactConfig = artifact.Config;
         _icon.sprite = artifactConfig.icon;
         _icon.enabled = artifactConfig.icon != null;
         _name.text = artifactConfig.artifactName;
         _description.text = artifactConfig.description;
         _effect.text = CreateEffectText(artifactConfig);
-        _condition.text = $"<color=#FFDA89>해금 조건</color>   {CreateConditionText(artifactConfig)}";
+        _condition.text = $"{CreateConditionText(artifactConfig)}    <color=#E9BD70>해금 완료</color>";
+    }
+
+    /// <summary>미발견 상태에서는 이름, 효과, 해금 조건과 진행도를 제공하지 않는다.</summary>
+    public void ShowEmptyCollection()
+    {
+        _icon.sprite = _emptyIcon;
+        _icon.enabled = _emptyIcon != null;
+        _name.text = "???";
+        _description.text = "아직 발견한 유물이 없습니다";
+        _effect.text = string.Empty;
+        _condition.text = string.Empty;
     }
 
     /// <summary>해금 조건의 종류에 맞춰 목표 수치와 단위를 표시한다.</summary>
@@ -85,9 +101,4 @@ public class ArtifactInfoPanel : MonoBehaviour
         return effectTexts.Count == 0 ? "보유 효과 없음" : string.Join("\n", effectTexts);
     }
 
-    /// <summary>확인 버튼을 누르면 유물 정보 패널을 닫는다.</summary>
-    public void HidePanel()
-    {
-        gameObject.SetActive(false);
-    }
 }

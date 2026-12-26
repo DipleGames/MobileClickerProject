@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 
 public class ArtifactView : MonoBehaviour
 {
@@ -9,9 +8,11 @@ public class ArtifactView : MonoBehaviour
     [SerializeField] private Transform _artifactSlotParent; // 아티팩트 슬롯의 부모 오브젝트이다.
     [SerializeField] private GameObject _artifactSlot; // 아티팩트 슬롯 프리팹.
     [SerializeField] private ArtifactUnlockPopup _artifactUnlockPopup; // 아티팩트 해금 시 나타나는 팝업 창이다.
-    [SerializeField] private ArtifactInfoPanel _artifactInfoPanel; // 슬롯을 클릭하면 나타나는 정보 패널이다.
+    [SerializeField] private ArtifactInfoPanel _artifactInfoPanel; // 도감 상단에 고정된 보유 유물 상세 영역이다.
+    [SerializeField] private TMP_Text _collectionCount; // 발견한 유물 개수와 전체 개수를 표시한다.
+    private ArtifactSlot _selectedSlot; // 현재 강조한 보유 유물이다.
     private ArtifactManager _artifactManager; // 구독 중인 유물 매니저다.
-    private List<ArtifactSlot> _artifactSlots = new(); // 아티팩트 슬롯이 담길 리스트다.
+    private readonly List<ArtifactSlot> _artifactSlots = new(); // 도감을 다시 초기화할 때 재사용할 슬롯이다.
 
 
     /// <summary>
@@ -50,51 +51,93 @@ public class ArtifactView : MonoBehaviour
         UpdateArtifactSlotDisplay();
     }
 
-    /// <summary>
-    /// 유물 해금 팝업을 표시하고 효과음을 재생한다.
-    /// </summary>
-    public void ShowArtifactUnlockPopup(int artifactId)
+    /// <summary>해금이 확정된 유물에만 기존 발견 팝업과 효과음을 재생한다.</summary>
+    private void ShowArtifactUnlockPopup(int artifactId)
     {
+        if (!_artifactManager.Artifacts.TryGetValue(artifactId, out ArtifactRuntime artifact) || !artifact.IsUnlocked)
+        {
+            return;
+        }
+
         _artifactUnlockPopup.SetArtifactUnlockPopup(artifactId);
         _artifactUnlockPopup.Overlay.SetActive(true);
         _artifactUnlockPopup.Open();
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.ArtifactUnlock);
     }
 
-    /// <summary>
-    /// 유물 슬롯 클릭 시 아티팩트 정보창을 띄운다.
-    /// </summary>
-    public void ShowArtifactInfoPanel(int artifactId)
+    /// <summary>보유한 슬롯의 강조와 상세 정보만 갱신한다. 목록의 스크롤 위치는 유지한다.</summary>
+    private void SelectArtifact(ArtifactSlot slot)
     {
-        _artifactInfoPanel.SetArtifactInfoPanel(artifactId);
-        _artifactInfoPanel.gameObject.SetActive(true);
+        if (slot == null || !slot.ArtifactRuntime.IsUnlocked || slot == _selectedSlot)
+        {
+            return;
+        }
+
+        if (_selectedSlot != null)
+        {
+            _selectedSlot.RefreshSlot(false);
+        }
+        _selectedSlot = slot;
+        _selectedSlot.RefreshSlot(true);
+        _artifactInfoPanel.ShowArtifact(slot.ArtifactRuntime);
     }
 
-    /// <summary>
-    /// 슬롯을 생성한다.
-    /// </summary>
-    public void CreateArtifactSlots()
+    /// <summary>현재 목록 순서에 맞춰 기존 슬롯을 재사용하고 이전 프로필의 선택을 비운다.</summary>
+    private void CreateArtifactSlots()
     {
-        foreach (var artifact in _artifactManager.Artifacts)
+        _selectedSlot = null;
+        int index = 0;
+        foreach (ArtifactRuntime artifact in _artifactManager.Artifacts.Values)
         {
-            GameObject slotObject = Instantiate(_artifactSlot, _artifactSlotParent);
-            ArtifactSlot artifactSlot = slotObject.GetComponent<ArtifactSlot>();
-
-            artifactSlot.SetArtifactSlot(artifact.Value);
-            _artifactSlots.Add(artifactSlot);
+            if (index == _artifactSlots.Count)
+            {
+                GameObject instance = Instantiate(_artifactSlot, _artifactSlotParent);
+                _artifactSlots.Add(instance.GetComponent<ArtifactSlot>());
+            }
+            ArtifactSlot slot = _artifactSlots[index++];
+            slot.SetArtifactSlot(artifact, SelectArtifact);
+            slot.gameObject.SetActive(true);
+        }
+        for (int i = index; i < _artifactSlots.Count; i++)
+        {
+            _artifactSlots[i].gameObject.SetActive(false);
         }
     }
 
-    /// <summary>
-    /// 아티팩트 슬롯 디스플레이를 업데이트한다 (해금 시 오버레이 제거)
-    /// </summary>
-    public void UpdateArtifactSlotDisplay()
+    /// <summary>기존 선택이 없거나 다시 잠긴 경우에만 첫 보유 유물을 표시하고, 미보유 시에는 상세 내용을 모두 지운다.</summary>
+    private void UpdateArtifactSlotDisplay()
     {
-        foreach(var artifactSlot in _artifactSlots)
+        ArtifactSlot firstCollected = null;
+        int collected = 0;
+        foreach (ArtifactSlot slot in _artifactSlots)
         {
-            bool isUnlocked = artifactSlot.ArtifactRuntime.IsUnlocked;
-            artifactSlot.lockOverlay.SetActive(!isUnlocked);
-            artifactSlot.icon.SetActive(isUnlocked);
+            if (!slot.gameObject.activeSelf)
+            {
+                continue;
+            }
+
+            if (slot.ArtifactRuntime.IsUnlocked)
+            {
+                firstCollected ??= slot;
+                collected++;
+            }
+            slot.RefreshSlot(slot == _selectedSlot);
+        }
+
+        _collectionCount.SetText("수집  {0} / {1}", collected, _artifactManager.Artifacts.Count);
+        if (_selectedSlot != null && _selectedSlot.ArtifactRuntime.IsUnlocked)
+        {
+            return;
+        }
+
+        _selectedSlot = null;
+        if (firstCollected != null)
+        {
+            SelectArtifact(firstCollected);
+        }
+        else
+        {
+            _artifactInfoPanel.ShowEmptyCollection();
         }
     }
 }

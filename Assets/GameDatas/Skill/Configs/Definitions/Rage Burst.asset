@@ -15,9 +15,9 @@ MonoBehaviour:
   skillID: 103
   skillName: "\uBD84\uB178 \uD3ED\uBC1C"
   skillIcon: {fileID: 21300000, guid: df9b6c2c53457474a8911f6eebb9ab66, type: 3}
-  skillDesc: "\uD604\uC7AC \uBD84\uB178 \uBC30\uC728\uC5D0 \uB530\uB77C 1~3\uBC30\uC758
-    \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uBD84\uB178\uB294 \uC18C\uBAA8\uD558\uC9C0
-    \uC54A\uC2B5\uB2C8\uB2E4."
+  skillDesc: "\uD604\uC7AC \uBD84\uB178 \uBC30\uC728\uB85C \uACF5\uACA9\uD558\uBA70 \uBD84\uB178\uB97C
+    \uC18C\uBAA8\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC7AC\uB828 5\uB2E8\uACC4\uB9C8\uB2E4
+    \uCD5C\uB300 \uBC30\uC728\uC774 \uC624\uB985\uB2C8\uB2E4."
   skillCoolTime: 12
   skillMultiplier: 12
   damageGrowthMultiplier: 1.2

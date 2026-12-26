@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 250dfa3f872e4e544bf8cc4ec1a5fe32, type: 3}
+  m_Name: SpiritManaResonance
+  m_EditorClassIdentifier: 
+  _displayName: "\uC601\uD63C\uC758 \uACF5\uBA85"
+  _icon: {fileID: 21300000, guid: 06b4eb32e78cd1c3c9fb9cbe51369aab, type: 3}
+  _description: 
+  _damagePercent: 100
+  _visual:
+    _projectile: {fileID: 21300000, guid: e7bc3021b79e3a78b4a79f887fa69100, type: 3}
+    _width: 202
+    _impact: {fileID: 7400000, guid: 67696e6edddb27156b79e14abf2b0a58, type: 2}
+    _size: {x: 244, y: 244}
+    _speed: 1.35

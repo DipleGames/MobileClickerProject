@@ -81,6 +81,20 @@ public class SkillLoadout : SingleTon<SkillLoadout>
         OnSelectionChanged?.Invoke();
     }
 
+    /// <summary>전투력과 광맥 체력 계산에 사용할 습득한 스킬을 슬롯 순서대로 복사한다.</summary>
+    public void CopyEquippedSkillsTo(List<SkillRuntime> destination)
+    {
+        destination.Clear();
+        foreach (SkillExecutor slot in _skillExecutors)
+        {
+            SkillRuntime skill = slot != null ? slot.Skill : null;
+            if (skill?.Config != null && skill.Config.skillEffect != null && skill.Data.isUnlocked)
+            {
+                destination.Add(skill);
+            }
+        }
+    }
+
     /// <summary>지정한 스킬의 장착 위치를 찾고 미장착 상태이면 -1을 반환한다.</summary>
     public int GetEquippedSlotIndex(int skillId)
     {

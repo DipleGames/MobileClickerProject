@@ -6,6 +6,7 @@ public class SkillRuntime
 {
     [SerializeField] private SkillConfig _config;
     [SerializeField] private SkillData _data;
+    private float? _suspendedCooldown; // 별도 전투 중에는 원래 전투의 남은 시간을 초 단위로 보관한다.
     public SkillConfig Config => _config;
     public SkillData Data => _data;
 
@@ -37,6 +38,30 @@ public class SkillRuntime
 
         RemainingCoolTime = Config.skillCoolTime * cooldownMultiplier;
         return true;
+    }
+
+    /// <summary>기존 남은 시간을 한 번만 보관하고 별도 전투에서는 바로 사용할 수 있게 한다.</summary>
+    internal void SuspendCooldown()
+    {
+        if (_suspendedCooldown.HasValue)
+        {
+            return;
+        }
+
+        _suspendedCooldown = RemainingCoolTime;
+        RemainingCoolTime = 0f;
+    }
+
+    /// <summary>별도 전투에서 사용한 쿨타임을 버리고 보관한 시점의 남은 시간을 복원한다.</summary>
+    internal void ResumeCooldown()
+    {
+        if (!_suspendedCooldown.HasValue)
+        {
+            return;
+        }
+
+        RemainingCoolTime = _suspendedCooldown.Value;
+        _suspendedCooldown = null;
     }
 
     /// <summary>프레임 경과 시간만큼 재사용 대기 시간을 줄인다.</summary>

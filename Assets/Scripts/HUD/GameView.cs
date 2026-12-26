@@ -10,28 +10,31 @@ public class GameView : MonoBehaviour
     [SerializeField] private RectTransform _healthBar;
 
     private Monster _monster; // 피해량을 표시할 전투 대상이다.
-    private DropManager _dropManager; // 이번 정산에서 실제로 지급된 골드를 알린다.
 
-    /// <summary>전투 화면이 열린 동안 피해량과 골드 획득량을 표시한다.</summary>
+    /// <summary>전투 화면이 열린 동안 피해 숫자를 표시하도록 판정 결과를 구독한다.</summary>
     private void OnEnable()
     {
         _monster = StageManager.Instance.CurrentMonster;
-        _dropManager = DropManager.Instance;
-        _monster.DamageTaken += ShowDamageText;
-        _dropManager.OnGoldSettled += ShowGoldGainText;
+        _monster.DamageResolved += HandleDamageResolved;
     }
 
-    /// <summary>전투 화면을 닫을 때 피해와 골드 정산 구독을 해제한다.</summary>
+    /// <summary>전투 화면을 닫을 때 피해 판정 구독을 해제한다.</summary>
     private void OnDisable()
     {
         if (_monster != null)
         {
-            _monster.DamageTaken -= ShowDamageText;
+            _monster.DamageResolved -= HandleDamageResolved;
         }
-        if (_dropManager != null)
+    }
+
+    /// <summary>한 번의 판정에서 기존 순서대로 저주 추가 피해와 본 피해를 각각 표시한다.</summary>
+    private void HandleDamageResolved(DamageResult result)
+    {
+        if (result.BonusDamage > 0d)
         {
-            _dropManager.OnGoldSettled -= ShowGoldGainText;
+            ShowDamageText(result.BonusDamage, DamageType.Skill);
         }
+        ShowDamageText(result.Damage, result.Request.Type);
     }
 
     /// <summary>
@@ -42,14 +45,5 @@ public class GameView : MonoBehaviour
         DamageText text = PoolManager.Instance.Get<DamageText>();
         Vector3 healthBarBottom = _healthBar.TransformPoint(new Vector3(0f, _healthBar.rect.yMin));
         text.SetText(amount, healthBarBottom, damageType);
-    }
-
-    /// <summary>
-    /// 전투 영역에 골드 획득량을 표시한다.
-    /// </summary>
-    private void ShowGoldGainText(BigDouble amount)
-    {
-        GoldGainText text = PoolManager.Instance.Get<GoldGainText>();
-        text.SetText(amount);
     }
 }

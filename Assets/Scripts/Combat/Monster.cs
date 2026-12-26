@@ -21,23 +21,35 @@ public class Monster : MonoBehaviour
     private MonsterPresentation _presentation; // 현재 몬스터의 표시와 애니메이션을 관리한다.
     public delegate void DefeatHandler(float delay, System.Action<Monster> nextTargetEffect);
     public event System.Action<BigDouble, BigDouble> HealthChanged; // 현재 체력과 최대 체력을 알린다.
-    public event System.Action<BigDouble, DamageType> DamageTaken; // 직격과 저주로 적중한 피해를 각각 알린다.
+    public event System.Action<DamageResult> DamageResolved; // 체력과 대상이 바뀌기 전 한 타의 판정 결과를 한 번 알린다.
     public event System.Action BossDefeated; // 일반 보스와 계층 보스의 처치를 전투 전환 전에 알린다.
     public event DefeatHandler Defeated; // 연출 대기 시간과 다음 적에게 전달할 효과를 알린다.
     public Vector3 GroundPoint => _presentation.GroundPoint;
     private IMonsterDefense _defense; // 현재 적의 적중 차단과 피해 보정, 보호막
     public bool IsFrozen => Curses.IsFrozen;
+    public bool CanTakeDamage => currentMonsterData != null && !_isDie;
 
-    /// <summary>씬에 저장된 표시 설정과 참조를 전달해 몬스터 표현을 준비한다.</summary>
+    /// <summary>씬의 표시 설정으로 몬스터 표현을 준비하고 활성 저주의 변경 알림을 연결한다.</summary>
     private void Awake()
     {
         _presentation = new MonsterPresentation(GetComponent<Image>(), _anim, _hitFlashAmount, _hitFlashDuration);
+        Curses.ActiveChanged += _presentation.RefreshCurses;
     }
 
-    /// <summary>장면이 끝날 때 남은 피격 트윈과 머티리얼을 정리한다.</summary>
+    /// <summary>저주 변경 구독을 해제하고 남은 피격 트윈과 머티리얼을 정리한다.</summary>
     private void OnDestroy()
     {
-        _presentation?.Dispose();
+        if (_presentation != null)
+        {
+            Curses.ActiveChanged -= _presentation.RefreshCurses;
+            _presentation.Dispose();
+        }
+    }
+
+    /// <summary>피해 판정과 별개로 현재 대상의 연소 상태를 표시한다.</summary>
+    internal void SetBurnVisual(Vector4 burn)
+    {
+        _presentation.SetBurnVisual(burn);
     }
 
     public BigDouble CurrentMonsterHP
@@ -63,7 +75,7 @@ public class Monster : MonoBehaviour
         }
     }
 
-    /// <summary>보스 처치를 알리고 방어 효과와 저주를 정리한 뒤 다음 적에게 전달할 효과를 확정한다.</summary>
+    /// <summary>대상별 처치음을 재생하고 보스 처치를 알린 뒤 방어와 저주를 정리해 전달할 효과를 확정한다.</summary>
     private void SetDeathState(bool isDead, float delay)
     {
         if (_isDie == isDead)
@@ -76,7 +88,7 @@ public class Monster : MonoBehaviour
             return;
         }
 
-        _presentation.PlayDefeatSound(currentMonsterData.isBoss);
+        _presentation.PlayDefeatSound(currentMonsterData);
         if (currentMonsterData.isBoss)
         {
             BossDefeated?.Invoke();
@@ -88,13 +100,20 @@ public class Monster : MonoBehaviour
         Defeated?.Invoke(delay, effect);
     }
 
-    /// <summary>처치 보상이나 후속 저주를 발동하지 않고 입구에 남은 전투 대상을 비운다.</summary>
-    public void DeactivateTarget(Image portrait)
+    /// <summary>처치와 후속 효과를 발생시키지 않고 공격과 지속 피해를 중단한다.</summary>
+    public void StopCombat()
     {
         _isDie = true;
         _defense = null;
-        currentMonsterData = null;
         ClearCurses();
+    }
+
+    /// <summary>입구로 돌아갈 때 남은 공격을 중단하고 전투 대상과 이전 모션 참조를 비운다.</summary>
+    public void DeactivateTarget(Image portrait)
+    {
+        StopCombat();
+        currentMonsterData = null;
+        _monsterAOC = null;
         _presentation.Hide(portrait);
     }
 
@@ -110,6 +129,12 @@ public class Monster : MonoBehaviour
         _isDie = monsterData.isDie;
         _presentation.Show(_monsterAOC, backdrop);
         CurrentMonsterHP = _monsterHP;
+    }
+
+    /// <summary>예약한 타격이 같은 전투 대상에 여전히 유효한지 확인한다.</summary>
+    public bool IsCurrentTarget(MonsterData target)
+    {
+        return CanTakeDamage && currentMonsterData == target;
     }
 
     /// <summary>도전이 중단될 때 해당 전투에서 사용하던 방어 효과만 분리한다.</summary>
@@ -134,83 +159,61 @@ public class Monster : MonoBehaviour
         return _currentMonsterHP - before;
     }
 
-    /// <summary>정화와 전투 전환 시 저주 카운터와 피격 머티리얼을 함께 복원한다.</summary>
+    /// <summary>정화와 전투 전환 시 활성 저주와 카운터를 지우고 표시는 변경 알림에 맡긴다.</summary>
     public void ClearCurses()
     {
         Curses.Clear();
-        _presentation.RefreshCurses(Curses);
     }
 
-    /// <summary>저주 면역 중에는 새 상태 이상을 받지 않는다.</summary>
+    /// <summary>살아 있는 전투 대상에만 저주를 적용하고 면역 중에는 무시한다.</summary>
     public void ApplyCurse(CurseEffect effect, BigDouble damage)
     {
-        if (IsDie || _defense?.IsCurseImmune == true)
+        if (!CanTakeDamage || _defense?.IsCurseImmune == true)
         {
             return;
         }
 
         Curses.Apply(effect, damage);
-        _presentation.RefreshCurses(Curses);
     }
 
-    /// <summary>저주 지속 피해에 스킬 저항을 반영하고 만료된 저주 표시를 지운다.</summary>
+    /// <summary>활성 저주의 만료를 반영하고 지속 피해가 발생한 경우에만 판정을 요청한다.</summary>
     private void Update()
     {
-        if (IsDie)
+        if (!CanTakeDamage || Curses.ActiveMask == 0)
         {
             return;
         }
+
         BigDouble damage = Curses.Tick();
-        _presentation.RefreshCurses(Curses);
         if (damage > 0d)
         {
-            TakeDamage(_defense?.GetDamage(damage, DamageSource.Curse) ?? damage, DamageType.Skill);
+            ApplyDamage(DamageRequest.CreateCurseTick(damage));
         }
     }
 
-    /// <summary>막힌 공격은 저주 횟수를 소모하지 않는다. 유효한 직격과 추가 피해는 출처별로 보정해 알린다.</summary>
-    public void ApplyDamage(BigDouble damage, DamageType damageType, float defeatDelay = 0f,
-        DamageSource source = DamageSource.HeroSkill)
+    /// <summary>한 번의 판정을 공유하고 마지막 체력과 처치 이벤트를 발생시킨 뒤 대상이 유지된 경우에만 피격을 표시한다.</summary>
+    public void ApplyDamage(in DamageRequest request)
     {
-        if (IsDie || _defense?.TryBlock(source, damage) == true)
+        if (!CanTakeDamage || !DamageResolver.TryResolve(request, _currentMonsterHP, Curses, _defense, out DamageResult result))
         {
             return;
         }
 
-        BigDouble bonus = Curses.HandleHit();
-        _presentation.RefreshCurses(Curses);
-        if (_defense != null)
+        MonsterData target = currentMonsterData;
+        _presentation.PlayImpactSound(target, result);
+        DamageResolved?.Invoke(result);
+        if (currentMonsterData != target || _isDie)
         {
-            damage = _defense.GetDamage(damage, source);
-            if (bonus > 0d)
-            {
-                bonus = _defense.GetDamage(bonus, DamageSource.Curse);
-            }
+            return;
         }
-        if (bonus > 0d)
-        {
-            DamageTaken?.Invoke(bonus, DamageType.Skill);
-        }
-        TakeDamage(damage, damageType, bonus, defeatDelay);
-    }
 
-    /// <summary>직격과 저주 피해를 합산해 보호막과 체력 순서로 차감하고 같은 적에게만 피격을 표시한다.</summary>
-    private void TakeDamage(BigDouble damage, DamageType damageType, BigDouble bonus = default, float defeatDelay = 0f)
-    {
-        DamageTaken?.Invoke(damage, damageType);
-        MonsterData damagedMonster = currentMonsterData;
-        BigDouble remaining = damage + bonus;
-        if (_defense != null)
+        if (result.HealthDamage > 0d)
         {
-            remaining = _defense.AbsorbDamage(remaining);
+            SetHealth(result.RemainingHealth, request.DefeatDelay);
         }
-        if (remaining > 0d)
+        if (currentMonsterData == target && result.IsDirectHit)
         {
-            SetHealth(_currentMonsterHP - remaining, defeatDelay);
-        }
-        if (currentMonsterData == damagedMonster)
-        {
-            _presentation.PlayHitReaction(currentMonsterData.isBoss);
+            _presentation.PlayHitReaction(target.isBoss, target.IsStationary);
         }
     }
 }

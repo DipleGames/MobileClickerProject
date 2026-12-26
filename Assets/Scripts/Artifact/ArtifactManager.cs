@@ -231,7 +231,7 @@ public class ArtifactManager : SingleTon<ArtifactManager>
         return result;
     }
 
-    #region 테스트
+#region 테스트
 
     [ContextMenu("Test/Unlock Artifact")]
     private void TestUnlockArtifact()

@@ -27,8 +27,9 @@ namespace BalanceTool
         public string Position => $"스테이지 {_result.Stage}, 공격력 Lv.{_result.Levels[StatIndex.Attack]}, 드롭 {_stats[StatIndex.DropChance].ToDouble():0.#}%";
 
         private BigDouble Attack => _stats[StatIndex.Attack] * _data.RefineMultipliers[_result.Refine] * _options.AttackFactor;
-        private double Rage => double.IsNegativeInfinity(_lastTap) ? 1 :
-            1 + 2 * Math.Max(0, _rage - (_time - _lastTap) * _options.RageLoss);
+        private double RageGauge => double.IsNegativeInfinity(_lastTap) ? 0d :
+            Math.Max(0d, _rage - (_time - _lastTap) * _options.RageLoss);
+        private double Rage => 1d + (_data.MaxRageMultipliers[_result.Refine] - 1d) * RageGauge;
 
         /// <summary>시작 스테이지에도 계층 입구와 훈련 규칙을 적용하고 독립된 스탯과 난수를 준비한다.</summary>
         public BattleSimulation(Scenario options, int seed)
@@ -144,12 +145,12 @@ namespace BalanceTool
             return !BigDouble.IsInfinity(value) && !BigDouble.IsNaN(value);
         }
 
-        /// <summary>탭 피해와 분노를 처리하고 계층 보스전을 제외한 드롭에 터치 시점의 훈련 여부를 반영한다.</summary>
+        /// <summary>현재 무기의 분노 배율로 탭 피해를 계산한 뒤 게이지 비율을 갱신하고 계층 보스전 외에는 훈련 여부에 맞춰 골드를 지급한다.</summary>
         private void ApplyTap()
         {
             BigDouble damage = BigDouble.Max(1, Attack * Rage) * RollCritical(StatIndex.CriticalChance, StatIndex.CriticalDamage);
             double elapsed = _time - _lastTap;
-            _rage = (Rage - 1) / 2;
+            _rage = RageGauge;
             if (elapsed <= _options.FastSeconds + 1e-9)
             {
                 _rage = Math.Min(1, _rage + _options.RageGain);

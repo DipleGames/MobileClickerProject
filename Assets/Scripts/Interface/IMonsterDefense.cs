@@ -1,15 +1,5 @@
 using BreakInfinity;
 
-/// <summary>피해 숫자의 표시 방식과 구분해서 방어 판정에 사용하는 공격 출처다.</summary>
-public enum DamageSource
-{
-    HeroBasic,
-    SpiritBasic,
-    HeroSkill,
-    SpiritSkill,
-    Curse
-}
-
 /// <summary>개별 적이 가질 수 있는 적중 차단, 피해 보정과 보호막을 제공한다.</summary>
 public interface IMonsterDefense : IDamageAbsorber
 {

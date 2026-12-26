@@ -1,13 +1,14 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>용사와 정령이 공유하는 강화 단위를 선택하고 두 메뉴에 현재 선택을 표시한다.</summary>
+/// <summary>용사와 정령 탭이 공유하는 강화 단위를 선택하고 강화 패널에 표시한다.</summary>
 public sealed class StatUpgradePopup : Popup
 {
-    [SerializeField] private TextMeshProUGUI _playerLabel; // 용사 메뉴에서 보이는 강화 단위다.
-    [SerializeField] private TextMeshProUGUI _spiritLabel; // 정령 메뉴에서 보이는 강화 단위다.
+    [FormerlySerializedAs("_playerLabel")]
+    [SerializeField] private TextMeshProUGUI _modeLabel; // 강화 패널 상단의 공통 강화 단위다.
     [SerializeField] private Image _singleOption; // 한 번에 한 단계씩 올리는 선택지다.
     [SerializeField] private Image _tenOption; // 한 번에 최대 열 단계까지 올리는 선택지다.
     [SerializeField] private Image _maxOption; // 보유 골드로 가능한 만큼 올리는 선택지다.
@@ -41,7 +42,7 @@ public sealed class StatUpgradePopup : Popup
         SelectMode(StatUpgradeMode.Max);
     }
 
-    /// <summary>선택한 단위가 바뀐 경우에만 두 메뉴를 갱신한 뒤 팝업을 닫는다.</summary>
+    /// <summary>선택한 단위가 바뀐 경우에만 두 탭의 강화 행에 알리고 팝업을 닫는다.</summary>
     private void SelectMode(StatUpgradeMode mode)
     {
         if (Mode != mode)
@@ -53,17 +54,16 @@ public sealed class StatUpgradePopup : Popup
         Close();
     }
 
-    /// <summary>두 메뉴의 버튼 문구와 팝업에서 강조할 선택지를 맞춘다.</summary>
+    /// <summary>상단에는 강화 단위를 짧게 표시하고 팝업에서 같은 선택지를 강조한다.</summary>
     private void UpdateSelection()
     {
         string label = Mode switch
         {
-            StatUpgradeMode.Ten => "10단계 강화",
-            StatUpgradeMode.Max => "최대 강화",
-            _ => "1회 강화"
+            StatUpgradeMode.Ten => "×10",
+            StatUpgradeMode.Max => "MAX",
+            _ => "×1"
         };
-        _playerLabel.text = label;
-        _spiritLabel.text = label;
+        _modeLabel.text = label;
         _singleOption.color = Mode == StatUpgradeMode.Single ? _selectedColor : _normalColor;
         _tenOption.color = Mode == StatUpgradeMode.Ten ? _selectedColor : _normalColor;
         _maxOption.color = Mode == StatUpgradeMode.Max ? _selectedColor : _normalColor;

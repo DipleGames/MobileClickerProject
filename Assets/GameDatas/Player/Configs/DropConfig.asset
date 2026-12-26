@@ -17,8 +17,8 @@ MonoBehaviour:
   maxChance: 50
   maxLevel: 500
   baseGold: 50
-  stageGoldMultiplier: 1.15
-  secondLayerGoldMultiplier: 1.14
+  stageGoldMultiplier: 1.16
+  secondLayerGoldMultiplier: 1.15
   layerEntryGoldMultipliers:
   - 1.2
   - 6

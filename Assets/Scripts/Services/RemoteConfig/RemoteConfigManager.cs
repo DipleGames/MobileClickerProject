@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
@@ -10,16 +11,19 @@ public static class RemoteConfigManager
 {
     private static Task<RuntimeConfig> _pendingFetch; // 여러 기능이 동시에 조회하면 진행 중인 요청을 공유한다.
 
+    internal static event Action<DateTimeOffset> ServerTimeReceived; // 온라인 조회에 성공한 응답의 UTC 시각만 전달한다.
+
     /// <summary>모든 이용자에게 같은 설정을 요청할 때 사용하는 빈 특성이다.</summary>
     private struct EmptyAttributes
     {
     }
 
-    /// <summary>에디터에서 도메인 재로드를 끈 경우에도 이전 플레이의 요청을 재사용하지 않는다.</summary>
+    /// <summary>에디터에서 도메인 재로드를 끈 경우에도 이전 플레이의 요청과 응답 구독을 재사용하지 않는다.</summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetPendingFetch()
     {
         _pendingFetch = null;
+        ServerTimeReceived = null;
     }
 
     /// <summary>원격 응답 또는 SDK가 돌려준 캐시에서 JSON을 읽고 조회할 수 없으면 기본 설정을 쓰도록 null을 반환한다.</summary>
@@ -55,6 +59,12 @@ public static class RemoteConfigManager
         return values;
     }
 
+    /// <summary>새 날짜 확인과 재연결에서도 출석·소식과 동일한 원격 조회를 공유한다.</summary>
+    internal static void RequestServerTime()
+    {
+        _ = FetchConfigAsync();
+    }
+
     /// <summary>로비 기능들이 진행 중인 조회만 공유하고 이후 다시 요청하면 새 설정을 가져온다.</summary>
     private static async Task<RuntimeConfig> FetchConfigAsync()
     {
@@ -79,7 +89,7 @@ public static class RemoteConfigManager
         }
     }
 
-    /// <summary>Unity 서비스 초기화와 익명 인증을 마친 뒤 기본 환경의 설정을 한 번 조회한다.</summary>
+    /// <summary>Unity 서비스 초기화와 익명 인증을 마친 뒤 실제 조회 동안만 응답 헤더를 수신한다.</summary>
     private static async Task<RuntimeConfig> FetchSettingsAsync()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
@@ -91,6 +101,36 @@ public static class RemoteConfigManager
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
-        return await RemoteConfigService.Instance.FetchConfigsAsync(new EmptyAttributes(), new EmptyAttributes());
+        var service = RemoteConfigService.Instance;
+        service.FetchCompleted += HandleFetchCompleted;
+        try
+        {
+            return await service.FetchConfigsAsync(new EmptyAttributes(), new EmptyAttributes());
+        }
+        finally
+        {
+            service.FetchCompleted -= HandleFetchCompleted;
+        }
+    }
+
+    /// <summary>캐시와 실패 응답을 제외하고 실제 응답의 HTTP Date를 표준 UTC 시각으로 읽는다.</summary>
+    private static void HandleFetchCompleted(ConfigResponse response)
+    {
+        if (response.requestOrigin != ConfigOrigin.Remote || response.status != ConfigRequestStatus.Success ||
+            response.headers == null)
+        {
+            return;
+        }
+
+        foreach (var header in response.headers)
+        {
+            if (string.Equals(header.Key, "Date", StringComparison.OrdinalIgnoreCase) &&
+                DateTimeOffset.TryParseExact(header.Value, "r", CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out DateTimeOffset utc))
+            {
+                ServerTimeReceived?.Invoke(utc);
+                return;
+            }
+        }
     }
 }

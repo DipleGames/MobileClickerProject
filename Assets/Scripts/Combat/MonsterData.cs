@@ -14,6 +14,9 @@ public class MonsterData
         get => _maxHealth ?? monsterHP;
         set => _maxHealth = value;
     }
+    public bool IsStationary { get; set; } // 광맥처럼 피격되어도 위치와 크기가 고정되는 전투 대상이다.
+    public AudioClip ImpactSound { get; set; } // 이 대상의 직격 전용음이며 비어 있으면 기존 평타음을 사용한다.
+    public AudioClip DefeatSound { get; set; } // 이 대상의 파괴음이며 비어 있으면 일반 또는 보스 처치음을 사용한다.
     public bool isBoss;
     public bool isDie;
 

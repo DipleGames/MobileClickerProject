@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0545a848cf9a4ca458e5eb2c11d8f428, type: 3}
+  m_Name: ChargedStrike
+  m_EditorClassIdentifier: 
+  _id: 1009
+  _displayName: "\uC77C\uACA9\uD544\uC0B4"
+  _icon: {fileID: 21300000, guid: ab22c6e8535b70cd41d094ffba28c3db, type: 3}
+  _description: "\uC815\uB839 \uD3C9\uD0C0 {weight}\uD68C\uB97C \uD55C \uBC1C\uC5D0
+    \uBAA8\uC544\n\uCD94\uAC00 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4"
+  _statLabel: "\uCD94\uAC00 \uD53C\uD574"
+  _basis: "\uC815\uB839 \uACF5\uACA9\uB825\uC758"
+  _basePercent: 124
+  _growthPercent: 7
+  _trigger:
+    rid: 82373100552201009
+  _action:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 82373100552201009
+      type: {class: ChargedAttackTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        _weight: 2
+        _visual:
+          _projectile: {fileID: 21300000, guid: ae407a1d80620459f2cde65c51231805, type: 3}
+          _width: 270
+          _impact: {fileID: 7400000, guid: bac4134052cef7b7dda2dcddb3b4d6f3, type: 2}
+          _size: {x: 310, y: 310}
+          _speed: 1.6

@@ -36,9 +36,12 @@ public sealed class MonsterPresentation
     private readonly Vector2 _normalPosition; // 계층 전투에서 돌아왔을 때 복원할 일반 몬스터 위치다.
     private readonly Material _hitMaterial; // 이 몬스터만 사용하는 피격 머티리얼이다.
     private float _nextHitAnimationTime; // 연타 시 다음 피격 모션을 허용할 시각이다.
-    private int _visibleCurses; // 마지막으로 머티리얼에 반영한 저주 조합이다.
     private float _speedBeforeFreeze; // 빙결 직전 애니메이션 속도다.
     private bool _frozen; // 빙결 중 일반 피격 모션을 막는다.
+    private Sprite _burnSprite; // 연소 표시 영역을 마지막으로 전달한 애니메이션 프레임이다.
+    private bool _burning; // 연소 중인 일반 몬스터만 프레임별 표시 영역을 추적한다.
+    private static readonly int _burnBoundsHash = Shader.PropertyToID("_EmberBounds"); // 여백이 잘린 스프라이트의 실제 UV 좌표 범위다.
+    private static readonly int _burnHash = Shader.PropertyToID("_Ember"); // 대상의 연소 강도, 피해 발광, 점화와 흐른 시간이다.
     private static readonly int _curseHash = Shader.PropertyToID("_Curse"); // 맹독, 출혈, 낙인, 감전 표시량이다.
     private static readonly int _sealHash = Shader.PropertyToID("_Seal"); // 빙결, 죽음의 저주 및 전체 활성 표시다.
 
@@ -76,6 +79,7 @@ public sealed class MonsterPresentation
         {
             _hitMaterial = new Material(_image.material);
             _image.material = _hitMaterial;
+            _image.RegisterDirtyVerticesCallback(RefreshBurnBounds);
             _hitMaterial.SetFloat(_flashHash, 0f);
         }
         else
@@ -84,18 +88,45 @@ public sealed class MonsterPresentation
         }
     }
 
-    /// <summary>처치한 적의 종류에 따라 일반 또는 보스 처치음을 재생한다.</summary>
-    public void PlayDefeatSound(bool isBoss)
+    /// <summary>직격에 대상 전용음 또는 용사 평타음을 재생한다. 마지막 타격은 전용 파괴음과 겹치지 않게 한다.</summary>
+    public void PlayImpactSound(MonsterData target, in DamageResult result)
     {
-        AudioManager.Instance?.PlaySoundEffect(isBoss ? SoundEffectId.BossDefeat : SoundEffectId.MonsterDefeat);
+        if (!result.IsDirectHit || (result.IsLethal && target.DefeatSound != null))
+        {
+            return;
+        }
+
+        if (target.ImpactSound != null)
+        {
+            AudioManager.Instance?.PlayAttackImpact(target.ImpactSound);
+        }
+        else if (result.Request.Source == DamageSource.HeroBasic)
+        {
+            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.AttackImpact);
+        }
     }
 
-    /// <summary>이전 적의 표시와 피격을 끊고 후경에 같은 머티리얼을 연결한다.</summary>
+    /// <summary>파괴음이 지정된 대상은 전용음을 쓰고 나머지는 일반 또는 보스 처치음을 재생한다.</summary>
+    public void PlayDefeatSound(MonsterData target)
+    {
+        if (target.DefeatSound != null)
+        {
+            AudioManager.Instance?.PlaySoundEffect(target.DefeatSound);
+            return;
+        }
+
+        AudioManager.Instance?.PlaySoundEffect(target.isBoss ? SoundEffectId.BossDefeat : SoundEffectId.MonsterDefeat);
+    }
+
+    /// <summary>이전 적의 표시와 피격을 끊고 모션 및 마지막 프레임을 놓은 뒤 후경에 같은 머티리얼을 연결한다.</summary>
     public void Hide(Image portrait)
     {
         ResetHitReaction();
         _anim.enabled = false;
         _image.enabled = false;
+        _anim.runtimeAnimatorController = null;
+        _image.sprite = null;
+        _burnSprite = null;
         portrait.material = _hitMaterial;
     }
 
@@ -121,14 +152,44 @@ public sealed class MonsterPresentation
         _activeAnimator.Update(0f);
     }
 
-    /// <summary>일반 몬스터와 계층 보스의 저주 색상, 낙인 높이와 빙결 시 애니메이션 속도를 갱신한다.</summary>
-    public void RefreshCurses(MonsterCurses curses)
+    /// <summary>일반 몬스터와 후경, 광맥이 공유하는 대상 전용 피격 머티리얼에 연소 상태를 전달한다.</summary>
+    internal void SetBurnVisual(Vector4 burn)
     {
-        if (_visibleCurses == curses.ActiveMask)
+        if (_hitMaterial == null)
         {
             return;
         }
-        _visibleCurses = curses.ActiveMask;
+
+        _hitMaterial.SetVector(_burnHash, burn);
+        _burning = burn.x > 0f && _image.enabled;
+        if (_burning)
+        {
+            RefreshBurnBounds();
+        }
+        else
+        {
+            _burnSprite = null;
+        }
+    }
+
+    /// <summary>피격 자세에 따라 잘린 여백이 달라지면 불길도 해당 프레임의 경계 안에서 사라지게 한다.</summary>
+    private void RefreshBurnBounds()
+    {
+        if (!_burning)
+        {
+            return;
+        }
+        Sprite sprite = _image.overrideSprite;
+        if (sprite != null && sprite != _burnSprite)
+        {
+            _burnSprite = sprite;
+            _hitMaterial.SetVector(_burnBoundsHash, UnityEngine.Sprites.DataUtility.GetOuterUV(sprite));
+        }
+    }
+
+    /// <summary>활성 조합이 바뀌면 일반 몬스터와 계층 보스의 저주 색상, 낙인 높이와 빙결 속도를 갱신한다.</summary>
+    public void RefreshCurses(MonsterCurses curses)
+    {
         bool frozen = curses.IsFrozen;
         if (frozen != _frozen)
         {
@@ -155,15 +216,25 @@ public sealed class MonsterPresentation
                 curses.IsActive(CurseKind.Shock) ? 1f : 0f));
             _hitMaterial.SetVector(_sealHash, new Vector4(
                 frozen ? 1f : 0f, curses.IsActive(CurseKind.Death) ? 1f : 0f,
-                _visibleCurses != 0 ? 1f : 0f, curses.MarkOffsetY / Mathf.Max(1f, _rect.rect.height)));
+                curses.ActiveMask != 0 ? 1f : 0f, curses.MarkOffsetY / Mathf.Max(1f, _rect.rect.height)));
         }
     }
 
-    /// <summary>계층 보스는 후광과 약한 섬광으로 반응하고 일반 몬스터는 빙결 중이 아닐 때만 밀려난다.</summary>
-    public void PlayHitReaction(bool isBoss)
+    /// <summary>고정 대상은 섬광만 표시하고 계층 보스는 후광으로, 일반 몬스터는 빙결 중이 아닐 때 밀림으로 반응한다.</summary>
+    public void PlayHitReaction(bool isBoss, bool isStationary)
     {
         if (!_activeAnimator.isActiveAndEnabled)
         {
+            return;
+        }
+
+        if (isStationary)
+        {
+            if (Time.time >= _nextHitAnimationTime)
+            {
+                PlayHitFlash(0.32f);
+                _nextHitAnimationTime = Time.time + 0.075f;
+            }
             return;
         }
 
@@ -186,16 +257,7 @@ public sealed class MonsterPresentation
         }
 
         // 흰색 피격 플래시
-        if (_hitMaterial != null)
-        {
-            _hitFlash?.Kill();
-
-            _hitMaterial.SetFloat(_flashHash, _image.enabled ? _hitFlashAmount : 0.16f);
-
-            _hitFlash = DOTween.Sequence().SetLink(_image.gameObject);
-            _hitFlash.Append(_hitMaterial.DOFloat(0f, "_FlashAmount", _hitFlashDuration).SetEase(Ease.OutQuad));
-            _hitFlash.OnKill(() => _hitFlash = null);
-        }
+        PlayHitFlash(_image.enabled ? _hitFlashAmount : 0.16f);
 
         if (!_image.enabled)
         {
@@ -213,7 +275,22 @@ public sealed class MonsterPresentation
         _hitScale.OnKill(() => _hitScale = null);
     }
 
-    /// <summary>남은 트윈과 섬광을 지우고 기본 위치와 크기를 복원한다.</summary>
+    /// <summary>대상의 위치나 크기를 바꾸지 않고 머티리얼의 흰 섬광만 감쇠시킨다.</summary>
+    private void PlayHitFlash(float amount)
+    {
+        if (_hitMaterial == null)
+        {
+            return;
+        }
+
+        _hitFlash?.Kill();
+        _hitMaterial.SetFloat(_flashHash, amount);
+        _hitFlash = DOTween.Sequence().SetLink(_image.gameObject);
+        _hitFlash.Append(_hitMaterial.DOFloat(0f, "_FlashAmount", _hitFlashDuration).SetEase(Ease.OutQuad));
+        _hitFlash.OnKill(() => _hitFlash = null);
+    }
+
+    /// <summary>남은 트윈, 섬광과 연소 표시를 지우고 기본 위치와 크기를 복원한다.</summary>
     private void ResetHitReaction()
     {
         _hitReaction?.Kill();
@@ -229,16 +306,21 @@ public sealed class MonsterPresentation
             _hitMaterial.SetFloat(_flashHash, 0f);
         }
 
+        SetBurnVisual(Vector4.zero);
         _nextHitAnimationTime = 0f;
     }
 
-    /// <summary>표시 대상이 파괴되면 진행 중인 트윈과 전용 머티리얼을 해제한다.</summary>
+    /// <summary>표시 대상이 파괴되면 스프라이트 변경 구독과 트윈, 전용 머티리얼을 해제한다.</summary>
     public void Dispose()
     {
         _hitReaction?.Kill();
         _hitFlash?.Kill();
         _hitScale?.Kill();
 
+        if (_image != null)
+        {
+            _image.UnregisterDirtyVerticesCallback(RefreshBurnBounds);
+        }
         if (_hitMaterial != null)
         {
             Object.Destroy(_hitMaterial);

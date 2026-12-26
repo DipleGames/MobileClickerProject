@@ -15,7 +15,8 @@ public sealed class LobbyController : MonoBehaviour
     [SerializeField] private NoticePopup _noticePopup; // 보상과 분리해 전체 공지 목록과 본문을 표시한다.
     [SerializeField] private LobbyProgress _progress; // 선택한 진행의 용사 능력치와 유물 효과다.
     [SerializeField] private OfflineRewardPopup _offlineRewardPopup; // 정산한 복귀 보상과 광고 추가 보상 창이다.
-    private System.DateTimeOffset _enteredAt; // 로비 대기 시간을 제외하기 위해 접속 시각을 고정한다.
+    private double _enteredRealtime; // 시간 확인 전 로비 대기를 보상에 포함하지 않도록 진입한 실행 초를 기억한다.
+    private System.DateTimeOffset? _enteredAt; // 서버 UTC가 준비된 뒤 한 번만 확정할 로비 진입 시각이다.
     private bool _startAfterReward; // 저장 확인 중 예약한 입장을 보상 확인 후 이어간다.
     private bool _syncAfterReward; // 광고 중 재연결된 경우 창을 닫은 후 저장본을 비교한다.
     private bool _manualLoginPending; // 로그인 중 게스트 저장을 다시 연결하지 않도록 한다.
@@ -28,7 +29,7 @@ public sealed class LobbyController : MonoBehaviour
     private Coroutine _rewardLoading; // 날짜가 바뀌거나 로비를 떠나면 이전 응답의 적용을 취소한다.
 
     /// <summary>
-    /// 로비 진입 시각을 고정하고 인증, 복귀 보상, 출석과 소식 갱신을 연결한다.
+    /// 로비 진입 시점을 기록하고 시간 확인, 인증, 복귀 보상, 출석과 소식 갱신을 연결한다.
     /// </summary>
     private void OnEnable()
     {
@@ -43,7 +44,9 @@ public sealed class LobbyController : MonoBehaviour
             return;
         }
 
-        _enteredAt = System.DateTimeOffset.UtcNow;
+        _enteredRealtime = GameTimeService.Realtime;
+        _enteredAt = null;
+        GameTimeService.FirstSynchronized += HandleTimeSynchronized;
         _offlineRewardPopup.Closed += HandleOfflineRewardClosed;
         LoadLobbySettings();
         _lobbyView.StartGameRequested += HandleStartGameRequested;
@@ -67,10 +70,11 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 로비를 떠날 때 프로필과 보상 화면을 잠그고 자정 갱신 및 화면 이벤트 구독을 해제한다.
+    /// 로비를 떠날 때 프로필과 보상 화면을 잠그고 시각 확인, 자정 갱신 및 화면 이벤트 구독을 해제한다.
     /// </summary>
     private void OnDisable()
     {
+        GameTimeService.FirstSynchronized -= HandleTimeSynchronized;
         if (_offlineRewardPopup != null)
         {
             _offlineRewardPopup.Closed -= HandleOfflineRewardClosed;
@@ -292,7 +296,16 @@ public sealed class LobbyController : MonoBehaviour
         return !string.IsNullOrEmpty(playerId) && playerId == saves.PlayerId && confirmedBackup;
     }
 
-    /// <summary>확정된 프로필의 접속 전 보상을 먼저 저장한다. 새 계정은 첫 보상이나 전투까지 파일을 만들지 않는다.</summary>
+    /// <summary>시간 확인이 저장 선택보다 늦게 끝난 경우 현재 프로필의 복귀 보상과 출석을 다시 계산한다.</summary>
+    private void HandleTimeSynchronized()
+    {
+        if (IsLobbyProfileReady() && !_offlineRewardPopup.IsOpen)
+        {
+            RefreshLobbyProfile();
+        }
+    }
+
+    /// <summary>확인된 시각으로만 복귀 보상을 정산하고 시간 대기 중에도 선택한 프로필의 전투 입장을 허용한다.</summary>
     private bool RefreshLobbyProfile()
     {
         SaveManager saves = SaveManager.Instance;
@@ -311,14 +324,20 @@ public sealed class LobbyController : MonoBehaviour
 
         data ??= new SaveData();
         SetLobbyProfile(data);
-        var reward = _progress.CalculateOfflineReward(data, _enteredAt);
+        if (!GameTimeService.IsSynchronized)
+        {
+            return true;
+        }
+
+        _enteredAt ??= GameTimeService.GetUtcAt(_enteredRealtime);
+        var reward = _progress.CalculateOfflineReward(data, _enteredAt.Value);
         if (reward.Gold <= 0 || data.Gold + reward.Gold == data.Gold || _offlineRewardPopup.IsOpen)
         {
             return true;
         }
 
         string playerId = saves.PlayerId;
-        var claim = new OfflineRewardClaim(data, _enteredAt, reward.Gold);
+        var claim = new OfflineRewardClaim(data, _enteredAt.Value, reward.Gold);
         if (!saves.TrySaveLobbyReward(claim.TryApplyReward))
         {
             // 이전 준비 결과로 바로 입장하면 저장에 실패한 보상을 건너뛰므로 재조회를 요청한다.
@@ -442,11 +461,12 @@ public sealed class LobbyController : MonoBehaviour
         SetLobbyProfile(IsLobbyProfileReady() ? data : null);
     }
 
-    /// <summary>입장 직전까지 같은 계정의 진행이 유효할 때만 게임 씬을 연다.</summary>
+    /// <summary>입장 직전까지 같은 계정인지 확인하고 로비에서 복귀 정산 기회가 있었는지 기록한 뒤 전투로 이동한다.</summary>
     private void StartPreparedGame()
     {
         if (_cloudSaveFlow.TryStartGame())
         {
+            SaveManager.Instance.RecordLobbyExit(_enteredAt.HasValue);
             _isStarting = true;
             _lobbyView.SetBusy(true);
             SceneManager.LoadScene(_gameSceneName);

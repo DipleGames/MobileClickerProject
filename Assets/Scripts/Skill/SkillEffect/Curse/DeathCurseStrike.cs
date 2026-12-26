@@ -12,17 +12,17 @@ public static class DeathCurseStrike
         return target => target.StartCoroutine(StrikeRoutine(target, curse, damage));
     }
 
-    /// <summary>대상이 유지되면 저주 피해로 베고 즉사 시 적중 클립 길이만큼 교체를 미룬다.</summary>
+    /// <summary>대상이 유지되면 저주 직격으로 베고 즉사 시 적중 클립 길이만큼 교체를 미룬다.</summary>
     private static IEnumerator StrikeRoutine(Monster target, CurseEffect curse, BigDouble damage)
     {
         MonsterData victim = target.currentMonsterData;
         float hitAt = Time.time + SkillEffectPlayer.PlayDeathCurseSwing(curse, target);
-        while (target.currentMonsterData == victim && !target.IsDie)
+        while (target.IsCurrentTarget(victim))
         {
             if (Time.time >= hitAt)
             {
                 float duration = SkillEffectPlayer.PlayCurseTrigger(curse, target);
-                target.ApplyDamage(damage, DamageType.Skill, duration, DamageSource.Curse);
+                target.ApplyDamage(DamageRequest.CreateSkill(damage, DamageSource.Curse, duration));
                 yield break;
             }
             yield return null;

@@ -46,6 +46,7 @@ namespace BalanceTool
         public double Threshold, ExecutionFactor, HitInterval, Reduction; // 처형 조건과 배율, 낙검 간격, 시간 절단 효과다.
         public int Hits; // 검의 비 타격 수다.
         public double[] RefineMultipliers; // +0부터 최고 단계까지 게임 설정에서 계산한 공격력 배율이다.
+        public float[] MaxRageMultipliers; // 재련 단계별로 분노가 가득 찼을 때 적용할 배율이다.
         public double RefinementEfficiencyPerLayer; // 계층 하나를 돌파할 때 더하는 재련 효율이다.
         public RefinementRates[] RefineRates; // 재련을 시도할 수 있는 각 단계의 확률표다.
 
@@ -94,7 +95,7 @@ namespace BalanceTool
             };
         }
 
-        /// <summary>계층별 성장 설정과 지역별 몬스터의 원본 체력을 출현 순서로 읽는다.</summary>
+        /// <summary>번들을 실행하지 않고 전투 편성의 GUID로 원본 체력과 계층별 성장 설정을 읽는다.</summary>
         private void LoadStages()
         {
             using var stage = OpenAsset("Stage/Configs/StageConfig");
@@ -106,13 +107,22 @@ namespace BalanceTool
                 LaterLayerGrowth = ReadNumber(stage, "laterStageHpMultiplier"),
                 LaterRegionBossFactor = ReadNumber(stage, "laterRegionBossMultiplier")
             };
-            Health = new double[ReadProperty(stage, "regions").arraySize * 10];
-            for (int i = 0; i < Health.Length; i++)
+            SerializedProperty groups = ReadProperty(stage, "_monsterGroups");
+            Health = new double[groups.arraySize * StageProgression.StagesPerGroup];
+            for (int i = 0; i < groups.arraySize; i++)
             {
-                int slot = i % 10;
-                string group = slot % 5 == 4 ? $"bossMonsters.Array.data[{slot / 5}]" :
-                    $"normalMonsters.Array.data[{slot - slot / 5}]";
-                Health[i] = ReadNumber(stage, $"regions.Array.data[{i / 10}].{group}.monsterHP");
+                string guid = groups.GetArrayElementAtIndex(i).FindPropertyRelative("m_AssetGUID").stringValue;
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.ScriptableObject>(path);
+                if (asset == null)
+                {
+                    throw new InvalidOperationException($"몬스터 편성 {i + 1}번을 찾을 수 없습니다. GUID {guid}");
+                }
+                using var group = new SerializedObject(asset);
+                for (int slot = 0; slot < StageProgression.StagesPerGroup; slot++)
+                {
+                    Health[i * StageProgression.StagesPerGroup + slot] = ReadNumber(group, $"_monsters.Array.data[{slot}].monsterHP");
+                }
             }
         }
 
@@ -227,7 +237,7 @@ namespace BalanceTool
             }
         }
 
-        /// <summary>게임 설정에서 계층별 재련 효율, 단계별 공격력 배율과 확률표를 복사한다.</summary>
+        /// <summary>게임 설정에서 계층별 재련 효율, 단계별 공격력과 최대 분노 배율, 확률표를 복사한다.</summary>
         private void LoadRefinement()
         {
             const string path = "Assets/GameDatas/Refinement/Configs/RefinementConfig.asset";
@@ -239,9 +249,11 @@ namespace BalanceTool
 
             RefinementEfficiencyPerLayer = config.EfficiencyPerLayer;
             RefineMultipliers = new double[RefinementConfig.MaxLevel + 1];
+            MaxRageMultipliers = new float[RefineMultipliers.Length];
             for (int level = 0; level < RefineMultipliers.Length; level++)
             {
                 RefineMultipliers[level] = config.CalculateAttackMultiplier(level);
+                MaxRageMultipliers[level] = config.GetMaxRageMultiplier(level);
             }
 
             RefineRates = new RefinementRates[RefinementConfig.MaxLevel];

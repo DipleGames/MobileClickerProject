@@ -100,9 +100,16 @@ public sealed class AttendancePopup : Popup
         }
     }
 
-    /// <summary>현재 출석 기록과 같은 시계로 다음 한국 자정까지 남은 시간을 표시한다.</summary>
+    /// <summary>새 날짜를 확인하기 전에는 연결 안내를 표시하고 확인 후에는 다음 한국 자정까지 남은 시간을 표시한다.</summary>
     private void UpdateCountdown()
     {
+        if (_attendance.IsDatePending)
+        {
+            _displayedSeconds = -1;
+            _countdownLabel.text = "날짜 갱신을 위해 인터넷에 연결하세요";
+            return;
+        }
+
         int seconds = _attendance.GetSecondsUntilReset();
         if (_displayedSeconds == seconds)
         {
@@ -147,7 +154,7 @@ public sealed class AttendancePopup : Popup
         }
     }
 
-    /// <summary>오늘의 수령 버튼과 남은 시간, 이번 주에 실제로 받은 보상과 지난 요일을 표시한다.</summary>
+    /// <summary>첫 날짜 확인 전에는 특정 요일을 강조하지 않고 확인 후 수령 상태와 남은 시간을 표시한다.</summary>
     private void UpdateDisplay()
     {
         _claimed = _attendance.HasClaimedToday;
@@ -159,14 +166,15 @@ public sealed class AttendancePopup : Popup
         }
 
         UpdateCountdown();
-        int today = _attendance.TodayWeekday;
+        int today = _attendance.HasConfirmedDate ? _attendance.TodayWeekday : 0;
         for (int i = 0; i < _slots.Length; i++)
         {
             UpdateSlot(_slots[i], i + 1, today);
         }
 
         _claimButton.interactable = _available;
-        _claimLabel.text = _claimed ? "오늘 수령 완료"
+        _claimLabel.text = !_attendance.HasConfirmedDate ? "시간 확인 대기"
+            : _claimed ? "오늘 수령 완료"
             : _available ? $"{_attendance.GetReward(today).GetLabel()} 받기" : "수령 불가";
     }
 

@@ -118,7 +118,7 @@ public sealed class LobbyCloudSaveFlow
         yield return SelectSaveRoutine(local, cloud);
     }
 
-    /// <summary>입장 직전에 계정을 확인하고 빈 계정은 여기서만 생성해 로비 대기 시간을 보상에서 제외한다.</summary>
+    /// <summary>입장 직전에 계정을 확인하고 빈 계정은 이 시점의 동기화 여부로 복귀 기준을 정해 생성한다.</summary>
     public bool TryStartGame()
     {
         if (!_active || !IsReady || !IsSameAccount() || _cloud.RequiresLobby)
@@ -130,7 +130,8 @@ public sealed class LobbyCloudSaveFlow
             return true;
         }
 
-        var data = new SaveData { currentStage = 1, lastSaveTime = DateTime.UtcNow.ToString("O") };
+        var data = new SaveData { currentStage = 1 };
+        data.SetInitialSaveTime(GameTimeService.UtcNow, GameTimeService.IsSynchronized);
         if (!TryPrepareBackup(data, null, false, false, out string json))
         {
             return false;

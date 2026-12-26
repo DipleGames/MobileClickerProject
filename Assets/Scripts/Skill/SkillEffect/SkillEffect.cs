@@ -6,17 +6,15 @@ public enum SkillAnchor
     Body,
     Head,
     Ground,
-    Spirit,
-    Beam,
-    Formation
+    Formation = 5
 }
 
 public abstract class SkillEffect : ScriptableObject
 {
     public AnimationClip effectClip;
     [SerializeField] private SkillAnchor _anchor; // 시전 위치와 대상 교체 시 유지 여부를 결정한다.
-    [SerializeField] private AnimationClip _rearClip; // 필요한 스킬에만 추가하는 후경 또는 정령포 광선이다.
-    [SerializeField] private Vector2 _rearSize = new(360f, 240f); // 후경의 폭과 높이이며 광선은 높이만 사용한다.
+    [SerializeField] private AnimationClip _rearClip; // 필요한 스킬에만 추가하는 후경이다.
+    [SerializeField] private Vector2 _rearSize = new(360f, 240f); // 후경의 폭과 높이다.
     [SerializeField, Range(0f, 1f)] private float _shakeScale; // 적중 시 화면 흔들림의 기본 강도 비율이다.
     [SerializeField] private Vector2 _effectSize = new Vector2(500f, 500f);
     [SerializeField] private Vector2 _effectOffset;
@@ -40,13 +38,11 @@ public abstract class SkillEffect : ScriptableObject
     public float ImpactDelay => _impactDelay;
     public float ImpactSpeed => _impactSpeed;
 
-    /// <summary>스킬 계열에 맞는 능력치와 현재 레벨의 계수로 한 타의 피해를 계산한다.</summary>
+    /// <summary>용사의 주문력과 현재 스킬 레벨의 계수로 한 타의 피해를 계산한다.</summary>
     protected static BigDouble CalculateHitDamage(SkillRuntime skill)
     {
         BigDouble multiplier = skill.Config.CalculateDamageMultiplier(skill.Data.skillLevel);
-        BigDouble power = skill.Config.Category == SkillCategory.Spirit
-            ? StatManager.Instance.Spirit.Attack.CurrentValue
-            : StatManager.Instance.Player.Ability.CurrentValue;
+        BigDouble power = StatManager.Instance.Player.Ability.CurrentValue;
         return DamageCalculator.CalculateSkillDamage(multiplier, power, ArtifactManager.Instance.EffectSummary.SkillDamageBonus);
     }
 

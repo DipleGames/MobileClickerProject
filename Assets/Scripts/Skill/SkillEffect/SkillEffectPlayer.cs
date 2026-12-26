@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>전투 UI의 정령·적·지면에 맞춰 풀에서 가져온 시전과 적중 클립을 배치한다.</summary>
+/// <summary>전투 UI의 기준점에 맞춰 공용 풀의 시전과 적중 클립을 배치한다.</summary>
 public class SkillEffectPlayer : MonoBehaviour, IPoolable
 {
     [SerializeField] private Animator _animator; // 기존 스킬 클립을 재생한다.
@@ -30,7 +30,7 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
         AudioManager.Instance?.PlaySoundEffect(clip);
     }
 
-    /// <summary>스킬별 효과음과 계열에 맞는 용사 또는 정령의 시전 동작을 재생한다.</summary>
+    /// <summary>장착 스킬의 효과음과 공격·저주에 맞는 용사의 동작을 재생한다.</summary>
     private static void PlayCastAnimationAndSound(SkillConfig config)
     {
         if (config.skill_SFX != null)
@@ -44,9 +44,6 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
 
         switch (config.Category)
         {
-            case SkillCategory.Spirit:
-                Player.Instance.spirit.PlaySkillAnimation(config.skillID);
-                break;
             case SkillCategory.Curse:
                 Player.Instance.PlayBuffAnimation();
                 break;
@@ -69,7 +66,7 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
         PlayLayers(effect, monster, effect.effectClip, effect.RearClip);
     }
 
-    /// <summary>스킬 기준점에 전경과 후경을 배치하고 지속 공격 연출만 현재 전투에 묶는다.</summary>
+    /// <summary>용사 스킬 기준점에 전경과 후경을 배치하고 지속 공격을 현재 전투에 묶는다.</summary>
     private static void PlayLayers(SkillEffect effect, Monster monster, AnimationClip frontClip, AnimationClip rearClip)
     {
         RectTransform target = (RectTransform)monster.transform;
@@ -78,9 +75,6 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
         Vector3 point = target.TransformPoint(center);
         SkillAnchor anchor = effect.Anchor;
         bool ground = anchor == SkillAnchor.Ground;
-        bool spirit = anchor == SkillAnchor.Spirit;
-        bool beam = anchor == SkillAnchor.Beam;
-
         if (ground)
         {
             point = monster.GroundPoint;
@@ -90,69 +84,28 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
             point = target.TransformPoint(center + Vector2.up * (target.rect.height * 0.16f));
         }
 
-        if (spirit || beam)
-        {
-            RectTransform caster = (RectTransform)Player.Instance.spirit.transform;
-            Vector3 origin = caster.TransformPoint(caster.rect.center);
-            if (beam)
-            {
-                PlayBeam(effect, monster, arena, origin, point);
-                return;
-            }
-            point = origin;
-        }
-
         int? formationId = anchor == SkillAnchor.Formation ? StageManager.Instance.CombatId : null;
-        bool spiritFormation = formationId.HasValue && effect is SpiritSkillEffect;
         if (rearClip != null)
         {
             Vector3 rear = ground ? point + arena.up * (effect.RearSize.y * arena.lossyScale.y * 0.5f) : point;
-            if (spiritFormation)
-            {
-                rear += arena.TransformVector(effect.EffectOffset);
-            }
             PlayClip(rearClip, effect.RearSize, rear, effect.EffectSpeed, arena, target, formationId: formationId);
         }
 
-        Transform parent = ground || spirit || spiritFormation ? arena : target;
+        Transform parent = ground ? arena : target;
         Vector3 position = point + parent.TransformVector(effect.EffectOffset);
         PlayClip(frontClip, effect.EffectSize, position, effect.EffectSpeed, parent, formationId: formationId);
     }
 
-    /// <summary>시전 순간의 정령과 적 사이 거리와 각도에 맞춰 후경 광선을 재생한다.</summary>
-    private static void PlayBeam(SkillEffect effect, Monster monster, RectTransform arena, Vector3 origin, Vector3 end)
-    {
-        if (effect.RearClip == null)
-        {
-            return;
-        }
-        Vector2 delta = arena.InverseTransformPoint(end) - arena.InverseTransformPoint(origin);
-        Vector2 size = new(delta.magnitude, effect.RearSize.y);
-        PlayClip(effect.RearClip, size, (origin + end) * 0.5f, effect.EffectSpeed, arena, monster.transform,
-            Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-    }
-
-    /// <summary>시전 후 첫 타격에만 화면 흔들림을 적용한다.</summary>
+    /// <summary>용사 스킬의 첫 타격 클립과 화면 흔들림을 한 번 재생한다.</summary>
     public static void PlayInitialImpact(SkillEffect effect, Monster monster)
     {
-        PlayImpact(effect, monster, null);
-        ScreenShakeManager.Instance.ShakeSkill(effect.ShakeScale);
-    }
-
-    /// <summary>정령포의 종단 폭발과 스킬별 타격 클립을 실제 적중 위치에서 재생한다.</summary>
-    public static void PlayImpact(SkillEffect effect, Monster monster, Vector3? contact)
-    {
-        RectTransform target = (RectTransform)monster.transform;
-        if (effect.Anchor == SkillAnchor.Beam)
+        if (effect.ImpactClip != null)
         {
-            Vector3 point = target.TransformPoint(target.rect.center + effect.EffectOffset);
-            PlayClip(effect.effectClip, effect.EffectSize, point, effect.EffectSpeed, target);
-        }
-        if (effect.ImpactClip != null && (effect is not SpiritSkillEffect || contact.HasValue))
-        {
-            Vector3 point = contact ?? target.TransformPoint(target.rect.center + effect.ImpactOffset);
+            RectTransform target = (RectTransform)monster.transform;
+            Vector3 point = target.TransformPoint(target.rect.center + effect.ImpactOffset);
             PlayClip(effect.ImpactClip, effect.ImpactSize, point, effect.ImpactSpeed, target);
         }
+        ScreenShakeManager.Instance.ShakeSkill(effect.ShakeScale);
     }
 
     /// <summary>시전 중인 사신을 거두고 다음 적을 향해 새로 휘둘러 06번 프레임까지의 시간을 반환한다.</summary>
@@ -253,7 +206,7 @@ public class SkillEffectPlayer : MonoBehaviour, IPoolable
         _endTime = Time.time + clip.length / _animator.speed;
     }
 
-    /// <summary>타격은 끝까지 재생하고 계층 전투 종료 시 남은 지속 공격 연출만 빠르게 지운다.</summary>
+    /// <summary>전투가 끝나면 이전 전투에 묶인 타격과 지속 공격 연출을 빠르게 지운다.</summary>
     private void LateUpdate()
     {
         if (_formationCombatId.HasValue && _formationCombatId.Value != StageManager.Instance.CombatId)

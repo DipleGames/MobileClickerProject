@@ -14,7 +14,7 @@ public class SkillManager : SingleTon<SkillManager>
 
     public IReadOnlyList<SkillConfig> SkillConfigs => _skillConfigs;
 
-    /// <summary>대기 중인 적중을 비우고 등록된 스킬마다 저장 원본과 독립된 상태를 만든다.</summary>
+    /// <summary>대기 중인 적중을 비우고 등록된 공격·저주 스킬마다 저장 원본과 독립된 상태를 만든다.</summary>
     public void InitializeSkills(List<SkillData> savedSkillDatas)
     {
         _pendingHits.Clear();
@@ -23,7 +23,7 @@ public class SkillManager : SingleTon<SkillManager>
         Dictionary<int, SkillData> savedSkills = SkillSaveMapper.IndexSavedSkills(savedSkillDatas);
         foreach (SkillConfig config in _skillConfigs)
         {
-            if (config == null || _skills.ContainsKey(config.skillID))
+            if (config == null || !config.IsPlayable || _skills.ContainsKey(config.skillID))
             {
                 continue;
             }
@@ -34,7 +34,7 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
-    /// <summary>현재 전투에서만 지정한 간격으로 타격 또는 소환탄 발사를 반복한다.</summary>
+    /// <summary>현재 전투에서만 지정한 간격으로 장착 스킬의 타격을 반복한다.</summary>
     public void StartRepeatedAttack(int count, float interval, System.Action<int> attack)
     {
         StartCoroutine(RepeatAttackRoutine(count, interval, attack));
@@ -59,6 +59,24 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
+    /// <summary>장착 슬롯이 바뀌어도 각 스킬에 원래 대기 시간이 남도록 모두 보관하고 던전용 쿨타임을 시작한다.</summary>
+    internal void BeginDungeonCooldowns()
+    {
+        foreach (SkillRuntime skill in _skills.Values)
+        {
+            skill.SuspendCooldown();
+        }
+    }
+
+    /// <summary>던전 입장 직전의 스킬별 재사용 대기 시간을 복원한다.</summary>
+    internal void RestoreStageCooldowns()
+    {
+        foreach (SkillRuntime skill in _skills.Values)
+        {
+            skill.ResumeCooldown();
+        }
+    }
+
     /// <summary>계층 보스가 등장하면 준비한 스킬을 모두 사용할 수 있게 한다.</summary>
     public void ResetLayerCooldowns()
     {
@@ -68,7 +86,7 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
-    /// <summary>마력 교란을 쿨타임 진행에만 반영하고 대상이 바뀐 예약 타격을 취소한다.</summary>
+    /// <summary>마력 교란을 쿨타임 진행에만 반영하고 예약한 대상이 사라지거나 바뀐 타격을 취소한다.</summary>
     private void Update()
     {
         float cooldownDelta = Time.deltaTime * (StageManager.Instance?.Debuffs?.CooldownRate ?? 1f);
@@ -81,7 +99,7 @@ public class SkillManager : SingleTon<SkillManager>
         {
             var hit = _pendingHits[i];
             Monster target = StageManager.Instance.CurrentMonster;
-            if (target.IsDie || target.currentMonsterData != hit.Target)
+            if (target == null || !target.IsCurrentTarget(hit.Target))
             {
                 _pendingHits.RemoveAt(i);
                 continue;
@@ -96,7 +114,7 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
-    /// <summary>상태 이상과 대상, 쿨타임을 확인한 뒤 시전 연출을 시작하고 적중을 처리한다.</summary>
+    /// <summary>기절과 침묵, 대상과 쿨타임을 확인하고 장착 스킬의 시전과 적중을 처리한다.</summary>
     public void UseSkill(int skillID)
     {
         if (Player.Instance.IsStunned || !_skills.TryGetValue(skillID, out SkillRuntime skill))
@@ -104,13 +122,13 @@ public class SkillManager : SingleTon<SkillManager>
             return;
         }
 
-        if (StageManager.Instance.Debuffs?.BlocksSkill(skill.Config.Category) == true)
+        if (StageManager.Instance.Debuffs?.BlocksSkill() == true)
         {
             return;
         }
 
         Monster target = StageManager.Instance.CurrentMonster;
-        if (skill.Config.skillEffect == null || target == null || target.currentMonsterData == null || target.IsDie)
+        if (skill.Config.skillEffect == null || target == null || !target.CanTakeDamage)
         {
             return;
         }

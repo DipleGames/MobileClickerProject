@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2f0d6d3603be4144bfcc2f170f3cb0c, type: 3}
+  m_Name: SpiritAwakeningEffects
+  m_EditorClassIdentifier: 
+  _stages:
+  - bonusPercent: 5
+    feature: {fileID: 11400000, guid: 9f2187aedd49eb449a6c62cec185d101, type: 2}
+  - bonusPercent: 8
+    feature: {fileID: 11400000, guid: a2e188ce639f18641965aa3c479dc64b, type: 2}
+  - bonusPercent: 13
+    feature: {fileID: 11400000, guid: 7c9fef817aacaa3479e29afda88153b1, type: 2}
+  - bonusPercent: 21
+    feature: {fileID: 11400000, guid: df304dbc2d673d7448dcd73e34705409, type: 2}
+  - bonusPercent: 34
+    feature: {fileID: 11400000, guid: ea016f65e4aba014daa8929de1800b74, type: 2}
+  - bonusPercent: 55
+    feature: {fileID: 11400000, guid: a251efa25e45b854d991a7e075338aaa, type: 2}
+  - bonusPercent: 89
+    feature: {fileID: 11400000, guid: 5bd3554ed186ceb43b03fafe9d6ff81d, type: 2}
+  - bonusPercent: 144
+    feature: {fileID: 11400000, guid: dc5e7775400083c4da42188b658e769f, type: 2}
+  - bonusPercent: 233
+    feature: {fileID: 11400000, guid: 09982ea033816574a8a6f495117207f6, type: 2}
+  - bonusPercent: 377
+    feature: {fileID: 11400000, guid: 5842035e845fd9b4e9a48bc553794fe8, type: 2}

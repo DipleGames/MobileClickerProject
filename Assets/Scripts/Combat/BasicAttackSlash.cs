@@ -17,8 +17,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     private RectTransform _rect; // 검기의 RectTransform
     private Vector2 _startPosition; // 프리팹에 설정된 발사 위치
     private float _targetYOffset; // 이번 검기의 높이 오프셋
-    private BigDouble _damage; // 검기 데미지
-    private bool _isCritical;
+    private DamageRequest _request; // 발사할 때 확정한 용사 평타의 피해와 치명타 표시다.
     private int _combatId; // 같은 전투의 일반 몬스터 사이에서만 남은 검기를 이어간다.
 
 
@@ -38,7 +37,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// 종료된 전투의 검기를 회수하고 같은 전투라면 도착 시 용사 평타로 방어 판정과 피해를 처리한다.
+    /// 종료된 전투의 검기를 회수하고 같은 전투라면 도착 시 피격 대상에 발사할 때 확정한 평타 요청을 전달한다.
     /// </summary>
     private void Update()
     {
@@ -76,16 +75,14 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
         if ((targetPosition - nextPosition).sqrMagnitude <= _arrivalDistance * _arrivalDistance)
         {
             BasicAttackImpact basicAttackImpact = PoolManager.Instance.Get<BasicAttackImpact>();
-            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.AttackImpact);
-            DamageType type = _isCritical ? DamageType.CriticalAttack : DamageType.Attack;
-            StageManager.Instance.CurrentMonster.ApplyDamage(_damage, type, source: DamageSource.HeroBasic);
+            StageManager.Instance.CurrentMonster.ApplyDamage(_request);
             basicAttackImpact.PlayImpact(_rect.position);
             PoolManager.Instance.Return(this);
         }
     }
 
     /// <summary>
-    /// 발사 위치를 복원하고 이번 공격의 전투 번호와 목표를 기록한다.
+    /// 발사 위치를 복원하고 이번 공격의 전투 번호, 목표와 평타 요청을 기록한다.
     /// </summary>
     public void Launch(RectTransform targetRT, bool isCritical, BigDouble damage)
     {
@@ -93,8 +90,7 @@ public class BasicAttackSlash : MonoBehaviour, IPoolable
         _combatId = StageManager.Instance.CombatId;
         _targetRT = targetRT;
         _targetYOffset = Random.Range(-_targetYOffsetRange, _targetYOffsetRange);
-        _damage = damage;
-        _isCritical = isCritical;
+        _request = DamageRequest.CreateHeroAttack(damage, isCritical);
     }
 
 

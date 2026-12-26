@@ -21,8 +21,11 @@ public class SaveManager : SingleTon<SaveManager>
     private int _lastAttendanceDay; // 로비에서 확정한 수령일을 전투 저장에도 보존한다.
     private int _attendanceClaimedDays; // 첫 요일별 수령 전까지 구버전 출석 기록을 보존한다.
     private int _attendanceWeekMask; // 로비에서 확정한 월~일 수령 기록을 전투 저장에 유지한다.
+    private bool _leftBeforeTimeSync; // 씬 전환 중 첫 응답이 와도 로비에서 처리하지 못한 보상을 유지한다.
+    private readonly OfflineRewardWindow _offlineWindow = new(); // 미정산 상태에서 접속해 있던 시간만 복귀 보상에서 제외한다.
     private readonly List<int> _claimedMailIds = new(); // 로비에서 수령한 우편 기록을 전투 저장에 유지한다.
 
+    public DungeonEntryLedger DungeonEntries { get; } = new(); // 현재 프로필에서 저장이 끝난 던전 입장 기록이다.
     public LocalSaveService LocalSaveService => _localSaveService;
     public CloudSaveService CloudSaveService => _cloudSaveService;
     public SaveProfileService Profiles => _profiles;
@@ -45,7 +48,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 계정별 저장 서비스를 준비하고 씬 이동 후에도 연결 상태 확인을 유지한다.
+    /// 계정별 저장 서비스와 복귀 시간 추적을 준비하고 씬 이동 후에도 연결 상태 확인을 유지한다.
     /// </summary>
     protected override void Awake()
     {
@@ -54,6 +57,7 @@ public class SaveManager : SingleTon<SaveManager>
         {
             return;
         }
+        _offlineWindow.BeginSession(GameTimeService.Realtime);
         _profiles = new SaveProfileService(Application.persistentDataPath);
         _localSaveService = _profiles.Open(null);
         savePath = _localSaveService.SavePath;
@@ -78,7 +82,7 @@ public class SaveManager : SingleTon<SaveManager>
         ClearSnapshot();
     }
 
-    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액, 출석과 우편 수령 기록을 비운다.</summary>
+    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액, 출석·우편·던전 기록을 비운다.</summary>
     private void ClearSnapshot()
     {
         _lastContentHash = null;
@@ -87,11 +91,12 @@ public class SaveManager : SingleTon<SaveManager>
         _attendanceClaimedDays = 0;
         _attendanceWeekMask = 0;
         _claimedMailIds.Clear();
+        DungeonEntries.RestoreEntries(null);
         _saveRevision = 0;
         _ancestors.Clear();
     }
 
-    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액, 출석과 우편 수령 기록을 다음 저장의 기준으로 삼는다.</summary>
+    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액, 출석·우편·던전 기록을 다음 저장의 기준으로 삼는다.</summary>
     private void RememberSnapshot(SaveData data, string hash)
     {
         _lastContentHash = hash;
@@ -101,6 +106,7 @@ public class SaveManager : SingleTon<SaveManager>
         _attendanceWeekMask = data.attendanceWeekMask;
         _claimedMailIds.Clear();
         _claimedMailIds.AddRange(data.claimedMailIds);
+        DungeonEntries.RestoreEntries(data);
         _saveRevision = data.saveRevision;
         _ancestors.Clear();
         if (data.saveAncestors != null)
@@ -126,15 +132,16 @@ public class SaveManager : SingleTon<SaveManager>
         }
     }
 
-    /// <summary>로그인한 계정에 한해 게임 중에는 선택한 프로필로, 로비에서는 기존 선택 절차로 재연결을 처리한다.</summary>
+    /// <summary>게스트를 포함해 시간 확인을 재개하고 로그인 계정은 기존 저장 선택 절차로 재연결한다.</summary>
     private void CheckConnection(bool resumed)
     {
+        bool connected = Application.internetReachability != NetworkReachability.NotReachable;
+        GameTimeService.CheckConnection(connected, resumed);
         if (string.IsNullOrEmpty(PlayerId))
         {
             return;
         }
 
-        bool connected = Application.internetReachability != NetworkReachability.NotReachable;
         LocalSaveService playingProfile = _trackedStageManager != null ? _localSaveService : null;
         _recovery.CheckConnection(Time.realtimeSinceStartup, connected, resumed, playingProfile, LobbySyncRequested);
     }
@@ -149,10 +156,11 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 백그라운드 전환 직전 저장하고 복귀하면 미전송 진행의 재조회를 요청한다.
+    /// 백그라운드 구간을 접속 시간에서 빼고 전환 직전 저장, 복귀 시 재조회를 요청한다.
     /// </summary>
     private void OnApplicationPause(bool isPaused)
     {
+        _offlineWindow.SetPaused(isPaused, GameTimeService.Realtime);
         if (isPaused)
         {
             SaveCurrentProgress(true);
@@ -220,7 +228,7 @@ public class SaveManager : SingleTon<SaveManager>
         return true;
     }
 
-    /// <summary>로비 저장을 다시 읽고 보상과 수령 기록을 한 번에 쓴다. 복귀 보상 기본 지급 시에만 기준 시각을 갱신한다.</summary>
+    /// <summary>로비 저장을 다시 읽고 보상과 수령 기록을 한 번에 쓴다. 최초 생성과 복귀 기본 지급 시에만 기준을 정한다.</summary>
     internal bool TrySaveLobbyReward(Func<SaveData, bool> applyReward)
     {
         if (_trackedStageManager != null || _cloudSaveService.RequiresLobby)
@@ -243,7 +251,7 @@ public class SaveManager : SingleTon<SaveManager>
         {
             // 첫 전투 전에 보상을 받은 신규 프로필만 최초 저장 시각을 만든다.
             data.currentStage = 1;
-            data.lastSaveTime = DateTime.UtcNow.ToString("O");
+            data.SetInitialSaveTime(GameTimeService.UtcNow, GameTimeService.IsSynchronized);
             ClearSnapshot();
         }
 
@@ -306,27 +314,52 @@ public class SaveManager : SingleTon<SaveManager>
         SaveCurrentProgress(false);
     }
 
-    /// <summary>로비로 나가는 시각과 접수 기록을 남긴 뒤 현재 씬의 진행 추적을 끝낸다.</summary>
+    /// <summary>복귀 구간과 접수 기록을 남기고 전투 추적을 끝낸 뒤 새 로비의 접속 시간을 센다.</summary>
     public void SaveAndStopTrackingProgress()
     {
         SaveCurrentProgress(true);
         _cloudSaveService.FlushReceipt();
         StopTrackingProgress();
+        _offlineWindow.BeginSession(GameTimeService.Realtime);
     }
 
-    /// <summary>재개 단계, 미정산 골드, 인벤토리와 출석·우편 기록을 함께 저장하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
+    /// <summary>확정된 진행만 저장하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
     private void SaveCurrentProgress(bool forceTime)
+    {
+        SaveData data = BuildProgressSnapshot();
+        if (data != null)
+        {
+            TrySaveSnapshot(data, forceTime);
+        }
+    }
+
+    /// <summary>현재 전투 진행의 복사본에 변경을 적용하고 로컬 저장이 성공했을 때만 확정본을 반환한다.</summary>
+    internal bool TrySaveProgressChange(Func<SaveData, bool> applyChange, out SaveData saved)
+    {
+        saved = null;
+        SaveData candidate = BuildProgressSnapshot();
+        if (candidate == null || !applyChange(candidate) || !TrySaveSnapshot(candidate, false))
+        {
+            return false;
+        }
+
+        saved = candidate;
+        return true;
+    }
+
+    /// <summary>재개 단계, 미정산 골드, 복귀 기준과 인벤토리, 정령 각성과 확정한 출석·우편·던전 기록의 복사본을 만든다.</summary>
+    private SaveData BuildProgressSnapshot()
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
         {
-            return;
+            return null;
         }
 
         StatManager stats = StatManager.Instance;
         if (stats == null || !stats.IsReady)
         {
             SaveDiagnostics.Warn("스탯 복원이 완료되지 않아 진행 저장을 중단했습니다.");
-            return;
+            return null;
         }
 
         StageManager stage = StageManager.Instance;
@@ -341,25 +374,28 @@ public class SaveManager : SingleTon<SaveManager>
             currentStage = stage.ResumeStage,
             playerStatDatas = stats.GetPlayerStatSaveData(),
             spiritStatDatas = stats.GetSpiritStatSaveData(),
-            lastSaveTime = DateTime.UtcNow.ToString("O"),
+            lastSaveTime = GameTimeService.UtcNow.UtcDateTime.ToString("O"),
+            deferredRewardStartUtcTicks = _offlineWindow.GetDeferredStartTicks(GameTimeService.Realtime, GameTimeService.IsSynchronized),
             skillDatas = SkillManager.Instance.GetSkillSaveData(),
             buffDatas = BuffManager.Instance.GetBuffSaveData(),
             artifactDatas = ArtifactManager.Instance.GetArtifactSaveData(),
             artifactProgressData = ArtifactProgressTracker.Instance.GetSaveData(),
             refinementLevel = RefinementManager.Instance.CurrentLevel,
             itemDatas = GameManager.Instance.Inventory.GetSaveData(),
+            spiritAwakening = GameManager.Instance.Awakening.GetSaveData(),
             lastAttendanceDay = _lastAttendanceDay,
             attendanceClaimedDays = _attendanceClaimedDays,
             attendanceWeekMask = _attendanceWeekMask,
             claimedMailIds = new List<int>(_claimedMailIds),
+            dungeonEntries = DungeonEntries.CopyEntries(),
             equippedSkillIDs = SkillLoadout.Instance.GetEquippedSkillIds()
         };
 
         saveData.SetGold(gold, _lastStandardGold);
-        TrySaveSnapshot(saveData, forceTime);
+        return saveData;
     }
 
-    /// <summary>진행 초기화 후에도 같은 프로필의 우편은 다시 지급하지 않고 로비 화면을 갱신한다.</summary>
+    /// <summary>초기화 시 복귀 기준을 새로 정하고 같은 프로필의 우편 수령과 던전 사용 기록은 유지한다.</summary>
     public void ResetSaveData()
     {
         Debug.Log("[Reset] 초기화 버튼 호출 성공");
@@ -383,8 +419,9 @@ public class SaveManager : SingleTon<SaveManager>
             currentStage = 1,
             currentScore = 0,
             claimedMailIds = new List<int>(_claimedMailIds),
-            lastSaveTime = DateTime.UtcNow.ToString("O")
+            dungeonEntries = DungeonEntries.CopyEntries()
         };
+        resetData.SetInitialSaveTime(GameTimeService.UtcNow, GameTimeService.IsSynchronized);
 
         if (TrySaveSnapshot(resetData, true))
         {
@@ -403,16 +440,24 @@ public class SaveManager : SingleTon<SaveManager>
         ClearSnapshot();
     }
 
+    /// <summary>로비에서 정산 전에 시작한 전투는 다음 로비까지 복귀 기준을 보존한다.</summary>
+    internal void RecordLobbyExit(bool timeConfirmed)
+    {
+        _leftBeforeTimeSync = !timeConfirmed;
+    }
+
     /// <summary>
-    /// 이전 씬의 구독을 정리하고 스테이지 변경은 프레임 끝에, 계층 승리는 즉시 저장하도록 연결한다.
+    /// 선택한 저장의 미정산 구간을 연결하고 스테이지 변경은 프레임 끝에, 계층 승리는 즉시 저장하도록 연결한다.
     /// </summary>
-    public void StartTrackingProgress(StageManager stageManager)
+    public void StartTrackingProgress(StageManager stageManager, SaveData data)
     {
         if (stageManager == null || _trackedStageManager == stageManager)
         {
             return;
         }
         StopTrackingProgress();
+        _offlineWindow.BeginCombat(data, GameTimeService.IsSynchronized && !_leftBeforeTimeSync);
+        _leftBeforeTimeSync = false;
         _trackedStageManager = stageManager;
         _lastObservedStage = stageManager.CurrentStage;
         stageManager.OnChangedStage += HandleStageChanged;

@@ -25,7 +25,7 @@ public sealed class CurseEffect : SkillEffect
     public CurseKind Kind => _kind;
     public int Seconds => _seconds;
 
-    /// <summary>저주를 부여하고 빙결의 직격은 저주 피해로 처리한다.</summary>
+    /// <summary>저주를 부여하고 빙결은 저주 출처의 직격으로 전달한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
         Monster target = StageManager.Instance.CurrentMonster;
@@ -34,7 +34,7 @@ public sealed class CurseEffect : SkillEffect
         HapticManager.Instance?.Vibrate(18, 90);
         if (_kind == CurseKind.Freeze)
         {
-            target.ApplyDamage(damage, DamageType.Skill, source: DamageSource.Curse);
+            target.ApplyDamage(DamageRequest.CreateSkill(damage, DamageSource.Curse));
         }
     }
 }

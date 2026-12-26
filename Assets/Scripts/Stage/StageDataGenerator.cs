@@ -3,23 +3,21 @@ using BreakInfinity;
 /// <summary>공통 성장 규칙으로 일반 전투 및 계층 보스의 독립적인 전투 데이터를 만든다.</summary>
 public class StageDataGenerator
 {
-    private readonly StageConfig _config; // 지역별 원본 몬스터와 스테이지 성장률이다.
+    private readonly StageConfig _config; // 지역 편성과 스테이지 성장률이다.
+    private readonly StageAssetCache _assets; // 이번 전투에서 사용하는 원본 몬스터를 제공한다.
 
-    /// <summary>스테이지 생성에 사용할 설정을 보관한다.</summary>
-    public StageDataGenerator(StageConfig config)
+    /// <summary>스테이지 생성 규칙과 현재 씬의 몬스터 편성을 연결한다.</summary>
+    public StageDataGenerator(StageConfig config, StageAssetCache assets)
     {
         _config = config;
+        _assets = assets;
     }
 
     /// <summary>지역 편성에서 일반 몬스터 또는 지역 보스를 고르고 스테이지 체력을 적용한 전투 데이터를 만든다.</summary>
     public MonsterData CreateStageMonster(int stage)
     {
-        int regionIndex = ((stage - 1) / 10) % _config.regions.Length;
-        int stageInRegion = (stage - 1) % 10;
-        bool isBoss = (stageInRegion + 1) % 5 == 0;
-        MonsterRegion region = _config.regions[regionIndex];
-        int monsterIndex = isBoss ? stageInRegion / 5 : stageInRegion - stageInRegion / 5;
-        MonsterData template = isBoss ? region.bossMonsters[monsterIndex] : region.normalMonsters[monsterIndex];
+        bool isBoss = stage % StageProgression.StagesPerGroup == 0;
+        MonsterData template = _assets.GetTemplate(stage);
         StageHealthScaling scaling = _config.GetHealthScaling();
         double factor = isBoss ? scaling.GetRegionBossFactor(stage) : 1d;
         BigDouble health = scaling.CalculateHealth(stage, template.monsterHP, factor);
@@ -27,32 +25,16 @@ public class StageDataGenerator
         return CreateMonster(template, isBoss, health);
     }
 
-    /// <summary>지역 보스의 모습과 기본 체력만 복사해 소환마다 별개의 훈련 대상을 만든다.</summary>
+    /// <summary>훈련용으로 지정한 지역 보스의 모습과 기본 체력만 복사한다.</summary>
     public MonsterData CreateTrainingDummy()
     {
-        foreach (MonsterRegion region in _config.regions)
+        int stage = _config.trainingStage;
+        if (stage < 1 || stage % StageProgression.StagesPerGroup != 0)
         {
-            if (region?.bossMonsters == null)
-            {
-                continue;
-            }
-
-            foreach (MonsterData boss in region.bossMonsters)
-            {
-                if (boss == null || boss.monsterID != _config.trainingMonsterId || boss.monsterAOC == null)
-                {
-                    continue;
-                }
-
-                return new MonsterData
-                {
-                    monsterID = boss.monsterID,
-                    monsterAOC = boss.monsterAOC,
-                    monsterHP = System.Math.Max(1d, boss.monsterHP)
-                };
-            }
+            return null;
         }
-        return null;
+        MonsterData boss = _assets.GetTemplate(stage);
+        return CreateMonster(boss, false, System.Math.Max(1d, boss.monsterHP));
     }
 
     /// <summary>계층 보스는 현재 스테이지의 기본 체력에 카탈로그의 보스·등급 배율만 곱한다.</summary>

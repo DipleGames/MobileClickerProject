@@ -24,13 +24,18 @@ namespace BalanceTool
         public double BaseAttackGoldRatio; // 강화 공격력 기준으로 비교할 때만 적용하는 지급률이다.
         public double AttackFactor, GoldFactor; // 추가 공격력과 골드 효과를 가정하는 고정 배율이다.
 
-        /// <summary>상한이 있는 스탯은 설정 양 끝값 사이를 보간하고 비교안은 드롭 시작 확률을 적용한다.</summary>
+        /// <summary>치명타 피해는 두 비교안 모두 에셋의 증가율로 복리 계산하고 상한이 있는 스탯은 양 끝값 사이를 보간한다.</summary>
         public BigDouble CalculateStat(int index, int level)
         {
             var stat = Data.Stats[index];
             if (index == StatIndex.Attack || index == StatIndex.Ability || index == StatIndex.SpiritAttack)
             {
                 return stat.Base * CalculateGrowth(level, stat.Growth, PowerRate);
+            }
+
+            if (index == StatIndex.CriticalDamage || index == StatIndex.SpiritCriticalDamage)
+            {
+                return stat.Base * BigDouble.Pow(1d + stat.Growth, (long)level - 1);
             }
 
             if (stat.Limit > 0)

@@ -16,6 +16,14 @@ MonoBehaviour:
   _efficiencyPerLayer: 0.05
   _attackBonusPerLevel: 0.1
   _weaponChangeAttackBonus: 0.5
+  _maxRageMultipliers:
+  - 3
+  - 4
+  - 5
+  - 6
+  - 8
+  - 14
+  - 25
   _weaponImages:
   - {fileID: 21300000, guid: bc10af2cf2826494a952279f286be708, type: 3}
   - {fileID: 21300000, guid: 7bb6a59ea6828994b8dc345cd7111cb6, type: 3}
@@ -24,53 +32,3 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0a37e591ecd2fd044991f70539042a36, type: 3}
   - {fileID: 21300000, guid: 7f789eb54e9d7ae4984b9a368dd4c137, type: 3}
   - {fileID: 21300000, guid: af91b3d98e595324fba0df0dc57ba0c4, type: 3}
-  _weaponMotions:
-  - Idle: {fileID: 7400000, guid: a631ff920c08b31449698da0869d1d87, type: 2}
-    Attack1: {fileID: 7400000, guid: e556183cf2a2c3f4b85405484994b32c, type: 2}
-    Attack2: {fileID: 7400000, guid: 8fc808ee760e325459dbc4013d73f5dc, type: 2}
-    Attack3: {fileID: 7400000, guid: f4f0b72c80e09654f9ec49807f17d423, type: 2}
-    Attack4: {fileID: 7400000, guid: 4e56ec7904451294e9e910bfc1406961, type: 2}
-    SkillAttack: {fileID: 7400000, guid: 0139b8dedaf1a694c8b7629f17fd1836, type: 2}
-    BuffMotion: {fileID: 7400000, guid: e9b9d9fbf0b413444b363750bf4a5cb9, type: 2}
-  - Idle: {fileID: 7400000, guid: 081cae58edcdcb941ab79d1ffcd9ea96, type: 2}
-    Attack1: {fileID: 7400000, guid: 0f9af604286a93a4f835a04095a54f1c, type: 2}
-    Attack2: {fileID: 7400000, guid: 4a4577ab7a2f0c74ea97e43bf90206fc, type: 2}
-    Attack3: {fileID: 7400000, guid: 8f79b6e50125c5f40bb025e52c420770, type: 2}
-    Attack4: {fileID: 7400000, guid: fc6cf5b17cb98cd4eb31e147db71bb87, type: 2}
-    SkillAttack: {fileID: 7400000, guid: e9d24e3a749390044a0367af53672470, type: 2}
-    BuffMotion: {fileID: 7400000, guid: 1fb49352d9c521049809cbf17715ed72, type: 2}
-  - Idle: {fileID: 7400000, guid: f99b66b178af76844b185efbee7b9439, type: 2}
-    Attack1: {fileID: 7400000, guid: 088531a908b30a44dae65c508534bbe1, type: 2}
-    Attack2: {fileID: 7400000, guid: b48ecc9cf488ad44693796652b7308d8, type: 2}
-    Attack3: {fileID: 7400000, guid: 9bdae40d20a1a704c82de60d5056c347, type: 2}
-    Attack4: {fileID: 7400000, guid: 71d527abf47f3fc4696113ec27c458db, type: 2}
-    SkillAttack: {fileID: 7400000, guid: c19cf3981953a7049af47575d33a2795, type: 2}
-    BuffMotion: {fileID: 7400000, guid: 6e5ac021014385b4fad049bf12b43ddd, type: 2}
-  - Idle: {fileID: 7400000, guid: b5cc227c8c25e0549b18c52782e06e1e, type: 2}
-    Attack1: {fileID: 7400000, guid: f19a2aa1731b4ca43bb5fc3c21cd4ae1, type: 2}
-    Attack2: {fileID: 7400000, guid: 806e3951432ae514498af6ec810f2ec0, type: 2}
-    Attack3: {fileID: 7400000, guid: 4a216e47bfb2adc4c92a19fbcdbb1469, type: 2}
-    Attack4: {fileID: 7400000, guid: 061074bc4590d2042bace7d1455197d4, type: 2}
-    SkillAttack: {fileID: 7400000, guid: 76d43d9fd6ca49a4890815664fb30f2c, type: 2}
-    BuffMotion: {fileID: 7400000, guid: 559ed0eaa39465547a219d21be88ad78, type: 2}
-  - Idle: {fileID: 7400000, guid: 1b975a2880882034baa528f6441b7296, type: 2}
-    Attack1: {fileID: 7400000, guid: 0f90b858f1758bc4c8ea2fb74e03cda6, type: 2}
-    Attack2: {fileID: 7400000, guid: 29b31eb38590248409e4981a82f670ac, type: 2}
-    Attack3: {fileID: 7400000, guid: 87a35e489112137428f741451ed1d61c, type: 2}
-    Attack4: {fileID: 7400000, guid: b53666b56cb0d4a438b4619cdfc8aebe, type: 2}
-    SkillAttack: {fileID: 7400000, guid: 24dc9a79f347db5438298b07286975cb, type: 2}
-    BuffMotion: {fileID: 7400000, guid: c5ec02663ecd8f04593b5335b8ea7280, type: 2}
-  - Idle: {fileID: 7400000, guid: ee8f6d3db86239d4085753916ed92f30, type: 2}
-    Attack1: {fileID: 7400000, guid: bf74f63733887ca48b682f9eb00edcba, type: 2}
-    Attack2: {fileID: 7400000, guid: be34a94048fa7e848aae9e7240a3dae0, type: 2}
-    Attack3: {fileID: 7400000, guid: e08aa68ee88e1d6449b7b2c17dcea0ac, type: 2}
-    Attack4: {fileID: 7400000, guid: c95c787799324994ca995b63bc6c587b, type: 2}
-    SkillAttack: {fileID: 7400000, guid: 92c9f076c720eb247826d74b6bfb7363, type: 2}
-    BuffMotion: {fileID: 7400000, guid: a41a7aef038c49f44997eb35d6bcc430, type: 2}
-  - Idle: {fileID: 7400000, guid: c9cda130b614892489fb1f00405d7a16, type: 2}
-    Attack1: {fileID: 7400000, guid: 6fdfe245df5f51f4d9d46cd9b73eb4f0, type: 2}
-    Attack2: {fileID: 7400000, guid: 6a5894c88aa88a94fb9dadeb94394dd5, type: 2}
-    Attack3: {fileID: 7400000, guid: 56f5e3a9892b8464aa97277efa893804, type: 2}
-    Attack4: {fileID: 7400000, guid: 116ceefe2d48ab1418cfcacb623a9024, type: 2}
-    SkillAttack: {fileID: 7400000, guid: b73888b973a05de4b8823ee6aa06748a, type: 2}
-    BuffMotion: {fileID: 7400000, guid: 812a1503d87b5c24395d57998afbb857, type: 2}

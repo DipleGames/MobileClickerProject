@@ -8,29 +8,28 @@ public class BuffView : MonoBehaviour
     public class BuffRow
     {
         public BuffConfig config; // 행에 연결한 축복 설정이다.
-        public ActionRowUI UI; // 공통 행 표시와 광고 버튼 참조다.
+        public BuffCard card; // 효과와 광고 입력, 잔여 시간을 표시하는 카드다.
     }
 
-    [SerializeField] private BuffRow[] _rows; // 씬에 미리 배치한 축복 행들이다.
+    [SerializeField] private BuffRow[] _rows; // 설정과 카드의 연결 목록이다.
+    [SerializeField] private TMPro.TMP_Text _duration; // 모든 축복의 지속 시간이 같을 때만 표시한다.
+    [SerializeField] private TMPro.TMP_Text _count; // 현재 적용 중인 축복 수다.
     private BuffManager _buffManager; // 표시 중 이벤트를 구독하는 버프 매니저다.
     private AdManager _adManager; // 표시 중 이벤트를 구독하는 광고 매니저다.
     private Coroutine _timerRoutine; // 패널이 열려 있는 동안 남은 시간을 확인하는 코루틴이다.
     private int[] _displayedSeconds; // 행별 마지막 표시 초이며 비활성은 -1로 구분한다.
     private bool _lastCanRetryPreparation; // 재시도 대기 종료 시 버튼 상태를 한 번 갱신한다.
 
-    /// <summary>
-    /// 공통 행의 버튼을 축복 시청 요청에 연결하고 설정 데이터를 표시한다.
-    /// </summary>
+    /// <summary>축복별 시청 요청을 연결하고 동일한 지속 시간은 머리글에 한 번만 표시한다.</summary>
     private void Awake()
     {
         _displayedSeconds = new int[_rows.Length];
+        bool common = _rows.Length > 0 && Array.TrueForAll(_rows,
+            row => row.config.durationSeconds == _rows[0].config.durationSeconds);
+        _duration.text = common ? $"{_rows[0].config.durationSeconds / 60f:0.#}분 지속" : "지속 시간";
         foreach (BuffRow row in _rows)
         {
-            BuffRow capturedRow = row;
-            row.UI.ActionButton.onClick.AddListener(() => HandleAdButtonClicked(capturedRow.config.buffType));
-            row.UI.SetIcon(row.config.icon);
-            row.UI.SetHeader(row.config.buffName);
-            row.UI.SetDetail(row.config.description);
+            row.card.Initialize(row.config, common, () => HandleAdButtonClicked(row.config.buffType));
         }
     }
 
@@ -98,23 +97,27 @@ public class BuffView : MonoBehaviour
     }
 
     /// <summary>
-    /// 버프 및 광고 상태를 공통 행에 표시하고 활성 축복의 남은 시간을 갱신한다.
+    /// 각 카드의 광고 상태와 활성 개수 및 남은 시간을 갱신한다.
     /// </summary>
     private void UpdateBuffUI()
     {
         AdState state = _adManager.State;
         bool canShowAd = _adManager.CanShowAd;
         _lastCanRetryPreparation = _adManager.CanRetryPreparation;
+        int count = 0;
         foreach (BuffRow row in _rows)
         {
             BuffRuntime buff = _buffManager.GetBuff(row.config.buffType);
             bool active = buff != null && buff.IsActive;
             bool interactable = !active && (canShowAd || _lastCanRetryPreparation);
             string label = active ? "적용 중" : state == AdState.Ready ? "광고 보기" : state == AdState.Showing ? "시청 중" : state == AdState.Failed || state == AdState.InitializationFailed ? "다시 준비" : state == AdState.ConsentRequired ? (_lastCanRetryPreparation ? "다시 준비" : "광고 이용 제한") : "준비 중";
-            int seconds = active ? Mathf.CeilToInt(buff.RemainingSeconds) : -1;
-            row.UI.SetAction(label, seconds >= 0 ? $"{seconds / 60:00}:{seconds % 60:00}" : "AD", interactable, active ? ActionRowTone.Upgrade : ActionRowTone.Purchase, false);
-            row.UI.SetDetail(active ? row.config.description : $"{row.config.description} · {row.config.durationSeconds / 60f:0.#}분", active);
+            row.card.ShowState(active, label, interactable);
+            if (active)
+            {
+                count++;
+            }
         }
+        _count.text = $"적용  {count}/{_rows.Length}";
         UpdateRemainingTime();
     }
 
@@ -136,7 +139,7 @@ public class BuffView : MonoBehaviour
     }
 
     /// <summary>
-    /// 표시 초가 바뀐 축복의 공통 행 시간 표시만 갱신한다.
+    /// 표시 초가 바뀐 활성 축복의 타이머만 갱신한다.
     /// </summary>
     private void UpdateRemainingTime()
     {
@@ -150,7 +153,10 @@ public class BuffView : MonoBehaviour
                 continue;
             }
             _displayedSeconds[i] = seconds;
-            row.UI.SetSecondaryText(seconds >= 0 ? $"{seconds / 60:00}:{seconds % 60:00}" : "AD");
+            if (seconds >= 0)
+            {
+                row.card.ShowTime(seconds);
+            }
         }
     }
 }

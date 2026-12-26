@@ -16,12 +16,13 @@ public class RageClickManager : SingleTon<RageClickManager>
     /// </summary>
     public float RageGauge => _rageGauge;
 
-    public const float MaxRageMultiplier = 3f; // 분노 게이지가 가득 찼을 때의 공격 및 스킬 피해 배율이다.
+    /// <summary>재련 성공·하락과 저장 복원 후에도 현재 무기의 분노 상한을 사용한다.</summary>
+    public static float MaxRageMultiplier => RefinementManager.Instance.MaxRageMultiplier;
 
     /// <summary>
-    /// 현재 분노 게이지를 1배부터 최대 분노 배율까지의 피해 계수로 변환한다.
+    /// 던전에서는 분노 보너스를 제외하고 일반 전투에서는 현재 게이지를 피해 계수로 변환한다.
     /// </summary>
-    public float RageGaugeMultiplier => Mathf.Lerp(1f, MaxRageMultiplier, _rageGauge);
+    public float RageGaugeMultiplier => StageManager.Instance?.IsInDungeon == true ? 1f : Mathf.Lerp(1f, MaxRageMultiplier, _rageGauge);
 
     /// <summary>
     /// 빠른 터치에는 게이지를 더하고 느린 터치에는 게이지를 낮춘다.
@@ -45,11 +46,11 @@ public class RageClickManager : SingleTon<RageClickManager>
     }
 
     /// <summary>
-    /// 입력이 없는 동안 경과 시간에 비례해 게이지를 감소시킨다.
+    /// 던전에서는 기존 분노를 보존하고 일반 전투 중에는 시간에 비례해 감소시킨다.
     /// </summary>
     private void Update()
     {
-        if (_rageGauge <= 0f)
+        if (_rageGauge <= 0f || StageManager.Instance?.IsInDungeon == true)
         {
             return;
         }

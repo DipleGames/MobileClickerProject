@@ -8,8 +8,9 @@ public sealed class BladeRain : SkillEffect
     [SerializeField, Min(0.01f)] private float _hitInterval = 0.2f; // 연속 타격 사이의 게임 시간(초)이다.
 
     public int HitCount => _hitCount;
+    public float HitInterval => _hitInterval;
 
-    /// <summary>시전 시 한 타의 피해와 후속 타격음을 정하고 연속 공격을 시작한다.</summary>
+    /// <summary>시전 시 한 타의 용사 스킬 피해와 후속 타격음을 정하고 연속 공격을 시작한다.</summary>
     public override void Execute(SkillRuntime skill)
     {
         BigDouble damage = CalculateHitDamage(skill);
@@ -21,7 +22,7 @@ public sealed class BladeRain : SkillEffect
                 AudioManager.Instance?.PlaySoundEffect(hitSound);
             }
             HapticManager.Instance?.Vibrate(12, 70);
-            StageManager.Instance.CurrentMonster.ApplyDamage(damage, DamageType.Skill);
+            StageManager.Instance.CurrentMonster.ApplyDamage(DamageRequest.CreateSkill(damage));
         });
     }
 }

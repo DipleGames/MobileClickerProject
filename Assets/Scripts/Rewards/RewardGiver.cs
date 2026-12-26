@@ -1,6 +1,6 @@
 using BreakInfinity;
 
-/// <summary>전투 씬의 관리자 없이 로비에서 선택한 저장본에 출석 또는 우편 보상을 반영한다.</summary>
+/// <summary>전투 씬의 관리자 없이 저장 후보에 출석·우편·던전 보상을 반영한다.</summary>
 internal static class RewardGiver
 {
     /// <summary>등록된 아이템의 보유 한도와 즉시 지급할 골드의 합산 가능 여부를 확인한다.</summary>

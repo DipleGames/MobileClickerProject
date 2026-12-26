@@ -10,9 +10,9 @@ public class GoldGainText : MonoBehaviour, IPoolable
     private Sequence _sequence; // 골드 획득 문구를 띄우고 사라지게 하는 연출이다.
 
     /// <summary>
-    /// 골드 획득량을 표시한 뒤 풀에 반환하고 오브젝트가 파괴되면 연출을 중단한다.
+    /// 골드 획득량을 동전과 같은 정산 연출로 표시하고 오브젝트가 파괴되면 연출을 중단한다.
     /// </summary>
-    public void SetText(BigDouble amount)
+    public void SetText(BigDouble amount, object settlementGroup)
     {
         _sequence?.Kill();
 
@@ -30,7 +30,7 @@ public class GoldGainText : MonoBehaviour, IPoolable
         Vector2 startPosition = new Vector2(Random.Range(-170f, -65f), -65f);
         textRect.anchoredPosition = startPosition;
 
-        _sequence = DOTween.Sequence().SetLink(gameObject);
+        _sequence = DOTween.Sequence().SetLink(gameObject).SetId(settlementGroup);
 
         // 1. 등장 순간 크게 팝업
         _sequence.Append(textRect.DOScale(1.2f, 0.15f).SetEase(Ease.OutBack));
@@ -42,7 +42,21 @@ public class GoldGainText : MonoBehaviour, IPoolable
         _sequence.Append(textRect.DOAnchorPosY(startPosition.y + 105f, 0.55f).SetEase(Ease.OutQuad));
         _sequence.Join(canvasGroup.DOFade(0f, 0.55f));
 
-        _sequence.OnComplete(() => PoolManager.Instance.Return<GoldGainText>(this));
+        _sequence.OnComplete(ReturnToPool);
+    }
+
+    /// <summary>정산 연출이 끝나면 문구를 반환하고 씬 종료 중 풀이 먼저 사라졌으면 숨긴다.</summary>
+    private void ReturnToPool()
+    {
+        PoolManager poolManager = PoolManager.Instance;
+        if (poolManager != null)
+        {
+            poolManager.Return(this);
+        }
+        else
+        {
+            OnReturnToPool();
+        }
     }
 
     /// <summary>풀에서 꺼낸 획득량 표시를 활성화한다.</summary>
@@ -51,10 +65,11 @@ public class GoldGainText : MonoBehaviour, IPoolable
         gameObject.SetActive(true);
     }
 
-    /// <summary>풀에 돌려줄 때 남은 연출을 중단하고 숨긴다.</summary>
+    /// <summary>풀에 돌려줄 때 남은 연출과 참조를 정리하고 문구를 숨긴다.</summary>
     public void OnReturnToPool()
     {
         _sequence?.Kill();
+        _sequence = null;
         gameObject.SetActive(false);
     }
 }

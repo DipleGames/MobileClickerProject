@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c46439356c45f8947bc57ca3b7d84c, type: 3}
+  m_Name: Weapon_06
+  m_EditorClassIdentifier: 
+  Idle: {fileID: 7400000, guid: c9cda130b614892489fb1f00405d7a16, type: 2}
+  Attack1: {fileID: 7400000, guid: 6fdfe245df5f51f4d9d46cd9b73eb4f0, type: 2}
+  Attack2: {fileID: 7400000, guid: 6a5894c88aa88a94fb9dadeb94394dd5, type: 2}
+  Attack3: {fileID: 7400000, guid: 56f5e3a9892b8464aa97277efa893804, type: 2}
+  Attack4: {fileID: 7400000, guid: 116ceefe2d48ab1418cfcacb623a9024, type: 2}
+  SkillAttack: {fileID: 7400000, guid: b73888b973a05de4b8823ee6aa06748a, type: 2}
+  BuffMotion: {fileID: 7400000, guid: 812a1503d87b5c24395d57998afbb857, type: 2}

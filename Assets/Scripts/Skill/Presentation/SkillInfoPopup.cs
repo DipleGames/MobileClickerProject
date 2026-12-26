@@ -29,7 +29,7 @@ public sealed class SkillInfoPopup : Popup
         _backdropButton.onClick.RemoveListener(Close);
     }
 
-    /// <summary>계열별 기준 능력치와 현재·다음 피해를 표시하며 미습득 스킬은 1레벨로 안내한다.</summary>
+    /// <summary>주문력 기준의 현재·다음 피해를 표시하며 미습득 스킬은 1레벨로 안내한다.</summary>
     public void Show(SkillRuntime skill)
     {
         SkillConfig config = skill.Config;
@@ -39,7 +39,7 @@ public sealed class SkillInfoPopup : Popup
         _level.text = skill.Data.isUnlocked ? $"Lv.{level}" : "미습득 · Lv.1 미리보기";
         _description.text = config.skillDesc;
         _cooldown.text = $"{config.skillCoolTime:0.##}초";
-        _damageLabel.text = config.Category == SkillCategory.Spirit ? "정령 공격력 대비" : "주문력 대비 피해";
+        _damageLabel.text = "주문력 대비 피해";
         _damage.text = FormatDamage(config, level);
 
         SkillUpgradeSettings settings = config.upgradeSettings;
@@ -57,7 +57,7 @@ public sealed class SkillInfoPopup : Popup
         Open();
     }
 
-    /// <summary>전투와 같은 레벨별 계수를 스킬의 발동 단위와 타격 수에 맞춰 표시한다.</summary>
+    /// <summary>공격과 저주의 레벨별 계수를 발동 단위와 타격 수에 맞춰 표시한다.</summary>
     private static string FormatDamage(SkillConfig config, int level)
     {
         double factor = config.CalculateDamageMultiplier(level).ToDouble();
@@ -72,7 +72,6 @@ public sealed class SkillInfoPopup : Popup
                 CurseKind.Death => $"다음 적 {factor:0.##}배",
                 _ => $"{factor:0.##}배"
             },
-            SpiritSkillEffect spirit => $"{factor:0.##}배 × {spirit.HitCount}회",
             BladeRain rain => $"한 타 {factor:0.##}배 · 총 {factor * rain.HitCount:0.##}배",
             Execution execution => $"기본 {factor:0.##}배 · 처형 {factor * execution.DamageMultiplier:0.##}배",
             RageBurst => $"기본 {factor:0.##}배 · 최대 {factor * RageClickManager.MaxRageMultiplier:0.##}배",

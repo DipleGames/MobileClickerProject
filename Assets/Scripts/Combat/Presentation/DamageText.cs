@@ -3,15 +3,6 @@ using TMPro;
 using UnityEngine;
 using DG.Tweening;
 
-public enum DamageType
-{
-    Attack,
-    CriticalAttack,
-    SpiritAttack,
-    SpiritCriticalAttack,
-    Skill
-}
-
 public class DamageText : MonoBehaviour, IPoolable
 {
     [SerializeField] private TextMeshProUGUI _text;

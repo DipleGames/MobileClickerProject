@@ -4,15 +4,15 @@ using UnityEngine;
 public class MenuView : MonoBehaviour
 {
     [SerializeField] private StatUpgradePopup _upgradePopup; // 용사와 정령이 공유하는 강화 단위 선택창이다.
-    [SerializeField] private ActionRowUI _attackRow; // 용사 공격력 강화 행이다.
-    [SerializeField] private ActionRowUI _abilityRow; // 주문력 강화 행이다.
-    [SerializeField] private ActionRowUI _dropRow; // 골드 드롭 확률 강화 행이다.
-    [SerializeField] private ActionRowUI _criticalChanceRow; // 용사 치명타 확률 강화 행이다.
-    [SerializeField] private ActionRowUI _criticalValueRow; // 용사 치명타 피해 강화 행이다.
-    [SerializeField] private ActionRowUI _spiritPowerRow; // 정령 공격력 강화 행이다.
-    [SerializeField] private ActionRowUI _spiritIntervalRow; // 정령 공격 간격 강화 행이다.
-    [SerializeField] private ActionRowUI _spiritCriticalChanceRow; // 정령 치명타 확률 강화 행이다.
-    [SerializeField] private ActionRowUI _spiritCriticalValueRow; // 정령 치명타 피해 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _attackRow; // 용사 공격력 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _abilityRow; // 주문력 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _dropRow; // 골드 드롭 확률 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _criticalChanceRow; // 용사 치명타 확률 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _criticalValueRow; // 용사 치명타 피해 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _spiritPowerRow; // 정령 공격력 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _spiritIntervalRow; // 정령 공격 간격 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _spiritCriticalChanceRow; // 정령 치명타 확률 강화 행이다.
+    [SerializeField] private StatUpgradeDisplay _spiritCriticalValueRow; // 정령 치명타 피해 강화 행이다.
 
     private StatUpgradeRow[] _rows; // 씬에 배치된 강화 행과 스탯의 연결이다.
     private GoldManager _goldManager; // 잔액이 바뀌면 일괄 강화 가능 단계를 갱신한다.
@@ -91,10 +91,10 @@ public class MenuView : MonoBehaviour
         return $"{value.ToDouble():0.##}%";
     }
 
-    /// <summary>치명타 피해를 배율로 표시한다.</summary>
+    /// <summary>복리로 커진 치명타 피해 배율은 다른 강화 수치와 같은 단위로 줄여 표시한다.</summary>
     private static string FormatCriticalDamage(BigDouble value)
     {
-        return $"{value.ToDouble():0.##}배";
+        return $"{NumberFormatter.FormatUpgradeValue(value)}배";
     }
 
     /// <summary>개인정보 처리방침 페이지를 연다.</summary>

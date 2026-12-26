@@ -26,6 +26,7 @@ public class RefinementManager : SingleTon<RefinementManager>
 
     public double RefineValue => _config.CalculateAttackMultiplier(CurrentLevel);
     public double NextRefineValue => _config.CalculateAttackMultiplier(CurrentLevel + 1);
+    public float MaxRageMultiplier => _config.GetMaxRageMultiplier(CurrentLevel);
 
     public event Action OnRefinementChanged; // 재련 단계와 재련석 수량, 적용 상태 변경을 화면에 알린다.
 
@@ -35,11 +36,8 @@ public class RefinementManager : SingleTon<RefinementManager>
         return _config != null ? _config.GetWeaponImage(CurrentLevel) : null;
     }
 
-    /// <summary>현재 재련 단계의 무기 모션을 반환한다.</summary>
-    public WeaponMotion GetCurrentWeaponMotion()
-    {
-        return _config != null ? _config.GetWeaponMotion(CurrentLevel) : null;
-    }
+    public int WeaponIndex => CurrentLevel / RefinementConfig.WeaponChangeInterval;
+    public bool IsInitialized => _inventory != null;
 
 #if UNITY_EDITOR
     /// <summary>에디터에서 컴포넌트를 추가하거나 초기화할 때 기본 재련 설정 에셋을 연결한다.</summary>
@@ -49,23 +47,15 @@ public class RefinementManager : SingleTon<RefinementManager>
             "Assets/GameDatas/Refinement/Configs/RefinementConfig.asset");
     }
 
-    /// <summary>지정한 재련석의 수량을 저장하고 사용 중인 종류가 0개가 된 경우에만 적용을 해제한다.</summary>
-    public void SetStoneCountForEditor(ItemConfig stone, int count)
+    /// <summary>수량 저장이 끝나면 소진된 재련석의 선택을 해제하고 재련 화면에 한 번만 알린다.</summary>
+    internal void RefreshStonesForEditor()
     {
-        if (!Application.IsPlaying(gameObject) || Instance != this || GameManager.Instance == null ||
-            !GameManager.Instance.IsGameInitialized || _inventory == null ||
-            !IsRefinementStone(stone) || !_inventory.TrySetCountForEditor(stone.ItemId, count))
-        {
-            return;
-        }
-
-        if (AppliedStone == stone && count == 0)
+        if (AppliedStone != null && GetStoneCount(AppliedStone) == 0)
         {
             AppliedStone = null;
         }
 
         OnRefinementChanged?.Invoke();
-        SaveManager.Instance.SaveCurrentProgress();
     }
 #endif
 

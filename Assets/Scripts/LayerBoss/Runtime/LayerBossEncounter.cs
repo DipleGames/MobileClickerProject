@@ -37,7 +37,10 @@ public sealed class LayerBossEncounter : IDisposable
     public event Action<int> VictoryCompleted; // 다음 스테이지 이동 요청
 
     public float TimeLimit => _timeLimit;
+    public bool IsInactive => _state == State.Inactive;
+    public bool IsAtGate => _state == State.Gate;
     public bool IsTraining => _state == State.Training;
+    public bool CanLeaveForDungeon => IsInactive || IsAtGate;
     public bool IsFighting => _state == State.Fighting;
     public PartyDebuffs Debuffs => IsFighting ? _battle.Debuffs : null;
     public bool IsBossActive => IsFighting || _state == State.Victory;

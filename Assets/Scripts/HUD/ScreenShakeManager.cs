@@ -42,10 +42,14 @@ public class ScreenShakeManager : SingleTon<ScreenShakeManager>
         Shake(_strength, _duration);
     }
 
+    /// <summary>고정 대상과 지면의 상대 위치가 변하지 않도록 해당 전투에서는 화면 흔들림을 생략한다.</summary>
     public void Shake(float strength, float duration)
     {
-        if (_battleShakeRoot == null || strength <= 0f || duration <= 0f)
+        if (_battleShakeRoot == null || strength <= 0f || duration <= 0f ||
+            StageManager.Instance?.CurrentMonster?.currentMonsterData?.IsStationary == true)
+        {
             return;
+        }
 
         // 기존 흔들림 종료
         StopShake();

@@ -20,10 +20,17 @@ public class StageManager : SingleTon<StageManager>
 
     [SerializeField] private LayerBossEncounter _layer = new(); // 계층 도전의 설정과 전투 흐름을 관리한다.
     private StageDataGenerator _generator; // 일반 몬스터와 계층 보스의 전투 데이터를 생성한다.
+    private StageAssetCache _assets; // 현재 전투와 다음 구간, 입구 훈련에 필요한 편성의 사용 기간을 관리한다.
     private Coroutine _bossRoutine; // 현재 적의 보스 제한시간을 관리한다.
 
     public int CombatId { get; private set; } // 계층 입구를 오갈 때 이전 전투의 예약 공격을 구분한다.
     public PartyDebuffs Debuffs => _layer?.Debuffs;
+    public bool IsInDungeon { get; private set; } // 일반 스테이지 진행을 보류하고 별도 전투 대상을 사용하는 동안 유지한다.
+    public bool IsAtLayerGate => _layer.IsAtGate;
+    public bool IsRegularBattle => !_isClear && !IsInDungeon && _layer.IsInactive &&
+        _bossRoutine == null && _currentMonster.CanTakeDamage && !_currentMonster.currentMonsterData.isBoss;
+    public bool CanEnterDungeon => !IsInDungeon && !_isClear && _layer.CanLeaveForDungeon &&
+        _bossRoutine == null && _currentMonster.currentMonsterData?.isBoss != true;
     public bool IsTraining => _layer.IsTraining;
     public bool IsLayerBoss => _layer?.IsBossActive == true;
     public int CurrentStage => _currentStage;
@@ -34,7 +41,7 @@ public class StageManager : SingleTon<StageManager>
     public Monster CurrentMonster => _currentMonster;
     public StageConfig StageConfig => _stageConfig;
 
-    /// <summary>공용 전투 대상을 연결하고 훈련 종료, 보스 도전과 스테이지 이동을 구독한다.</summary>
+    /// <summary>로컬 번들 공급자와 씬 전용 편성 캐시를 연결하고 적중과 처치, 훈련 종료, 보스 도전 및 이동을 구독한다.</summary>
     protected override void Awake()
     {
         base.Awake();
@@ -43,7 +50,9 @@ public class StageManager : SingleTon<StageManager>
             return;
         }
 
-        _generator = new StageDataGenerator(_stageConfig);
+        _assets = new StageAssetCache(_stageConfig, new AddressableAssetProvider());
+        _generator = new StageDataGenerator(_stageConfig, _assets);
+        _currentMonster.DamageResolved += HandleGoldDrop;
         _currentMonster.Defeated += HandleMonsterDied;
         _layer.Initialize(_currentMonster, _generator);
         _layer.TrainingRemovalRequested += ReturnToGate;
@@ -65,11 +74,12 @@ public class StageManager : SingleTon<StageManager>
         OnClearedLayerCountChanged?.Invoke();
     }
 
-    /// <summary>씬을 떠날 때 훈련, 전투와 스테이지 이동 구독을 해제한다.</summary>
+    /// <summary>씬을 떠날 때 전투 구독과 편성 미리 읽기를 해제한다.</summary>
     protected override void OnDestroy()
     {
         if (_currentMonster != null)
         {
+            _currentMonster.DamageResolved -= HandleGoldDrop;
             _currentMonster.Defeated -= HandleMonsterDied;
         }
         if (_layer != null)
@@ -79,13 +89,25 @@ public class StageManager : SingleTon<StageManager>
             _layer.VictoryCompleted -= ChangeStage;
             _layer.Dispose();
         }
+        _assets?.Release();
         base.OnDestroy();
     }
 
-    /// <summary>계층 승리는 연출 전에 정산하고 돌파 수를 반영한다. 일반 처치 효과는 마지막 타격 후에 전달한다.</summary>
+    /// <summary>용사 평타가 적중하면 처치 정산 전에 현재 최고 기록과 훈련 여부로 골드 드롭을 한 번 판정한다.</summary>
+    private void HandleGoldDrop(DamageResult result)
+    {
+        if (!result.IsDirectHit || result.Request.Source != DamageSource.HeroBasic || IsInDungeon || IsLayerBoss)
+        {
+            return;
+        }
+
+        DropManager.Instance.DropGold(StatManager.Instance.Player, HighestReachedStage, IsTraining);
+    }
+
+    /// <summary>던전 처치는 해당 전투에 맡기고, 계층 승리는 연출 전에 정산하며 일반 처치는 후속 효과를 전달한다.</summary>
     private void HandleMonsterDied(float delay, Action<Monster> nextTargetEffect)
     {
-        if (_isClear)
+        if (IsInDungeon || _isClear)
         {
             return;
         }
@@ -147,7 +169,38 @@ public class StageManager : SingleTon<StageManager>
         _bossRoutine = StartCoroutine(RunBossTimerRoutine(_currentStage));
     }
 
-    /// <summary>계층 전투 경계에서만 이전 검기와 연속 공격을 무효화하고 정령의 공격 주기를 새로 시작한다.</summary>
+    /// <summary>입장 확정 후 스테이지 쿨타임을 보관하고 남은 골드를 연출 없이 정산한 뒤 현재 단계에서 던전 대상을 연결한다.</summary>
+    public bool TryEnterDungeon(MonsterData target)
+    {
+        if (!CanEnterDungeon || target == null || target.MaxHealth <= 0d)
+        {
+            return false;
+        }
+
+        IsInDungeon = true;
+        EndCombat();
+        SkillManager.Instance.BeginDungeonCooldowns();
+        _layer.Close();
+        DropManager.Instance.SettleGold(GoldSettlementMode.Silent);
+        _currentMonster.InitializeMonster(target);
+        return true;
+    }
+
+    /// <summary>던전의 잔여 공격을 취소하고 입장 전 쿨타임을 복원한 뒤 일반 몬스터 또는 계층 입구를 다시 연다.</summary>
+    public void LeaveDungeon()
+    {
+        if (!IsInDungeon)
+        {
+            return;
+        }
+
+        EndCombat();
+        SkillManager.Instance.RestoreStageCooldowns();
+        IsInDungeon = false;
+        ChangeStage(_currentStage);
+    }
+
+    /// <summary>독립 전투 전환 시 이전 검기와 연속 공격을 무효화하고 정령의 공격 주기를 새로 시작한다.</summary>
     private void EndCombat()
     {
         CombatId++;
@@ -164,9 +217,10 @@ public class StageManager : SingleTon<StageManager>
         }
     }
 
-    /// <summary>이동과 저장 복원 시 돌파 수를 갱신하고 계층 입구를 열거나 해당 스테이지의 몬스터를 초기화한다.</summary>
+    /// <summary>새 편성을 확보하고 입구 또는 전투 대상을 교체한 뒤 이전 편성의 번들 참조를 놓는다.</summary>
     public void ChangeStage(int stage)
     {
+        using var previous = _assets.ActivateGroup(stage);
         bool stageChanged = _currentStage != stage;
         bool leavingBattle = _layer.IsFighting || _layer.IsTraining;
         StopBossTimer();
@@ -196,6 +250,7 @@ public class StageManager : SingleTon<StageManager>
 
         MonsterData monster = _generator.CreateStageMonster(stage);
         _currentMonster.InitializeMonster(monster);
+        _assets.ReleaseTrainingGroup();
         HUDManager.Instance.UpdateStageUI(stage, monster.isBoss, _stageConfig.stageRegions);
         OnChangedStage?.Invoke(stage);
         if (monster.isBoss)
@@ -243,6 +298,6 @@ public class StageManager : SingleTon<StageManager>
             ReturnToGate();
             yield break;
         }
-        ChangeStage(bossStage - 4);
+        ChangeStage(StageProgression.GetGroupStart(bossStage));
     }
 }

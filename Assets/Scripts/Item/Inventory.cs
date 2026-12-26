@@ -20,6 +20,12 @@ public sealed class Inventory
         }
     }
 
+    /// <summary>저장이 끝난 아이템의 확정 수량을 그대로 반영하고 별도 저장 요청 없이 변경을 알린다.</summary>
+    internal void ApplySavedCount(List<ItemSaveData> items, int itemId)
+    {
+        SetCount(itemId, ItemSaveData.GetCount(items, itemId));
+    }
+
     /// <summary>보유하지 않은 아이템은 0개로 조회한다.</summary>
     public int GetCount(int itemId)
     {

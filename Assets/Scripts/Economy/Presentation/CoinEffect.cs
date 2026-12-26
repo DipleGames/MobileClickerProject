@@ -90,9 +90,9 @@ public class CoinEffect : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// 정산 시 플레이어의 현재 위치를 따라 가속 이동하고 작아진 뒤 풀로 돌아간다.
+    /// 정산 연출에 묶어 플레이어를 향해 가속 이동하고 정상 완료 또는 즉시 완료 시 풀로 돌아간다.
     /// </summary>
-    public void PlayCollection(RectTransform target, float delay)
+    public void PlayCollection(RectTransform target, float delay, object settlementGroup)
     {
         _sequence?.Kill();
         StopIdleMotion();
@@ -104,14 +104,14 @@ public class CoinEffect : MonoBehaviour, IPoolable
 
         Vector3 startPosition = _rect.position;
         float progress = 0f;
-        _sequence = DOTween.Sequence().SetLink(gameObject);
+        _sequence = DOTween.Sequence().SetLink(gameObject).SetId(settlementGroup);
         _sequence.AppendInterval(delay);
         _sequence.Append(DOTween.To(() => progress, value =>
         {
             progress = value;
             if (target == null)
             {
-                ReturnToPool();
+                // 전환 도중 목표가 사라져도 반환은 시퀀스 완료 시 한 번만 처리한다.
                 return;
             }
             Vector3 targetPosition = target.TransformPoint(target.rect.center);

@@ -2,6 +2,13 @@
 using System;
 using UnityEngine;
 
+/// <summary>골드 지급 후 획득 연출을 재생할지 기존 연출까지 정리할지 결정한다.</summary>
+public enum GoldSettlementMode
+{
+    Normal,
+    Silent
+}
+
 public class DropManager : SingleTon<DropManager>
 {
     private BigDouble _pendingGold; // 몬스터 처치 시 정산할 골드다.
@@ -10,7 +17,7 @@ public class DropManager : SingleTon<DropManager>
 
     public BigDouble PendingGold => _pendingGold;
     public event Action OnGoldDropped; // 코인 연출에 드롭을 알린다.
-    public event Action<BigDouble> OnGoldSettled; // 지갑에 지급한 금액을 획득 연출에 전달한다.
+    public event Action<BigDouble, GoldSettlementMode> OnGoldSettled; // 지급액과 연출 방식을 알리며 무연출 정산은 잔액이 없어도 전달한다.
 
     /// <summary>유물로 증가한 골드 획득 배율을 적용한다.</summary>
     public void SetArtifactGoldMultiplier(double multiplier)
@@ -45,17 +52,19 @@ public class DropManager : SingleTon<DropManager>
         OnGoldDropped?.Invoke();
     }
 
-    /// <summary>다음 적에게 골드가 이월되지 않도록 먼저 누적액을 비우고 실제 지급이 끝나면 알린다.</summary>
-    public void SettleGold()
+    /// <summary>누적액을 먼저 비우고 한 번만 지급한다. 무연출 정산은 이전 정산의 잔여 연출도 정리한다.</summary>
+    public void SettleGold(GoldSettlementMode mode = GoldSettlementMode.Normal)
     {
         BigDouble amount = _pendingGold;
         _pendingGold = 0d;
-        if (amount <= 0d)
+        if (amount > 0d)
         {
-            return;
+            GoldManager.Instance.AddGold(amount);
         }
 
-        GoldManager.Instance.AddGold(amount);
-        OnGoldSettled?.Invoke(amount);
+        if (amount > 0d || mode == GoldSettlementMode.Silent)
+        {
+            OnGoldSettled?.Invoke(amount, mode);
+        }
     }
 }

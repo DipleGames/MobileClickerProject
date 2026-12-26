@@ -31,23 +31,23 @@ public sealed class PlayerStats : StatGroup
     }
 
     private double _attackPenalty; // 재련 비용과 영구 스탯에 영향을 주지 않는 전투 중 공격력 감소율이다.
-    public event Action AttackPenaltyChanged; // 공격 약화 시작과 종료 때 HUD의 탭 피해를 갱신한다.
+    public event Action TapDamageModifierChanged; // 공격 약화가 바뀌면 탭 피해 HUD를 갱신한다.
 
-    /// <summary>전투용 공격력 감소율을 교체하고 변화가 있을 때만 알린다.</summary>
+    /// <summary>전투용 공격력 감소율이 달라질 때만 탭 피해 갱신을 알린다.</summary>
     public void SetAttackPenalty(double ratio)
     {
         ratio = Math.Clamp(ratio, 0d, 1d);
         if (_attackPenalty != ratio)
         {
             _attackPenalty = ratio;
-            AttackPenaltyChanged?.Invoke();
+            TapDamageModifierChanged?.Invoke();
         }
     }
 
-    /// <summary>전투 중 공격력 감소를 먼저 적용하고 분노와 치명타를 반영한다.</summary>
+    /// <summary>용사 공격력에 약화와 분노를 반영하고 치명타일 때 성장한 피해 배율을 적용한다.</summary>
     public BigDouble CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
-        double criticalMultiplier = isCritical ? CriticalDamage.CurrentValue.ToDouble() : 1;
+        BigDouble criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : BigDouble.One;
         return DamageCalculator.CalculateBasicAttackDamage(
             Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, 1, criticalMultiplier);
     }

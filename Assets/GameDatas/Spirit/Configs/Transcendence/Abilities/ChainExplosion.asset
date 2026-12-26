@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0545a848cf9a4ca458e5eb2c11d8f428, type: 3}
+  m_Name: ChainExplosion
+  m_EditorClassIdentifier: 
+  _id: 1003
+  _displayName: "\uC5F0\uC1C4 \uD3ED\uBC1C"
+  _icon: {fileID: 21300000, guid: f51b2ef10ce67b74cb5292335c402a62, type: 3}
+  _description: "\uB9C8\uB825 \uD3ED\uC8FC \uC2DC {count}\uD68C \uC5F0\uC18D \uD3ED\uBC1C\n\uB9C8\uC9C0\uB9C9
+    \uD3ED\uBC1C\uC774 \uAC00\uC7A5 \uAC15\uB825\uD569\uB2C8\uB2E4"
+  _statLabel: "\uCD1D \uD53C\uD574"
+  _basis: "\uC815\uB839 \uACF5\uACA9\uB825\uC758"
+  _basePercent: 750
+  _growthPercent: 45
+  _trigger:
+    rid: 736573307244773510
+  _action:
+    rid: 736573307244773511
+  references:
+    version: 2
+    RefIds:
+    - rid: 736573307244773510
+      type: {class: ManaReleaseTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        _overloadOnly: 1
+    - rid: 736573307244773511
+      type: {class: RepeatedHitAction, ns: , asm: Assembly-CSharp}
+      data:
+        _delay: 0.46
+        _count: 3
+        _interval: 0.24
+        _chargeSound: {fileID: 0}
+        _strikeSound: {fileID: 8300000, guid: f614a9f1979e7e043aedaeb0d418c17d, type: 3}
+        _impact: {fileID: 7400000, guid: bac4134052cef7b7dda2dcddb3b4d6f3, type: 2}
+        _size: {x: 300, y: 300}
+        _speed: 1.7
+        _weights: 02000000030000000a000000
+        _useSigil: 1
+        _finisherSound: {fileID: 8300000, guid: 506d7964cd7220940a6c110dd213747e, type: 3}
+        _finisherShake: 0.69

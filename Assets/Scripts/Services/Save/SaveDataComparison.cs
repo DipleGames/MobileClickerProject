@@ -67,17 +67,19 @@ public static class SaveDataComparison
         return data.attendanceClaimedDays == 0 && data.attendanceWeekMask >= lastBit && data.attendanceWeekMask < lastBit * 2;
     }
 
-    /// <summary>골드와 아이템 수량, 출석과 우편 수령 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
+    /// <summary>골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
                 data.HasValidGold() &&
-                data.saveVersion == SaveData.CurrentVersion &&
+                data.saveVersion == SaveData.CurrentVersion && data.spiritAwakening.IsValid &&
+                data.deferredRewardStartUtcTicks >= SaveData.NoRewardBaseline &&
+                data.deferredRewardStartUtcTicks <= DateTime.MaxValue.Ticks &&
                 AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) &&
                 AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
                 data.skillDatas != null && data.equippedSkillIDs != null && data.equippedSkillIDs.Length == 6 &&
                 data.refinementLevel >= 0 && data.refinementLevel <= RefinementConfig.MaxLevel &&
-                data.itemDatas != null && IsValidAttendance(data) && data.claimedMailIds != null &&
+                data.itemDatas != null && IsValidAttendance(data) && data.claimedMailIds != null && data.dungeonEntries != null &&
                 DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
         if (!valid)
         {
@@ -98,6 +100,15 @@ public static class SaveDataComparison
             }
         }
         HashSet<int> ids = new HashSet<int>();
+        foreach (DungeonEntryData entry in data.dungeonEntries)
+        {
+            if (entry.dungeonId <= 0 || !ids.Add(entry.dungeonId) || entry.usedEntries <= 0 ||
+                entry.lastEntryDay <= 0 || entry.lastEntryDay > DateTime.MaxValue.Ticks / TimeSpan.TicksPerDay)
+            {
+                return false;
+            }
+        }
+        ids.Clear();
         foreach (int mailId in data.claimedMailIds)
         {
             if (mailId <= 0 || !ids.Add(mailId))
@@ -178,7 +189,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// V4의 재련석과 출석 기록 순서를 유지하고 주간 출석과 우편 기록이 생긴 뒤에만 추가한다. 아이템과 우편은 ID 순으로 기록한다.
+    /// 기존 해시 순서를 유지하고 주간 출석, 우편, 던전과 정령 각성·초월 기록은 있을 때만 추가한다. 아이템·우편·던전은 ID 순으로 쓴다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -279,6 +290,35 @@ public static class SaveDataComparison
                         writer.Write(id);
                     }
                 }
+                if (data.dungeonEntries.Count > 0)
+                {
+                    var entries = new List<DungeonEntryData>(data.dungeonEntries);
+                    entries.Sort((first, second) => first.dungeonId.CompareTo(second.dungeonId));
+                    writer.Write("dungeonEntries");
+                    writer.Write(entries.Count);
+                    foreach (DungeonEntryData entry in entries)
+                    {
+                        writer.Write(entry.dungeonId);
+                        writer.Write(entry.lastEntryDay);
+                        writer.Write(entry.usedEntries);
+                    }
+                }
+                if (data.spiritAwakening.grade != 0 || data.spiritAwakening.feedCount != 0)
+                {
+                    writer.Write("spiritAwakening");
+                    writer.Write(data.spiritAwakening.grade);
+                    writer.Write(data.spiritAwakening.feedCount);
+                }
+                SpiritTranscendenceData state = data.spiritAwakening.transcendence;
+                if (!state.IsEmpty)
+                {
+                    writer.Write("spiritTranscendence");
+                    WriteOptions(writer, state.equipped);
+                    WriteOptions(writer, state.candidate);
+                    writer.Write(state.leftLevel);
+                    writer.Write(state.abilityLevel);
+                    writer.Write(state.rightLevel);
+                }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);
             }
@@ -287,6 +327,14 @@ public static class SaveDataComparison
         {
             SaveDiagnostics.EndSample(SaveDiagnostics.Metric.Hash, started);
         }
+    }
+
+    /// <summary>효과의 카탈로그 순서와 무관하게 화면 왼쪽부터 세 ID를 기록한다.</summary>
+    private static void WriteOptions(BinaryWriter writer, SpiritOptionSet options)
+    {
+        writer.Write(options.leftId);
+        writer.Write(options.abilityId);
+        writer.Write(options.rightId);
     }
 
     /// <summary>기존 필드에 해당하는 레벨을 고정 ID 순으로 기록한다.</summary>
@@ -366,10 +414,11 @@ public static class SaveDataComparison
         return 0;
     }
 
-    /// <summary>내용 해시가 같은 두 저장본의 시각과 이력 메타데이터도 같은지 확인한다.</summary>
+    /// <summary>내용 해시가 같은 두 저장본의 저장 시각, 미정산 복귀 기준과 이력도 같은지 확인한다.</summary>
     public static bool HaveSameMetadata(SaveData first, SaveData second)
     {
-        if (first.saveRevision != second.saveRevision || first.lastSaveTime != second.lastSaveTime)
+        if (first.saveRevision != second.saveRevision || first.lastSaveTime != second.lastSaveTime ||
+            first.deferredRewardStartUtcTicks != second.deferredRewardStartUtcTicks)
         {
             return false;
         }
@@ -477,13 +526,14 @@ public static class SaveDataComparison
         }
     }
 
-    /// <summary>데이터 목록의 ID 또는 장착 슬롯 인덱스를 반환한다.</summary>
+    /// <summary>던전 등 데이터 목록의 고유 번호 또는 장착 슬롯 인덱스를 반환한다.</summary>
     private static string GetEntryKey(object entry, int index)
     {
         if (entry != null)
         {
             Type type = entry.GetType();
-            System.Reflection.FieldInfo id = type.GetField("statId") ?? type.GetField("skillID") ?? type.GetField("artifactId") ?? type.GetField("buffType");
+            System.Reflection.FieldInfo id = type.GetField("statId") ?? type.GetField("skillID") ??
+                type.GetField("artifactId") ?? type.GetField("buffType") ?? type.GetField("dungeonId");
             if (id != null)
             {
                 return id.GetValue(entry).ToString();

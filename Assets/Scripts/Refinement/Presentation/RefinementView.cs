@@ -24,7 +24,7 @@ public class RefinementView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _targetText; // 자동으로 도달할 목표 단계다.
     [SerializeField] private Button _autoButton; // 자동 재련을 시작하거나 중지한다.
     [SerializeField] private TextMeshProUGUI _autoButtonText; // 현재 가능한 자동 재련 동작이다.
-    [SerializeField] private TextMeshProUGUI _statusText; // 자동 재련 결과와 실제 결제 횟수다.
+    [SerializeField] private TextMeshProUGUI _statusText; // 1회 비용 또는 재련이 불가능한 이유를 표시한다.
 
     [Header("상태별 글자색")]
     [SerializeField] private Color _disabledTextColor = new Color32(212, 196, 174, 255); // 비활성 버튼의 글자색이다.
@@ -115,7 +115,7 @@ public class RefinementView : MonoBehaviour
         _autoButton.onClick.RemoveListener(ToggleAutoRefinement);
     }
 
-    /// <summary>게임이 진행되는 동안 정산이 끝난 시점에만 횟수와 버튼을 갱신한다.</summary>
+    /// <summary>자동 재련 정산이 끝나면 잔액과 목표 단계에 맞춰 버튼 상태를 갱신한다.</summary>
     private void Update()
     {
         if (_auto.TryAdvance(Time.deltaTime))
@@ -204,7 +204,7 @@ public class RefinementView : MonoBehaviour
         UpdateControls();
     }
 
-    /// <summary>목표와 잔액에 맞춰 버튼을 잠그고 자동 재련 중에는 모든 재련석 선택을 막는다.</summary>
+    /// <summary>목표와 잔액에 맞춰 버튼과 비용 안내를 갱신하고 자동 재련 중에는 모든 재련석 선택을 막는다.</summary>
     private void UpdateControls()
     {
         bool running = _auto.IsRunning;
@@ -218,33 +218,21 @@ public class RefinementView : MonoBehaviour
         _targetText.text = $"+{_auto.TargetLevel}";
         _buttonText.text = _canAttempt ? "1회 재련" : "재련 종료";
         _autoButtonText.text = running ? "자동 중지" : "자동 재련";
-        _statusText.text = GetStatusText();
+        bool insufficientGold = _canAttempt && !_canPay && !running;
+        _statusText.text = GetStatusText(insufficientGold);
         _buttonText.color = _refinementButton.interactable ? _manualTextColor : _disabledTextColor;
         _autoButtonText.color = _autoButton.interactable ? _autoTextColor : _disabledTextColor;
-        bool insufficientGold = _canAttempt && !_canPay && !running && !_auto.TargetReached;
         _statusText.color = insufficientGold ? _insufficientGoldColor : _statusTextColor;
     }
 
-    /// <summary>현재 진행 상태와 이번 자동 재련에서 실제로 시도한 횟수를 안내한다.</summary>
-    private string GetStatusText()
+    /// <summary>자동 재련 진행과 종료 후에도 1회 비용을 표시하고 재련이 불가능하면 사유를 안내한다.</summary>
+    private string GetStatusText(bool insufficientGold)
     {
-        if (_auto.IsRunning)
-        {
-            return $"진행 중 · {_auto.Attempts:N0}회";
-        }
-        if (_auto.TargetReached && _auto.Attempts > 0)
-        {
-            return $"목표 달성 · {_auto.Attempts:N0}회";
-        }
         if (!_canAttempt)
         {
-            return _manager.CurrentLevel == RefinementConfig.MaxLevel ? "최고 단계 달성" : "재련 불가";
+            return _manager.CurrentLevel == RefinementConfig.MaxLevel ? "최고 단계" : "재련 불가";
         }
-        if (!_canPay)
-        {
-            return _auto.Attempts > 0 ? $"골드 부족 · {_auto.Attempts:N0}회" : "골드 부족";
-        }
-        return _auto.Attempts > 0 ? $"중지 · {_auto.Attempts:N0}회" : "1회 비용";
+        return insufficientGold ? "골드 부족" : "1회 비용";
     }
 
     /// <summary>인벤토리에서 수량이 바뀐 종류의 보유량과 사용 가능 여부만 갱신한다.</summary>

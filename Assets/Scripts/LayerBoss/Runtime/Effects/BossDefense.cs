@@ -132,14 +132,14 @@ public sealed class BossDefense : IMonsterDefense
         return false;
     }
 
-    /// <summary>정령 스킬에는 정령 쇠약과 스킬 저항을 각각 한 번씩 적용한다.</summary>
+    /// <summary>정령 공격에는 쇠약을, 용사 스킬과 저주에는 스킬 저항을 적용한다.</summary>
     public BigDouble GetDamage(BigDouble damage, DamageSource source)
     {
         if (IsSpiritAttack(source))
         {
             damage *= _debuffs.SpiritDamageRate;
         }
-        if (source is DamageSource.HeroSkill or DamageSource.SpiritSkill or DamageSource.Curse)
+        if (source is DamageSource.HeroSkill or DamageSource.Curse)
         {
             damage *= 1d - (Find(BuffKind.SkillResistance)?.ratio ?? 0f);
         }
@@ -152,10 +152,10 @@ public sealed class BossDefense : IMonsterDefense
         return Shield.AbsorbDamage(damage);
     }
 
-    /// <summary>투사체와 광선을 포함한 정령의 모든 공격을 구분한다.</summary>
+    /// <summary>정령 평타와 각성·초월 공격에 공통으로 적용할 방어 판정을 구분한다.</summary>
     private static bool IsSpiritAttack(DamageSource source)
     {
-        return source is DamageSource.SpiritBasic or DamageSource.SpiritSkill;
+        return source is DamageSource.SpiritBasic or DamageSource.SpiritMana or DamageSource.SpiritAbility;
     }
 
     /// <summary>적용 중인 강화의 설정을 찾는다.</summary>

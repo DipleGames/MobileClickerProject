@@ -10,8 +10,8 @@ public class DropConfig : PlayerStatConfig
 
     [Header("최고 도달 스테이지별 드롭 골드")]
     [Min(1)] public double baseGold = 50d; // 1스테이지에서 드롭 한 번에 지급할 골드다.
-    [Min(1)] public double stageGoldMultiplier = 1.15d; // 1계층과 3계층 이후의 스테이지별 골드 배율이다.
-    [Min(1)] public double secondLayerGoldMultiplier = 1.14d; // 2계층 진입 후 52~100스테이지에 적용하는 배율이다.
+    [Min(1)] public double stageGoldMultiplier = 1.16d; // 1계층과 3계층 이후의 스테이지별 골드 배율이다.
+    [Min(1)] public double secondLayerGoldMultiplier = 1.15d; // 2계층 진입 후 52~100스테이지에 적용하는 배율이다.
     [Tooltip("2계층 진입부터 스테이지 성장 대신 적용합니다. 마지막 배율은 이후 계층에서도 반복합니다.")]
     [Min(1)] public double[] layerEntryGoldMultipliers = { 1.2d, 6d, 6d, 6.5d, 6.5d, 8d }; // 계층 돌파 순서별 골드 배율이다.
     [Tooltip("샌드백 훈련 시 일반 드롭 금액의 지급 비율입니다. 0.5는 50%입니다.")]

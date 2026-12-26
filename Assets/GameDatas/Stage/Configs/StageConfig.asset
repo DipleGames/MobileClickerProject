@@ -12,273 +12,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 778c2cc5607d6b34e8b263cc2d7ec777, type: 3}
   m_Name: StageConfig
   m_EditorClassIdentifier: 
-  hpMultiplier: 1.2
+  hpMultiplier: 1.21
   bossHpMultiplier: 4
   layerTransitionMultiplier: 10
-  laterStageHpMultiplier: 1.2
+  laterStageHpMultiplier: 1.21
   laterRegionBossMultiplier: 4
-  regions:
-  - normalMonsters:
-    - monsterAOC: {fileID: 22100000, guid: c3b125cf9ec813a4f92620a38444ca96, type: 2}
-      monsterID: 11
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 8be585541f780414f8d58430c422e70a, type: 2}
-      monsterID: 12
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 6a447e6652854d545b2e0a2d08f723f7, type: 2}
-      monsterID: 13
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 741884a02b8c9bf4490591a26ad2d4af, type: 2}
-      monsterID: 14
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 69dd06c85d6e1174a92f6e2268cfbdf2, type: 2}
-      monsterID: 15
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 8cce5e84036053b41b3b6e4d9f4bc11f, type: 2}
-      monsterID: 16
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: bfd377484fdc6b549908e6c3031bacc8, type: 2}
-      monsterID: 17
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 3aece665f101c8e46b01db0482e64b13, type: 2}
-      monsterID: 18
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    bossMonsters:
-    - monsterAOC: {fileID: 22100000, guid: 0b8a899b716689b478b093b84cd6d4fc, type: 2}
-      monsterID: 101
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 92da648de1c6ef843818e563b1a5574c, type: 2}
-      monsterID: 102
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-  - normalMonsters:
-    - monsterAOC: {fileID: 22100000, guid: 184ccd7f1637317419aed03646d9a280, type: 2}
-      monsterID: 21
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 5e4d23cbdc12b4c48865fa6eea8c3b8c, type: 2}
-      monsterID: 22
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: d3b20ad6f33d1c44caf63a1df03efd6f, type: 2}
-      monsterID: 23
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 7e59e0c4f27ae7943b0753cdd8690df3, type: 2}
-      monsterID: 24
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: c25f4d203a7c6e44a927395d7a4f3952, type: 2}
-      monsterID: 25
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 4d75382acf42cc74e8171382b0eda635, type: 2}
-      monsterID: 26
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 73d23cda90340b24da1b11ebbc28af5a, type: 2}
-      monsterID: 27
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 46111ff5de22da044acd88cba569e7e6, type: 2}
-      monsterID: 28
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    bossMonsters:
-    - monsterAOC: {fileID: 22100000, guid: 12bd0ef1ffb2527478649b7f0a7dc98e, type: 2}
-      monsterID: 201
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: deccef7da38a8b84b997923c272e04d1, type: 2}
-      monsterID: 202
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-  - normalMonsters:
-    - monsterAOC: {fileID: 22100000, guid: 5d0a47aa3dafc38469692a46f1f8c2b9, type: 2}
-      monsterID: 31
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 1b6a5e22a6bbe264391fa8634cc72136, type: 2}
-      monsterID: 32
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 17981495fa9bcb14e8e3d8943ae3c211, type: 2}
-      monsterID: 33
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: c9c85c048edecf841aef01d7df69a2ad, type: 2}
-      monsterID: 34
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 73f3c9305b378eb43b0f3b4a9b0750e9, type: 2}
-      monsterID: 35
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: ffaec13f3d50852409a9439ff5bf4611, type: 2}
-      monsterID: 36
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 38454122dac6f3f49980ca7645bd14a8, type: 2}
-      monsterID: 37
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 35b3c099cdf9f7a4e9f62dc19852a453, type: 2}
-      monsterID: 38
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    bossMonsters:
-    - monsterAOC: {fileID: 22100000, guid: f4e87a123981af044b3b354fac054ff7, type: 2}
-      monsterID: 301
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: d707b5b3220c11d46b9e5f125e1c5cfa, type: 2}
-      monsterID: 302
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-  - normalMonsters:
-    - monsterAOC: {fileID: 22100000, guid: 4ae2ba006f5045029edc44fb55f25e92, type: 2}
-      monsterID: 41
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 2f7ceb9048484c8f94c99d0d3f681a31, type: 2}
-      monsterID: 42
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: d1c43c2c198643fea684907ee39cd69d, type: 2}
-      monsterID: 43
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 55b2058f54f5441bbd131c31a8e7f827, type: 2}
-      monsterID: 44
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 74041df7173743a7808e4a0bd03e496b, type: 2}
-      monsterID: 45
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: a7534db642ac47939752d77195c815a7, type: 2}
-      monsterID: 46
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: e3408fe32d524e11b416d72ebaf772f7, type: 2}
-      monsterID: 47
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 884713732b394d9ca415a9c1273ff4e1, type: 2}
-      monsterID: 48
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    bossMonsters:
-    - monsterAOC: {fileID: 22100000, guid: d1cd502b73a546f6b8987122a159f8c8, type: 2}
-      monsterID: 401
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: ead3db21030b40f097aba1d33637db39, type: 2}
-      monsterID: 402
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-  - normalMonsters:
-    - monsterAOC: {fileID: 22100000, guid: d435511602014283997d43b3decfb993, type: 2}
-      monsterID: 51
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 2616397353c143769c1cf9d142bc1def, type: 2}
-      monsterID: 52
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: d3f2365215574d188e6ad11a07e00656, type: 2}
-      monsterID: 53
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: a74e3dc4a94b45468d1bcd7efd5be7e6, type: 2}
-      monsterID: 54
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 1aef7071250d4647a6c7b5fad63c991d, type: 2}
-      monsterID: 55
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: ab9d0f42e19e4205a37f6513e8142f12, type: 2}
-      monsterID: 56
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 0664ea27ee8449f4a40cd4eb1d083d95, type: 2}
-      monsterID: 57
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: 38433ea137c649078a1bf58e58e16eca, type: 2}
-      monsterID: 58
-      monsterHP: 1000
-      isBoss: 0
-      isDie: 0
-    bossMonsters:
-    - monsterAOC: {fileID: 22100000, guid: ff5f129334b040ebb0ac2635ca02f60e, type: 2}
-      monsterID: 501
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-    - monsterAOC: {fileID: 22100000, guid: ab7b39c54a754103bc7931e647e76d61, type: 2}
-      monsterID: 502
-      monsterHP: 1000
-      isBoss: 1
-      isDie: 0
-  trainingMonsterId: 502
+  _monsterGroups:
+  - m_AssetGUID: 85b770dddd9b413ab83e274684e16936
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: b1d4ea96d909439484147958431b1d55
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 9b62b0308d5743f29df888b13ae8daf0
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 7d67552ff42741e5a305feecb190360a
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 7d841e17c9484253b752caf5491513a5
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: b3dac46225d34f0fbf6ec519a695543e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 45cd5c11ec534a19b0338187aa1b2ecd
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 0d27eb4d4f344d7d9dee4f20ff164565
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 82b2393e76494871ae58e9e531ccfb65
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8029a4311e714777afd0d62dc1f4b8e7
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  trainingStage: 50
   stageRegions:
   - background: {fileID: -2847103245276448564, guid: 986569f92cb6cb446b46b2fdd045ec21, type: 3}
     ground: {fileID: 1581724790030329448, guid: 66e46cd3cbd01464abab259adc830c6d, type: 3}

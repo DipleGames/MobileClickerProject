@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0545a848cf9a4ca458e5eb2c11d8f428, type: 3}
+  m_Name: SilverChase
+  m_EditorClassIdentifier: 
+  _id: 1001
+  _displayName: "\uC740\uBE5B \uCD94\uACA9"
+  _icon: {fileID: 21300000, guid: 78a3e537f4dd8b741a21b6b1f04b9238, type: 3}
+  _description: "\uC815\uB839\uC774 \uAC19\uC740 \uC801\uC744 {hits}\uBC88 \uCE58\uBA74
+    \uAD00\uD1B5\uD0C4 \uBC1C\uC0AC\n\uC801 \uCCB4\uB825\uC774 \uB0AE\uC744\uC218\uB85D
+    \uD53C\uD574 \uCD5C\uB300 {max}\uBC30"
+  _statLabel: "\uAE30\uBCF8 \uD53C\uD574"
+  _basis: "\uC815\uB839 \uACF5\uACA9\uB825\uC758"
+  _basePercent: 120
+  _growthPercent: 7
+  _trigger:
+    rid: 736573307244773503
+  _action:
+    rid: 736573307244773519
+  references:
+    version: 2
+    RefIds:
+    - rid: 736573307244773503
+      type: {class: HitCountTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        _requiredHits: 3
+    - rid: 736573307244773519
+      type: {class: PiercingShotAction, ns: , asm: Assembly-CSharp}
+      data:
+        _delay: 0.27
+        _count: 1
+        _interval: 0.1
+        _chargeSound: {fileID: 0}
+        _strikeSound: {fileID: 8300000, guid: 6317b5528b8263846b0383361138df91, type: 3}
+        _impact: {fileID: 7400000, guid: 29bfac1c3adf8812636a01a205454550, type: 2}
+        _size: {x: 180, y: 180}
+        _extension: 172
+        _missingHealthBonus: 1

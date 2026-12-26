@@ -4,8 +4,7 @@ using UnityEngine;
 public enum SkillCategory
 {
     Attack = 1,
-    Curse = 2,
-    Spirit = 3
+    Curse = 2
 }
 
 [CreateAssetMenu(fileName = "SkillConfig", menuName = "Config/SkillConfig")]
@@ -13,6 +12,7 @@ public class SkillConfig : ScriptableObject
 {
     public int skillID; // 백의 자리로 계열을 구분하는 저장 ID다.
     public SkillCategory Category => (SkillCategory)(skillID / 100);
+    public bool IsPlayable => Category is SkillCategory.Attack or SkillCategory.Curse;
     public string skillName; // 스킬 이름
     public Sprite skillIcon; // 스킬 아이콘
     [TextArea(1,3)]
@@ -21,7 +21,7 @@ public class SkillConfig : ScriptableObject
     public float skillCoolTime = 5f; // 스킬 쿨타임
 
     [Header("스킬 피해 계수")]
-    public float skillMultiplier = 1.5f; // 주문력 또는 정령 공격력에 곱하는 1레벨 타격당 계수다.
+    public float skillMultiplier = 1.5f; // 주문력에 곱하는 1레벨 타격당 계수다.
     [Min(1)] public double damageGrowthMultiplier = 1.2d; // 한 번 강화할 때마다 타격당 계수에 곱하는 배율이다.
 
     [Header("스킬 구매 설정")]

@@ -95,8 +95,25 @@ public class AudioManager : SingleTon<AudioManager>
         _sfxSource.PlayOneShot(sfx);
     }
 
+    /// <summary>대상 전용음과 기본 타격음에 같은 연타 간격을 적용한다.</summary>
+    public void PlayAttackImpact(AudioClip impact)
+    {
+        if (Time.unscaledTime < _nextAttackImpactTime)
+        {
+            return;
+        }
+
+        if (impact == null || _sfxSource == null)
+        {
+            return;
+        }
+
+        _nextAttackImpactTime = Time.unscaledTime + _attackImpactInterval;
+        PlaySoundEffect(impact);
+    }
+
     /// <summary>
-    /// 설정된 효과음을 재생하고 기본 공격의 연속 재생 간격을 제한한다.
+    /// 카탈로그의 효과음을 재생하며 기본 타격음은 전용음과 같은 재생 간격을 사용한다.
     /// </summary>
     public void PlaySoundEffect(SoundEffectId id)
     {
@@ -113,11 +130,8 @@ public class AudioManager : SingleTon<AudioManager>
 
         if (id == SoundEffectId.AttackImpact)
         {
-            if (Time.unscaledTime < _nextAttackImpactTime)
-            {
-                return;
-            }
-            _nextAttackImpactTime = Time.unscaledTime + _attackImpactInterval;
+            PlayAttackImpact(clip);
+            return;
         }
 
         PlaySoundEffect(clip);

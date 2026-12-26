@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using BreakInfinity;
+using DG.Tweening;
 
 /// <summary>
-/// 골드 드롭과 정산 이벤트를 구독해 바닥 동전 생성 및 플레이어 흡수 연출을 담당한다.
+/// 골드 드롭과 정산 이벤트를 구독해 동전과 획득 문구, 정산음을 함께 관리한다.
 /// </summary>
 public class CoinEffectManager : MonoBehaviour
 {
@@ -15,8 +16,9 @@ public class CoinEffectManager : MonoBehaviour
     [SerializeField, Min(1)] private int _maxGroundCoins = 32; // 골드 누적량과 별개로 표시할 바닥 동전의 최대 수다.
     [SerializeField, Min(0f)] private float _collectionStagger = 0.015f; // 동전이 차례로 흡수되기 시작하는 간격이다.
 
+    private readonly object _settlementGroup = new(); // 진행 중인 동전 흡수와 획득 문구만 함께 종료할 트윈 식별자다.
     private float _groundOffsetY; // 전투 패널 지면선과 동전 중심 사이의 높이 차이다.
-    private readonly List<CoinEffect> _groundCoins = new(); // 현재 정산을 기다리는 바닥 동전이다.
+    private readonly Queue<CoinEffect> _groundCoins = new(); // 정산 전 동전을 드롭 순서대로 보관해 가장 오래된 동전부터 재사용한다.
 
     /// <summary>
     /// 골드가 떨어지거나 정산될 때 동전 연출을 재생하도록 연결한다.
@@ -43,10 +45,10 @@ public class CoinEffectManager : MonoBehaviour
         _groundOffsetY = monster.transform.parent.InverseTransformVector(offset).y;
     }
 
-    /// <summary>동전은 현재 몬스터에서 튀어나오고 착지 높이는 몬스터의 이동과 무관하게 지면을 따른다.</summary>
+    /// <summary>현재 몬스터에서 지면으로 동전을 떨어뜨린다. 표시 한도에 도달하면 가장 오래된 동전으로 드롭을 다시 재생한다.</summary>
     private void HandleGoldDropped()
     {
-        if (_dropPoint == null || _collectionTarget == null || _groundCoins.Count >= _maxGroundCoins)
+        if (_dropPoint == null || _collectionTarget == null || _maxGroundCoins <= 0)
         {
             return;
         }
@@ -68,39 +70,53 @@ public class CoinEffectManager : MonoBehaviour
         Vector3 spawnPosition = monsterRect.TransformPoint(new Vector3(bounds.center.x, Mathf.Lerp(bounds.yMin, bounds.yMax, _spawnHeightRatio), 0f));
         Vector3 groundPosition = _dropPoint.TransformPoint(_dropPoint.rect.center);
         groundPosition.y = monster.GroundPoint.y + monsterRect.parent.TransformVector(Vector3.up * _groundOffsetY).y;
-        CoinEffect coin = poolManager.Get<CoinEffect>();
+        CoinEffect coin = _groundCoins.Count >= _maxGroundCoins ? _groundCoins.Dequeue() : null;
+        if (coin == null)
+        {
+            coin = poolManager.Get<CoinEffect>();
+        }
+
         coin.PlayDrop(spawnPosition, groundPosition);
-        _groundCoins.Add(coin);
+        _groundCoins.Enqueue(coin);
     }
 
     /// <summary>
-    /// 정산음을 재생하고 바닥 동전을 플레이어에게 차례대로 이동시킨다.
+    /// 일반 정산은 획득량을 표시하고 동전을 드롭 순서대로 흡수한다. 무연출 정산은 남은 표시만 정리한다.
     /// </summary>
-    private void HandleGoldSettled(BigDouble _)
+    private void HandleGoldSettled(BigDouble amount, GoldSettlementMode mode)
     {
-        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
-        for (int i = 0; i < _groundCoins.Count; i++)
+        if (mode == GoldSettlementMode.Silent)
         {
-            CoinEffect coin = _groundCoins[i];
+            ClearSettlementEffects();
+            return;
+        }
+
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
+        ShowGoldGainText(amount);
+        int index = 0;
+        while (_groundCoins.Count > 0)
+        {
+            CoinEffect coin = _groundCoins.Dequeue();
             if (coin != null)
             {
-                coin.PlayCollection(_collectionTarget, i * _collectionStagger);
+                coin.PlayCollection(_collectionTarget, index * _collectionStagger, _settlementGroup);
+                index++;
             }
         }
-        _groundCoins.Clear();
     }
 
-    /// <summary>
-    /// 이벤트 구독을 해제하고 아직 바닥에 남은 동전을 풀에 반환한다.
-    /// </summary>
-    private void OnDisable()
+    /// <summary>전투 영역에 골드 획득량을 표시하고 동전과 같은 정산 연출로 묶는다.</summary>
+    private void ShowGoldGainText(BigDouble amount)
     {
-        if (_dropManager != null)
-        {
-            _dropManager.OnGoldDropped -= HandleGoldDropped;
-            _dropManager.OnGoldSettled -= HandleGoldSettled;
-        }
+        GoldGainText text = PoolManager.Instance.Get<GoldGainText>();
+        text.SetText(amount, _settlementGroup);
+    }
 
+    /// <summary>흡수 중인 동전과 획득 문구는 완료 콜백으로, 바닥에 남은 동전은 직접 풀에 반환한다.</summary>
+    private void ClearSettlementEffects()
+    {
+        // 일시정지 중에도 대기 시간이 남은 흡수 연출까지 즉시 완료한다.
+        DOTween.Complete(_settlementGroup);
         PoolManager poolManager = PoolManager.Instance;
         foreach (CoinEffect coin in _groundCoins)
         {
@@ -110,5 +126,17 @@ public class CoinEffectManager : MonoBehaviour
             }
         }
         _groundCoins.Clear();
+    }
+
+    /// <summary>이벤트 구독을 해제하고 바닥 동전과 진행 중인 정산 연출을 정리한다.</summary>
+    private void OnDisable()
+    {
+        if (_dropManager != null)
+        {
+            _dropManager.OnGoldDropped -= HandleGoldDropped;
+            _dropManager.OnGoldSettled -= HandleGoldSettled;
+        }
+
+        ClearSettlementEffects();
     }
 }

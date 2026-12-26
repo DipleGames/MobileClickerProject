@@ -18,7 +18,7 @@ public struct PlayerReward
     public ItemConfig Item => _item;
     public int Amount => _amount;
 
-    /// <summary>출석과 우편이 공유하는 보상의 종류와 수량을 지정한다.</summary>
+    /// <summary>출석·우편·던전이 공유하는 보상의 종류와 수량을 지정한다.</summary>
     internal PlayerReward(PlayerRewardType type, ItemConfig item, int amount)
     {
         _type = type;

@@ -80,10 +80,10 @@ public sealed class PartyDebuffs
         Changed?.Invoke();
     }
 
-    /// <summary>침묵은 모든 스킬을, 구속은 정령 스킬만 막는다.</summary>
-    public bool BlocksSkill(SkillCategory category)
+    /// <summary>침묵 중 용사의 장착 스킬 사용을 차단한다.</summary>
+    public bool BlocksSkill()
     {
-        return Find(DebuffKind.Silence) != null || (IsSpiritBound && category == SkillCategory.Spirit);
+        return Find(DebuffKind.Silence) != null;
     }
 
     /// <summary>아이콘 테두리와 설명창이 함께 사용할 남은 시간을 아군 전투 시계에서 구한다.</summary>
