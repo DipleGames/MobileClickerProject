@@ -5,6 +5,7 @@ public class AudioManager : SingleTon<AudioManager>
 {
     public float BgmVolume => _userBgmVolume;
     public float SfxVolume => _sfxSource.volume;
+    public bool IsMuted => _bgmSource.mute;
 
     [Header("Audio Source")]
     [SerializeField] private AudioSource _bgmSource;
@@ -177,6 +178,13 @@ public class AudioManager : SingleTon<AudioManager>
         {
             PlayBackgroundMusic(_gameBGM, _gameVolume);
         }
+    }
+
+    /// <summary>씬별 배경음 배율과 사용자 음량을 유지하면서 배경음과 효과음 출력을 함께 전환한다.</summary>
+    public void SetMuted(bool muted)
+    {
+        _bgmSource.mute = muted;
+        _sfxSource.mute = muted;
     }
 
     /// <summary>배경음 슬라이더 값을 유지하고 현재 씬의 기본 볼륨에 곱해 적용한다.</summary>

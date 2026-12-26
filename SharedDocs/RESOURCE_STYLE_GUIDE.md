@@ -2,6 +2,13 @@
 
 새 리소스를 만들거나 기존 리소스를 검토·교체하기 전에 이 문서와 기존 리소스의 Unity 참조·표시 방식을 확인한다. 몬스터 리소스는 [몬스터 리소스 제작 규칙](MONSTER_RESOURCE_GUIDE.md)도 함께 따른다.
 
+## 리소스 배치
+
+- [GameDatas](../Assets/GameDatas/)에서 기능을 먼저 고르고 그 아래 `Configs`, `Sprites`, `Anim`, `Prefabs` 중 실제로 쓰는 폴더에 둔다. 던전은 `Dungeon/Common`과 `Dungeon/EssenceMine`처럼 공용과 개별 콘텐츠를 구분한다.
+- [정령 설정](../Assets/GameDatas/Spirit/Configs/)은 기본 능력치 `Stats`, 성장과 외형 `Awakening`, 마력 `Mana`, 초월 `Transcendence`로 나눈다. 정령의 투사체와 타격 연출은 정령에, 장착형 공격·저주 스킬은 [Skill](../Assets/GameDatas/Skill/)에 둔다.
+- 두 씬에서 함께 쓰는 버튼과 팝업은 [공용 프리팹](../Assets/GameDatas/UI/Prefabs/Common/)과 [공용 이미지](../Assets/GameDatas/UI/Sprites/Common/)를 우선 활용한다. 아이콘은 `UI/Sprites/Icons`, 전투 화면과 로비 전용 이미지는 `HUD`와 `Lobby`에 둔다. [오디오](../Assets/GameDatas/Audio/)는 `BGM`, `SFX`, `Mixers`로 구분하고 음원은 사용 기능으로 나눈다.
+- 제작 원본과 사용이 끝난 시안은 [Archive](../Archive/)에 보관한다. 이동 전에 씬·프리팹·클립·설정 에셋의 의존성, 코드 경로, Addressables 주소와 제작 도구를 확인한다. 파일·폴더를 옮길 때 기존 `.meta`를 동반하고 제작 도구에서도 기존 GUID를 유지한다.
+
 ## 공통 아트 스타일
 
 - 게임 분위기에 맞는 어두운 픽셀 아트 스타일을 유지한다.

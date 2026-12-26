@@ -29,7 +29,8 @@
 
 ## 일반 몬스터와 구간 보스 파일 및 애니메이션
 
-- 몬스터별 스프라이트는 `Assets/GameDatas/Monster/Sprites/{ID}/`에 저장한다. 예: `Sprites/11/11_Idle_01.png`.
+- 몬스터별 런타임 프레임은 `Assets/GameDatas/Monster/Sprites/{ID}/`에 저장한다. 11번 몬스터의 첫 대기 프레임은 `Sprites/11/11_Idle_01.png`다.
+- 프레임 분리가 끝난 미참조 원본 시트는 [SourceSheets](../Archive/Monster/SourceSheets/), 제작용 원본 팩은 [AnimationPacks](../Archive/Monster/AnimationPacks/)에 보관한다. 클립이나 편성에서 사용하는 프레임은 같은 그림이어도 GUID별 참조를 유지한다.
 - 애니메이션 클립과 Animator Override Controller는 `Assets/GameDatas/Monster/Anim/{ID}/`에 저장한다. 예: `Anim/11/11_Idle.anim`, `11_Hit.anim`, `11_AC.overrideController`.
 - 각 몬스터에 Idle과 Hit 스프라이트 및 클립을 준비한다. 현재 제작 기준은 동작별 6프레임, 12fps이며 Idle은 반복하고 Hit는 반복하지 않는다. 공통 `MonsterAC.controller`의 Idle과 Hit를 AOC에 연결한다.
 - 애니메이션은 현재 몬스터의 UI Image 스프라이트를 교체하므로, 클립이 해당 컴포넌트의 `m_Sprite`를 참조하도록 한다. 실제 프로젝트 구조가 바뀌었다면 현재 구성에 맞춘다.

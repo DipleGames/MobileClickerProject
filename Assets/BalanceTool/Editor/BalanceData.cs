@@ -50,7 +50,7 @@ namespace BalanceTool
         public double RefinementEfficiencyPerLayer; // 계층 하나를 돌파할 때 더하는 재련 효율이다.
         public RefinementRates[] RefineRates; // 재련을 시도할 수 있는 각 단계의 확률표다.
 
-        /// <summary>실행 전 스테이지와 계층 설정, 드롭 골드와 강화 수치를 작업 스레드용 데이터로 복사한다.</summary>
+        /// <summary>스테이지와 계층 설정, 드롭 골드, 용사와 정령의 강화 수치를 시뮬레이션용 데이터로 복사한다.</summary>
         public static BalanceData Load()
         {
             var data = new BalanceData();
@@ -61,10 +61,10 @@ namespace BalanceTool
                 LoadStat(DropConfigPath, "baseProb", endField: "maxChance"),
                 LoadStat("Player/Configs/CriticalChanceConfig", "baseChance", endField: "maxChance"),
                 LoadStat("Player/Configs/CriticalValueConfig", "baseValue", "valueBonus"),
-                LoadStat("Spirit/Configs/SpiritAttackPowerConfig", "baseAttackPower", "attackMultiplier"),
-                LoadStat("Spirit/Configs/SpiritAttackIntervalConfig", "baseInterval", endField: "minimumInterval"),
-                LoadStat("Spirit/Configs/SpiritCriticalChanceConfig", "baseChance", endField: "maxChance"),
-                LoadStat("Spirit/Configs/SpiritCriticalValueConfig", "baseValue", "valueBonus")
+                LoadStat("Spirit/Configs/Stats/SpiritAttackPowerConfig", "baseAttackPower", "attackMultiplier"),
+                LoadStat("Spirit/Configs/Stats/SpiritAttackIntervalConfig", "baseInterval", endField: "minimumInterval"),
+                LoadStat("Spirit/Configs/Stats/SpiritCriticalChanceConfig", "baseChance", endField: "maxChance"),
+                LoadStat("Spirit/Configs/Stats/SpiritCriticalValueConfig", "baseValue", "valueBonus")
             };
             data.LoadGoldScaling();
             data.LoadStages();

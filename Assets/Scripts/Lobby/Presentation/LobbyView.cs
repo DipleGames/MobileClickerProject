@@ -32,12 +32,11 @@ public sealed class LobbyView : MonoBehaviour
     private bool _isStarting; // 전투 시작을 위한 저장 선택 진행 여부
 
     public event Action StartGameRequested;
-    public event Action LeaderboardRequested;
     public event Action PrivacyPolicyRequested;
     public event Action ManualAuthenticationRequested;
 
     /// <summary>
-    /// 버튼 입력을 로비 이벤트에 연결한다.
+    /// 로비 전용 버튼 입력을 연결하고 안내 영역을 초기화한다.
     /// </summary>
     private void Awake()
     {
@@ -47,7 +46,6 @@ public sealed class LobbyView : MonoBehaviour
             _adPrivacyOptionsButton.gameObject.SetActive(false);
         }
         _startButton.onClick.AddListener(RequestStartGame);
-        _leaderboardButton.onClick.AddListener(RequestLeaderboard);
         _privacyButton.onClick.AddListener(RequestPrivacyPolicy);
         _manualLoginButton.onClick.AddListener(RequestManualAuthentication);
         HideFeedbackMessage();
@@ -75,14 +73,6 @@ public sealed class LobbyView : MonoBehaviour
     private void RequestStartGame()
     {
         StartGameRequested?.Invoke();
-    }
-
-    /// <summary>
-    /// 순위표 표시 요청을 전달한다.
-    /// </summary>
-    private void RequestLeaderboard()
-    {
-        LeaderboardRequested?.Invoke();
     }
 
     /// <summary>

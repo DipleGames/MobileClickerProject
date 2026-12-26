@@ -347,6 +347,82 @@ public class SaveManager : SingleTon<SaveManager>
         return true;
     }
 
+    /// <summary>전투 중 보상 창을 열 때 현재 지갑과 아이템, 수령 기록을 같은 진행 번호로 읽는다.</summary>
+    internal SaveData GetBattleRewardProfile()
+    {
+        if (_trackedStageManager == null || _cloudSaveService.RequiresLobby || !GameManager.Instance.IsGameInitialized)
+        {
+            return null;
+        }
+        var data = new SaveData();
+        CopyRewardState(data);
+        data.SetGold(GoldManager.Instance.CurrentGold, _lastStandardGold);
+        return data;
+    }
+
+    /// <summary>보상 화면과 실제 수령에 동일한 진행 번호, 보유 아이템과 중복 수령 방지 기록을 복사한다.</summary>
+    private void CopyRewardState(SaveData data)
+    {
+        data.saveRevision = _saveRevision;
+        data.itemDatas = GameManager.Instance.Inventory.GetSaveData();
+        data.lastAttendanceDay = _lastAttendanceDay;
+        data.attendanceClaimedDays = _attendanceClaimedDays;
+        data.attendanceWeekMask = _attendanceWeekMask;
+        data.claimedMailIds = new List<int>(_claimedMailIds);
+    }
+
+    /// <summary>재접속 시 샌드백은 사라지므로 바닥 골드를 지갑에 넣지 않고 저장 잔액에만 포함한다.</summary>
+    private void SetProgressGold(SaveData data, BigDouble wallet)
+    {
+        if (StageManager.Instance.IsTraining)
+        {
+            wallet += DropManager.Instance.PendingGold;
+        }
+        data.SetGold(wallet, _lastStandardGold);
+    }
+
+    /// <summary>현재 진행의 복사본에 수령 기록과 보상을 함께 저장하고 성공한 경우에만 전투의 지갑과 인벤토리에 반영한다.</summary>
+    internal bool TrySaveBattleReward(Func<SaveData, bool> applyReward, out SaveData saved)
+    {
+        saved = null;
+        if (_trackedStageManager == null || _cloudSaveService.RequiresLobby)
+        {
+            return false;
+        }
+
+        // 훈련 중 저장 잔액에는 바닥 골드가 포함되므로 실제 지갑에서 보상을 계산하고 미정산분은 저장본에만 더한다.
+        BigDouble wallet = GoldManager.Instance.CurrentGold;
+        BigDouble rewarded = wallet;
+        if (!TrySaveProgressChange(data =>
+        {
+            data.SetGold(wallet, _lastStandardGold);
+            if (!applyReward(data))
+            {
+                return false;
+            }
+            rewarded = data.Gold;
+            SetProgressGold(data, rewarded);
+            return true;
+        }, out saved))
+        {
+            return false;
+        }
+
+        Inventory inventory = GameManager.Instance.Inventory;
+        foreach (ItemSaveData item in saved.itemDatas)
+        {
+            if (inventory.GetCount(item.itemId) != item.count)
+            {
+                inventory.ApplySavedCount(saved.itemDatas, item.itemId);
+            }
+        }
+        if (rewarded != wallet)
+        {
+            GoldManager.Instance.RestoreGold(rewarded);
+        }
+        return true;
+    }
+
     /// <summary>재개 단계, 미정산 골드, 복귀 기준과 인벤토리, 정령 각성과 확정한 출석·우편·던전 기록의 복사본을 만든다.</summary>
     private SaveData BuildProgressSnapshot()
     {
@@ -363,12 +439,6 @@ public class SaveManager : SingleTon<SaveManager>
         }
 
         StageManager stage = StageManager.Instance;
-        BigDouble gold = GoldManager.Instance.CurrentGold;
-        if (stage.IsTraining)
-        {
-            // 재접속 시 샌드백은 사라진다. 현재 지갑과 바닥 골드는 건드리지 않는다.
-            gold += DropManager.Instance.PendingGold;
-        }
         SaveData saveData = new SaveData()
         {
             currentStage = stage.ResumeStage,
@@ -381,17 +451,13 @@ public class SaveManager : SingleTon<SaveManager>
             artifactDatas = ArtifactManager.Instance.GetArtifactSaveData(),
             artifactProgressData = ArtifactProgressTracker.Instance.GetSaveData(),
             refinementLevel = RefinementManager.Instance.CurrentLevel,
-            itemDatas = GameManager.Instance.Inventory.GetSaveData(),
             spiritAwakening = GameManager.Instance.Awakening.GetSaveData(),
-            lastAttendanceDay = _lastAttendanceDay,
-            attendanceClaimedDays = _attendanceClaimedDays,
-            attendanceWeekMask = _attendanceWeekMask,
-            claimedMailIds = new List<int>(_claimedMailIds),
             dungeonEntries = DungeonEntries.CopyEntries(),
             equippedSkillIDs = SkillLoadout.Instance.GetEquippedSkillIds()
         };
 
-        saveData.SetGold(gold, _lastStandardGold);
+        CopyRewardState(saveData);
+        SetProgressGold(saveData, GoldManager.Instance.CurrentGold);
         return saveData;
     }
 

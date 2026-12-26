@@ -1,18 +1,14 @@
 using UnityEngine;
 using System.Collections;
-using System.Threading.Tasks;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 로비 UI 요청을 게임 씬 이동, 랭킹과 정책 링크 기능에 연결한다.
+/// 로비 프로필과 공용 메뉴를 연결하고 전투 입장, 인증과 정책 링크 요청을 처리한다.
 /// </summary>
 public sealed class LobbyController : MonoBehaviour
 {
     [SerializeField] private LobbyView _lobbyView; // 버튼 이벤트를 전달하는 로비 화면
-    [SerializeField] private AttendanceConfig _attendanceConfig; // 원격 보상표가 없거나 유효하지 않을 때 사용할 기본 보상표다.
-    [SerializeField] private AttendancePopup _attendancePopup; // 현재 프로필의 출석 알림과 수령 화면이다.
-    [SerializeField] private InboxPopup _inboxPopup; // 현재 프로필의 우편 보상과 수령 내역이다.
-    [SerializeField] private NoticePopup _noticePopup; // 보상과 분리해 전체 공지 목록과 본문을 표시한다.
+    [SerializeField] private CommunityMenu _communityMenu; // 로비와 일시정지가 공유하는 랭킹·출석·우편·공지 메뉴다.
     [SerializeField] private LobbyProgress _progress; // 선택한 진행의 용사 능력치와 유물 효과다.
     [SerializeField] private OfflineRewardPopup _offlineRewardPopup; // 정산한 복귀 보상과 광고 추가 보상 창이다.
     private double _enteredRealtime; // 시간 확인 전 로비 대기를 보상에 포함하지 않도록 진입한 실행 초를 기억한다.
@@ -24,9 +20,6 @@ public sealed class LobbyController : MonoBehaviour
     private bool _isStarting; // 준비 중 한 번만 받을 전투 시작 요청
     private LobbyCloudSaveFlow _cloudSaveFlow; // 현재 로그인 계정의 저장 선택 결과
     private Coroutine _preparation; // 로비에서 시작한 조회가 끝날 때까지 중복 실행을 막는다.
-    private AttendanceRewardTable _attendanceRewards; // 계정별 진행 기록과 분리된 오늘의 월~일 보상표다.
-    private Coroutine _inboxLoading; // 공지와 우편함을 다시 열거나 로비를 떠나면 이전 응답을 무시한다.
-    private Coroutine _rewardLoading; // 날짜가 바뀌거나 로비를 떠나면 이전 응답의 적용을 취소한다.
 
     /// <summary>
     /// 로비 진입 시점을 기록하고 시간 확인, 인증, 복귀 보상, 출석과 소식 갱신을 연결한다.
@@ -48,23 +41,17 @@ public sealed class LobbyController : MonoBehaviour
         _enteredAt = null;
         GameTimeService.FirstSynchronized += HandleTimeSynchronized;
         _offlineRewardPopup.Closed += HandleOfflineRewardClosed;
-        LoadLobbySettings();
+        _communityMenu.Bind(TryClaimReward, () => RefreshLobbyProfile(), _lobbyView.ShowFeedbackMessage);
         _lobbyView.StartGameRequested += HandleStartGameRequested;
         _lobbyView.AdPrivacyOptionsRequested += HandleAdPrivacyOptionsRequested;
         AdConsentService.StateChanged += UpdateAdPrivacyOptionsUI;
         UpdateAdPrivacyOptionsUI();
-        _lobbyView.LeaderboardRequested += HandleLeaderboardRequested;
         _lobbyView.PrivacyPolicyRequested += HandlePrivacyPolicyRequested;
         _lobbyView.ManualAuthenticationRequested += HandleManualAuthenticationRequested;
         GooglePlayManager.Instance.OnAuthenticationChanged += HandleAuthenticationChanged;
         SaveManager.Instance.CloudSaveService.OnStatusChanged += HandleCloudSaveStatusChanged;
         SaveManager.Instance.LobbySyncRequested += HandleLobbySyncRequested;
         SaveManager.Instance.LobbyProgressSaved += HandleLobbyProgressSaved;
-        _attendancePopup.ClaimRequested += HandleClaimRequested;
-        _attendancePopup.DateChanged += HandleAttendanceDateChanged;
-        _inboxPopup.RefreshRequested += RefreshInbox;
-        _inboxPopup.ClaimRequested += LoadInbox;
-        _noticePopup.RefreshRequested += RefreshInbox;
         _lobbyView.SetCloudSaveStatus(SaveManager.Instance.CloudSaveService.StatusMessage);
         HandleAuthenticationChanged(GooglePlayManager.Instance.IsAuthenticated);
     }
@@ -82,26 +69,9 @@ public sealed class LobbyController : MonoBehaviour
         }
         _manualLoginPending = false;
         _syncAfterReward = false;
-        if (_rewardLoading != null)
+        if (_communityMenu != null)
         {
-            StopCoroutine(_rewardLoading);
-            _rewardLoading = null;
-        }
-        if (_inboxLoading != null)
-        {
-            StopCoroutine(_inboxLoading);
-            _inboxLoading = null;
-        }
-        if (_inboxPopup != null)
-        {
-            _inboxPopup.RefreshRequested -= RefreshInbox;
-            _inboxPopup.ClaimRequested -= LoadInbox;
-            _inboxPopup.SetProfile(null);
-        }
-        if (_noticePopup != null)
-        {
-            _noticePopup.RefreshRequested -= RefreshInbox;
-            _noticePopup.SetAvailable(false);
+            _communityMenu.Unbind();
         }
         CancelPreparation();
         AdConsentService.StateChanged -= UpdateAdPrivacyOptionsUI;
@@ -113,14 +83,8 @@ public sealed class LobbyController : MonoBehaviour
         _lobbyView.SetProfileProgress(null, null);
         _lobbyView.StartGameRequested -= HandleStartGameRequested;
         _lobbyView.AdPrivacyOptionsRequested -= HandleAdPrivacyOptionsRequested;
-        _lobbyView.LeaderboardRequested -= HandleLeaderboardRequested;
         _lobbyView.PrivacyPolicyRequested -= HandlePrivacyPolicyRequested;
         _lobbyView.ManualAuthenticationRequested -= HandleManualAuthenticationRequested;
-        if (_attendancePopup != null)
-        {
-            _attendancePopup.ClaimRequested -= HandleClaimRequested;
-            _attendancePopup.DateChanged -= HandleAttendanceDateChanged;
-        }
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.CloudSaveService.OnStatusChanged -= HandleCloudSaveStatusChanged;
@@ -228,51 +192,6 @@ public sealed class LobbyController : MonoBehaviour
             yield break;
         }
         StartPreparedGame();
-    }
-
-    /// <summary>로비 진입 또는 날짜 변경 시 출석 기본표를 준비하고 공지와 우편 목록도 함께 요청한다.</summary>
-    private void LoadLobbySettings()
-    {
-        if (_rewardLoading != null)
-        {
-            StopCoroutine(_rewardLoading);
-        }
-        _attendanceRewards = new AttendanceRewardTable(_attendanceConfig);
-        Task<string> request = RemoteConfigManager.FetchJsonAsync(AttendanceRewardTable.RemoteKey);
-        _rewardLoading = StartCoroutine(ApplyAttendanceRewardsRoutine(request));
-        LoadInbox(null);
-    }
-
-    /// <summary>한국 자정이 지나면 예약된 보상표를 다시 요청하고 선택된 프로필의 새 요일을 표시한다.</summary>
-    private void HandleAttendanceDateChanged()
-    {
-        LoadLobbySettings();
-        RefreshLobbyProfile();
-    }
-
-    /// <summary>수령 전에 본 보상이 바뀌지 않도록 열린 팝업이 닫힌 뒤에만 원격 보상표를 적용한다.</summary>
-    private IEnumerator ApplyAttendanceRewardsRoutine(Task<string> request)
-    {
-        yield return new WaitUntil(() => request.IsCompleted);
-        if (request.Status != TaskStatus.RanToCompletion || request.Result == null)
-        {
-            _rewardLoading = null;
-            yield break;
-        }
-        if (_attendancePopup.IsOpen)
-        {
-            yield return new WaitUntil(() => !_attendancePopup.IsOpen);
-        }
-
-        _rewardLoading = null;
-        if (!_attendanceRewards.TryApplyJson(request.Result, out string error))
-        {
-            Debug.LogWarning($"기본 출석 보상표를 유지합니다. {error}");
-            yield break;
-        }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        Debug.Log($"출석 보상표 적용 완료 ({AttendanceRewardTable.RemoteKey})");
-#endif
     }
 
     /// <summary>게스트 인증 또는 로그인 계정의 저장 선택이 끝나고 같은 프로필이 유지되는지 확인한다.</summary>
@@ -386,73 +305,13 @@ public sealed class LobbyController : MonoBehaviour
             }
         }
         _lobbyView.SetProfileProgress(data, _progress);
-        _attendancePopup.SetAttendance(data == null ? null : new DailyAttendance(data, _attendanceRewards));
-        _inboxPopup.SetProfile(data);
-        _noticePopup.SetAvailable(data != null);
+        _communityMenu.SetProfile(data);
     }
 
-    /// <summary>우편함과 공지사항 중 어느 창을 열어도 한 요청으로 두 목록을 갱신한다.</summary>
-    private void RefreshInbox()
+    /// <summary>저장 선택이 완료된 동일한 로비 프로필에만 출석 또는 우편 수령을 요청한다.</summary>
+    private bool TryClaimReward(System.Func<SaveData, bool> applyReward)
     {
-        LoadInbox(null);
-    }
-
-    /// <summary>로비 진입, 팝업 열기와 우편 수령 시 마지막 요청의 응답만 적용한다.</summary>
-    private void LoadInbox(MailClaim claim)
-    {
-        if (_inboxLoading != null)
-        {
-            StopCoroutine(_inboxLoading);
-        }
-        _inboxPopup.BeginLoading();
-        _noticePopup.BeginLoading();
-        _inboxLoading = StartCoroutine(LoadInboxRoutine(claim));
-    }
-
-    /// <summary>최신 목록을 각각 표시하고 요청한 우편이 여전히 게시 중일 때만 현재 프로필에 지급한다.</summary>
-    private IEnumerator LoadInboxRoutine(MailClaim claim)
-    {
-        Task<InboxConfig> request = InboxConfig.FetchAsync();
-        yield return new WaitUntil(() => request.IsCompleted);
-        _inboxLoading = null;
-        InboxConfig config = request.Status == TaskStatus.RanToCompletion ? request.Result : null;
-        _inboxPopup.SetMessages(config?.Mails, config == null);
-        _noticePopup.SetMessages(config?.Notices, config == null);
-        if (config == null || claim == null || !_inboxPopup.IsOpen)
-        {
-            yield break;
-        }
-        if (!claim.IsPublished(config.Mails))
-        {
-            _lobbyView.ShowFeedbackMessage("우편이 변경되었거나 종료되었습니다. 다시 확인해 주세요.");
-            yield break;
-        }
-        if (!IsLobbyProfileReady() || !SaveManager.Instance.TrySaveLobbyReward(claim.TryApplyRewards))
-        {
-            RefreshLobbyProfile();
-            _lobbyView.ShowFeedbackMessage("우편을 받지 못했습니다. 보유량과 저장 상태를 확인해 주세요.");
-            yield break;
-        }
-        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RewardClaim);
-    }
-
-    /// <summary>수령 직전에 계정과 날짜를 확인하고 로컬 저장에 성공한 뒤에만 보상음을 재생한다.</summary>
-    private void HandleClaimRequested(DailyAttendance attendance)
-    {
-        if (IsLobbyProfileReady() && SaveManager.Instance.TrySaveLobbyReward(attendance.TryApplyReward))
-        {
-            AudioManager.Instance?.PlaySoundEffect(SoundEffectId.RewardClaim);
-            return;
-        }
-
-        _attendancePopup.Close();
-        if (!attendance.IsCurrentDate)
-        {
-            HandleAttendanceDateChanged();
-            return;
-        }
-        RefreshLobbyProfile();
-        _lobbyView.ShowFeedbackMessage("출석 보상을 저장하지 못했습니다. 저장 상태를 확인해주세요.");
+        return IsLobbyProfileReady() && SaveManager.Instance.TrySaveLobbyReward(applyReward);
     }
 
     /// <summary>수령과 초기화 직후 저장된 진행으로 프로필과 보상 화면을 함께 갱신한다.</summary>
@@ -493,21 +352,6 @@ public sealed class LobbyController : MonoBehaviour
         {
             _lobbyView.SetBusy(false);
         }
-    }
-
-    /// <summary>
-    /// 인증된 경우 랭킹을 열고, 인증 전이면 안내 메시지를 표시한다.
-    /// </summary>
-    private void HandleLeaderboardRequested()
-    {
-        GooglePlayManager googlePlayManager = GooglePlayManager.Instance;
-        if (googlePlayManager == null || !googlePlayManager.IsAuthenticated)
-        {
-            _lobbyView.ShowFeedbackMessage("Google Play Games 연결 후 다시 눌러주세요.");
-            return;
-        }
-
-        googlePlayManager.ShowHighestStageLeaderboard();
     }
 
     /// <summary>
