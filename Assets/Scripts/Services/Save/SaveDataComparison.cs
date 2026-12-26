@@ -12,7 +12,7 @@ using System.Collections.Generic;
 public static class SaveDataComparison
 {
     /// <summary>
-    /// 현재 게임에서 복원할 수 있는 진행 데이터인지 검사한다.
+    /// 저장 형식과 진행 이력을 검사해 현재 게임에서 복원할 수 있는지 반환한다.
     /// </summary>
     public static bool TryRead(string json, out SaveData data)
     {
@@ -45,16 +45,41 @@ public static class SaveDataComparison
         return true;
     }
 
-    /// <summary>기존 필수 필드와 선택 목록의 범위 및 중복 ID를 검증한다.</summary>
+    /// <summary>미수령, 구버전 누적 출석, 요일별 출석 기록을 구분하고 마지막 수령 날짜와 일치하는지 검사한다.</summary>
+    private static bool IsValidAttendance(SaveData data)
+    {
+        int last = data.lastAttendanceDay;
+        if (last < 0 || last > DateTime.MaxValue.Ticks / TimeSpan.TicksPerDay)
+        {
+            return false;
+        }
+        if (last == 0)
+        {
+            return data.attendanceClaimedDays == 0 && data.attendanceWeekMask == 0;
+        }
+        if (data.attendanceWeekMask == 0)
+        {
+            return data.attendanceClaimedDays >= 1 && data.attendanceClaimedDays <= DailyAttendance.CycleLength;
+        }
+
+        // 마지막 수령 요일의 비트가 반드시 켜져 있고 그 뒤 요일에는 기록이 없어야 한다.
+        int lastBit = 1 << (last % DailyAttendance.CycleLength);
+        return data.attendanceClaimedDays == 0 && data.attendanceWeekMask >= lastBit && data.attendanceWeekMask < lastBit * 2;
+    }
+
+    /// <summary>골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
-                !double.IsNaN(data.currentScore) && !double.IsInfinity(data.currentScore) && data.currentScore >= 0 &&
-                data.saveVersion == SaveData.CurrentVersion &&
+                data.HasValidGold() &&
+                data.saveVersion == SaveData.CurrentVersion && data.spiritAwakening.IsValid &&
+                data.deferredRewardStartUtcTicks >= SaveData.NoRewardBaseline &&
+                data.deferredRewardStartUtcTicks <= DateTime.MaxValue.Ticks &&
                 AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) &&
                 AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
                 data.skillDatas != null && data.equippedSkillIDs != null && data.equippedSkillIDs.Length == 6 &&
                 data.refinementLevel >= 0 && data.refinementLevel <= RefinementConfig.MaxLevel &&
+                data.itemDatas != null && IsValidAttendance(data) && data.claimedMailIds != null && data.dungeonEntries != null &&
                 DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
         if (!valid)
         {
@@ -68,15 +93,38 @@ public static class SaveDataComparison
             }
             foreach (string key in data.saveAncestors)
             {
-                int separator = key == null ? -1 : key.IndexOf(':');
-                if (separator <= 0 || !long.TryParse(key.Substring(0, separator), NumberStyles.None, CultureInfo.InvariantCulture, out long revision) ||
-                    revision < 0 || revision >= data.saveRevision || !IsValidHash(key.Substring(separator + 1)))
+                if (!TryReadHistoryKey(key, out long revision) || revision >= data.saveRevision)
                 {
                     return false;
                 }
             }
         }
         HashSet<int> ids = new HashSet<int>();
+        foreach (DungeonEntryData entry in data.dungeonEntries)
+        {
+            if (entry.dungeonId <= 0 || !ids.Add(entry.dungeonId) || entry.usedEntries <= 0 ||
+                entry.lastEntryDay <= 0 || entry.lastEntryDay > DateTime.MaxValue.Ticks / TimeSpan.TicksPerDay)
+            {
+                return false;
+            }
+        }
+        ids.Clear();
+        foreach (int mailId in data.claimedMailIds)
+        {
+            if (mailId <= 0 || !ids.Add(mailId))
+            {
+                return false;
+            }
+        }
+        ids.Clear();
+        foreach (ItemSaveData item in data.itemDatas)
+        {
+            if (item.itemId <= 0 || item.count <= 0 || !ids.Add(item.itemId))
+            {
+                return false;
+            }
+        }
+        ids.Clear();
         foreach (SkillData skill in data.skillDatas)
         {
             if (skill == null || skill.skillID < 0 || skill.skillLevel < 0 || !ids.Add(skill.skillID))
@@ -141,7 +189,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 시각을 제외한 필드를 ID 순서로 기록해 JSON 복제 없이 내용 해시를 계산한다.
+    /// 기존 해시 순서를 유지하고 주간 출석, 우편, 던전과 정령 각성·초월 기록은 있을 때만 추가한다. 아이템·우편·던전은 ID 순으로 쓴다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -158,6 +206,10 @@ public static class SaveDataComparison
             {
                 writer.Write(data.currentStage);
                 writer.Write(data.currentScore == 0 ? 0d : data.currentScore);
+                if (data.currentScoreExponent != 0)
+                {
+                    writer.Write(data.currentScoreExponent);
+                }
                 // 기존 해시의 다섯 정수 순서와 크기를 유지한다.
                 WriteLegacyLevels(writer, data.playerStatDatas, SaveData.LegacyPlayerCount);
                 WriteLegacyLevels(writer, data.spiritStatDatas, SaveData.LegacySpiritCount);
@@ -203,6 +255,70 @@ public static class SaveDataComparison
                 {
                     writer.Write(data.refinementLevel);
                 }
+                int stoneCount = ItemSaveData.GetCount(data.itemDatas, ItemSaveData.RefinementStoneId);
+                if (stoneCount > 0 || data.lastAttendanceDay > 0)
+                {
+                    writer.Write("attendance");
+                    writer.Write(stoneCount);
+                    writer.Write(data.lastAttendanceDay);
+                    writer.Write(data.attendanceClaimedDays);
+                    if (data.attendanceWeekMask != 0)
+                    {
+                        writer.Write(data.attendanceWeekMask);
+                    }
+                }
+                if (data.itemDatas.Count > (stoneCount > 0 ? 1 : 0))
+                {
+                    List<ItemSaveData> items = data.itemDatas.FindAll(item => item.itemId != ItemSaveData.RefinementStoneId);
+                    items.Sort((a, b) => a.itemId.CompareTo(b.itemId));
+                    writer.Write("items");
+                    writer.Write(items.Count);
+                    foreach (ItemSaveData item in items)
+                    {
+                        writer.Write(item.itemId);
+                        writer.Write(item.count);
+                    }
+                }
+                if (data.claimedMailIds.Count > 0)
+                {
+                    var mailIds = new List<int>(data.claimedMailIds);
+                    mailIds.Sort();
+                    writer.Write("claimedMailIds");
+                    writer.Write(mailIds.Count);
+                    foreach (int id in mailIds)
+                    {
+                        writer.Write(id);
+                    }
+                }
+                if (data.dungeonEntries.Count > 0)
+                {
+                    var entries = new List<DungeonEntryData>(data.dungeonEntries);
+                    entries.Sort((first, second) => first.dungeonId.CompareTo(second.dungeonId));
+                    writer.Write("dungeonEntries");
+                    writer.Write(entries.Count);
+                    foreach (DungeonEntryData entry in entries)
+                    {
+                        writer.Write(entry.dungeonId);
+                        writer.Write(entry.lastEntryDay);
+                        writer.Write(entry.usedEntries);
+                    }
+                }
+                if (data.spiritAwakening.grade != 0 || data.spiritAwakening.feedCount != 0)
+                {
+                    writer.Write("spiritAwakening");
+                    writer.Write(data.spiritAwakening.grade);
+                    writer.Write(data.spiritAwakening.feedCount);
+                }
+                SpiritTranscendenceData state = data.spiritAwakening.transcendence;
+                if (!state.IsEmpty)
+                {
+                    writer.Write("spiritTranscendence");
+                    WriteOptions(writer, state.equipped);
+                    WriteOptions(writer, state.candidate);
+                    writer.Write(state.leftLevel);
+                    writer.Write(state.abilityLevel);
+                    writer.Write(state.rightLevel);
+                }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);
             }
@@ -211,6 +327,14 @@ public static class SaveDataComparison
         {
             SaveDiagnostics.EndSample(SaveDiagnostics.Metric.Hash, started);
         }
+    }
+
+    /// <summary>효과의 카탈로그 순서와 무관하게 화면 왼쪽부터 세 ID를 기록한다.</summary>
+    private static void WriteOptions(BinaryWriter writer, SpiritOptionSet options)
+    {
+        writer.Write(options.leftId);
+        writer.Write(options.abilityId);
+        writer.Write(options.rightId);
     }
 
     /// <summary>기존 필드에 해당하는 레벨을 고정 ID 순으로 기록한다.</summary>
@@ -240,6 +364,16 @@ public static class SaveDataComparison
                 writer.Write(stat.level);
             }
         }
+    }
+
+    /// <summary>저장 이력과 클라우드 확인 기록에서 같은 형식의 진행 번호와 해시를 검사한다.</summary>
+    internal static bool TryReadHistoryKey(string key, out long revision)
+    {
+        revision = 0;
+        int separator = key == null ? -1 : key.IndexOf(':');
+        return separator > 0 &&
+            long.TryParse(key.Substring(0, separator), NumberStyles.None, CultureInfo.InvariantCulture, out revision) &&
+            revision >= 0 && IsValidHash(key.Substring(separator + 1));
     }
 
     /// <summary>Revision과 내용 해시를 함께 사용해 저장본을 식별한다.</summary>
@@ -280,10 +414,11 @@ public static class SaveDataComparison
         return 0;
     }
 
-    /// <summary>내용 해시가 같은 두 저장본의 시각과 이력 메타데이터도 같은지 확인한다.</summary>
+    /// <summary>내용 해시가 같은 두 저장본의 저장 시각, 미정산 복귀 기준과 이력도 같은지 확인한다.</summary>
     public static bool HaveSameMetadata(SaveData first, SaveData second)
     {
-        if (first.saveRevision != second.saveRevision || first.lastSaveTime != second.lastSaveTime)
+        if (first.saveRevision != second.saveRevision || first.lastSaveTime != second.lastSaveTime ||
+            first.deferredRewardStartUtcTicks != second.deferredRewardStartUtcTicks)
         {
             return false;
         }
@@ -391,13 +526,14 @@ public static class SaveDataComparison
         }
     }
 
-    /// <summary>데이터 목록의 ID 또는 장착 슬롯 인덱스를 반환한다.</summary>
+    /// <summary>던전 등 데이터 목록의 고유 번호 또는 장착 슬롯 인덱스를 반환한다.</summary>
     private static string GetEntryKey(object entry, int index)
     {
         if (entry != null)
         {
             Type type = entry.GetType();
-            System.Reflection.FieldInfo id = type.GetField("statId") ?? type.GetField("skillID") ?? type.GetField("artifactId") ?? type.GetField("buffType");
+            System.Reflection.FieldInfo id = type.GetField("statId") ?? type.GetField("skillID") ??
+                type.GetField("artifactId") ?? type.GetField("buffType") ?? type.GetField("dungeonId");
             if (id != null)
             {
                 return id.GetValue(entry).ToString();
@@ -408,7 +544,7 @@ public static class SaveDataComparison
 #endif
 
     /// <summary>
-    /// 저장 선택에 필요한 스테이지, 골드, 성장 수준과 시각을 반환한다.
+    /// 저장 선택 화면에 스테이지, 확장 골드를 포함한 잔액, 성장 수준과 시각을 표시한다.
     /// </summary>
     public static string Describe(SaveData data)
     {
@@ -416,7 +552,8 @@ public static class SaveDataComparison
             ? savedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "알 수 없음";
         var player = data.playerStatDatas;
         var spirit = data.spiritStatDatas;
-        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {data.currentScore:N0}\n" +
+        string gold = data.currentScoreExponent == 0 ? data.currentScore.ToString("N0") : NumberFormatter.Format(data.Gold);
+        return $"Revision {data.saveRevision} · 스테이지 {data.currentStage} · 골드 {gold}\n" +
             $"공격 {StatSaveData.GetLevel(player, 1)} · 주문 {StatSaveData.GetLevel(player, 2)} · 드롭 {StatSaveData.GetLevel(player, 3)}\n" +
             $"정령 공격 {StatSaveData.GetLevel(spirit, 1)} · 속도 {StatSaveData.GetLevel(spirit, 2)}\n저장: {time}";
     }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: CriticalValueConfig
   m_EditorClassIdentifier: 
   _statId: 5
-  baseUpgradeCost: 50000
-  upgradeCostMultiplier: 1.15
+  baseUpgradeCost: 125000
+  upgradeCostMultiplier: 1.05
   baseValue: 1.5
   valueBonus: 0.02

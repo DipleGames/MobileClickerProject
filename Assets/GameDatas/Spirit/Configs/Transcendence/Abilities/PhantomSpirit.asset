@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0545a848cf9a4ca458e5eb2c11d8f428, type: 3}
+  m_Name: PhantomSpirit
+  m_EditorClassIdentifier: 
+  _id: 1005
+  _displayName: "\uD658\uC601 \uC815\uB839"
+  _icon: {fileID: 21300000, guid: 51c0bf94854a0e64edef9b9d3628a5ce, type: 3}
+  _description: "\uB9C8\uB825 \uD3ED\uC8FC \uD6C4 {duration}\uCD08 \uB3D9\uC548 \uC815\uB839\uC774
+    \uC3E0 \uB54C\uB9C8\uB2E4\n\uBD84\uC2E0\uC774 \uCD94\uAC00\uB85C {count}\uBC1C
+    \uBC1C\uC0AC"
+  _statLabel: "\uBC1C\uB2F9 \uD53C\uD574"
+  _basis: "\uC815\uB839 \uACF5\uACA9\uB825\uC758"
+  _basePercent: 115
+  _growthPercent: 6
+  _trigger:
+    rid: 82373100552201005
+  _action:
+    rid: 82373100553301005
+  references:
+    version: 2
+    RefIds:
+    - rid: 82373100552201005
+      type: {class: PhantomTrigger, ns: , asm: Assembly-CSharp}
+      data:
+        _duration: 5
+    - rid: 82373100553301005
+      type: {class: PhantomShotAction, ns: , asm: Assembly-CSharp}
+      data:
+        _delay: 0.07
+        _count: 2
+        _interval: 0.045
+        _chargeSound: {fileID: 0}
+        _strikeSound: {fileID: 0}
+        _visual:
+          _projectile: {fileID: 21300000, guid: 1106ade183e4f092076f2dd2eb4dee68, type: 3}
+          _width: 116
+          _impact: {fileID: 7400000, guid: 29bfac1c3adf8812636a01a205454550, type: 2}
+          _size: {x: 120, y: 120}
+          _speed: 2.2
+        _arc: 72

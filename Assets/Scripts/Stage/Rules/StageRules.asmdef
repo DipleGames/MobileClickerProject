@@ -1,0 +1,6 @@
+{
+    "name": "StageRules",
+    "references": ["BreakInfinity"],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

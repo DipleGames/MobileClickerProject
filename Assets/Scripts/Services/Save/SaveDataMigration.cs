@@ -5,13 +5,13 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using UnityEngine;
 
-/// <summary>원본을 쓰지 않고 버전별 스탯을 현재 저장 모델로 변환한다.</summary>
+/// <summary>저장 원본을 보존하면서 구버전 데이터를 한 단계씩 현재 저장 형식으로 변환한다.</summary>
 internal static class SaveDataMigration
 {
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>구조가 확인된 저장만 읽고 지원하지 않는 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>진행과 출석·우편·던전·정령 각성 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -48,14 +48,27 @@ internal static class SaveDataMigration
                 json = root.ToString(Formatting.None);
             }
 
-            if (root["currentStage"] == null || root["currentScore"] == null || root["lastSaveTime"] == null ||
+            if (root["currentStage"] == null || root["lastSaveTime"] == null ||
+                !(root["currentScore"]?.Type is JTokenType.Float or JTokenType.Integer) ||
+                root["currentScoreExponent"]?.Type != JTokenType.Integer ||
+                root["deferredRewardStartUtcTicks"]?.Type != JTokenType.Integer ||
                 !(root["skillDatas"] is JArray) || !(root["equippedSkillIDs"] is JArray))
             {
                 return false;
             }
 
             SaveData result = JsonUtility.FromJson<SaveData>(json);
-            if (HasLegacyFields(root) ||
+            // JsonUtility가 소수점 끝자리를 바꾸면 진행 해시가 달라지므로 원문에서 읽은 값을 쓴다.
+            result.currentScore = (double)root["currentScore"];
+            if (result.currentScoreExponent != (long)root["currentScoreExponent"] || HasLegacyFields(root) ||
+                result.deferredRewardStartUtcTicks != (long)root["deferredRewardStartUtcTicks"] ||
+                root["refinementStoneCount"] != null || !MatchesItems(root["itemDatas"], result.itemDatas) ||
+                ReadInteger(root["lastAttendanceDay"]) != result.lastAttendanceDay ||
+                ReadInteger(root["attendanceClaimedDays"]) != result.attendanceClaimedDays ||
+                ReadInteger(root["attendanceWeekMask"]) != result.attendanceWeekMask ||
+                !MatchesMailIds(root["claimedMailIds"], result.claimedMailIds) ||
+                !MatchesDungeonEntries(root["dungeonEntries"], result.dungeonEntries) ||
+                !MatchesAwakening(root["spiritAwakening"], result.spiritAwakening) ||
                 !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||
                 !MatchesList(root["spiritStatDatas"], result.spiritStatDatas))
             {
@@ -77,21 +90,28 @@ internal static class SaveDataMigration
         }
     }
 
-    /// <summary>한 단계씩 변환하고 중간 버전의 처리기가 없으면 원본 교체를 중단한다.</summary>
+    /// <summary>현재 버전에 해당하는 변환을 한 단계씩 실행하고 성공한 경우에만 저장 버전을 올린다.</summary>
     private static bool TryMigrateToCurrentVersion(JObject root, int version)
     {
         while (version < SaveData.CurrentVersion)
         {
-            switch (version)
+            bool migrated = version switch
             {
-                case 1:
-                    if (!TryMigrateV1ToV2(root))
-                    {
-                        return false;
-                    }
-                    break;
-                default:
-                    return false;
+                1 => TryMigrateV1ToV2(root),
+                2 => TryMigrateV2ToV3(root),
+                3 => TryMigrateV3ToV4(root),
+                4 => TryMigrateV4ToV5(root),
+                5 => TryMigrateV5ToV6(root),
+                6 => TryMigrateV6ToV7(root),
+                7 => TryMigrateV7ToV8(root),
+                8 => TryMigrateV8ToV9(root),
+                9 => TryMigrateV9ToV10(root),
+                10 => TryMigrateV10ToV11(root),
+                _ => false
+            };
+            if (!migrated)
+            {
+                return false;
             }
 
             version++;
@@ -110,6 +130,118 @@ internal static class SaveDataMigration
 
         root["playerStatDatas"] = ConvertLegacyLevels(root, _playerFields);
         root["spiritStatDatas"] = ConvertLegacyLevels(root, _spiritFields);
+        return true;
+    }
+
+    /// <summary>기존 골드 금액을 유지하고 골드 지수를 0으로 설정한다.</summary>
+    private static bool TryMigrateV2ToV3(JObject root)
+    {
+        if (root["currentScoreExponent"] != null)
+        {
+            return false;
+        }
+        root["currentScoreExponent"] = 0L;
+        return true;
+    }
+
+    /// <summary>이전 저장은 재련석이 없고 아직 출석 보상을 받지 않은 상태로 시작한다.</summary>
+    private static bool TryMigrateV3ToV4(JObject root)
+    {
+        if (root["refinementStoneCount"] != null || root["lastAttendanceDay"] != null ||
+            root["attendanceClaimedDays"] != null)
+        {
+            return false;
+        }
+
+        root["refinementStoneCount"] = 0;
+        root["lastAttendanceDay"] = 0;
+        root["attendanceClaimedDays"] = 0;
+        return true;
+    }
+
+    /// <summary>기존 재련석 수량을 고정 ID로 옮기고 보유하지 않은 경우 빈 인벤토리를 만든다.</summary>
+    private static bool TryMigrateV4ToV5(JObject root)
+    {
+        int count = ReadInteger(root["refinementStoneCount"]);
+        if (count < 0 || root["itemDatas"] != null)
+        {
+            return false;
+        }
+
+        JArray items = new();
+        if (count > 0)
+        {
+            items.Add(new JObject { ["itemId"] = ItemSaveData.RefinementStoneId, ["count"] = count });
+        }
+        root.Remove("refinementStoneCount");
+        root["itemDatas"] = items;
+        return true;
+    }
+
+    /// <summary>누적 출석 기록을 보존하고 요일별 수령 기록은 빈 상태로 시작한다.</summary>
+    private static bool TryMigrateV5ToV6(JObject root)
+    {
+        if (root["attendanceWeekMask"] != null)
+        {
+            return false;
+        }
+        // 구버전의 누적 일차로 실제 수령 요일을 추정하지 않는다. 첫 주간 수령 전에는 기존 진행 해시를 보존한다.
+        root["attendanceWeekMask"] = 0;
+        return true;
+    }
+
+    /// <summary>우편 수령 기록이 없는 저장본에 빈 우편 ID 목록을 추가한다.</summary>
+    private static bool TryMigrateV6ToV7(JObject root)
+    {
+        if (root["claimedMailIds"] != null)
+        {
+            return false;
+        }
+        root["claimedMailIds"] = new JArray();
+        return true;
+    }
+
+    /// <summary>입장 제한이 없던 V7 저장본은 모든 던전의 사용 기록이 없는 상태로 시작한다.</summary>
+    private static bool TryMigrateV7ToV8(JObject root)
+    {
+        if (root["dungeonEntries"] != null)
+        {
+            return false;
+        }
+        root["dungeonEntries"] = new JArray();
+        return true;
+    }
+
+    /// <summary>V8 이전의 복귀 기준은 마지막 저장 시각이므로 별도 보류 기록 없이 시작한다.</summary>
+    private static bool TryMigrateV8ToV9(JObject root)
+    {
+        if (root["deferredRewardStartUtcTicks"] != null)
+        {
+            return false;
+        }
+        root["deferredRewardStartUtcTicks"] = 0L;
+        return true;
+    }
+
+    /// <summary>기존 정수 보유량을 유지한 채 기본 정령과 먹이 진행도 0을 추가한다.</summary>
+    private static bool TryMigrateV9ToV10(JObject root)
+    {
+        if (root["spiritAwakening"] != null)
+        {
+            return false;
+        }
+        root["spiritAwakening"] = new JObject { ["grade"] = 0, ["feedCount"] = 0 };
+        return true;
+    }
+
+    /// <summary>기존 각성 단계와 정수를 유지하고 초월 최초 무료 뽑기 상태를 추가한다.</summary>
+    private static bool TryMigrateV10ToV11(JObject root)
+    {
+        if (root["spiritAwakening"] is not JObject awakening || awakening["transcendence"] != null)
+        {
+            return false;
+        }
+        awakening["transcendence"] = JObject.Parse(JsonUtility.ToJson(default(SpiritTranscendenceData)));
         return true;
     }
 
@@ -170,6 +302,80 @@ internal static class SaveDataMigration
             root.Remove(fields[i]);
         }
         return result;
+    }
+
+    /// <summary>누락되거나 잘못된 우편 기록이 빈 목록이나 다른 정수로 복원되는 것을 막는다.</summary>
+    private static bool MatchesMailIds(JToken token, List<int> ids)
+    {
+        if (token is not JArray entries || ids == null || entries.Count != ids.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < ids.Count; i++)
+        {
+            if (ReadInteger(entries[i]) != ids[i])
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>각성 진행과 두 초월 조합, 위치별 단계가 원본 정수 필드와 일치하는지 확인한다.</summary>
+    private static bool MatchesAwakening(JToken token, SpiritAwakeningData progress)
+    {
+        SpiritTranscendenceData data = progress.transcendence;
+        return token is JObject entry && ReadInteger(entry["grade"]) == progress.grade &&
+            ReadInteger(entry["feedCount"]) == progress.feedCount && entry["transcendence"] is JObject state &&
+            ReadInteger(state["leftLevel"]) == data.leftLevel &&
+            ReadInteger(state["abilityLevel"]) == data.abilityLevel &&
+            ReadInteger(state["rightLevel"]) == data.rightLevel &&
+            MatchesOptions(state["equipped"], data.equipped) && MatchesOptions(state["candidate"], data.candidate);
+    }
+
+    /// <summary>누락된 효과 ID를 빈 조합의 0과 구분한다.</summary>
+    private static bool MatchesOptions(JToken token, SpiritOptionSet options)
+    {
+        return token is JObject entry && ReadInteger(entry["leftId"]) == options.leftId &&
+            ReadInteger(entry["abilityId"]) == options.abilityId && ReadInteger(entry["rightId"]) == options.rightId;
+    }
+
+    /// <summary>입장 기록의 필수 정수 필드가 Unity 역직렬화로 누락되거나 변형되지 않았는지 비교한다.</summary>
+    private static bool MatchesDungeonEntries(JToken token, List<DungeonEntryData> records)
+    {
+        if (token is not JArray entries || records == null || entries.Count != records.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < records.Count; i++)
+        {
+            if (entries[i] is not JObject entry || ReadInteger(entry["dungeonId"]) != records[i].dungeonId ||
+                ReadInteger(entry["lastEntryDay"]) != records[i].lastEntryDay ||
+                ReadInteger(entry["usedEntries"]) != records[i].usedEntries)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>원문의 아이템 목록과 Unity가 읽은 모든 ID 및 수량이 일치하는지 확인한다.</summary>
+    private static bool MatchesItems(JToken token, List<ItemSaveData> items)
+    {
+        if (!(token is JArray entries) || items == null || entries.Count != items.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (!(entries[i] is JObject item) || ReadInteger(item["itemId"]) != items[i].itemId ||
+                ReadInteger(item["count"]) != items[i].count)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>Unity 역직렬화 과정에서 스탯 항목이나 필드가 누락되지 않았는지 확인한다.</summary>

@@ -1,0 +1,5 @@
+{
+    "name": "Refinement.Config",
+    "references": ["BreakInfinity"],
+    "autoReferenced": true
+}

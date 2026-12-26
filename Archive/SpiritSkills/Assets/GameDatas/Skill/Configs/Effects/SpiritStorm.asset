@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc5c3e40ba9543ecb0c8b291635aa626, type: 3}
+  m_Name: SpiritStorm
+  m_EditorClassIdentifier:
+  effectClip: {fileID: 7400000, guid: bb51ece74d97ea5d100cdc7df81c0471, type: 2}
+  _effectSize: {x: 591, y: 591}
+  _effectOffset: {x: 0, y: -10}
+  _effectSpeed: 1
+  _impactClip: {fileID: 7400000, guid: a8971d8928d122a142779ae84ea84307, type: 2}
+  _impactSize: {x: 197, y: 197}
+  _impactOffset: {x: 0, y: 0}
+  _impactDelay: 0
+  _impactSpeed: 1.8
+  _anchor: 5
+  _shakeScale: 0.22
+  _rearClip: {fileID: 7400000, guid: 782d4c18715948e2a6937f7a170cc788, type: 2}
+  _rearSize: {x: 591, y: 591}

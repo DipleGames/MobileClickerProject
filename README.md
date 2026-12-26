@@ -1,70 +1,117 @@
 <div align="center">
-  <img src="Assets/GameDatas/UI/Sprites/logo.png" width="340" alt="슬래시 몬스터 · Slash Monster">
-  <p><strong>터치로 4연타를 잇고, 정령과 함께 제한 시간 안에 보스를 쓰러뜨리세요.</strong></p>
-  <p>Android · 2D 방치형 클리커 RPG · Unity 6 · C# · 1인 개발</p>
+  <img src="Assets/GameDatas/UI/Sprites/Lobby/logo.png" width="340" alt="슬래시 몬스터 · Slash Monster">
+  <p><strong>검기로 길을 열고, 정령과 함께 50번째 스테이지의 계층 보스에 도전하세요.</strong></p>
+  <p>Android · 2D 픽셀 아트 클리커 RPG · Unity 6 · C# · 1인 개발</p>
 </div>
 
-## 전투와 원정
+| 전투 | 정수 광산 | 정령 초월 |
+| :---: | :---: | :---: |
+| [![스테이지 43에서 정령과 함께 싸우는 용사](SharedDocs/Screenshots/Stage.png)](SharedDocs/Screenshots/Stage.png) | [![정수 광산의 광맥과 30초 제한 시간](SharedDocs/Screenshots/Vein.png)](SharedDocs/Screenshots/Vein.png) | [![은빛 추격을 장착한 정령의 초월 슬롯](SharedDocs/Screenshots/Transcendence.png)](SharedDocs/Screenshots/Transcendence.png) |
 
-| 4연속 베기 | 정령의 자동 공격 |
+Unity 에디터에서 촬영용 프로필로 캡처한 게임 화면입니다. 이미지를 누르면 원본을 볼 수 있습니다.
+
+[전투와 성장](#전투와-성장) · [정령 각성과 초월](#정령-각성과-초월) · [계층 보스](#계층-보스) · [프로젝트 구조](#프로젝트-구조) · [개발 도구](#개발-도구)
+
+## 전투와 성장
+
+화면을 탭하면 용사가 네 가지 베기 동작을 번갈아 사용합니다. 빠르게 연타하면 분노가 차오르고, 정령은 독립적으로 투사체를 발사합니다. 일반 전투에서는 용사의 기본 공격이 적중할 때 골드 드롭을 판정합니다.
+
+| 스킬 장착 | 무기 재련 |
 | :---: | :---: |
-| <img src="Assets/GameDatas/UI/Sprites/Icon/Menu/Menu_Battle.png" height="56" alt="전투"><br>터치할 때마다 검기를 날리며 네 가지 베기 동작을 차례로 이어갑니다. | <img src="Assets/GameDatas/Spirit/Sprites/Spirit_Attack_02.png" height="56" alt="공격하는 정령"><br>정령은 스스로 투사체를 발사합니다. 골드로 공격력을 높이거나 발사 간격을 줄여 보세요. |
-| **스킬 장착** | **시간제한 보스전** |
-| <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_CriticalHit.png" height="48" alt="급소 강타"> <img src="Assets/GameDatas/UI/Sprites/Icon/Skill/Skill_ThunderBolt.png" height="48" alt="썬더 볼트"><br>급소 강타와 썬더 볼트를 강화해 원하는 슬롯에 장착하세요. 짧게 누르면 발동하고 길게 누르면 해제됩니다. | <img src="Assets/GameDatas/Monster/Sprites/101/101_Idle_01.png" height="64" alt="지역 보스"><br>5스테이지마다 보스가 등장합니다. 제한 시간 안에 쓰러뜨리고 10스테이지마다 새 지역에 도전하세요. |
-
-## 유물과 축복
-
-<p align="center">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_0_BloodGauntlet.png" width="56" alt="피의 건틀릿">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_1_SoulSkull.png" width="56" alt="영혼의 해골">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_2_GoldenChalice.png" width="56" alt="황금 성배">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_3_TimeHourglass.png" width="56" alt="시간의 모래시계">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Artifact/Artifact_4_AncientRune.png" width="56" alt="고대의 룬">
-</p>
-
-**유물 5종**은 플레이 기록에 따라 해금됩니다. 보스를 세 번 쓰러뜨리면 **영혼의 해골**을 얻습니다. 터치 횟수, 광고 시청 횟수, 최고 스테이지, 스킬 사용 횟수로도 각각 유물을 얻을 수 있습니다.
-
-<p align="center">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_AttackPower.png" width="44" alt="공격력">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_SpiritAttack.png" width="44" alt="정령 공격력">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_SpiritAttackSpeed.png" width="44" alt="정령 공격 속도">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_SkillCooldown.png" width="44" alt="스킬 재사용 시간">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_GoldGain.png" width="44" alt="골드 획득량">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/AdBuff/AdBuff_GoldDropRate.png" width="44" alt="골드 드롭 확률">
-</p>
-
-**축복 6종**은 보상형 광고를 시청하면 **10분간** 적용됩니다. 보스전에서 스킬을 더 자주 쓰고 싶다면 재사용 시간을 30% 줄여 주는 **마력의 축복**을 선택하세요.
-
-## 무기 재련
+| [<img src="SharedDocs/Screenshots/Skills.png" width="230" alt="공격과 저주 탭, 급소 강타의 효과와 강화 비용">](SharedDocs/Screenshots/Skills.png) | [<img src="SharedDocs/Screenshots/Refinement.png" width="230" alt="무기 재련의 성공·유지·실패 확률과 목표 단계">](SharedDocs/Screenshots/Refinement.png) |
+| 공격과 저주 스킬 12종 중 최대 6개를 장착합니다. 슬롯을 짧게 누르면 시전하고 길게 누르면 해제합니다. | 골드로 재련에 도전하고 목표 단계까지 자동으로 진행할 수 있습니다. 결과에 따라 한 단계 오르거나 유지되거나 한 단계 내려갑니다. |
 
 <div align="center">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_00.png" width="11%" alt="+0">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_05.png" width="11%" alt="+5">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_10.png" width="11%" alt="+10">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_15.png" width="11%" alt="+15">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_20.png" width="11%" alt="+20">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_25.png" width="11%" alt="+25">
-  <img src="Assets/GameDatas/UI/Sprites/Icon/Refinement/Weapon_30.png" width="11%" alt="+30">
-  <p><strong>+0에서 +30까지 · 일곱 가지 무기 외형</strong></p>
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_00.png" width="11%" alt="+0">
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_05.png" width="11%" alt="+5">
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_10.png" width="11%" alt="+10">
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_15.png" width="11%" alt="+15">
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_20.png" width="11%" alt="+20">
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_25.png" width="11%" alt="+25">
+  <img src="Assets/GameDatas/Refinement/Sprites/Weapons/Weapon_30.png" width="11%" alt="+30">
+  <p>+0부터 +30까지 5단계마다 모든 공격 모션에 새 검의 외형이 적용됩니다.</p>
 </div>
 
-골드로 재련하면 **성공(+1) · 유지(±0) · 실패(−1)** 중 하나가 결정됩니다. 단계가 높아질수록 공격력 배율은 커지고 성공 확률은 낮아집니다. **5단계마다** 모든 동작에서 검의 모습이 바뀝니다.
+- **유물과 축복** · 플레이 중 발견한 유물은 영구 효과를 부여합니다. 보상형 광고로 공격력, 정령 공격 속도, 골드 획득량 등을 높이는 축복 6종을 이용할 수 있습니다.
+- **복귀 골드** · 최대 12시간까지 누적됩니다. 시각을 확인할 수 없을 때도 일반 전투를 진행할 수 있고, 미정산 구간은 다음에 시각이 확인된 로비에서 정산합니다.
+- **공용 메뉴** · 로비와 전투 일시정지 창에서 랭킹, 출석, 우편함, 공지사항을 열 수 있습니다. 스피커 버튼으로 배경음과 효과음을 한 번에 끄고 켭니다.
 
-## 오프라인 보상
+## 정령 각성과 초월
 
-게임을 다시 켜면 자리를 비운 시간과 유물 효과에 따라 골드를 받습니다. 모은 골드로 용사와 정령을 강화하거나 다음 재련에 도전하세요.
+하루 한 번 광산에서 얻는 **정령의 정수**는 각성 전에는 먹이로, 10단계부터는 초월 조합을 바꾸거나 강화하는 데 사용합니다.
 
----
+| 단계 | 플레이 방식 |
+| --- | --- |
+| 정수 광산 | 한국 시간 자정에 입장 횟수가 초기화됩니다. 30초 동안 광맥의 체력을 10% 깎을 때마다 정수 1개를 얻고, 완전히 깨면 총 10개를 받습니다. |
+| 각성 0 → 10 | 정령을 한 번 누르면 정수를 하나씩 계속 먹고, 다시 누르면 멈춥니다. 단계별 필요량을 채우면 반드시 진화하며, 도중에 먼저 진화할 수도 있습니다. |
+| 마력 발동 | 각성에 따라 마력 방출, 정령 평타를 강화하는 마력 주입, 폭주와 강림이 차례로 열립니다. |
+| 초월 조합 | 첫 뽑기는 무료입니다. 이후 정수 5개로 세 슬롯을 함께 다시 뽑으면 새 조합이 즉시 적용됩니다. |
+| 개별 증폭 | 선택한 슬롯에 정수 10개를 사용합니다. 성공률은 30%이며 실패해도 단계는 유지됩니다. 다시 뽑아도 슬롯별 증폭 단계는 남습니다. |
 
-<details>
-<summary><strong>개발 노트 · Unity 구현과 소스 코드</strong></summary>
+첫 번째 슬롯은 평타 계열 5종, 두 번째는 고유 능력 10종, 세 번째는 마력 계열 5종 중에서 결정됩니다. 예를 들어 **은빛 추격**은 정령이 같은 적에게 평타를 세 번 적중시키면 관통탄을 발사합니다. 적의 남은 체력이 적을수록 관통탄의 피해가 커집니다.
 
-- [스테이지 생성](Assets/Scripts/Data/StageDataGenerator.cs) — 스테이지 번호로 지역과 몬스터를 정하고 성장 계수로 체력을 계산합니다.
-- [정령](Assets/Scripts/Object/Spirit.cs) · [스킬 슬롯](Assets/Scripts/Skill/SkillExecutor.cs) — 정령은 공격 간격에 따라 투사체를 발사하고, 스킬은 슬롯 입력에 따라 발동합니다.
-- [유물](Assets/Scripts/Manager/ArtifactManager.cs) · [축복](Assets/Scripts/Manager/BuffManager.cs) — 누적 기록으로 해금한 효과와 시간이 지나면 만료되는 효과를 따로 관리합니다.
-- [저장](Assets/Scripts/Manager/SaveManager.cs) · [복귀 보상](Assets/Scripts/Manager/GameManager.cs) — 저장 시각과 복귀 시각의 차이에 유물 보너스를 적용해 골드를 지급합니다.
-- [재련 판정](Assets/Scripts/Manager/RefinementManager.cs) — [단계별 확률표](Assets/GameDatas/Refinement/RefinementTable.tsv)와 [비용·공격력 설정](Assets/Scripts/Data/Config/RefinementConfig.cs)을 분리해 각각 조정합니다.
-- [무기 편집기](Assets/Editor/WeaponSprites/WeaponMotionExporter.cs) — 46개 자세에 검 7종을 합성해 스프라이트 322장과 애니메이션 클립 49개를 일괄 출력합니다.
-- [모션 교체](Assets/Scripts/Object/Player.cs) — 재련 구간이 바뀌면 `AnimatorOverrideController`로 기존 공격 순서를 유지하며 클립 7개를 교체합니다.
+## 계층 보스
 
-</details>
+일반 구간에서는 5스테이지마다 지역 보스가 등장합니다. 50의 배수에서는 계층 입구가 열립니다. 샌드백으로 실제 초당 피해량을 확인하고, 샌드백을 제거해 훈련 중 모은 골드를 정산한 뒤 계층 보스에게 도전할 수 있습니다.
+
+| 1계층 · 볼카튼 | 2계층 · 네레이아 | 3계층 · 에르다녹 | 4계층 · 크로노스 | 5계층 · 세레네 |
+| :---: | :---: | :---: | :---: | :---: |
+| [<img src="Assets/GameDatas/LayerBoss/Sprites/Volkarn/Volkarn.png" width="116" alt="볼카튼 원화">](Assets/GameDatas/LayerBoss/Sprites/Volkarn/Volkarn.png) | [<img src="Assets/GameDatas/LayerBoss/Sprites/Nereia/Nereia.png" width="116" alt="네레이아 원화">](Assets/GameDatas/LayerBoss/Sprites/Nereia/Nereia.png) | [<img src="Assets/GameDatas/LayerBoss/Sprites/Erdanok/Erdanok.png" width="116" alt="에르다녹 원화">](Assets/GameDatas/LayerBoss/Sprites/Erdanok/Erdanok.png) | [<img src="Assets/GameDatas/LayerBoss/Sprites/Chronos/Chronos.png" width="116" alt="크로노스 원화">](Assets/GameDatas/LayerBoss/Sprites/Chronos/Chronos.png) | [<img src="Assets/GameDatas/LayerBoss/Sprites/Selene/Selene.png" width="116" alt="세레네 원화">](Assets/GameDatas/LayerBoss/Sprites/Selene/Selene.png) |
+| 50스테이지 | 100스테이지 | 150스테이지 | 200스테이지 | 250스테이지 |
+
+다섯 보스를 쓰러뜨리면 다음 등급의 볼카튼부터 다시 시작합니다. 등급은 **일반 → 분노한 → 타락한 → 각성한 → 전능한** 순서로 오르며, 이후에는 전능한 보스들이 계속 등장합니다.
+
+## 프로젝트 구조
+
+**Unity 6000.0.61f1 · C# · Android**
+
+[로비](Assets/Scenes/Lobby.unity)에서 저장본을 선택한 뒤 [게임 씬](Assets/Scenes/GameScene.unity)으로 진입합니다. 일반 전투와 계층 입구, 정수 광산은 게임 씬을 공유합니다.
+
+```mermaid
+flowchart LR
+    A["스테이지 진입"] --> B{"50의 배수인가?"}
+    B -->|아니요| C["일반 구간"]
+    B -->|예| G["계층 입구"]
+    G -->|소환| T["샌드백 훈련"]
+    T -->|골드 정산| G
+    G -->|도전| F["계층 보스"]
+    F -->|시간 초과| G
+    F -->|승리| N["다음 스테이지"]
+    C -->|처치| N
+    N --> A
+```
+
+### 구현 살펴보기
+
+| 기능 | 진입점과 동작 |
+| --- | --- |
+| 전투력 | [CombatPowerCalculator](Assets/Scripts/Core/CombatPowerCalculator.cs)가 30초간 초당 6회 탭을 가정하고 용사와 [정령의 예상 DPS](Assets/Scripts/Core/SpiritPowerSimulation.cs)를 합산합니다. [초월 능력](Assets/Scripts/SpiritAwakening/Simulation/SpiritTranscendenceSimulation.cs)도 계산하고 일시적인 축복은 제외합니다. |
+| 정수 광산 | [StageManager](Assets/Scripts/Stage/StageManager.cs)가 전투 대상을 광맥으로 바꾸고 기존 스킬 쿨타임을 보관합니다. [EssenceMineEncounter](Assets/Scripts/Dungeon/Runtime/EssenceMineEncounter.cs)가 채굴률과 종료 시점을 관리하고, 복귀할 때 이전 쿨타임을 복원합니다. |
+| 던전 정산 | [DungeonEncounter](Assets/Scripts/Dungeon/Runtime/DungeonEncounter.cs)가 종료 시 입장 기록과 보상을 한 저장본에 반영합니다. [DungeonEntryLedger](Assets/Scripts/Dungeon/Runtime/DungeonEntryLedger.cs)는 입장 시점의 한국 날짜로 횟수를 계산합니다. 완료 전에 앱이 종료되면 보상과 차감이 모두 발생하지 않습니다. |
+| 각성과 초월 | [SpiritAwakeningManager](Assets/Scripts/SpiritAwakening/Runtime/SpiritAwakeningManager.cs)가 정수 소모와 성장 상태를 관리합니다. [성장 판정](Assets/Scripts/SpiritAwakening/Runtime/SpiritGrowthCalculator.cs)과 [뽑기·증폭 규칙](Assets/Scripts/SpiritAwakening/Runtime/SpiritTranscendenceRules.cs)은 분리했습니다. |
+| 스킬과 계층 보스 | [SkillLoadout](Assets/Scripts/Skill/Runtime/SkillLoadout.cs)이 장착 상태를 복원하고 [SkillExecutor](Assets/Scripts/Skill/Runtime/SkillExecutor.cs)가 입력을 처리합니다. [LayerBossEncounter](Assets/Scripts/LayerBoss/Runtime/LayerBossEncounter.cs)는 입구부터 승리까지 진행하며 [패턴 컨트롤러](Assets/Scripts/LayerBoss/Runtime/Patterns/BossPatternController.cs)가 전투 효과를 발동합니다. |
+| 저장과 복귀 | [SaveManager](Assets/Scripts/Services/Save/SaveManager.cs)가 로컬 저장과 클라우드 동기화를 조율합니다. [GameTimeService](Assets/Scripts/Services/GameTimeService.cs)의 시각을 기준으로 [복귀 보상](Assets/Scripts/Core/OfflineRewardCalculator.cs)을 계산하고 [로비에서 지급](Assets/Scripts/Lobby/OfflineRewardClaim.cs)합니다. |
+
+### 초월 능력을 조합하는 방법
+
+[SpiritAbilityConfig](Assets/Scripts/SpiritAwakening/Config/Transcendence/SpiritAbilityConfig.cs)는 ScriptableObject에 발동 조건과 공격 방식을 조합합니다. [은빛 추격 설정](Assets/GameDatas/Spirit/Configs/Transcendence/Abilities/SilverChase.asset)을 열면 다음 흐름을 따라갈 수 있습니다.
+
+1. [HitCountTrigger](Assets/Scripts/SpiritAwakening/Features/Transcendence/Triggers/HitCountTrigger.cs)가 같은 대상에게 적중한 정령 평타를 셉니다.
+2. [PiercingShotAction](Assets/Scripts/SpiritAwakening/Features/Transcendence/Actions/PiercingShotAction.cs)이 적이 잃은 체력 비율에 따라 관통탄 위력을 결정합니다.
+3. [SpiritAbilityRuntime](Assets/Scripts/SpiritAwakening/Features/Transcendence/SpiritAbilityRuntime.cs)이 장착한 능력의 이벤트 구독과 지연 공격을 관리합니다.
+
+### 몬스터 리소스 로딩
+
+[몬스터 편성 10개](Assets/GameDatas/Stage/Addressables/StageMonsters/)를 앱에 포함된 로컬 Addressables 번들에서 읽습니다. [StageAssetCache](Assets/Scripts/Stage/Loading/StageAssetCache.cs)가 현재 5스테이지 구간을 유지하면서 다음 편성을 미리 요청합니다. 전투 대상 교체 후 이전 편성의 핸들을 반환하며, 훈련에 다른 편성이 필요할 때만 별도로 유지합니다.
+
+[게임 로직](Assets/Scripts/)과 [설정·리소스](Assets/GameDatas/)는 기능별로 구분합니다. [공용 UI](Assets/GameDatas/UI/Prefabs/Common/)는 로비와 게임 씬에서 함께 사용합니다. 제작 원본과 이전 시안은 Unity 임포트 대상에서 분리해 [Archive](Archive/)에 보관합니다.
+
+### 개발 도구
+
+| 작업 | 시작 위치 | 관련 자료 |
+| --- | --- | --- |
+| 성장과 전투 밸런스 계산 | [Tools → Balance Simulator](Assets/BalanceTool/Editor/BalanceWindow.cs) | [BalanceData](Assets/BalanceTool/Editor/BalanceData.cs)가 [정령 기본 능력치](Assets/GameDatas/Spirit/Configs/Stats/)를 포함해 설정 에셋을 읽는 경로를 관리합니다. |
+| 보스 패턴 편집 | [패턴 에셋](Assets/GameDatas/LayerBoss/Patterns/)의 Inspector | [BossPatternEditor](Assets/Editor/LayerBoss/BossPatternEditor.cs)가 공용 디버프와 전용 버프의 입력 항목을 구분합니다. |
+| 무기 외형과 모션 편집 | [Tools → Weapon Sprite Editor](Assets/Editor/WeaponSprites/WeaponSpriteEditor.cs) | [WeaponMotionExporter](Assets/Editor/WeaponSprites/WeaponMotionExporter.cs)가 무기별 스프라이트와 클립을 내보냅니다. [Player](Assets/Scripts/Combat/Player.cs)가 재련 구간에 맞춰 모션을 교체합니다. |
+
+[리소스 스타일 가이드](SharedDocs/RESOURCE_STYLE_GUIDE.md) · [몬스터 제작 가이드](SharedDocs/MONSTER_RESOURCE_GUIDE.md)

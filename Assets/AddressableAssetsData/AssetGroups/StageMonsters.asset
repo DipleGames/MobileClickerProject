@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: StageMonsters
+  m_EditorClassIdentifier: 
+  m_GroupName: StageMonsters
+  m_GUID: ba292921eeb60464b9b9f52f1f9e9f6f
+  m_SerializeEntries:
+  - m_GUID: 0d27eb4d4f344d7d9dee4f20ff164565
+    m_Address: StageMonsters/Group_08
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 45cd5c11ec534a19b0338187aa1b2ecd
+    m_Address: StageMonsters/Group_07
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7d67552ff42741e5a305feecb190360a
+    m_Address: StageMonsters/Group_04
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7d841e17c9484253b752caf5491513a5
+    m_Address: StageMonsters/Group_05
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8029a4311e714777afd0d62dc1f4b8e7
+    m_Address: StageMonsters/Group_10
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 82b2393e76494871ae58e9e531ccfb65
+    m_Address: StageMonsters/Group_09
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 85b770dddd9b413ab83e274684e16936
+    m_Address: StageMonsters/Group_01
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9b62b0308d5743f29df888b13ae8daf0
+    m_Address: StageMonsters/Group_03
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b1d4ea96d909439484147958431b1d55
+    m_Address: StageMonsters/Group_02
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b3dac46225d34f0fbf6ec519a695543e
+    m_Address: StageMonsters/Group_06
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: f658b0b19a7daa844a75b7a80d3eb114, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 2f5d94b651e36c144b329cb881bcacd6, type: 2}
+    - {fileID: 11400000, guid: 576b269fa913b6446a8f12ea8b83e09e, type: 2}
+    m_SchemaDisplayOrder:
+    - StageMonsters_BundledAssetGroupSchema
+    - StageMonsters_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: DeathCurse
+  m_EditorClassIdentifier:
+  skillID: 206
+  skillName: "\uc8fd\uc74c\uc758 \uc800\uc8fc"
+  skillIcon: {fileID: 21300000, guid: 9b66c1843fac26d09375ddcf49212ce6, type: 3}
+  skillDesc: "10\ucd08 \uc548\uc5d0 \uc800\uc8fc\ubc1b\uc740 \uc801\uc744 \ucc98\uce58\ud558\uba74 \ub2e4\uc74c \uc801\uc5d0\uac8c \ud55c \ubc88 \ud53c\ud574\ub97c \uc90d\ub2c8\ub2e4."
+  skillCoolTime: 40
+  skillMultiplier: 200
+  damageGrowthMultiplier: 1.2
+  purchaseSettings:
+    requiredClearedLayers: 5
+    requiredGold: 1000000000000
+  upgradeSettings:
+    baseUpgradeCost: 1000000000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: 1fc1fe650d264f259b63ee6b6798802a, type: 2}
+  skill_SFX: {fileID: 8300000, guid: 8bf53037411a4367853c444fd8867c8b, type: 3}

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68ac07a2ae0f4338bb06a8d087b631be, type: 3}
+  m_Name: DeathCurse
+  m_EditorClassIdentifier:
+  effectClip: {fileID: 7400000, guid: b1b1e63fb199d7b64c1179c16211af81, type: 2}
+  _effectSize: {x: 720, y: 720}
+  _effectOffset: {x: 0, y: 249}
+  _effectSpeed: 1
+  _impactClip: {fileID: 0}
+  _impactSize: {x: 570, y: 570}
+  _impactOffset: {x: 0, y: -22}
+  _impactDelay: 0
+  _impactSpeed: 1
+  _kind: 5
+  _invocationClip: {fileID: 7400000, guid: ca8958982405e71f5854f91afa6e1013, type: 2}
+  _triggerClip: {fileID: 7400000, guid: 415d991d931c604e243b60ffdc31f354, type: 2}
+  _seconds: 10
+  _anchor: 2
+  _shakeScale: 0.12
+  _rearClip: {fileID: 7400000, guid: 06c58fbba3cdd49bc389c96e126f9948, type: 2}
+  _rearSize: {x: 764, y: 764}

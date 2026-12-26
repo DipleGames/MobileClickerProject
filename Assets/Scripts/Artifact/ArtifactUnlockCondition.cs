@@ -3,11 +3,11 @@ using System;
 
 public enum ArtifactConditionType
 {
-    TapCount,
-    BossKillCount,
-    AdWatchCount,
-    HighestStage,
-    SkillUseCount
+    TapCount = 100,
+    BossKillCount = 200,
+    AdWatchCount = 300,
+    HighestStage = 400,
+    SkillUseCount = 500
 }
 
 [Serializable]

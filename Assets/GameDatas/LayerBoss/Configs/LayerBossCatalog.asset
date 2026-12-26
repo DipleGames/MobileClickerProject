@@ -1,0 +1,182 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a08a7ad55808711385fe766e2b652c77, type: 3}
+  m_Name: LayerBossCatalog
+  m_EditorClassIdentifier:
+  _bosses:
+  - style: 1
+    name: "볼카튼"
+    epithet: "영겁의 대장장이"
+    line: "네 검도 녹여 주마."
+    monster:
+      monsterAOC: {fileID: 22100000, guid: 3457db6fbf3824f06a1878f3458c7099, type: 2}
+      monsterID: 9002
+      monsterHP: 1000
+      isBoss: 1
+      isDie: 0
+    healthMultiplier: 100
+    portrait: {fileID: 21300000, guid: 36a26b8a455605a317c27c0e6f0caae4, type: 3}
+    size: 948
+    position: {x: 32, y: -74}
+    target: {x: 0.49, y: 0.372}
+    detail: {x: 0.245, y: 0.765}
+    eyes: {x: 0.578, y: 0.685}
+    accent: {r: 1, g: 0.49, b: 0.16, a: 1}
+    music: {fileID: 8300000, guid: 6a4e020a6c1e3e5ea025aba36bdb1bdc, type: 3}
+    cue: {fileID: 8300000, guid: 40e40c8c6951ee383349342e70a955cf, type: 3}
+    healthPatterns:
+    - healthPercent: 70
+      buff: {fileID: 11400000, guid: 6ee3845790c643e08aada4eae2753b77, type: 2}
+      motion: 0
+    - healthPercent: 40
+      buff: {fileID: 11400000, guid: 9b4cda60b9c6489a9bc7a6fe778c7a1d, type: 2}
+      motion: 1
+  - style: 2
+    name: "네레이아"
+    epithet: "심연의 여왕"
+    line: "숨을 얼마나 참을 수 있지?"
+    monster:
+      monsterAOC: {fileID: 22100000, guid: 0bf1f8e66fe7b726aabe34656a038222, type: 2}
+      monsterID: 9003
+      monsterHP: 1000
+      isBoss: 1
+      isDie: 0
+    healthMultiplier: 100
+    portrait: {fileID: 21300000, guid: 1378fe613e29c60411296caa92259f21, type: 3}
+    size: 991
+    position: {x: 62, y: -106}
+    target: {x: 0.514, y: 0.422}
+    detail: {x: 0.202, y: 0.63}
+    eyes: {x: 0.599, y: 0.712}
+    accent: {r: 0.29, g: 0.88, b: 1, a: 1}
+    music: {fileID: 8300000, guid: f0f5bf4b61e2f0f0adce148dde6a1cd1, type: 3}
+    cue: {fileID: 8300000, guid: 0e125e71c4cdd553db8bde08874feb1d, type: 3}
+    healthPatterns:
+    - healthPercent: 70
+      buff: {fileID: 11400000, guid: f33ffa57e765416785991a230f752256, type: 2}
+      motion: 0
+    - healthPercent: 40
+      buff: {fileID: 11400000, guid: 327583d9dc4440fc801ff061883c2d85, type: 2}
+      motion: 1
+  - style: 3
+    name: "에르다녹"
+    epithet: "태고의 신수"
+    line: "숲이 네 발소리를 기억한다."
+    monster:
+      monsterAOC: {fileID: 22100000, guid: f0dc703caeb248cc899119b2e031bf40, type: 2}
+      monsterID: 9004
+      monsterHP: 1000
+      isBoss: 1
+      isDie: 0
+    healthMultiplier: 100
+    portrait: {fileID: 21300000, guid: c267e686dbb11e30099cda80732b3601, type: 3}
+    size: 935
+    position: {x: 52, y: -37}
+    target: {x: 0.612, y: 0.469}
+    detail: {x: 0.808, y: 0.64}
+    eyes: {x: 0.38, y: 0.685}
+    accent: {r: 0.42, g: 1, b: 0.54, a: 1}
+    music: {fileID: 8300000, guid: 5ad17f12fee8cf81c829e4e8dfd125ad, type: 3}
+    cue: {fileID: 8300000, guid: f2d821d4bc0b1316dd379332fb57e2ea, type: 3}
+    healthPatterns:
+    - healthPercent: 70
+      buff: {fileID: 11400000, guid: f080052204874ad1b68ebd167435780e, type: 2}
+      motion: 0
+    - healthPercent: 40
+      buff: {fileID: 11400000, guid: 2e9a64c725414d2f94da8e505a8e71ad, type: 2}
+      motion: 1
+  - style: 4
+    name: "크로노스"
+    epithet: "시간의 황제"
+    line: "네게 남은 시간은 내가 정한다."
+    monster:
+      monsterAOC: {fileID: 22100000, guid: 8cc0f5f096277219ad6a75b0d65b5d06, type: 2}
+      monsterID: 9005
+      monsterHP: 1000
+      isBoss: 1
+      isDie: 0
+    healthMultiplier: 100
+    portrait: {fileID: 21300000, guid: 2f8ab8c9b54c24390f828fb3df19d999, type: 3}
+    size: 1032
+    position: {x: 1.5, y: -144}
+    target: {x: 0.509, y: 0.434}
+    detail: {x: 0.807, y: 0.709}
+    eyes: {x: 0.42, y: 0.74}
+    accent: {r: 1, g: 0.715, b: 0.335, a: 1}
+    music: {fileID: 8300000, guid: 62e1403cfdb7b191df400162f59f161e, type: 3}
+    cue: {fileID: 8300000, guid: 14600138884c0eb5301eece84b2230c6, type: 3}
+    healthPatterns:
+    - healthPercent: 70
+      buff: {fileID: 11400000, guid: bbdebdd808ac4fdd8684a721931b1510, type: 2}
+      motion: 0
+    - healthPercent: 40
+      buff: {fileID: 11400000, guid: a99a00726e1a41238f01017c8ede76c6, type: 2}
+      motion: 1
+  - style: 0
+    name: "세레네"
+    epithet: "흑 일 의   여 신"
+    line: "빛은 여기서 끝난다."
+    monster:
+      monsterAOC: {fileID: 22100000, guid: 74a9a579ac04446882ee223bf10f9d1f, type: 2}
+      monsterID: 9001
+      monsterHP: 1000
+      isBoss: 1
+      isDie: 0
+    healthMultiplier: 100
+    portrait: {fileID: 21300000, guid: 7408a5db5da043918cf76e538f5c9b35, type: 3}
+    size: 1080
+    position: {x: 0, y: -182}
+    target: {x: 0.607, y: 0.268}
+    detail: {x: 0.87, y: 0.52}
+    eyes: {x: 0.5, y: 0.677}
+    accent: {r: 1, g: 0.92, b: 0.7, a: 1}
+    music: {fileID: 0}
+    cue: {fileID: 0}
+    healthPatterns:
+    - healthPercent: 70
+      buff: {fileID: 11400000, guid: df6166bd886c48d2b40f6034e12c3cb1, type: 2}
+      motion: 0
+    - healthPercent: 40
+      buff: {fileID: 11400000, guid: 121ec75fe9f5418380b5025579aed3f5, type: 2}
+      motion: 1
+  _ranks:
+  - prefix: ""
+    healthMultiplier: 1
+    color: {r: 1, g: 1, b: 1, a: 1}
+    appearances: []
+    commonInterval: 0
+    healthPatterns: []
+  - prefix: "분노한"
+    healthMultiplier: 1
+    color: {r: 1, g: 0.48, b: 0.37, a: 1}
+    appearances: []
+    commonInterval: 4.5
+    healthPatterns: []
+  - prefix: "타락한"
+    healthMultiplier: 1
+    color: {r: 0.83, g: 0.59, b: 1, a: 1}
+    appearances: []
+    commonInterval: 4
+    healthPatterns: []
+  - prefix: "각성한"
+    healthMultiplier: 1
+    color: {r: 0.45, g: 1, b: 1, a: 1}
+    appearances: []
+    commonInterval: 3.5
+    healthPatterns: []
+  - prefix: "전능한"
+    healthMultiplier: 1
+    color: {r: 1, g: 0.96, b: 0.55, a: 1}
+    appearances: []
+    commonInterval: 3
+    healthPatterns: []
+  _commonPatterns: {fileID: 11400000, guid: f8371ffd9c1f46968958244b99c512af, type: 2}

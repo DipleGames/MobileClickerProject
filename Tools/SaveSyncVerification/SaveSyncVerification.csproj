@@ -10,13 +10,15 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="Stubs.cs" />
-    <Compile Include="../../Assets/Scripts/Data/Datas/SaveData.cs" />
-    <Compile Include="../../Assets/Scripts/Data/Datas/SkillData.cs" />
-    <Compile Include="../../Assets/Scripts/Data/Datas/ArtifactData.cs" />
+    <Compile Include="../../Assets/Scripts/Services/Save/Data/SaveData.cs" />
+    <Compile Include="../../Assets/Scripts/Services/Save/Data/StatSaveData.cs" />
+    <Compile Include="../../Assets/Scripts/Skill/Runtime/SkillData.cs" />
+    <Compile Include="../../Assets/Scripts/Artifact/ArtifactData.cs" />
     <Compile Include="../../Assets/Scripts/Artifact/ArtifactProgressData.cs" />
     <Compile Include="../../Assets/Scripts/Buff/BuffData.cs" />
     <Compile Include="../../Assets/Scripts/Buff/BuffType.cs" />
     <Compile Include="../../Assets/Scripts/Lobby/LobbyCloudSaveFlow.cs" />
-    <Compile Include="../../Assets/Scripts/Services/Save/*.cs" />
+    <Compile Include="../../Assets/Scripts/Services/Save/*.cs"
+             Exclude="../../Assets/Scripts/Services/Save/SaveManager.cs" />
   </ItemGroup>
 </Project>

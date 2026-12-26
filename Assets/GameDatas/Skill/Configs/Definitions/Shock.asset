@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: Shock
+  m_EditorClassIdentifier:
+  skillID: 204
+  skillName: "\uac10\uc804"
+  skillIcon: {fileID: 21300000, guid: 5ba4d99dfd40b445e5fc87a2feee1e2c, type: 3}
+  skillDesc: "6\ucd08 \ub3d9\uc548 \uc9c1\uc811 \uacf5\uaca9\uc774 \uc801\uc911\ud560 \ub54c\ub9c8\ub2e4 30% \ud655\ub960\ub85c \ubc88\uac1c \ud53c\ud574\ub97c \uc90d\ub2c8\ub2e4."
+  skillCoolTime: 20
+  skillMultiplier: 3
+  damageGrowthMultiplier: 1.2
+  purchaseSettings:
+    requiredClearedLayers: 3
+    requiredGold: 100000000
+  upgradeSettings:
+    baseUpgradeCost: 100000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: ce86568c7d7044e19ba11b8200848bd1, type: 2}
+  skill_SFX: {fileID: 8300000, guid: 3934d86c53c44a5eaee9f2e56d522d57, type: 3}

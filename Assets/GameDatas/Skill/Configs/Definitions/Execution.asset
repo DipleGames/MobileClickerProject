@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: Execution
+  m_EditorClassIdentifier: 
+  skillID: 104
+  skillName: "\uCC98\uD615"
+  skillIcon: {fileID: 21300000, guid: b55e766645df1794e90eb43c7b2af00f, type: 3}
+  skillDesc: "\uB0A8\uC740 \uCCB4\uB825\uC774 30% \uC774\uD558\uC778 \uC801\uC5D0\uAC8C
+    3\uBC30\uC758 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4."
+  skillCoolTime: 20
+  skillMultiplier: 30
+  damageGrowthMultiplier: 1.2
+  purchaseSettings:
+    requiredClearedLayers: 3
+    requiredGold: 100000000
+  upgradeSettings:
+    baseUpgradeCost: 100000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: 3be6b2c9ee01272fb81c9de86809ac2b, type: 2}
+  skill_SFX: {fileID: 8300000, guid: f84dc8c0364442be9b821dcb3432ab5d, type: 3}

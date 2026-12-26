@@ -1,0 +1,7 @@
+{
+    "name": "BalanceTool.Editor",
+    "rootNamespace": "BalanceTool",
+    "references": ["StageRules", "Refinement.Config", "BreakInfinity"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 338169adcfcbbc747900cb871f95b9d5, type: 3}
+  m_Name: SpiritTranscendence
+  m_EditorClassIdentifier: 
+  _displayName: "\uC815\uB839 \uCD08\uC6D4"
+  _icon: {fileID: 21300000, guid: 2882ec0e7fa98c847b5cf36e85aaa263, type: 3}
+  _description: "\uC815\uB839 \uD6A8\uACFC \uBD80\uC5EC\xB7\uC99D\uD3ED \uD574\uAE08"
+  _abilities:
+  - {fileID: 11400000, guid: 11ef29ff6c304b741b87cb735cab4a3f, type: 2}
+  - {fileID: 11400000, guid: 6f5ad89dec322284297fa46e32eae150, type: 2}
+  - {fileID: 11400000, guid: 99a1ac990104ea1469780e954e7f3abb, type: 2}
+  - {fileID: 11400000, guid: 7c72b13c78e0dcd0a50db99a1c3d8d89, type: 2}
+  - {fileID: 11400000, guid: c9630d8203d0dfb1817042afc4564f1f, type: 2}
+  - {fileID: 11400000, guid: fa80f035f9c21752ec3b6f95441d29c7, type: 2}
+  - {fileID: 11400000, guid: bf182fc2b051edcdf297841e017fb3e9, type: 2}
+  - {fileID: 11400000, guid: 1b133378c1a43ceafc673013d0cd1753, type: 2}
+  - {fileID: 11400000, guid: d5e1a4d36d76723b172d13a03fe57bd7, type: 2}
+  - {fileID: 11400000, guid: 9b3d32f408afa2d4ef1e4ad33820c883, type: 2}
+  _bonuses:
+  - {fileID: 11400000, guid: ab517f7848b558149877f4772b65e5f8, type: 2}
+  - {fileID: 11400000, guid: f16d4edf51df5144aa1733d04042eb5c, type: 2}
+  - {fileID: 11400000, guid: 8d1f394e52b9d974ba9fb946511dc325, type: 2}
+  - {fileID: 11400000, guid: 4f1d4f94165386e4a98855502062d12c, type: 2}
+  - {fileID: 11400000, guid: 4011f9f29cf6b4a41968bb099720cfce, type: 2}
+  - {fileID: 11400000, guid: 91ecf6b3a32150a428a77db353c60f3e, type: 2}
+  - {fileID: 11400000, guid: 01a4a069430635e4cbe1e37979fcdb07, type: 2}
+  - {fileID: 11400000, guid: fb72ab733ebb3444bb80218c7027343a, type: 2}
+  - {fileID: 11400000, guid: 9f77623bf8c5bec419e156b7fa355ff8, type: 2}
+  - {fileID: 11400000, guid: ceac8f9818d56ee42bbf15fabedaa0a9, type: 2}

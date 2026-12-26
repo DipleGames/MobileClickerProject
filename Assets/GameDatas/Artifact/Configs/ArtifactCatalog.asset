@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c7deb5230b24d1a873a38e77d0529c5, type: 3}
+  m_Name: ArtifactCatalog
+  m_EditorClassIdentifier: 
+  _artifactConfigs:
+  - artifacts:
+    - {fileID: 11400000, guid: f9af564fb5b00ea478c072aebf5a2106, type: 2}
+    - {fileID: 11400000, guid: b1748148fcc27654a8d641cfce77431b, type: 2}
+  - artifacts:
+    - {fileID: 11400000, guid: d1c22a92ae40d204b9d03859cd8dda28, type: 2}
+    - {fileID: 11400000, guid: 780d12917f3f2824eab112d71d4ddb72, type: 2}
+  - artifacts:
+    - {fileID: 11400000, guid: 1fcdbf78565ea69448163a49107e145d, type: 2}
+    - {fileID: 11400000, guid: bc554d5bf8c81524b95cf9cf72861ef9, type: 2}
+  - artifacts:
+    - {fileID: 11400000, guid: a8c03b804f3a86246ba03aa942a66052, type: 2}
+    - {fileID: 11400000, guid: a72c562a85e998f43a5365d82f4a72f1, type: 2}
+  - artifacts:
+    - {fileID: 11400000, guid: d7f95459e35ce0e4cbd63d294c4f3720, type: 2}
+    - {fileID: 11400000, guid: 5744c2a71ea59e84688370ff235cdd9e, type: 2}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 402
+  m_EditorClassIdentifier: 
+  artifactId: 402
+  artifactName: "\uC601\uAC81\uC758 \uBAA8\uB798\uC2DC\uACC4"
+  description: "\uD55C\uACC4\uB97C \uB3CC\uD30C\uD558\uB77C!"
+  icon: {fileID: 21300000, guid: b7f661392ceb6a34292fb086f00a22c4, type: 3}
+  condition:
+    conditionType: 400
+    requiredValue: 51
+  effects:
+  - effectType: 2
+    value: 0.2

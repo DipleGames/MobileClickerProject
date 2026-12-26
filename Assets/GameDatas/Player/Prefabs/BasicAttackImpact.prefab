@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 5433340681866477227}
   - component: {fileID: 9195547140886988440}
   - component: {fileID: 8948017420636333671}
-  - component: {fileID: 8046105405842198551}
   - component: {fileID: -456219982300945736}
   m_Layer: 0
   m_Name: BasicAttackImpact
@@ -67,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 3ab1a2b9b31d4ed45a51552f52e25978, type: 3}
+  m_Sprite: {fileID: 94448324920916912, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -77,18 +76,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!225 &8046105405842198551
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660348306985401520}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
 --- !u!114 &-456219982300945736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -100,4 +87,15 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ee4acb9a2df92144b258711ff9eaf27, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
+  _image: {fileID: 8948017420636333671}
+  _frames:
+  - {fileID: 94448324920916912, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 934618756453011108, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 528036892722333943, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 591921685853491254, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 949441205181523412, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 930626163779864731, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 521709849069979624, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  - {fileID: 527623241078713009, guid: c0fbca6f566c8cc82f3a15999454ee49, type: 3}
+  _framesPerSecond: 32

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5b8933fbab7d971aa88c2eaf267cacf, type: 3}
+  m_Name: Rage Burst
+  m_EditorClassIdentifier:
+  effectClip: {fileID: 7400000, guid: f54ae202f2b03bacd7ad0de41242b9be, type: 2}
+  _effectSize: {x: 676, y: 676}
+  _effectOffset: {x: 0, y: 188}
+  _effectSpeed: 1
+  _impactClip: {fileID: 0}
+  _impactSize: {x: 250, y: 250}
+  _impactOffset: {x: 0, y: 0}
+  _impactDelay: 0
+  _impactSpeed: 1
+  _anchor: 2
+  _shakeScale: 0.76
+  _rearClip: {fileID: 7400000, guid: 37ef0070b06ac9758fa8be628dc19cea, type: 2}
+  _rearSize: {x: 664, y: 664}

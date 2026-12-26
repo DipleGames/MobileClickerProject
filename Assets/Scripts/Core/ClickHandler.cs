@@ -1,23 +1,58 @@
-using Unity.Mathematics;
+using BreakInfinity;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class ClickHandler : MonoBehaviour, IPointerDownHandler
 {
-    /// <summary>
-    /// 플레이어 공격과 기본 검기 연출을 재생하고 몬스터 피해와 보상을 처리한다.
-    /// </summary>
+    [SerializeField] private RectTransform _skillPanel; // 장착 전환 중 레이캐스트가 꺼지는 스킬 목록 영역이다.
+
+    public static event System.Action AttackTapped; // 실제로 기본 공격을 시작한 터치만 알린다.
+
+    /// <summary>터치 시 검기를 발사하고 터치 횟수를 알리며 던전 밖에서만 분노를 충전한다.</summary>
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (GameManager.Instance.IsPaused) return;
-        
-        bool isCritical = CriticalChanceManager.Instance.IsCritical();
-        double damage = DamageCalculator.CalculateDamage(AttackManager.Instance.CurrentValue, isCritical, 1f);
+        StageManager stage = StageManager.Instance;
+        if (GameManager.Instance.IsPaused || Player.Instance.IsStunned || !stage.CurrentMonster.CanTakeDamage)
+        {
+            return;
+        }
 
-        Player.Instance.PlayAttack((RectTransform)StageManager.Instance.CurrentMonster.transform, isCritical, damage);
-        ArtifactProgressTracker.Instance.AddTapCount(); // 유물 진행도 갱신
-        RageClickManager.Instance.HandleAttackClicked();
-        // StageManager.Instance.CurrentMonster.TakeDamage(false, damage);
-        DropManager.Instance.DropGold(damage);
+        if (IsPointerOverSkillPanel(eventData))
+        {
+            return;
+        }
+
+        bool isDungeonAtTap = stage.IsInDungeon;
+        StartBasicAttack(stage, StatManager.Instance.Player);
+        AttackTapped?.Invoke();
+        if (!isDungeonAtTap)
+        {
+            RageClickManager.Instance.HandleAttackClicked();
+        }
+    }
+
+    /// <summary>터치가 화면에 열린 스킬 목록 안에 있는지 확인한다.</summary>
+    private bool IsPointerOverSkillPanel(PointerEventData eventData)
+    {
+        if (_skillPanel == null || !_skillPanel.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        // 이동 중인 스킬 목록은 슬롯 입력을 통과시키지만 배경 공격은 막는다.
+        return RectTransformUtility.RectangleContainsScreenPoint(
+            _skillPanel, eventData.position, eventData.pressEventCamera);
+    }
+
+    /// <summary>치명타 봉인을 확인하고 이번 터치로 분노가 오르기 전의 배율로 검기를 발사한다.</summary>
+    private static void StartBasicAttack(StageManager stage, PlayerStats stats)
+    {
+        bool isCriticalSealed = stage.Debuffs?.IsCriticalSealed ?? false;
+        bool isCritical = !isCriticalSealed && CriticalHitChance.Roll(stats.CriticalChance.CurrentValue.ToDouble());
+
+        float rageMultiplier = RageClickManager.Instance.RageGaugeMultiplier;
+        BigDouble damage = stats.CalculateTapDamage(rageMultiplier, isCritical);
+        RectTransform target = (RectTransform)stage.CurrentMonster.transform;
+        Player.Instance.PlayAttack(target, isCritical, damage);
     }
 }

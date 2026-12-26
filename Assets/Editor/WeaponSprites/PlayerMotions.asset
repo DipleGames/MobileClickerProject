@@ -259,7 +259,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 264, y: 146}
+      Offset: {x: 264, y: 143}
       Angle: 97
       Scale: 1.49
     Adjustments:
@@ -293,7 +293,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 300, y: 98}
+      Offset: {x: 300, y: 92}
       Angle: -61
       Scale: 1.49
     Adjustments:
@@ -327,7 +327,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 299, y: 95}
+      Offset: {x: 299, y: 90}
       Angle: -61
       Scale: 1.49
     Adjustments:
@@ -361,7 +361,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 299, y: 86}
+      Offset: {x: 299, y: 84}
       Angle: -54
       Scale: 1.49
     Adjustments:
@@ -429,7 +429,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 288, y: 113}
+      Offset: {x: 292, y: 99}
       Angle: -59
       Scale: 1.49
     Adjustments:
@@ -463,7 +463,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 290, y: 91}
+      Offset: {x: 292, y: 86}
       Angle: -54
       Scale: 1.49
     Adjustments:
@@ -531,7 +531,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 265, y: 217}
+      Offset: {x: 265, y: 216}
       Angle: 22
       Scale: 1.49
     Adjustments:
@@ -599,7 +599,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 228, y: 160}
+      Offset: {x: 228, y: 159}
       Angle: 117
       Scale: 1.49
     Adjustments:
@@ -633,7 +633,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 210, y: 132}
+      Offset: {x: 210, y: 130}
       Angle: 122
       Scale: 1.49
     Adjustments:
@@ -667,7 +667,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 255, y: 125}
+      Offset: {x: 255, y: 120}
       Angle: 146
       Scale: 1.49
     Adjustments:
@@ -701,7 +701,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 273, y: 139}
+      Offset: {x: 273, y: 131}
       Angle: -43
       Scale: 1.49
     Adjustments:
@@ -735,7 +735,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 308, y: 140}
+      Offset: {x: 308, y: 133}
       Angle: -45
       Scale: 1.49
     Adjustments:
@@ -769,7 +769,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 307, y: 136}
+      Offset: {x: 307, y: 131}
       Angle: -45
       Scale: 1.49
     Adjustments:
@@ -803,7 +803,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 302, y: 128}
+      Offset: {x: 303, y: 125}
       Angle: -47
       Scale: 1.49
     Adjustments:
@@ -837,7 +837,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 306, y: 132}
+      Offset: {x: 306, y: 130}
       Angle: -39
       Scale: 1.49
     Adjustments:
@@ -871,7 +871,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 273, y: 127}
+      Offset: {x: 273, y: 122}
       Angle: -21
       Scale: 1.49
     Adjustments:
@@ -939,7 +939,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 238, y: 132}
+      Offset: {x: 238, y: 123}
       Angle: 107
       Scale: 1.49
     Adjustments:
@@ -973,7 +973,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 290, y: 149}
+      Offset: {x: 290, y: 145}
       Angle: 8
       Scale: 1.49
     Adjustments:
@@ -1007,7 +1007,7 @@ MonoBehaviour:
     CharacterScale: 1
     CharacterOffset: {x: 0, y: 0}
     Motion:
-      Offset: {x: 250, y: 174}
+      Offset: {x: 250, y: 173}
       Angle: 82
       Scale: 1.49
     Adjustments:

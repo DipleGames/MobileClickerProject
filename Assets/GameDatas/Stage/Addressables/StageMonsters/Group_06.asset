@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae093279280d4be1a8813538977213bd, type: 3}
+  m_Name: Group_06
+  m_EditorClassIdentifier: 
+  _monsters:
+  - monsterAOC: {fileID: 22100000, guid: 73f3c9305b378eb43b0f3b4a9b0750e9, type: 2}
+    monsterID: 35
+    monsterHP: 1000
+    isBoss: 0
+    isDie: 0
+  - monsterAOC: {fileID: 22100000, guid: ffaec13f3d50852409a9439ff5bf4611, type: 2}
+    monsterID: 36
+    monsterHP: 1000
+    isBoss: 0
+    isDie: 0
+  - monsterAOC: {fileID: 22100000, guid: 38454122dac6f3f49980ca7645bd14a8, type: 2}
+    monsterID: 37
+    monsterHP: 1000
+    isBoss: 0
+    isDie: 0
+  - monsterAOC: {fileID: 22100000, guid: 35b3c099cdf9f7a4e9f62dc19852a453, type: 2}
+    monsterID: 38
+    monsterHP: 1000
+    isBoss: 0
+    isDie: 0
+  - monsterAOC: {fileID: 22100000, guid: d707b5b3220c11d46b9e5f125e1c5cfa, type: 2}
+    monsterID: 302
+    monsterHP: 1000
+    isBoss: 1
+    isDie: 0

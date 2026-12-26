@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf186ea0b6f369641afa044bad7c2855, type: 3}
+  m_Name: FrostSeal
+  m_EditorClassIdentifier:
+  skillID: 205
+  skillName: "\ube59\uacb0"
+  skillIcon: {fileID: 21300000, guid: 9169fbfe4ffe3c397c193c95118af366, type: 3}
+  skillDesc: "\uc5bc\uc74c\uc73c\ub85c \uc801\uc744 \uacf5\uaca9\ud569\ub2c8\ub2e4. \ubcf4\uc2a4\uc5d0\uac8c \uc0ac\uc6a9\ud558\uba74 \uc81c\ud55c \uc2dc\uac04\uc744 3\ucd08\uac04 \uba48\ucda5\ub2c8\ub2e4."
+  skillCoolTime: 35
+  skillMultiplier: 40
+  damageGrowthMultiplier: 1.2
+  purchaseSettings:
+    requiredClearedLayers: 4
+    requiredGold: 10000000000
+  upgradeSettings:
+    baseUpgradeCost: 10000000000
+    upgradeCostMultiplier: 1.2
+    maxLevel: 20
+  skillEffect: {fileID: 11400000, guid: 3425d387a35f4c47a38cff36c1a2af20, type: 2}
+  skill_SFX: {fileID: 8300000, guid: 7e01514ec6d847f695128e602aa183ab, type: 3}

@@ -8,5 +8,5 @@ public class BuffConfig : ScriptableObject
     public string description; // 효과 설명이다.
     public Sprite icon; // 목록 아이콘이다.
     [Min(0.01f)] public float multiplier = 2f; // 효과 배율이다.
-    [Min(1f)] public float durationSeconds = 600f; // 실제 시간 기준 지속시간이다.
+    [Min(1f)] public float durationSeconds = 900f; // 실제 시간 기준 지속시간이다.
 }

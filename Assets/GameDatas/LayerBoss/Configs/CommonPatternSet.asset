@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a318616b6bca4432bdaec792e2ebc30e, type: 3}
+  m_Name: CommonPatternSet
+  m_EditorClassIdentifier:
+  firstImpact: 3
+  interval: 5
+  patterns:
+  - {fileID: 11400000, guid: f5fb39d2bb2b4898bbe5260dc74b832f, type: 2}
+  - {fileID: 11400000, guid: 38f42b6608fa417a912c4f3cb0d004ff, type: 2}
+  - {fileID: 11400000, guid: 895576e8984d4c9aad0402c0a63a4453, type: 2}
+  - {fileID: 11400000, guid: cdc387c6ffd24802bce2844f27c36aa9, type: 2}
+  - {fileID: 11400000, guid: d1e27286b9a1480081944c721a82ba80, type: 2}
+  - {fileID: 11400000, guid: 93944d33d60f41f4aace44302313eae0, type: 2}
+  - {fileID: 11400000, guid: d4b8d4c483b046e7b3a3963f70259603, type: 2}
+  - {fileID: 11400000, guid: 50e21d446f274ca9959a5f91085dd451, type: 2}
