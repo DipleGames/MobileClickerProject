@@ -33,7 +33,7 @@ MonoBehaviour:
   _sfxSource: {fileID: 1024465932}
   _attackImpactInterval: 0.08
   _lobbyBGM: {fileID: 8300000, guid: 260ee0ded24432a43b0e49d31f250fde, type: 3}
-  _lobbyVolume: 1
+  _lobbyVolume: 0.75
   _gameBGM: {fileID: 8300000, guid: 5e1c2e97bca47fb4fa87a0d502b69f3c, type: 3}
   _gameVolume: 0.3
 --- !u!4 &407914568

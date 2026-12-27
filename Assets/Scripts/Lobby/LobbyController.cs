@@ -20,6 +20,14 @@ public sealed class LobbyController : MonoBehaviour
     private bool _isStarting; // 준비 중 한 번만 받을 전투 시작 요청
     private LobbyCloudSaveFlow _cloudSaveFlow; // 현재 로그인 계정의 저장 선택 결과
     private Coroutine _preparation; // 로비에서 시작한 조회가 끝날 때까지 중복 실행을 막는다.
+    private DiamondShopView _shopView; // 계정이 바뀌어도 같은 로비에서는 상점 화면을 재사용한다.
+    private DiamondShop _shop; // 저장 선택이 끝난 계정에서만 유지할 다이아 상점이다.
+
+    /// <summary>로비에서 복귀 보상용 광고 한 개를 미리 준비한다.</summary>
+    private void Start()
+    {
+        AdManager.Instance?.PrepareRewardedAd(RewardedPlacement.OfflineReward);
+    }
 
     /// <summary>
     /// 로비 진입 시점을 기록하고 시간 확인, 인증, 복귀 보상, 출석과 소식 갱신을 연결한다.
@@ -57,10 +65,12 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 로비를 떠날 때 프로필과 보상 화면을 잠그고 시각 확인, 자정 갱신 및 화면 이벤트 구독을 해제한다.
+    /// 로비를 떠날 때 프로필과 보상 화면을 잠그고 상점 세션, 시각 확인, 자정 갱신 및 화면 이벤트 구독을 해제한다.
     /// </summary>
     private void OnDisable()
     {
+        _shop?.Dispose();
+        _shop = null;
         GameTimeService.FirstSynchronized -= HandleTimeSynchronized;
         if (_offlineRewardPopup != null)
         {
@@ -288,7 +298,7 @@ public sealed class LobbyController : MonoBehaviour
         }
     }
 
-    /// <summary>선택된 진행을 모든 로비 팝업에 전달하고 인증과 저장 선택 중에는 함께 잠근다.</summary>
+    /// <summary>선택된 진행을 로비 팝업과 상점에 전달하고 인증과 저장 선택 중에는 함께 잠근다.</summary>
     private void SetLobbyProfile(SaveData data)
     {
         if (data != null)
@@ -306,6 +316,33 @@ public sealed class LobbyController : MonoBehaviour
         }
         _lobbyView.SetProfileProgress(data, _progress);
         _communityMenu.SetProfile(data);
+        BindDiamondShop(data == null ? null : ShopAccount.GetPlayerId());
+    }
+
+    /// <summary>보상 저장으로 프로필이 갱신되어도 동일한 계정에는 중복 로그인하지 않는다.</summary>
+    private void BindDiamondShop(string playerId)
+    {
+        if (_shop?.PlayerId == playerId)
+        {
+            return;
+        }
+
+        _shop?.Dispose();
+        _shop = null;
+        if (string.IsNullOrEmpty(playerId))
+        {
+            return;
+        }
+
+        if (_shopView == null)
+        {
+            _shopView = _lobbyView.CreateDiamondShop();
+        }
+        if (_shopView != null)
+        {
+            _shop = new DiamondShop(_shopView.ServerAddress, playerId, _shopView, IsLobbyProfileReady);
+            _shop.RequestRefresh();
+        }
     }
 
     /// <summary>저장 선택이 완료된 동일한 로비 프로필에만 출석 또는 우편 수령을 요청한다.</summary>

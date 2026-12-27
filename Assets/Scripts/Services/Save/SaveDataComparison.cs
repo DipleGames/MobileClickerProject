@@ -67,11 +67,11 @@ public static class SaveDataComparison
         return data.attendanceClaimedDays == 0 && data.attendanceWeekMask >= lastBit && data.attendanceWeekMask < lastBit * 2;
     }
 
-    /// <summary>골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
+    /// <summary>골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편·상점 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
-                data.HasValidGold() &&
+                data.HasValidGold() && data.lastShopDelivery >= 0 &&
                 data.saveVersion == SaveData.CurrentVersion && data.spiritAwakening.IsValid &&
                 data.deferredRewardStartUtcTicks >= SaveData.NoRewardBaseline &&
                 data.deferredRewardStartUtcTicks <= DateTime.MaxValue.Ticks &&
@@ -189,7 +189,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 기존 해시 순서를 유지하고 주간 출석, 우편, 던전과 정령 각성·초월 기록은 있을 때만 추가한다. 아이템·우편·던전은 ID 순으로 쓴다.
+    /// 기존 해시 순서를 유지하고 주간 출석, 우편, 던전과 정령 각성·초월, 상점 수령 기록은 있을 때만 추가한다. 아이템·우편·던전은 ID 순으로 쓴다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -318,6 +318,11 @@ public static class SaveDataComparison
                     writer.Write(state.leftLevel);
                     writer.Write(state.abilityLevel);
                     writer.Write(state.rightLevel);
+                }
+                if (data.lastShopDelivery > 0)
+                {
+                    writer.Write("lastShopDelivery");
+                    writer.Write(data.lastShopDelivery);
                 }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);

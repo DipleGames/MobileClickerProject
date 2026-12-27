@@ -81,7 +81,7 @@ public class OfflineRewardPopup : Popup
         {
             _ads.RequestReload();
         }
-        else if (!_ads.TryShowRewardedAd(() => HandleRewardEarned(pending)))
+        else if (!_ads.TryShowRewardedAd(RewardedPlacement.OfflineReward, () => HandleRewardEarned(pending)))
         {
             HandleAdStateChanged(_ads.State);
         }

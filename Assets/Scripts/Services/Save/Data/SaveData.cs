@@ -35,6 +35,7 @@ public class SaveData
     public int attendanceClaimedDays; // V4·V5 진행 비교를 위해 보존하고 첫 요일별 수령 때 비우는 누적 일차다.
     public int attendanceWeekMask; // 마지막 수령일이 속한 주의 월요일부터 일요일을 비트 0~6에 기록한다.
     public List<int> claimedMailIds = new(); // 선택한 프로필에서 보상을 받은 우편 고유 번호다.
+    public long lastShopDelivery; // 인벤토리 저장 후 응답이 끊겨도 같은 교환을 한 번만 적용한다.
 
     public List<DungeonEntryData> dungeonEntries = new(); // 입장한 적이 있는 던전만 고유 번호별로 기록한다.
 

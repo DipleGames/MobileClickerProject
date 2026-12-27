@@ -21,7 +21,7 @@ public sealed class LobbyView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _cloudStatusText; // 현재 클라우드 저장 처리 상태
     [SerializeField] private TMP_Text _profileNameText; // 상단 프로필의 계정명 또는 게스트 표시
     [SerializeField] private TMP_Text _goldText; // 상단 골드 보유량이다.
-    [SerializeField] private TMP_Text _diamondText; // 다이아 재화 연결 전까지 표시할 잔액이다.
+    [SerializeField] private TMP_Text _diamondText; // 다이아 상점의 진입 위치와 서버에서 받은 잔액이다.
     [SerializeField] private TMP_Text _stageText; // 전투 시작 버튼 위의 복귀 스테이지다.
     [SerializeField] private TMP_Text _stageShadow; // 도트 글자 아래의 그림자다.
     [SerializeField] private TMP_Text _loginLabel; // 수동 로그인 진행과 재시도를 안내한다.
@@ -122,11 +122,28 @@ public sealed class LobbyView : MonoBehaviour
         _profileNameText.text = displayName;
     }
 
-    /// <summary>확정한 저장본의 골드를 소수점 한 자리까지 표시하고 다이아, 복귀 스테이지, 상세 정보와 가방을 갱신한다.</summary>
+    /// <summary>기존 상단 다이아 위치에 열기 버튼을 붙이고 로비 안전 영역에 상점 팝업을 둔다.</summary>
+    internal DiamondShopView CreateDiamondShop()
+    {
+        GameObject asset = Resources.Load<GameObject>("DiamondShop");
+        if (asset == null || !asset.TryGetComponent(out DiamondShopView prefab) ||
+            string.IsNullOrEmpty(prefab.ServerAddress))
+        {
+            return null;
+        }
+        DiamondShopView shop = Instantiate(prefab, _diamondText.transform.parent.parent);
+        shop.Bind(_diamondText);
+        return shop;
+    }
+
+    /// <summary>로비 저장본으로 골드, 복귀 스테이지, 상세 정보와 가방을 갱신하고 상점 잔액은 계정 선택 중에만 비운다.</summary>
     internal void SetProfileProgress(SaveData data, LobbyProgress progress)
     {
         _goldText.text = data == null ? "-" : NumberFormatter.Format(data.Gold);
-        _diamondText.text = data == null ? "-" : "0";
+        if (data == null || string.IsNullOrEmpty(SaveManager.Instance.PlayerId) && !Application.isEditor)
+        {
+            _diamondText.text = "-";
+        }
         string stage = data == null ? "-" : Mathf.Max(1, data.currentStage).ToString("N0");
         _stageText.text = $"<color=#FFDE96>STAGE</color>  {stage}";
         _stageShadow.text = $"STAGE  {stage}";

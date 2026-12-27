@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!.dockerignore
+!SlashMonster.Api.csproj
+!Program.cs
+!Google/
+!Google/*.cs
+!Storage/
+!Storage/*.cs
+!Shop/
+!Shop/*.cs

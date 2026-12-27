@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Editor": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "http://127.0.0.1:5184",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Logging__EventLog__LogLevel__Default": "None"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+bin
+obj
+App_Data
+.env*
+*.local.json
+*.pem
+*credentials*.json
+*service-account*.json
+appsettings.Development.json
+Properties

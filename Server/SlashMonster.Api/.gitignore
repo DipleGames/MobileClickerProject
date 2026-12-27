@@ -1,0 +1,10 @@
+!SlashMonster.Api.csproj
+bin/
+obj/
+App_Data/
+*.local.json
+.env
+*.pem
+*.p12
+*credentials*.json
+*service-account*.json

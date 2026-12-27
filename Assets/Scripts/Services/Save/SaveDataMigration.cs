@@ -11,7 +11,7 @@ internal static class SaveDataMigration
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>진행과 출석·우편·던전·정령 각성 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>기존 진행과 선택 필드인 상점 수령 번호를 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -67,6 +67,8 @@ internal static class SaveDataMigration
                 ReadInteger(root["attendanceClaimedDays"]) != result.attendanceClaimedDays ||
                 ReadInteger(root["attendanceWeekMask"]) != result.attendanceWeekMask ||
                 !MatchesMailIds(root["claimedMailIds"], result.claimedMailIds) ||
+                (root["lastShopDelivery"] != null && (root["lastShopDelivery"].Type != JTokenType.Integer ||
+                    (long)root["lastShopDelivery"] != result.lastShopDelivery)) ||
                 !MatchesDungeonEntries(root["dungeonEntries"], result.dungeonEntries) ||
                 !MatchesAwakening(root["spiritAwakening"], result.spiritAwakening) ||
                 !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||

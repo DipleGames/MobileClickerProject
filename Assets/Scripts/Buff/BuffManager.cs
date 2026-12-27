@@ -9,6 +9,12 @@ public class BuffManager : SingleTon<BuffManager>
     public IReadOnlyList<BuffConfig> BuffConfigs => _buffConfigs;
     public event Action OnBuffChanged; // 축복 적용과 만료 알림이다.
 
+    /// <summary>전투 시작 시 모든 축복이 공유하는 보상형 광고를 준비한다.</summary>
+    private void Start()
+    {
+        AdManager.Instance?.PrepareRewardedAd(RewardedPlacement.Blessing);
+    }
+
     /// <summary>
     /// 저장된 만료 시각을 복원하고 유효한 축복의 능력치를 적용한다.
     /// </summary>

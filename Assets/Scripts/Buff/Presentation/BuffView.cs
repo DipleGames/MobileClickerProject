@@ -85,7 +85,7 @@ public class BuffView : MonoBehaviour
             AdManager.Instance.RequestReload();
             return;
         }
-        AdManager.Instance.TryShowRewardedAd(() => BuffManager.Instance.TryActivateBuff(buffType));
+        AdManager.Instance.TryShowRewardedAd(RewardedPlacement.Blessing, () => BuffManager.Instance.TryActivateBuff(buffType));
     }
 
     /// <summary>

@@ -24,6 +24,7 @@ public class SaveManager : SingleTon<SaveManager>
     private bool _leftBeforeTimeSync; // 씬 전환 중 첫 응답이 와도 로비에서 처리하지 못한 보상을 유지한다.
     private readonly OfflineRewardWindow _offlineWindow = new(); // 미정산 상태에서 접속해 있던 시간만 복귀 보상에서 제외한다.
     private readonly List<int> _claimedMailIds = new(); // 로비에서 수령한 우편 기록을 전투 저장에 유지한다.
+    private long _lastShopDelivery; // 로비에서 저장한 상점 수령 번호를 전투와 초기화 시 보존한다.
 
     public DungeonEntryLedger DungeonEntries { get; } = new(); // 현재 프로필에서 저장이 끝난 던전 입장 기록이다.
     public LocalSaveService LocalSaveService => _localSaveService;
@@ -48,7 +49,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>
-    /// 계정별 저장 서비스와 복귀 시간 추적을 준비하고 씬 이동 후에도 연결 상태 확인을 유지한다.
+    /// 에디터 상점 전용 사본 또는 일반 프로필을 열고 씬 이동 후에도 복귀 시간과 연결 상태를 추적한다.
     /// </summary>
     protected override void Awake()
     {
@@ -58,7 +59,11 @@ public class SaveManager : SingleTon<SaveManager>
             return;
         }
         _offlineWindow.BeginSession(GameTimeService.Realtime);
-        _profiles = new SaveProfileService(Application.persistentDataPath);
+        string saveRoot = Application.persistentDataPath;
+#if UNITY_EDITOR
+        saveRoot = EditorShopGuest.PrepareSaveRoot(saveRoot);
+#endif
+        _profiles = new SaveProfileService(saveRoot);
         _localSaveService = _profiles.Open(null);
         savePath = _localSaveService.SavePath;
         _cloudSaveService = new CloudSaveService(() => GooglePlayManager.Instance != null
@@ -82,7 +87,7 @@ public class SaveManager : SingleTon<SaveManager>
         ClearSnapshot();
     }
 
-    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액, 출석·우편·던전 기록을 비운다.</summary>
+    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액, 출석·우편·상점·던전 기록을 비운다.</summary>
     private void ClearSnapshot()
     {
         _lastContentHash = null;
@@ -90,13 +95,14 @@ public class SaveManager : SingleTon<SaveManager>
         _lastAttendanceDay = 0;
         _attendanceClaimedDays = 0;
         _attendanceWeekMask = 0;
+        _lastShopDelivery = 0;
         _claimedMailIds.Clear();
         DungeonEntries.RestoreEntries(null);
         _saveRevision = 0;
         _ancestors.Clear();
     }
 
-    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액, 출석·우편·던전 기록을 다음 저장의 기준으로 삼는다.</summary>
+    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액, 출석·우편·상점·던전 기록을 다음 저장의 기준으로 삼는다.</summary>
     private void RememberSnapshot(SaveData data, string hash)
     {
         _lastContentHash = hash;
@@ -104,6 +110,7 @@ public class SaveManager : SingleTon<SaveManager>
         _lastAttendanceDay = data.lastAttendanceDay;
         _attendanceClaimedDays = data.attendanceClaimedDays;
         _attendanceWeekMask = data.attendanceWeekMask;
+        _lastShopDelivery = data.lastShopDelivery;
         _claimedMailIds.Clear();
         _claimedMailIds.AddRange(data.claimedMailIds);
         DungeonEntries.RestoreEntries(data);
@@ -360,7 +367,7 @@ public class SaveManager : SingleTon<SaveManager>
         return data;
     }
 
-    /// <summary>보상 화면과 실제 수령에 동일한 진행 번호, 보유 아이템과 중복 수령 방지 기록을 복사한다.</summary>
+    /// <summary>보상 화면과 실제 수령에 동일한 진행 번호, 보유 아이템과 우편·상점 수령 기록을 복사한다.</summary>
     private void CopyRewardState(SaveData data)
     {
         data.saveRevision = _saveRevision;
@@ -369,6 +376,7 @@ public class SaveManager : SingleTon<SaveManager>
         data.attendanceClaimedDays = _attendanceClaimedDays;
         data.attendanceWeekMask = _attendanceWeekMask;
         data.claimedMailIds = new List<int>(_claimedMailIds);
+        data.lastShopDelivery = _lastShopDelivery;
     }
 
     /// <summary>재접속 시 샌드백은 사라지므로 바닥 골드를 지갑에 넣지 않고 저장 잔액에만 포함한다.</summary>
@@ -461,7 +469,7 @@ public class SaveManager : SingleTon<SaveManager>
         return saveData;
     }
 
-    /// <summary>초기화 시 복귀 기준을 새로 정하고 같은 프로필의 우편 수령과 던전 사용 기록은 유지한다.</summary>
+    /// <summary>초기화 시 복귀 기준을 새로 정하고 같은 프로필의 우편·상점 수령과 던전 사용 기록은 유지한다.</summary>
     public void ResetSaveData()
     {
         Debug.Log("[Reset] 초기화 버튼 호출 성공");
@@ -485,6 +493,7 @@ public class SaveManager : SingleTon<SaveManager>
             currentStage = 1,
             currentScore = 0,
             claimedMailIds = new List<int>(_claimedMailIds),
+            lastShopDelivery = _lastShopDelivery,
             dungeonEntries = DungeonEntries.CopyEntries()
         };
         resetData.SetInitialSaveTime(GameTimeService.UtcNow, GameTimeService.IsSynchronized);

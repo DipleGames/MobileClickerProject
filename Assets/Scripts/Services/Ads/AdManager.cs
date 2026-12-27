@@ -8,6 +8,7 @@ public class AdManager : SingleTon<AdManager>
     [SerializeField] private string _androidRewardedAdUnitId = "ca-app-pub-3940256099942544/5224354917"; // Google 공식 Android 테스트 광고 ID다.
     [SerializeField] private string _iosRewardedAdUnitId = "ca-app-pub-3940256099942544/1712485313"; // Google 공식 iOS 테스트 광고 ID다.
     private IAdService _service; // SDK 구현을 추상화하는 광고 서비스다.
+    private RewardedPlacement _placement; // 현재 씬에서 미리 로드한 광고의 보상 용도다.
     private bool _requestInProgress; // 동시에 여러 보상 요청을 받지 않는다.
     public AdState State => _service?.State ?? AdState.Uninitialized;
     public bool CanShowAd => !_requestInProgress && State == AdState.Ready;
@@ -17,17 +18,24 @@ public class AdManager : SingleTon<AdManager>
     public event Action RewardGranted; // 보상 전달이 끝난 광고만 한 번 알린다.
 
     /// <summary>
-    /// 실행 환경에 맞는 광고 서비스를 선택하고 첫 광고를 준비한다.
+    /// 씬에서 요청한 보상 용도와 실행 환경에 맞는 서비스를 한 번만 준비한다.
     /// </summary>
-    private void Start()
+    internal void PrepareRewardedAd(RewardedPlacement placement)
     {
+        if (_service != null)
+        {
+            return;
+        }
+        _placement = placement;
         if (Application.isEditor && _useMockInEditor)
         {
             _service = new MockAdService(this, _mockGrantsReward);
         }
         else
         {
-            string adUnitId = Application.platform == RuntimePlatform.IPhonePlayer ? _iosRewardedAdUnitId : _androidRewardedAdUnitId;
+            string adUnitId = Application.platform == RuntimePlatform.IPhonePlayer
+                ? _iosRewardedAdUnitId
+                : RewardedAdUnits.GetAndroidId(placement, _androidRewardedAdUnitId);
             _service = new AdMobService(adUnitId);
         }
         _service.StateChanged += HandleAdStateChanged;
@@ -35,11 +43,11 @@ public class AdManager : SingleTon<AdManager>
     }
 
     /// <summary>
-    /// 보상을 한 번 전달한 뒤 지급을 알리고 거절·동기 예외 시 요청 잠금을 해제한다.
+    /// 준비한 용도와 같은 요청에만 보상을 한 번 전달하고 거절·동기 예외 시 요청 잠금을 해제한다.
     /// </summary>
-    public bool TryShowRewardedAd(Action onRewardEarned)
+    internal bool TryShowRewardedAd(RewardedPlacement placement, Action onRewardEarned)
     {
-        if (!CanShowAd)
+        if (placement != _placement || !CanShowAd)
         {
             return false;
         }
