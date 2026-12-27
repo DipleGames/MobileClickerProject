@@ -5,7 +5,8 @@ using BreakInfinity;
 
 public class SaveData
 {
-    public const int CurrentVersion = 11; // V11부터 초월 조합과 위치별 증폭 단계를 보존한다.
+    public const int CurrentVersion = 12; // V12부터 계정별 첫 전투 안내 기록을 보존한다.
+    public TutorialProgress tutorialProgress = TutorialProgress.Active; // 신규·초기화 프로필만 안내를 시작한다.
     public const long NoRewardBaseline = -1; // 첫 동기화 전 새 프로필에는 인정할 오프라인 구간이 없다.
     public const int LegacyPlayerCount = 3; // 기존 해시에서 플레이어가 차지한 레벨 수다.
     public const int LegacySpiritCount = 2; // 기존 해시에서 정령이 차지한 레벨 수다.

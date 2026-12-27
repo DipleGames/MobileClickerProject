@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11afb4ce261982f11eadc1f84b7ee4d3, type: 3}
+  m_Name: FirstBattle
+  m_EditorClassIdentifier:
+  _skill: {fileID: 11400000, guid: 4a335c3022b845d4da463cb719d01d57, type: 2}
+  _completed: "훈련 완료"
+  _steps:
+  - step: 1
+    message: "화면의 <color=#FFD179>빈곳</color>을 눌러 공격해봐!\n<color=#FFD179>남은 횟수 {hits}</color>"
+    height: 0.68
+    dim: 0.19
+    pointer: 1
+    seconds: 0
+  - step: 2
+    message: "연습 골드를 얻었어. <color=#FFD179>강화</color>를 열어 봐."
+    height: 0.68
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 4
+    message: "<color=#FFD179>공격력</color>을 한 번 올려 보자."
+    height: 0.382
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 5
+    message: "공격력 강화"
+    height: 0.365
+    dim: 0.32
+    pointer: 0
+    seconds: 1.05
+  - step: 3
+    message: "<color=#FFD179>강화</color>를 다시 눌러 창을 닫아 줘."
+    height: 0.382
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 7
+    message: "이번엔 한 방이면 돼. <color=#FFD179>빈 곳</color>을 톡 눌러 봐!"
+    height: 0.68
+    dim: 0.18
+    pointer: 1
+    seconds: 0
+  - step: 8
+    message: "<color=#FFD179>스킬</color>을 열어 강한 공격을 배워 보자."
+    height: 0.68
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 10
+    message: "<color=#FFD179>{skill}</color> 카드를 눌러 봐."
+    height: 0.382
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 11
+    message: "연습 골드로 <color=#FFD179>{skill}</color>를 배워 봐."
+    height: 0.382
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 12
+    message: "이제 <color=#FFD179>장착</color>을 눌러 줘."
+    height: 0.382
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 13
+    message: "원하는 <color=#FFD179>빈 슬롯</color>을 하나 골라 봐."
+    height: 0.382
+    dim: 0.52
+    pointer: 1
+    seconds: 0
+  - step: 14
+    message: "<color=#FFD179>유물</color>을 열어 수집 효과를 확인해 봐."
+    height: 0.382
+    dim: 0.38
+    pointer: 1
+    seconds: 0
+  - step: 17
+    message: "유물은 조건을 채우면 자동으로 효과가 생겨.\n다음은 <color=#FFD179>재련</color>이야."
+    height: 0.382
+    dim: 0.24
+    pointer: 1
+    seconds: 0
+  - step: 18
+    message: "무기를 재련하면 공격력이 올라.\n<color=#FFD179>연습 재련</color>을 눌러 봐."
+    height: 0.382
+    dim: 0.38
+    pointer: 1
+    seconds: 0
+  - step: 19
+    message: "실전 재련은 골드가 들고 실패할 수도 있어.\n이번엔 <color=#FFD179>각성</color>을 열어 봐."
+    height: 0.382
+    dim: 0.24
+    pointer: 1
+    seconds: 0
+  - step: 20
+    message: "<color=#FFD179>정령</color>을 누르면 정수를 먹고 성장해.\n마지막 한 개를 줘 볼까?"
+    height: 0.382
+    dim: 0.38
+    pointer: 1
+    seconds: 0
+  - step: 21
+    message: "첫 각성으로 정령 일반 공격력이 5% 올랐어.\n<color=#FFD179>각성</color>을 다시 눌러 전투로 돌아가자."
+    height: 0.382
+    dim: 0.24
+    pointer: 1
+    seconds: 0
+  - step: 15
+    message: "<color=#FFD179>{skill}</color>로 보스를 쓰러뜨려!"
+    height: 0.68
+    dim: 0.23
+    pointer: 1
+    seconds: 0
+  - step: 16
+    message: "실전 돌입"
+    height: 0.5
+    dim: 0.78
+    pointer: 0
+    seconds: 1.55

@@ -18,6 +18,7 @@ public class SaveManager : SingleTon<SaveManager>
     private readonly List<string> _ancestors = new(); // 가장 최근 저장 이력을 게임 상태와 분리해 보관한다.
     private string _lastContentHash; // 마지막으로 로컬에 기록한 진행 해시다.
     private double _lastStandardGold; // 잔액이 그대로일 때 이전 저장본의 double 값을 보존한다.
+    private TutorialProgress _tutorialProgress; // 전투 중에도 마지막으로 확정한 훈련 결과를 유지한다.
     private int _lastAttendanceDay; // 로비에서 확정한 수령일을 전투 저장에도 보존한다.
     private int _attendanceClaimedDays; // 첫 요일별 수령 전까지 구버전 출석 기록을 보존한다.
     private int _attendanceWeekMask; // 로비에서 확정한 월~일 수령 기록을 전투 저장에 유지한다.
@@ -82,11 +83,12 @@ public class SaveManager : SingleTon<SaveManager>
         ClearSnapshot();
     }
 
-    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 잔액, 출석·우편·던전 기록을 비운다.</summary>
+    /// <summary>프로필을 바꾸거나 삭제할 때 이전 계정의 진행 이력과 훈련 결과, 잔액, 출석·우편·던전 기록을 비운다.</summary>
     private void ClearSnapshot()
     {
         _lastContentHash = null;
         _lastStandardGold = 0;
+        _tutorialProgress = TutorialProgress.Active;
         _lastAttendanceDay = 0;
         _attendanceClaimedDays = 0;
         _attendanceWeekMask = 0;
@@ -96,10 +98,11 @@ public class SaveManager : SingleTon<SaveManager>
         _ancestors.Clear();
     }
 
-    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 금액, 출석·우편·던전 기록을 다음 저장의 기준으로 삼는다.</summary>
+    /// <summary>마지막으로 복원하거나 기록한 진행의 이력과 훈련 결과, 잔액, 출석·우편·던전 기록을 다음 저장의 기준으로 삼는다.</summary>
     private void RememberSnapshot(SaveData data, string hash)
     {
         _lastContentHash = hash;
+        _tutorialProgress = data.tutorialProgress;
         _lastStandardGold = data.currentScoreExponent == 0 ? data.currentScore : 0;
         _lastAttendanceDay = data.lastAttendanceDay;
         _attendanceClaimedDays = data.attendanceClaimedDays;
@@ -228,8 +231,33 @@ public class SaveManager : SingleTon<SaveManager>
         return true;
     }
 
-    /// <summary>로비 저장을 다시 읽고 보상과 수령 기록을 한 번에 쓴다. 최초 생성과 복귀 기본 지급 시에만 기준을 정한다.</summary>
+    /// <summary>보상과 수령 기록을 선택된 로비 프로필에 한 번에 쓴다.</summary>
     internal bool TrySaveLobbyReward(Func<SaveData, bool> applyReward)
+    {
+        return TrySaveProfileChange(applyReward);
+    }
+
+    /// <summary>입장할 때 선택한 프로필의 활성 훈련을 완료 또는 건너뛰기로만 변경한다.</summary>
+    internal bool TrySaveTutorialResult(LocalSaveService profile, TutorialProgress result)
+    {
+        if (profile != _localSaveService || GooglePlayManager.Instance.GetAuthenticatedPlayerId() != PlayerId ||
+            (result != TutorialProgress.Completed && result != TutorialProgress.Skipped))
+        {
+            return false;
+        }
+        return TrySaveProfileChange(data =>
+        {
+            if ((data.tutorialProgress & TutorialProgress.Active) == 0)
+            {
+                return false;
+            }
+            data.tutorialProgress = result;
+            return true;
+        });
+    }
+
+    /// <summary>전투 추적 전에 최신 저장을 다시 읽고 허용된 변경과 이력을 함께 기록한다.</summary>
+    private bool TrySaveProfileChange(Func<SaveData, bool> applyChange)
     {
         if (_trackedStageManager != null || _cloudSaveService.RequiresLobby)
         {
@@ -243,19 +271,19 @@ public class SaveManager : SingleTon<SaveManager>
         }
         catch (Exception exception)
         {
-            SaveDiagnostics.Warn($"로비 보상 수령 전 저장 읽기 실패: {exception.Message}");
+            SaveDiagnostics.Warn($"전투 진입 전 저장 읽기 실패: {exception.Message}");
             return false;
         }
 
         if (string.IsNullOrEmpty(data.lastSaveTime))
         {
-            // 첫 전투 전에 보상을 받은 신규 프로필만 최초 저장 시각을 만든다.
+            // 첫 전투 전에 저장하는 신규 프로필만 최초 저장 시각을 만든다.
             data.currentStage = 1;
             data.SetInitialSaveTime(GameTimeService.UtcNow, GameTimeService.IsSynchronized);
             ClearSnapshot();
         }
 
-        if (!applyReward(data) || !TrySaveSnapshot(data, false))
+        if (!applyChange(data) || !TrySaveSnapshot(data, false))
         {
             return false;
         }
@@ -423,7 +451,7 @@ public class SaveManager : SingleTon<SaveManager>
         return true;
     }
 
-    /// <summary>재개 단계, 미정산 골드, 복귀 기준과 인벤토리, 정령 각성과 확정한 출석·우편·던전 기록의 복사본을 만든다.</summary>
+    /// <summary>재개 단계, 확정된 훈련 결과, 미정산 골드, 복귀 기준과 인벤토리, 정령 각성과 출석·우편·던전 기록의 복사본을 만든다.</summary>
     private SaveData BuildProgressSnapshot()
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -442,6 +470,7 @@ public class SaveManager : SingleTon<SaveManager>
         SaveData saveData = new SaveData()
         {
             currentStage = stage.ResumeStage,
+            tutorialProgress = _tutorialProgress,
             playerStatDatas = stats.GetPlayerStatSaveData(),
             spiritStatDatas = stats.GetSpiritStatSaveData(),
             lastSaveTime = GameTimeService.UtcNow.UtcDateTime.ToString("O"),

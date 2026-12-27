@@ -11,7 +11,7 @@ internal static class SaveDataMigration
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>진행과 출석·우편·던전·정령 각성 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>튜토리얼을 포함한 진행 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -61,6 +61,7 @@ internal static class SaveDataMigration
             // JsonUtility가 소수점 끝자리를 바꾸면 진행 해시가 달라지므로 원문에서 읽은 값을 쓴다.
             result.currentScore = (double)root["currentScore"];
             if (result.currentScoreExponent != (long)root["currentScoreExponent"] || HasLegacyFields(root) ||
+                ReadInteger(root["tutorialProgress"]) != (int)result.tutorialProgress ||
                 result.deferredRewardStartUtcTicks != (long)root["deferredRewardStartUtcTicks"] ||
                 root["refinementStoneCount"] != null || !MatchesItems(root["itemDatas"], result.itemDatas) ||
                 ReadInteger(root["lastAttendanceDay"]) != result.lastAttendanceDay ||
@@ -107,6 +108,7 @@ internal static class SaveDataMigration
                 8 => TryMigrateV8ToV9(root),
                 9 => TryMigrateV9ToV10(root),
                 10 => TryMigrateV10ToV11(root),
+                11 => TryMigrateV11ToV12(root),
                 _ => false
             };
             if (!migrated)
@@ -242,6 +244,17 @@ internal static class SaveDataMigration
             return false;
         }
         awakening["transcendence"] = JObject.Parse(JsonUtility.ToJson(default(SpiritTranscendenceData)));
+        return true;
+    }
+
+    /// <summary>기존 프로필에는 첫 전투 안내를 다시 표시하지 않고 이전 진행 해시를 유지한다.</summary>
+    private static bool TryMigrateV11ToV12(JObject root)
+    {
+        if (root["tutorialProgress"] != null)
+        {
+            return false;
+        }
+        root["tutorialProgress"] = (int)TutorialProgress.Completed;
         return true;
     }
 

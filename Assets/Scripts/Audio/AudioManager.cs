@@ -67,7 +67,7 @@ public class AudioManager : SingleTon<AudioManager>
     }
 
     /// <summary>
-    /// 씬에 맞는 배경 음악과 볼륨을 적용한다.
+    /// 로비와 전투의 배경 음악을 선택하고 훈련에서 실전까지 같은 곡을 사용한다.
     /// </summary>
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -77,6 +77,7 @@ public class AudioManager : SingleTon<AudioManager>
                 PlayBackgroundMusic(_lobbyBGM, _lobbyVolume);
                 break;
 
+            case "TutorialScene":
             case "GameScene":
                 PlayBackgroundMusic(_gameBGM, _gameVolume);
                 break;
