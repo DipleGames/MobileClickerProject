@@ -7,7 +7,7 @@ public sealed class SkillDetailPanel : MonoBehaviour
 {
     [SerializeField] private TMP_Text _title; // 선택한 스킬의 이름이다.
     [SerializeField] private TMP_Text _level; // 습득 전에는 미리보기 기준을 안내한다.
-    [SerializeField] private TMP_Text _cooldown; // 설정에 지정된 기본 재사용 시간이다.
+    [SerializeField] private TMP_Text _cooldown; // 다음 시전에 적용할 재사용 시간이다.
     [SerializeField] private TMP_Text _description; // 상세창으로 이어지는 효과 설명이다.
     [SerializeField] private TMP_Text _basis; // 공격별 피해 계산 기준이다.
     [SerializeField] private TMP_Text _damage; // 현재 및 다음 단계의 계수다.
@@ -29,7 +29,7 @@ public sealed class SkillDetailPanel : MonoBehaviour
         _purchase.onClick.AddListener(() => _card.RequestPurchase());
     }
 
-    /// <summary>현재 스킬의 설명과 실제 수치, 개방 조건 및 강화 가능 여부를 갱신한다.</summary>
+    /// <summary>현재 스킬의 설명과 재사용 시간, 개방 조건 및 강화 가능 여부를 갱신한다.</summary>
     public void Show(SkillRowReferences card, int clearedLayers, int slot)
     {
         _card = card;
@@ -39,7 +39,7 @@ public sealed class SkillDetailPanel : MonoBehaviour
         int level = owned ? skill.Data.skillLevel : 1;
         _title.text = config.skillName;
         _level.text = owned ? $"Lv.{level}" : "미습득";
-        _cooldown.text = $"재사용 대기시간  {config.skillCoolTime:0.##}초";
+        RefreshCooldown();
         _description.text = config.skillDesc;
         _basis.text = GetDamageBasis(config) + (owned ? string.Empty : " · Lv.1");
         _equip.interactable = owned;
@@ -67,6 +67,16 @@ public sealed class SkillDetailPanel : MonoBehaviour
         else
         {
             ShowPrice("강화", null, upgrade != null && upgrade.maxLevel > 0 && level >= upgrade.maxLevel ? "MAX" : "강화 불가");
+        }
+    }
+
+    /// <summary>선택한 스킬의 다음 시전 시간을 유물과 축복에 맞춰 갱신한다.</summary>
+    internal void RefreshCooldown()
+    {
+        if (_card != null && _card.Skill != null)
+        {
+            float seconds = _card.Skill.CalculateCooldown(SkillManager.GetCooldownMultiplier());
+            _cooldown.text = $"재사용 대기시간  {seconds:0.##}초";
         }
     }
 

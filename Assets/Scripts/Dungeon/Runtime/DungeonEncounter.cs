@@ -38,9 +38,16 @@ public abstract class DungeonEncounter : MonoBehaviour
     /// <summary>각 던전의 전투 대상과 규칙을 준비하고 실제 전투를 시작한다.</summary>
     protected abstract bool TryStartEncounter();
 
-    /// <summary>첫 종료 요청에서만 입장 시점의 횟수와 완료한 보상을 함께 정산한다.</summary>
-    protected bool TrySettleEncounter(int amount)
+    /// <summary>보상 지급과 같은 저장 후보에 던전별 누적 기록을 반영한다.</summary>
+    protected virtual bool TryRecordReward(SaveData data, int amount)
     {
+        return true;
+    }
+
+    /// <summary>첫 종료 요청에서만 입장 시점의 횟수와 완료한 보상을 함께 정산한다.</summary>
+    protected bool TrySettleEncounter(int amount, out SaveData saved)
+    {
+        saved = null;
         if (!_enteredAt.HasValue)
         {
             return false;
@@ -57,7 +64,8 @@ public abstract class DungeonEncounter : MonoBehaviour
         PlayerReward reward = new(PlayerRewardType.Item, Config.RewardItem, amount);
         if (!save.TrySaveProgressChange(data =>
             save.DungeonEntries.TryApplyEntry(Config, enteredAt, data.dungeonEntries) &&
-            (amount == 0 || RewardGiver.TryGrant(data, reward)), out SaveData saved))
+            (amount == 0 || RewardGiver.TryGrant(data, reward)) &&
+            TryRecordReward(data, amount), out saved))
         {
             return false;
         }

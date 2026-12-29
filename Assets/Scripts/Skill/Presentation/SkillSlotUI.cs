@@ -58,10 +58,10 @@ public class SkillSlotUI
         }
     }
 
-    /// <summary>진행 바는 매 프레임 갱신하고 초가 바뀔 때만 아이콘 색과 숫자를 갱신한다.</summary>
+    /// <summary>시전 당시 전체 시간으로 진행 바를 갱신하고 초가 바뀔 때만 아이콘 색과 숫자를 갱신한다.</summary>
     private void UpdateCooldown(SkillRuntime skill)
     {
-        float duration = skill.Config.skillCoolTime;
+        float duration = skill.CooldownDuration;
         float remaining = skill.RemainingCoolTime;
         CooldownSlider.value = duration > 0f ? Mathf.Clamp01(remaining / duration) : 0f;
 

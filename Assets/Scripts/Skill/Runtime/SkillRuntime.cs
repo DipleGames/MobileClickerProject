@@ -6,10 +6,11 @@ public class SkillRuntime
 {
     [SerializeField] private SkillConfig _config;
     [SerializeField] private SkillData _data;
-    private float? _suspendedCooldown; // 별도 전투 중에는 원래 전투의 남은 시간을 초 단위로 보관한다.
+    private (float Remaining, float Duration)? _suspendedCooldown; // 던전 진입 전 남은 시간과 시전 당시 전체 시간을 함께 보관한다.
     public SkillConfig Config => _config;
     public SkillData Data => _data;
 
+    public float CooldownDuration { get; private set; } // 마지막 시전 시 확정한 재사용 시간으로 슬롯 게이지의 기준이다.
     public float RemainingCoolTime { get; private set; }
 
     public SkillRuntime(SkillConfig config, SkillData data)
@@ -26,9 +27,13 @@ public class SkillRuntime
         return Data.isUnlocked && RemainingCoolTime <= 0f;
     }
 
-    /// <summary>
-    /// 사용 가능한 스킬에 지정한 배율의 쿨타임을 시작하고 성공 여부를 반환한다.
-    /// </summary>
+    /// <summary>시전과 상세 정보에 같은 재사용 시간 배율을 적용한다.</summary>
+    internal float CalculateCooldown(float multiplier)
+    {
+        return Config.skillCoolTime * multiplier;
+    }
+
+    /// <summary>시전에 성공한 시점의 재사용 시간을 기록하고 남은 시간을 초기화한다.</summary>
     public bool TryUse(float cooldownMultiplier = 1f)
     {
         if (!CanUse())
@@ -36,11 +41,12 @@ public class SkillRuntime
             return false;
         }
 
-        RemainingCoolTime = Config.skillCoolTime * cooldownMultiplier;
+        CooldownDuration = CalculateCooldown(cooldownMultiplier);
+        RemainingCoolTime = CooldownDuration;
         return true;
     }
 
-    /// <summary>기존 남은 시간을 한 번만 보관하고 별도 전투에서는 바로 사용할 수 있게 한다.</summary>
+    /// <summary>남은 시간과 게이지 기준을 한 번만 보관하고 별도 전투에서는 바로 사용할 수 있게 한다.</summary>
     internal void SuspendCooldown()
     {
         if (_suspendedCooldown.HasValue)
@@ -48,11 +54,12 @@ public class SkillRuntime
             return;
         }
 
-        _suspendedCooldown = RemainingCoolTime;
+        _suspendedCooldown = (RemainingCoolTime, CooldownDuration);
+        CooldownDuration = 0f;
         RemainingCoolTime = 0f;
     }
 
-    /// <summary>별도 전투에서 사용한 쿨타임을 버리고 보관한 시점의 남은 시간을 복원한다.</summary>
+    /// <summary>별도 전투에서 사용한 쿨타임을 버리고 보관한 남은 시간과 게이지 기준을 복원한다.</summary>
     internal void ResumeCooldown()
     {
         if (!_suspendedCooldown.HasValue)
@@ -60,7 +67,7 @@ public class SkillRuntime
             return;
         }
 
-        RemainingCoolTime = _suspendedCooldown.Value;
+        (RemainingCoolTime, CooldownDuration) = _suspendedCooldown.Value;
         _suspendedCooldown = null;
     }
 

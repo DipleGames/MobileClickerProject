@@ -38,7 +38,7 @@ internal sealed class CombatPowerCalculator
         return simulation.CalculateDps(spirit, TapInterval, _hits, transcendence);
     }
 
-    /// <summary>분노와 치명타를 반영한 탭, 장착 공격 스킬과 저주의 초당 피해를 구한다.</summary>
+    /// <summary>분노와 유물 보정 후 치명타를 반영한 탭, 장착 공격 스킬과 저주의 초당 피해를 구한다.</summary>
     private BigDouble CalculateHeroDps(PlayerStats player, double refinement, double maxRage,
         ArtifactEffectSummary effects, IReadOnlyList<SkillRuntime> equipped)
     {
@@ -46,7 +46,7 @@ internal sealed class CombatPowerCalculator
         _curses.Clear();
         BigDouble attack = player.Attack.UpgradedValue * refinement * (1d + effects.AttackPowerBonus);
         BigDouble heroCritical = CalculateCriticalMultiplier(player.CriticalChance.UpgradedValue + effects.CriticalChanceBonus,
-            player.CriticalDamage.UpgradedValue + effects.CriticalValueBonus);
+            CriticalStat.ApplyDamageBonus(player.CriticalDamage.UpgradedValue, effects.CriticalValueBonus));
         BigDouble total = CalculateHeroDamage(attack, maxRage, heroCritical);
 
         // 시간 절단의 적중 시각을 먼저 정해 슬롯 순서와 무관하게 다른 스킬에 반영한다.
@@ -69,13 +69,13 @@ internal sealed class CombatPowerCalculator
         return (total + CalculateCurseDamage()) / Seconds;
     }
 
-    /// <summary>퍼센트 단위 치명타 확률을 실제 판정 범위로 제한하고 비치명타까지 포함한 배율을 구한다.</summary>
+    /// <summary>전투 판정과 같은 기준으로 치명타 확률을 비율로 변환해 평균 피해 배율을 구한다.</summary>
     private static BigDouble CalculateCriticalMultiplier(BigDouble chance, BigDouble multiplier)
     {
-        return 1d + Math.Clamp(chance.ToDouble() / 100d, 0d, 1d) * (multiplier - 1d);
+        return 1d + Probability.ToRatio(chance.ToDouble()) * (multiplier - 1d);
     }
 
-    /// <summary>첫 탭은 분노를 충전하지 않고 다음 탭부터 타격 직후에 충전한다.</summary>
+    /// <summary>방어력 적용 전 평타를 누적한다. 첫 탭은 분노를 충전하지 않고 다음 탭부터 타격 직후에 충전한다.</summary>
     private BigDouble CalculateHeroDamage(BigDouble attack, double maxRage, BigDouble critical)
     {
         double gauge = 0d;
@@ -86,7 +86,7 @@ internal sealed class CombatPowerCalculator
             if (t % TapInterval == 0)
             {
                 _hits[t]++;
-                damage += DamageCalculator.CalculateBasicAttackDamage(attack, _rage[t], 1d, critical);
+                damage += DamageCalculator.CalculateBasicAttackDamage(attack, _rage[t], critical);
                 if (t > 0)
                 {
                     gauge = Math.Min(1d, gauge + RageGain);
@@ -152,7 +152,7 @@ internal sealed class CombatPowerCalculator
         return hits;
     }
 
-    /// <summary>저주 지속 중 직격으로 발생하는 중첩과 발동을 집계한다. 처치 후 전이 피해는 단일 대상에서 발생하지 않는다.</summary>
+    /// <summary>저주 지속 중 직격을 집계하고 실제 감전 확률로 기대 피해를 구한다. 단일 대상에서는 처치 후 전이가 없다.</summary>
     private BigDouble CalculateCurseDamage()
     {
         BigDouble total = 0d;
@@ -180,7 +180,7 @@ internal sealed class CombatPowerCalculator
             }
             else if (curse.Effect.Kind == CurseKind.Shock)
             {
-                total += curse.Damage * (0.3d * hits);
+                total += curse.Damage * (Probability.ToRatio(MonsterCurses.ShockChancePercent) * hits);
             }
         }
         return total;

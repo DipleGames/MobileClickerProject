@@ -70,7 +70,7 @@ MonoBehaviour:
   m_text: +1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f0436930afba61e4dac5cb61ff0aac81, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_sharedMaterial: {fileID: 7866797681043462183, guid: f0436930afba61e4dac5cb61ff0aac81, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -78,7 +78,7 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4294967295
   m_fontColor: {r: 1, g: 1, b: 1, a: 1}
-  m_enableVertexGradient: 0
+  m_enableVertexGradient: 1
   m_colorMode: 3
   m_fontColorGradient:
     topLeft: {r: 1, g: 1, b: 1, a: 1}
@@ -163,3 +163,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _text: {fileID: 7059025138922861710}
+  _group: {fileID: 5921986559869011922}

@@ -4,13 +4,11 @@ using UnityEngine;
 /// <summary>전투와 로비에서 같은 유물 목록을 저장된 ID에 연결한다.</summary>
 public sealed class ArtifactCatalog : ScriptableObject
 {
-    [System.Serializable]
-    private sealed class ArtifactList
-    {
-        public List<ArtifactConfig> artifacts = new(); // 조건별로 묶은 유물 설정이다.
-    }
-
-    [SerializeField] private List<ArtifactList> _artifactConfigs = new(); // 전투의 조건별 유물 순서를 유지한다.
+#if UNITY_EDITOR
+    [SerializeField, HideInInspector] private int _lastIssuedId = 10000; // 삭제한 번호를 다시 발급하지 않도록 마지막 발급 번호를 보존한다.
+    public int LastIssuedId => _lastIssuedId;
+#endif
+    [SerializeField] private List<ArtifactConfig> _artifacts = new(); // 목록 순서가 도감 순서이며 저장은 개별 설정의 고정 ID를 사용한다.
 
     /// <summary>저장에 없는 유물은 잠긴 상태로 준비하고 중복 ID는 첫 번째 설정만 사용한다.</summary>
     internal IEnumerable<ArtifactRuntime> RestoreArtifacts(List<ArtifactData> saved)
@@ -28,17 +26,14 @@ public sealed class ArtifactCatalog : ScriptableObject
         }
 
         HashSet<int> registered = new();
-        foreach (ArtifactList group in _artifactConfigs)
+        foreach (ArtifactConfig config in _artifacts)
         {
-            foreach (ArtifactConfig config in group.artifacts)
+            if (config == null || !registered.Add(config.artifactId))
             {
-                if (config == null || !registered.Add(config.artifactId))
-                {
-                    continue;
-                }
-                byId.TryGetValue(config.artifactId, out ArtifactData data);
-                yield return new ArtifactRuntime(config, data ?? new ArtifactData(config.artifactId));
+                continue;
             }
+            byId.TryGetValue(config.artifactId, out ArtifactData data);
+            yield return new ArtifactRuntime(config, data ?? new ArtifactData(config.artifactId));
         }
     }
 
@@ -59,15 +54,8 @@ public sealed class ArtifactCatalog : ScriptableObject
                 yield return artifact;
                 continue;
             }
-            ArtifactUnlockCondition condition = artifact.Config.condition;
-            if (condition == null)
-            {
-                continue;
-            }
-            double value = condition.conditionType == ArtifactConditionType.HighestStage
-                ? Mathf.Max(1, data.GetHighestReachedStage())
-                : progress.GetProgress(condition.conditionType);
-            if (value >= condition.requiredValue)
+            if (progress.IsEligible(artifact.Config, Mathf.Max(1, data.GetHighestReachedStage()),
+                data.refinementLevel, data.spiritAwakening.grade))
             {
                 yield return new ArtifactRuntime(artifact.Config, new ArtifactData(artifact.Id) { isUnlocked = true });
             }

@@ -771,8 +771,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "화면의 <color=#FFD179>빈곳</color>을 눌러 공격해봐!"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

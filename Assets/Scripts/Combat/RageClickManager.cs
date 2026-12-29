@@ -24,6 +24,12 @@ public class RageClickManager : SingleTon<RageClickManager>
     /// </summary>
     public float RageGaugeMultiplier => StageManager.Instance?.IsInDungeon == true ? 1f : Mathf.Lerp(1f, MaxRageMultiplier, _rageGauge);
 
+    /// <summary>강탈 실패 시 게이지만 비운다. 다음 연타의 정상 충전과 시간 기록은 유지한다.</summary>
+    public void DrainRage()
+    {
+        _rageGauge = 0f;
+    }
+
     /// <summary>
     /// 빠른 터치에는 게이지를 더하고 느린 터치에는 게이지를 낮춘다.
     /// </summary>

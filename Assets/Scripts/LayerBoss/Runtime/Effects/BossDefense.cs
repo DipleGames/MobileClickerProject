@@ -21,6 +21,7 @@ public sealed class BossDefense : IMonsterDefense
     public int RemainingBlocks => _blocks;
     public bool IsCurseImmune => Find(BuffKind.Purify) != null;
     public event Action Changed; // 화면에 표시할 강화 목록이나 남은 방어 횟수가 바뀐 시점
+    public event Action<BuffKind> Triggered; // 공격 차단과 회복이 실제 발생한 순간의 연출 신호
 
     /// <summary>현재 도전에서 사용하는 회복 기록만 준비한다.</summary>
     public BossDefense(Monster monster, BigDouble maxHealth, PartyDebuffs debuffs, HealthPattern[] patterns)
@@ -69,7 +70,7 @@ public sealed class BossDefense : IMonsterDefense
         Changed?.Invoke();
     }
 
-    /// <summary>회복 주기와 만료가 겹치면 마지막 회복까지 처리하고 체력을 기록한다.</summary>
+    /// <summary>만료 직전의 마지막 회복까지 처리하고 실제 회복 시에만 연출을 알린다.</summary>
     public void Tick(float elapsed)
     {
         _elapsed = elapsed;
@@ -81,8 +82,12 @@ public sealed class BossDefense : IMonsterDefense
                 int ticks = (int)(elapsed >= end ? buff.duration : elapsed - _regenStart);
                 if (ticks > _healsApplied)
                 {
-                    _monster.Heal(_maxHealth * buff.ratio * (ticks - _healsApplied));
+                    BigDouble healed = _monster.Heal(_maxHealth * buff.ratio * (ticks - _healsApplied));
                     _healsApplied = ticks;
+                    if (healed > 0d)
+                    {
+                        Triggered?.Invoke(BuffKind.Regeneration);
+                    }
                 }
             }
             if (elapsed >= end)
@@ -104,7 +109,7 @@ public sealed class BossDefense : IMonsterDefense
         }
     }
 
-    /// <summary>용사 평타는 횟수만큼 막고 영혼 포식 중에는 정령의 유효 피해로 체력을 회복한다.</summary>
+    /// <summary>용사 평타 차단이나 정령 피해 흡수에 성공한 시점을 각각 알린다.</summary>
     public bool TryBlock(DamageSource source, BigDouble damage)
     {
         if (source == DamageSource.HeroBasic && Find(BuffKind.AttackAbsorption) != null)
@@ -115,13 +120,19 @@ public sealed class BossDefense : IMonsterDefense
                 Remove(BuffKind.AttackAbsorption);
             }
             Changed?.Invoke();
+            Triggered?.Invoke(BuffKind.AttackAbsorption);
             return true;
         }
 
         if (IsSpiritAttack(source) && Find(BuffKind.SoulFeast) != null)
         {
             BigDouble amount = BigDouble.Min(_remainingDrain, GetDamage(damage, source));
-            _remainingDrain -= _monster.Heal(amount);
+            BigDouble healed = _monster.Heal(amount);
+            _remainingDrain -= healed;
+            if (healed > 0d)
+            {
+                Triggered?.Invoke(BuffKind.SoulFeast);
+            }
             if (_remainingDrain <= 0d)
             {
                 Remove(BuffKind.SoulFeast);

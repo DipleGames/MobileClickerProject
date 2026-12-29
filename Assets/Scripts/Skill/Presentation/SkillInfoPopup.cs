@@ -8,7 +8,7 @@ public sealed class SkillInfoPopup : Popup
     [SerializeField] private TextMeshProUGUI _title; // 스킬 이름이다.
     [SerializeField] private TextMeshProUGUI _level; // 습득 상태와 표시 기준 레벨이다.
     [SerializeField] private TextMeshProUGUI _description; // 설정에 작성된 스킬 효과 설명이다.
-    [SerializeField] private TextMeshProUGUI _cooldown; // 유물과 축복 적용 전 기본 재사용 시간이다.
+    [SerializeField] private TextMeshProUGUI _cooldown; // 유물과 축복을 적용한 재사용 시간이다.
     [SerializeField] private TextMeshProUGUI _damageLabel; // 계열에 따라 피해의 기준 능력치를 표시한다.
     [SerializeField] private TextMeshProUGUI _damage; // 현재 레벨의 피해 계수다.
     [SerializeField] private TextMeshProUGUI _nextDamage; // 다음 레벨의 계수 또는 강화 제한 안내다.
@@ -29,7 +29,7 @@ public sealed class SkillInfoPopup : Popup
         _backdropButton.onClick.RemoveListener(Close);
     }
 
-    /// <summary>주문력 기준의 현재·다음 피해를 표시하며 미습득 스킬은 1레벨로 안내한다.</summary>
+    /// <summary>재사용 시간과 주문력 기준의 현재·다음 피해를 표시하며 미습득 스킬은 1레벨로 안내한다.</summary>
     public void Show(SkillRuntime skill)
     {
         SkillConfig config = skill.Config;
@@ -38,7 +38,7 @@ public sealed class SkillInfoPopup : Popup
         _title.text = config.skillName;
         _level.text = skill.Data.isUnlocked ? $"Lv.{level}" : "미습득 · Lv.1 미리보기";
         _description.text = config.skillDesc;
-        _cooldown.text = $"{config.skillCoolTime:0.##}초";
+        RefreshCooldown(skill);
         _damageLabel.text = "주문력 대비 피해";
         _damage.text = FormatDamage(config, level);
 
@@ -55,6 +55,12 @@ public sealed class SkillInfoPopup : Popup
         }
 
         Open();
+    }
+
+    /// <summary>팝업을 다시 열지 않고 다음 시전에 적용할 재사용 시간을 표시한다.</summary>
+    internal void RefreshCooldown(SkillRuntime skill)
+    {
+        _cooldown.text = $"{skill.CalculateCooldown(SkillManager.GetCooldownMultiplier()):0.##}초";
     }
 
     /// <summary>공격과 저주의 레벨별 계수를 발동 단위와 타격 수에 맞춰 표시한다.</summary>

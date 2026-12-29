@@ -15,7 +15,7 @@ public class MenuView : MonoBehaviour
     [SerializeField] private StatUpgradeDisplay _spiritCriticalValueRow; // 정령 치명타 피해 강화 행이다.
 
     private StatUpgradeRow[] _rows; // 씬에 배치된 강화 행과 스탯의 연결이다.
-    private GoldManager _goldManager; // 잔액이 바뀌면 일괄 강화 가능 단계를 갱신한다.
+    private GoldManager _goldManager; // 잔액이 바뀌면 강화 비용 표시와 일괄 구매 수량을 갱신한다.
 
     /// <summary>씬에 배치한 용사와 정령 강화 행에 스탯과 표시 형식을 연결한다.</summary>
     private void Awake()
@@ -42,7 +42,7 @@ public class MenuView : MonoBehaviour
     private void OnEnable()
     {
         _goldManager = GoldManager.Instance;
-        _goldManager.OnGoldChanged += HandleGoldChanged;
+        _goldManager.OnGoldChanged += UpdateUpgradeRows;
         _upgradePopup.ModeChanged += UpdateUpgradeRows;
         foreach (var row in _rows)
         {
@@ -55,7 +55,7 @@ public class MenuView : MonoBehaviour
     {
         if (_goldManager != null)
         {
-            _goldManager.OnGoldChanged -= HandleGoldChanged;
+            _goldManager.OnGoldChanged -= UpdateUpgradeRows;
         }
         if (_upgradePopup != null)
         {
@@ -67,21 +67,12 @@ public class MenuView : MonoBehaviour
         }
     }
 
-    /// <summary>현재 강화 단위로 용사와 정령의 예상 수치와 비용을 함께 갱신한다.</summary>
+    /// <summary>강화 단위나 잔액이 바뀌면 두 탭의 예상 수치와 비용 부족 표시를 갱신한다.</summary>
     private void UpdateUpgradeRows()
     {
         foreach (var row in _rows)
         {
             row.UpdatePreview(_upgradePopup.Mode);
-        }
-    }
-
-    /// <summary>잔액에 따라 구매 수량이 달라지는 일괄 강화만 다시 계산한다.</summary>
-    private void HandleGoldChanged()
-    {
-        if (_upgradePopup.Mode != StatUpgradeMode.Single)
-        {
-            UpdateUpgradeRows();
         }
     }
 

@@ -80,7 +80,7 @@ public static class SaveDataComparison
         return (value & TutorialProgress.Active) != 0 && (value & ~allowed) == 0 && (value & retry) != retry;
     }
 
-    /// <summary>튜토리얼, 골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
+    /// <summary>유물별 누적 기록, 튜토리얼, 골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
         bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
@@ -169,10 +169,20 @@ public static class SaveDataComparison
             }
         }
         ArtifactProgressData progress = data.artifactProgressData;
-        if (progress != null && (progress.totalTapCount < 0 || progress.totalBossKillCount < 0 ||
-            progress.totalAdWatchCount < 0 || progress.totalSkillUseCount < 0 || progress.highestStage < 0))
+        if (progress == null || progress.totalTapCount < 0 || progress.totalBossKillCount < 0 ||
+            progress.totalAdWatchCount < 0 || progress.totalSkillUseCount < 0 || progress.highestStage < 0 ||
+            progress.totalEssence < 0 || progress.totalGoldDrops < 0 || progress.highestRefinement < 0 ||
+            progress.highestRefinement > RefinementConfig.MaxLevel || progress.counters == null)
         {
             return false;
+        }
+        ids.Clear();
+        foreach (ArtifactCounter counter in progress.counters)
+        {
+            if (counter.artifactId <= 0 || counter.count <= 0 || !ids.Add(counter.artifactId))
+            {
+                return false;
+            }
         }
         foreach (int id in data.equippedSkillIDs)
         {
@@ -202,7 +212,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 기존 해시 순서를 유지하고 출석, 우편, 던전, 정령 성장 및 진행 중이거나 건너뛴 튜토리얼만 추가한다. 아이템·우편·던전은 ID 순으로 쓴다.
+    /// 기존 해시 순서를 유지하고 출석, 우편, 던전, 정령 성장, 튜토리얼과 비어 있지 않은 유물 기록을 추가한다. 목록은 ID 순으로 쓴다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -336,6 +346,23 @@ public static class SaveDataComparison
                 {
                     writer.Write("tutorialProgress");
                     writer.Write((int)data.tutorialProgress);
+                }
+                // V12의 빈 추가 기록은 이전 진행 해시를 그대로 사용한다.
+                if (progress != null && (progress.totalEssence != 0 || progress.totalGoldDrops != 0 ||
+                    progress.highestRefinement != 0 || progress.counters.Count != 0))
+                {
+                    writer.Write("artifactProgress");
+                    writer.Write(progress.highestRefinement);
+                    writer.Write(progress.totalEssence);
+                    writer.Write(progress.totalGoldDrops);
+                    var counters = new List<ArtifactCounter>(progress.counters);
+                    counters.Sort((a, b) => a.artifactId.CompareTo(b.artifactId));
+                    writer.Write(counters.Count);
+                    foreach (ArtifactCounter counter in counters)
+                    {
+                        writer.Write(counter.artifactId);
+                        writer.Write(counter.count);
+                    }
                 }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);

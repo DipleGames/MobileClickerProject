@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10020_TenthNail
+  m_EditorClassIdentifier:
+  artifactId: 10020
+  artifactName: "\uC5F4 \uBC88\uC9F8 \uBABB"
+  description: "\uB9C8\uC9C0\uB9C9 \uD55C \uBC88\uC774\uBA74 \uCDA9\uBD84\uD588\uB2E4."
+  icon: {fileID: 21300000, guid: 466bceed205f4e329113b9654287eff9, type: 3}
+  rarity: 2
+  condition:
+    conditionType: 604
+    requiredValue: 50
+  effects:
+  - effectType: 1
+    value: 0.04

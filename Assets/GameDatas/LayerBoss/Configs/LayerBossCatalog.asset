@@ -16,7 +16,7 @@ MonoBehaviour:
   - style: 1
     name: "볼카튼"
     epithet: "영겁의 대장장이"
-    line: "네 검도 녹여 주마."
+    intro: {fileID: 32900000, guid: 090138fe8b8c4f8f907cdc79b6d23824, type: 3}
     monster:
       monsterAOC: {fileID: 22100000, guid: 3457db6fbf3824f06a1878f3458c7099, type: 2}
       monsterID: 9002
@@ -43,7 +43,7 @@ MonoBehaviour:
   - style: 2
     name: "네레이아"
     epithet: "심연의 여왕"
-    line: "숨을 얼마나 참을 수 있지?"
+    intro: {fileID: 32900000, guid: 26a06149a1024a588daf95795530bc5d, type: 3}
     monster:
       monsterAOC: {fileID: 22100000, guid: 0bf1f8e66fe7b726aabe34656a038222, type: 2}
       monsterID: 9003
@@ -70,7 +70,7 @@ MonoBehaviour:
   - style: 3
     name: "에르다녹"
     epithet: "태고의 신수"
-    line: "숲이 네 발소리를 기억한다."
+    intro: {fileID: 32900000, guid: 2d37a2c3fd8a4623af188526b0360af9, type: 3}
     monster:
       monsterAOC: {fileID: 22100000, guid: f0dc703caeb248cc899119b2e031bf40, type: 2}
       monsterID: 9004
@@ -97,7 +97,7 @@ MonoBehaviour:
   - style: 4
     name: "크로노스"
     epithet: "시간의 황제"
-    line: "네게 남은 시간은 내가 정한다."
+    intro: {fileID: 32900000, guid: 1ee8aec893714a1aadde2703274cbc73, type: 3}
     monster:
       monsterAOC: {fileID: 22100000, guid: 8cc0f5f096277219ad6a75b0d65b5d06, type: 2}
       monsterID: 9005
@@ -123,8 +123,8 @@ MonoBehaviour:
       motion: 1
   - style: 0
     name: "세레네"
-    epithet: "흑 일 의   여 신"
-    line: "빛은 여기서 끝난다."
+    epithet: "흑일의 여신"
+    intro: {fileID: 32900000, guid: fe4820b6e0944f92807aa2b75e29640e, type: 3}
     monster:
       monsterAOC: {fileID: 22100000, guid: 74a9a579ac04446882ee223bf10f9d1f, type: 2}
       monsterID: 9001
@@ -151,30 +151,35 @@ MonoBehaviour:
   _ranks:
   - prefix: ""
     healthMultiplier: 1
+    defensePercent: 20
     color: {r: 1, g: 1, b: 1, a: 1}
     appearances: []
     commonInterval: 0
     healthPatterns: []
   - prefix: "분노한"
     healthMultiplier: 1
+    defensePercent: 25
     color: {r: 1, g: 0.48, b: 0.37, a: 1}
     appearances: []
     commonInterval: 4.5
     healthPatterns: []
   - prefix: "타락한"
     healthMultiplier: 1
+    defensePercent: 30
     color: {r: 0.83, g: 0.59, b: 1, a: 1}
     appearances: []
     commonInterval: 4
     healthPatterns: []
   - prefix: "각성한"
     healthMultiplier: 1
+    defensePercent: 35
     color: {r: 0.45, g: 1, b: 1, a: 1}
     appearances: []
     commonInterval: 3.5
     healthPatterns: []
   - prefix: "전능한"
     healthMultiplier: 1
+    defensePercent: 40
     color: {r: 1, g: 0.96, b: 0.55, a: 1}
     appearances: []
     commonInterval: 3

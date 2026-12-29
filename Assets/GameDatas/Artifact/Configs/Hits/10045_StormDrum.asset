@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10045_StormDrum
+  m_EditorClassIdentifier:
+  artifactId: 10045
+  artifactName: "\ucc9c\ub465 \ubd81"
+  description: "\uc12c\uad11\uc774 \uba3c\uc800, \uc6b8\ub9bc\uc740 \uadf8\ub2e4\uc74c."
+  icon: {fileID: 21300000, guid: 7e864448466243babbc4d38a56b0e2b7, type: 3}
+  rarity: 1
+  condition:
+    conditionType: 600
+    requiredValue: 150
+    curses: 8
+  effects:
+  - effectType: 0
+    value: 0.05

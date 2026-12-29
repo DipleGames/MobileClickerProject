@@ -14,6 +14,8 @@ public class CoinEffect : MonoBehaviour, IPoolable
     [SerializeField, Min(0.01f)] private float _idleFloatDuration = 0.6f; // 대기 중 위나 아래로 편도 이동하는 기본 시간이다.
     [SerializeField, Min(0.01f)] private float _collectionDuration = 0.4f; // 플레이어에게 가속하며 빨려 들어가는 시간이다.
 
+    public float CollectionDuration => _collectionDuration; // 첫 동전의 도착에 획득 표시를 맞추는 기준이다.
+
     private RectTransform _rect; // 동전의 위치와 크기를 조절한다.
     private Vector3 _baseScale; // 풀에서 다시 꺼낼 때 복원할 프리팹의 크기다.
     private Sequence _sequence; // 현재 드롭 또는 흡수 연출이다.

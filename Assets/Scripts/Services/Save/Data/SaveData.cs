@@ -5,7 +5,7 @@ using BreakInfinity;
 
 public class SaveData
 {
-    public const int CurrentVersion = 12; // V12부터 계정별 첫 전투 안내 기록을 보존한다.
+    public const int CurrentVersion = 14; // V14부터 유물 획득 기록과 개별 진행도를 독립 ID로 저장한다.
     public TutorialProgress tutorialProgress = TutorialProgress.Active; // 신규·초기화 프로필만 안내를 시작한다.
     public const long NoRewardBaseline = -1; // 첫 동기화 전 새 프로필에는 인정할 오프라인 구간이 없다.
     public const int LegacyPlayerCount = 3; // 기존 해시에서 플레이어가 차지한 레벨 수다.

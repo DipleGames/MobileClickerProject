@@ -407,7 +407,7 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 인증 상태와 이름을 먼저 표시하고 잔액과 복귀 스테이지는 저장 선택이 끝날 때까지 비워 둔다.
+    /// 계정 확인 상태와 이름을 표시하고, 게스트는 로그인 버튼 옆에 백업 상태만 표시한다.
     /// </summary>
     private void UpdateAuthenticationUI(bool isAuthenticated, bool isAuthenticationComplete)
     {
@@ -421,7 +421,7 @@ public sealed class LobbyController : MonoBehaviour
 
         string name = isAuthenticated ? GooglePlayManager.Instance.GetAuthenticatedDisplayName() : "게스트";
         _lobbyView.SetProfileName(string.IsNullOrWhiteSpace(name) ? "Google Play Games 계정" : name);
-        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : "Google Play Games");
+        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : string.Empty);
         if (!isAuthenticated)
         {
             _lobbyView.SetCloudSaveStatus("게스트 백업 사용 중");
@@ -429,7 +429,7 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 수동 Google Play Games 로그인 중에는 이전 계정의 프로필 상세와 보상 화면을 잠근다.
+    /// 수동 로그인 중에는 계정 확인 상태를 한 줄로 표시하고 이전 계정의 프로필 상세와 보상 화면을 잠근다.
     /// </summary>
     private void HandleManualAuthenticationRequested()
     {
@@ -442,14 +442,14 @@ public sealed class LobbyController : MonoBehaviour
         SetLobbyProfile(null);
         _manualLoginPending = true;
         _lobbyView.SetManualLoginBusy(true);
-        _lobbyView.SetAuthenticationStatus("Google Play Games");
+        _lobbyView.SetAuthenticationStatus(string.Empty);
         _lobbyView.SetCloudSaveStatus("계정 확인 중…");
         manager.OnManualAuthenticationCompleted += HandleManualAuthenticationCompleted;
         manager.RequestManualAuthentication();
     }
 
     /// <summary>
-    /// 수동 로그인 상태를 화면에 보여주고 로그인, 프로필과 보상 버튼을 갱신한다.
+    /// 인증 결과에 맞게 계정 문구와 로그인 버튼을 갱신하고 프로필과 보상을 새로 확인한다.
     /// </summary>
     private void HandleManualAuthenticationCompleted(string result, bool isAuthenticated)
     {
@@ -461,7 +461,7 @@ public sealed class LobbyController : MonoBehaviour
         _manualLoginPending = false;
         _lobbyView.SetManualLoginBusy(false);
         _lobbyView.SetManualLoginAvailable(!isAuthenticated);
-        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : "Google Play Games");
+        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : string.Empty);
         if (!isAuthenticated)
         {
             _lobbyView.ShowManualLoginRetry();

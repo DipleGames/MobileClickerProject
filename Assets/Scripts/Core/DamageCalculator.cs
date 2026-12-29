@@ -3,11 +3,11 @@ using BreakInfinity;
 /// <summary>공격 시점에 전달받은 수치로 용사, 정령, 스킬의 피해를 계산한다.</summary>
 public static class DamageCalculator
 {
-    /// <summary>기본 탭 피해를 최소 1로 보정한 뒤 치명타 배율이 있으면 큰 수 범위를 유지해 곱한다.</summary>
+    /// <summary>방어력 적용 전 용사 평타를 최소 1로 보정한 뒤 치명타 배율을 곱한다.</summary>
     public static BigDouble CalculateBasicAttackDamage(
-        BigDouble attackPower, double rageMultiplier = 1, double defense = 1, BigDouble? criticalMultiplier = null)
+        BigDouble attackPower, double rageMultiplier = 1, BigDouble? criticalMultiplier = null)
     {
-        BigDouble damage = BigDouble.Max(1d, attackPower * rageMultiplier / defense);
+        BigDouble damage = BigDouble.Max(1d, attackPower * rageMultiplier);
         return damage * (criticalMultiplier ?? BigDouble.One);
     }
 

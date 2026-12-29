@@ -127,13 +127,14 @@ public abstract class MessagePopup : Popup
         }
     }
 
-    /// <summary>추가 버튼을 설정하고 동작이 없을 때는 비활성화하거나 숨긴다.</summary>
+    /// <summary>추가 동작이 있으면 하단 버튼에 문구와 입력을 연결하고, 없으면 닫기 버튼을 강조한다.</summary>
     protected void SetAction(string label, Action action)
     {
         _action = action;
+        _closeButton.image.overrideSprite = action == null ? _actionButton.image.sprite : null;
         _actionLabel.text = label ?? string.Empty;
         _actionButton.interactable = !IsLoading && action != null;
-        _actionButton.gameObject.SetActive(!string.IsNullOrEmpty(label));
+        _actionButton.gameObject.SetActive(action != null);
     }
 
     /// <summary>선택을 지우고 목록으로 돌아간다.</summary>
@@ -162,7 +163,7 @@ public abstract class MessagePopup : Popup
         scroll.content.anchoredPosition = Vector2.zero;
     }
 
-    /// <summary>프로필과 연결 상태에 맞춰 현재 목록 또는 상세 본문만 갱신한다.</summary>
+    /// <summary>목록과 상세를 전환하고 조회 실패와 빈 목록에 맞춰 안내와 하단 동작을 갱신한다.</summary>
     protected virtual void UpdateDisplay()
     {
         _openButton.interactable = _available;
@@ -173,7 +174,7 @@ public abstract class MessagePopup : Popup
 
         bool detail = Selected != null;
         _detail.SetActive(detail);
-        _closeLabel.text = detail ? "목록" : "닫기";
+        _closeLabel.text = detail ? "목록으로" : "닫기";
         _closeButton.interactable = !detail || !IsLoading;
         _status.gameObject.SetActive(false);
         SetAction(null, null);
@@ -219,9 +220,9 @@ public abstract class MessagePopup : Popup
         _status.gameObject.SetActive(count == 0);
         if (count == 0)
         {
-            _status.text = IsLoading ? "불러오는 중…" : _offline ? "인터넷 연결을 확인해 주세요."
+            _status.text = IsLoading ? "불러오는 중…" : _offline ? "목록을 불러오지 못했어요.\n인터넷 연결을 확인하고 다시 시도해 주세요."
                 : Messages == null ? "목록을 불러오지 못했습니다." : EmptyText;
-            SetAction("새로고침", RequestRefresh);
+            SetAction(_offline || Messages == null ? "다시 시도" : "새로고침", RequestRefresh);
         }
         if (Messages != null)
         {

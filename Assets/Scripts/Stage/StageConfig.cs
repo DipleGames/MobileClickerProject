@@ -24,6 +24,10 @@ public class StageConfig : ScriptableObject
     [Tooltip("지역 보스에게만 적용합니다. 계층 보스는 보스 카탈로그의 배율을 사용합니다.")]
     [Min(1)] public double laterRegionBossMultiplier = 4d; // 2계층부터 지역 보스에게만 적용하는 배율
 
+    [Header("지역 보스 방어력")]
+    [Tooltip("지역 보스가 받는 용사 평타와 평타 치명타 피해를 줄입니다. 단위는 %입니다.")]
+    [Range(0, 100)] public int regionBossDefensePercent = 10; // 모든 계층의 지역 보스에 적용할 방어력이다.
+
     [Header("Monster Data")]
     [Tooltip("StageMonsters 로컬 그룹에 등록한 편성을 전투 순서로 지정합니다. 한 항목은 일반 4종과 보스 1종입니다.")]
     [SerializeField] private AssetReferenceT<StageMonsterGroup>[] _monsterGroups; // 모션을 직접 참조하지 않고 편성 GUID 순서만 보관한다.

@@ -11,7 +11,7 @@ internal static class SaveDataMigration
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>튜토리얼을 포함한 진행 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>유물별 누적값과 튜토리얼을 포함한 진행 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -69,6 +69,7 @@ internal static class SaveDataMigration
                 ReadInteger(root["attendanceWeekMask"]) != result.attendanceWeekMask ||
                 !MatchesMailIds(root["claimedMailIds"], result.claimedMailIds) ||
                 !MatchesDungeonEntries(root["dungeonEntries"], result.dungeonEntries) ||
+                !MatchesArtifactProgress(root["artifactProgressData"], result.artifactProgressData) ||
                 !MatchesAwakening(root["spiritAwakening"], result.spiritAwakening) ||
                 !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||
                 !MatchesList(root["spiritStatDatas"], result.spiritStatDatas))
@@ -109,6 +110,8 @@ internal static class SaveDataMigration
                 9 => TryMigrateV9ToV10(root),
                 10 => TryMigrateV10ToV11(root),
                 11 => TryMigrateV11ToV12(root),
+                12 => TryMigrateV12ToV13(root),
+                13 => TryMigrateV13ToV14(root),
                 _ => false
             };
             if (!migrated)
@@ -255,6 +258,104 @@ internal static class SaveDataMigration
             return false;
         }
         root["tutorialProgress"] = (int)TutorialProgress.Completed;
+        return true;
+    }
+
+    /// <summary>기존 획득 및 공용 누적값을 보존하고 추적하지 않았던 조건은 빈 기록으로 시작한다.</summary>
+    private static bool TryMigrateV12ToV13(JObject root)
+    {
+        if (root["artifactProgressData"] == null || root["artifactProgressData"].Type == JTokenType.Null)
+        {
+            root["artifactProgressData"] = new JObject();
+        }
+        if (!(root["artifactProgressData"] is JObject progress) || progress["counters"] != null ||
+            progress["highestRefinement"] != null || progress["totalEssence"] != null || progress["totalGoldDrops"] != null)
+        {
+            return false;
+        }
+        progress["highestRefinement"] = 0;
+        progress["totalEssence"] = 0;
+        progress["totalGoldDrops"] = 0;
+        progress["counters"] = new JArray();
+        return true;
+    }
+
+    /// <summary>획득·수령 기록과 진행 중인 조건에 같은 고정 ID 대응표를 적용한다.</summary>
+    private static bool TryMigrateV13ToV14(JObject root)
+    {
+        JToken artifacts = root["artifactDatas"];
+        if (artifacts != null && artifacts.Type != JTokenType.Null && !TryConvertArtifactIds(artifacts))
+        {
+            return false;
+        }
+        return root["artifactProgressData"] is JObject progress && TryConvertArtifactIds(progress["counters"]);
+    }
+
+    /// <summary>V13의 30종만 이전하고 새 번호가 섞인 구버전이나 중복 기록은 원본을 보호한다.</summary>
+    private static bool TryConvertArtifactIds(JToken token)
+    {
+        if (token is not JArray records)
+        {
+            return false;
+        }
+
+        HashSet<int> converted = new();
+        foreach (JToken entry in records)
+        {
+            if (entry is not JObject record)
+            {
+                return false;
+            }
+
+            int id = ReadInteger(record["artifactId"]);
+            if (id < 0 || id >= 10001)
+            {
+                return false;
+            }
+            // 출시 후 도감 순서를 바꿔도 이 대응표는 V13 당시의 식별자를 기준으로 유지한다.
+            int newId = id switch
+            {
+                101 => 10001,
+                102 => 10002,
+                201 => 10003,
+                202 => 10004,
+                301 => 10005,
+                302 => 10006,
+                401 => 10007,
+                402 => 10008,
+                501 => 10009,
+                502 => 10010,
+                >= 1001 and <= 1020 => id + 9010,
+                _ => id
+            };
+            if (!converted.Add(newId))
+            {
+                return false;
+            }
+            record["artifactId"] = newId;
+        }
+        return true;
+    }
+
+    /// <summary>개별 조건의 ID와 횟수가 누락되거나 정수 범위를 벗어나 복원되는 것을 막는다.</summary>
+    private static bool MatchesArtifactProgress(JToken token, ArtifactProgressData progress)
+    {
+        if (!(token is JObject entry) || progress == null || progress.counters == null ||
+            ReadInteger(entry["highestRefinement"]) != progress.highestRefinement ||
+            ReadInteger(entry["totalEssence"]) != progress.totalEssence ||
+            ReadInteger(entry["totalGoldDrops"]) != progress.totalGoldDrops ||
+            !(entry["counters"] is JArray records) || records.Count != progress.counters.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < records.Count; i++)
+        {
+            if (!(records[i] is JObject record) || ReadInteger(record["artifactId"]) != progress.counters[i].artifactId ||
+                ReadInteger(record["count"]) != progress.counters[i].count)
+            {
+                return false;
+            }
+        }
         return true;
     }
 

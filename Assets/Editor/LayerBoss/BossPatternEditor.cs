@@ -15,7 +15,11 @@ public sealed class BossPatternEditor : Editor
         DrawField(nameof(BossPattern.sound), "발동 효과음");
         EditorGUILayout.Space();
 
-        if (target is DebuffPattern)
+        if (target is CounterPattern counter)
+        {
+            DrawCounter(counter);
+        }
+        else if (target is DebuffPattern)
         {
             DrawDebuff();
         }
@@ -24,6 +28,45 @@ public sealed class BossPatternEditor : Editor
             DrawBuff();
         }
         serializedObject.ApplyModifiedProperties();
+    }
+
+    /// <summary>대응에 필요한 수치와 설정 오류만 현재 종류에 맞춰 표시한다.</summary>
+    private void DrawCounter(CounterPattern counter)
+    {
+        var kind = (CounterKind)DrawField(nameof(CounterPattern.kind), "공용 대응").intValue;
+        DrawField(nameof(BossPattern.duration), "제한 시간 (초)");
+        DrawField(nameof(CounterPattern.resultDuration), "결과 연출 (초)");
+        switch (kind)
+        {
+            case CounterKind.SpiritChain:
+                DrawField(nameof(CounterPattern.chainStatus), "구속 상태");
+                EditorGUILayout.HelpBox("연결한 상태에서 해제 횟수와 총 구속 시간을 설정합니다. 실패하면 남은 시간만큼 구속됩니다.", MessageType.Info);
+                break;
+            case CounterKind.RageTheft:
+                DrawField(nameof(CounterPattern.flameCount), "불꽃 개수");
+                DrawField(nameof(CounterPattern.minimumRage), "필요 분노 비율");
+                DrawField(nameof(CounterPattern.flameSheet), "불꽃 시트 (7×4)");
+                DrawField(nameof(CounterPattern.tapSound), "터치 효과음");
+                break;
+            case CounterKind.ManaCharge:
+                DrawField(nameof(BossPattern.ratio), "실패 시 최대 체력 회복 비율");
+                break;
+            case CounterKind.Rift:
+                DrawField(nameof(CounterPattern.targetTime), "원 일치 시각 (초)");
+                DrawField(nameof(CounterPattern.perfectWindow), "Perfect 오차 (초)");
+                DrawField(nameof(CounterPattern.goodWindow), "Good 오차 (초)");
+                DrawField(nameof(CounterPattern.perfectDamage), "Perfect 평타 배수");
+                DrawField(nameof(CounterPattern.goodDamage), "Good 평타 배수");
+                break;
+        }
+        if (kind != CounterKind.SpiritChain)
+        {
+            DrawField(nameof(CounterPattern.successSound), "성공 효과음");
+        }
+        if (!counter.IsConfigured)
+        {
+            EditorGUILayout.HelpBox("선택 제외 상태입니다. 시간, 구속 상태, 판정 범위를 확인하세요.", MessageType.Warning);
+        }
     }
 
     /// <summary>디버프 설명과 종류별 설정을 편집하고 설명에 넣을 수 있는 수치 표기를 안내한다.</summary>

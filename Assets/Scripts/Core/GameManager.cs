@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
+    [SerializeField] private SkillView _skillView; // 스킬 복원 직후 카드를 연결할 게임 씬의 화면이다.
     [SerializeField] private SpiritAwakeningManager _awakening = new(); // 이 전투에서 현재 프로필의 정령 성장과 외형을 관리한다.
     private readonly CombatAssetCleanup _assetCleanup = new(); // 전투 씬에서 발생한 리소스 교체를 모아 정리한다.
 
@@ -11,16 +12,19 @@ public class GameManager : SingleTon<GameManager>
     public Inventory Inventory { get; } = new();
     public bool IsPaused => Time.timeScale == 0f;
 
-    /// <summary>
-    /// 모바일 프레임과 메모리 경고 처리를 설정하고 저장 데이터를 불러와 게임을 시작한다.
-    /// </summary>
-    private void Start()
+    /// <summary>첫 씬이 열리기 전에 모바일 로비와 전투의 목표 프레임을 60fps로 설정한다.</summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void SetMobileFrameRate()
     {
         if (Application.isMobilePlatform)
         {
             Application.targetFrameRate = 60;
         }
+    }
 
+    /// <summary>메모리 경고 처리를 연결하고 저장 데이터를 불러와 게임을 시작한다.</summary>
+    private void Start()
+    {
         Application.lowMemory += _assetCleanup.HandleLowMemory;
         InitializeGame();
     }
@@ -73,7 +77,7 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 스탯, 인벤토리와 정령 각성, 재련 단계, 축복, 유물과 스킬을 복원한 뒤 첫 스테이지를 초기화한다.
+    /// 스탯, 인벤토리와 정령 각성, 재련 단계, 축복, 유물별 진행도와 스킬을 복원하고 카드와 슬롯을 연결한 뒤 첫 스테이지를 초기화한다.
     /// </summary>
     private void ApplySaveData(SaveData saveData)
     {
@@ -93,7 +97,7 @@ public class GameManager : SingleTon<GameManager>
         BuffManager.Instance.InitializeBuffs(saveData.buffDatas);
 
         // 유물 진행도 초기화
-        ArtifactProgressTracker.Instance.Initialize(saveData.artifactProgressData);
+        ArtifactProgressTracker.Instance.Initialize(saveData);
 
         // 유물 상태 불러오기
         ArtifactManager.Instance.InitializeArtifacts(saveData.artifactDatas);
@@ -102,7 +106,7 @@ public class GameManager : SingleTon<GameManager>
         SkillManager.Instance.InitializeSkills(saveData.skillDatas);
 
         // 스킬 패널 세팅
-        ViewContainer.Instance.skillView.CreateSkillButtons();
+        _skillView.CreateSkillButtons();
 
         // 스킬 장착 상태 불러오기
         SkillLoadout.Instance.RestoreEquippedSkills(saveData.equippedSkillIDs);

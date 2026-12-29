@@ -44,11 +44,11 @@ public sealed class PlayerStats : StatGroup
         }
     }
 
-    /// <summary>용사 공격력에 약화와 분노를 반영하고 치명타일 때 성장한 피해 배율을 적용한다.</summary>
+    /// <summary>약화와 분노, 치명타를 반영해 대상의 방어력 적용 전 탭 피해를 계산한다.</summary>
     public BigDouble CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
         BigDouble criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : BigDouble.One;
         return DamageCalculator.CalculateBasicAttackDamage(
-            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, 1, criticalMultiplier);
+            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, criticalMultiplier);
     }
 }

@@ -32,7 +32,8 @@ internal enum TutorialStep
     Refine = 18,
     OpenAwakening = 19,
     Feed = 20,
-    CloseAwakening = 21
+    CloseAwakening = 21,
+    RageGauge = 22
 }
 
 /// <summary>훈련 단계별 정령 문구와 강조 위치, 명패 유지 시간이다.</summary>

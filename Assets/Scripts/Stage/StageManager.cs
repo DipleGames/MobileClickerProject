@@ -33,6 +33,7 @@ public class StageManager : SingleTon<StageManager>
         _bossRoutine == null && _currentMonster.currentMonsterData?.isBoss != true;
     public bool IsTraining => _layer.IsTraining;
     public bool IsLayerBoss => _layer?.IsBossActive == true;
+    public bool IsPresentingBossResult => _layer?.IsPresentingBossResult == true;
     public int CurrentStage => _currentStage;
     public int ClearedLayerCount { get; private set; } // 최고 도달 기록과 승리 확정 시점까지 반영한 계층 돌파 수
     public int ResumeStage => IsLayerBoss && _isClear ? _currentStage + 1 : _currentStage; // 계층 승리 연출 중에도 다음 단계에서 재개한다.
@@ -41,7 +42,7 @@ public class StageManager : SingleTon<StageManager>
     public Monster CurrentMonster => _currentMonster;
     public StageConfig StageConfig => _stageConfig;
 
-    /// <summary>로컬 번들 공급자와 씬 전용 편성 캐시를 연결하고 적중과 처치, 훈련 종료, 보스 도전 및 이동을 구독한다.</summary>
+    /// <summary>로컬 번들 공급자와 씬 전용 편성 캐시를 연결하고 적중과 처치, 훈련 종료, 보스 도전과 후퇴 및 이동을 구독한다.</summary>
     protected override void Awake()
     {
         base.Awake();
@@ -56,6 +57,7 @@ public class StageManager : SingleTon<StageManager>
         _currentMonster.Defeated += HandleMonsterDied;
         _layer.Initialize(_currentMonster, _generator);
         _layer.TrainingRemovalRequested += ReturnToGate;
+        _layer.RetreatRequested += HandleRetreatRequested;
         _layer.BattleStarted += StartBossTimer;
         _layer.VictoryCompleted += ChangeStage;
         OnChangedStage += Player.Instance.spirit.HandleStageChanged;
@@ -74,7 +76,7 @@ public class StageManager : SingleTon<StageManager>
         OnClearedLayerCountChanged?.Invoke();
     }
 
-    /// <summary>씬을 떠날 때 전투 구독과 편성 미리 읽기를 해제한다.</summary>
+    /// <summary>씬을 떠날 때 후퇴를 포함한 전투 구독과 편성 미리 읽기를 해제한다.</summary>
     protected override void OnDestroy()
     {
         if (_currentMonster != null)
@@ -85,6 +87,7 @@ public class StageManager : SingleTon<StageManager>
         if (_layer != null)
         {
             _layer.TrainingRemovalRequested -= ReturnToGate;
+            _layer.RetreatRequested -= HandleRetreatRequested;
             _layer.BattleStarted -= StartBossTimer;
             _layer.VictoryCompleted -= ChangeStage;
             _layer.Dispose();
@@ -142,9 +145,10 @@ public class StageManager : SingleTon<StageManager>
         }
     }
 
-    /// <summary>다음 단계가 계층 입구이면 처치 후속 효과를 보류하지 않고 끝낸다.</summary>
+    /// <summary>기존 타격 대기가 끝난 뒤 처치 자세를 남기고 즉시 진행한다. 계층 입구에는 처치 후속 효과를 넘기지 않는다.</summary>
     private void AdvanceAfterDefeat(Action<Monster> nextTargetEffect)
     {
+        _currentMonster.PlayDefeat();
         ChangeStage(_currentStage + 1);
         if (!_currentMonster.IsDie)
         {
@@ -152,7 +156,18 @@ public class StageManager : SingleTon<StageManager>
         }
     }
 
-    /// <summary>샌드백 제거와 도전 실패 시 같은 단계에서 잔여 공격을 취소하고 골드를 한 번 정산한다.</summary>
+    /// <summary>처치가 확정되기 전에 후퇴하면 같은 계층의 소환과 도전 선택 화면으로 돌아간다.</summary>
+    private void HandleRetreatRequested()
+    {
+        if (_isClear)
+        {
+            return;
+        }
+
+        ReturnToGate();
+    }
+
+    /// <summary>샌드백 제거, 후퇴와 시간 초과 시 같은 단계에서 잔여 공격을 취소하고 골드를 한 번 정산한다.</summary>
     private void ReturnToGate()
     {
         StopBossTimer();
@@ -217,7 +232,7 @@ public class StageManager : SingleTon<StageManager>
         }
     }
 
-    /// <summary>새 편성을 확보하고 입구 또는 전투 대상을 교체한 뒤 이전 편성의 번들 참조를 놓는다.</summary>
+    /// <summary>새 편성으로 전투 대상을 교체하고 이전 번들 참조를 놓는다. 일반 처치로 전진할 때는 복귀 안내를 유지한다.</summary>
     public void ChangeStage(int stage)
     {
         using var previous = _assets.ActivateGroup(stage);
@@ -228,7 +243,8 @@ public class StageManager : SingleTon<StageManager>
         {
             EndCombat();
         }
-        _layer.Close();
+        bool advancing = _isClear && _layer.IsInactive && stage == _currentStage + 1;
+        _layer.Close(keepTimeout: advancing && stage % StageProgression.StagesPerGroup != 0);
         if (stageChanged || leavingBattle)
         {
             DropManager.Instance.SettleGold();
@@ -266,7 +282,7 @@ public class StageManager : SingleTon<StageManager>
     [Header("보스 제한시간")]
     [SerializeField] private float _bossTimeLimit = 5f;
 
-    /// <summary>제한 시간이 끝나면 계층 보스는 입구로, 일반 보스는 5단계 구간의 처음으로 돌아간다.</summary>
+    /// <summary>시간 초과 시 계층 입구 또는 일반 보스 구간 처음으로 이동하고 실제 복귀 위치를 표시한다.</summary>
     private IEnumerator RunBossTimerRoutine(int bossStage)
     {
         HUDManager hud = HUDManager.Instance;
@@ -296,8 +312,11 @@ public class StageManager : SingleTon<StageManager>
         if (_layer.IsFighting)
         {
             ReturnToGate();
-            yield break;
         }
-        ChangeStage(StageProgression.GetGroupStart(bossStage));
+        else
+        {
+            ChangeStage(StageProgression.GetGroupStart(bossStage));
+        }
+        _layer.ShowTimeout(_currentStage);
     }
 }

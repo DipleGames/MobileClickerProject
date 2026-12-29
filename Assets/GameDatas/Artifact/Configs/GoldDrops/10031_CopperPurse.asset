@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10031_CopperPurse
+  m_EditorClassIdentifier:
+  artifactId: 10031
+  artifactName: "\uad6c\ub9ac \ub2e8\ucd94 \uc8fc\uba38\ub2c8"
+  description: "\ud55c \ub2e2\uc529 \ubaa8\uc544 \uc548\uac10\uc744 \ub367\ub314\ub2e4."
+  icon: {fileID: 21300000, guid: 90b9ceb2fa28489a8c707641204a97cb, type: 3}
+  rarity: 0
+  condition:
+    conditionType: 1000
+    requiredValue: 120
+  effects:
+  - effectType: 3
+    value: 0.03

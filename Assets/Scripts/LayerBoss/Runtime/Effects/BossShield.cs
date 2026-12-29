@@ -2,7 +2,7 @@ using BreakInfinity;
 using System;
 
 /// <summary>현재 보스의 보호막을 소진하고 초과한 피해만 체력으로 넘긴다.</summary>
-public sealed class BossShield : IDamageAbsorber
+public sealed class BossShield
 {
     private BigDouble _capacity; // 현재 보호막을 가득 채운 양
     public BigDouble Remaining { get; private set; } // 남은 흡수량

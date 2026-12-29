@@ -17,6 +17,7 @@ MonoBehaviour:
   layerTransitionMultiplier: 10
   laterStageHpMultiplier: 1.21
   laterRegionBossMultiplier: 4
+  regionBossDefensePercent: 10
   _monsterGroups:
   - m_AssetGUID: 85b770dddd9b413ab83e274684e16936
     m_SubObjectName: 

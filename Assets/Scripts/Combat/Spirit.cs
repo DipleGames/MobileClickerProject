@@ -68,7 +68,7 @@ public class Spirit : MonoBehaviour
         return StatManager.Instance.Spirit.Attack.CurrentValue * GameManager.Instance.Awakening.Effects.BasicAttackMultiplier;
     }
 
-    /// <summary>공격 주기를 갱신하고 한 번의 치명타 판정으로 평타와 조건부 초월 효과를 함께 계산한다.</summary>
+    /// <summary>공격 주기를 갱신하고 정령의 치명타 확률을 한 번 판정해 평타와 조건부 초월 효과에 함께 사용한다.</summary>
     private void Update()
     {
         StageManager stage = StageManager.Instance;
@@ -102,7 +102,7 @@ public class Spirit : MonoBehaviour
         }
 
         SpiritProjectile projectile = PoolManager.Instance.Get<SpiritProjectile>();
-        bool isCritical = CriticalHitChance.Roll(spirit.CriticalChance.CurrentValue.ToDouble());
+        bool isCritical = Probability.RollPercent(spirit.CriticalChance.CurrentValue.ToDouble());
         BigDouble criticalMultiplier = isCritical ? spirit.CriticalDamage.CurrentValue : BigDouble.One;
         if (projectile != null)
         {

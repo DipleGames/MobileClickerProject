@@ -69,6 +69,13 @@ public class HUDManager : SingleTon<HUDManager>
         _bossTimeSlider.SetValueWithoutNotify(remainingRatio);
     }
 
+    /// <summary>시간 초과 명패에서 기존 보스 타이머와 같은 모래시계를 사용하도록 아이콘을 제공한다.</summary>
+    public Image GetBossTimerIcon()
+    {
+        Transform icon = _bossTimeSlider.transform.Find("hourglass_Icon");
+        return icon != null ? icon.GetComponent<Image>() : null;
+    }
+
     /// <summary>명패에 이름을 표시하고 보스전 여부에 따라 글자 그라데이션과 제한 시간 표시를 전환한다.</summary>
     private void SetStageHeader(string title, bool isBoss)
     {

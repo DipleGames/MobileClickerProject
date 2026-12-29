@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10042_ForgeTongs
+  m_EditorClassIdentifier:
+  artifactId: 10042
+  artifactName: "\ubd88\uc9d1\uac8c"
+  description: "\ubd88\uae38 \uc18d\uc5d0\uc11c \uae08\ube5b\uc744 \uac74\uc838 \ub0c8\ub2e4."
+  icon: {fileID: 21300000, guid: c00f944483aa4dc89b0778680493847f, type: 3}
+  rarity: 1
+  condition:
+    conditionType: 700
+    requiredValue: 8
+  effects:
+  - effectType: 3
+    value: 0.08

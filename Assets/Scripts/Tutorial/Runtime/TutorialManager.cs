@@ -48,7 +48,7 @@ public sealed class TutorialManager : MonoBehaviour
         _view.ShowSkipOnly();
     }
 
-    /// <summary>첫 전투, 강화, 스킬 장착, 성장 메뉴 체험 후 보스에게 장착한 스킬을 시전한다.</summary>
+    /// <summary>첫 전투 후 분노 게이지를 보여주고 강화, 스킬 장착과 성장 메뉴를 거쳐 보스에게 스킬을 시전한다.</summary>
     private IEnumerator RunTrainingRoutine()
     {
         yield return _stage.Battle.LoadMonstersRoutine();
@@ -58,6 +58,9 @@ public sealed class TutorialManager : MonoBehaviour
             yield break;
         }
         yield return FightRoutine(TutorialEncounter.First, TutorialStep.Attack);
+        TutorialStepDefinition rage = _catalog.GetStep(TutorialStep.RageGauge);
+        _view.Show(rage, _stage.Battle.RagePanel, rage.message, null);
+        yield return _stage.Battle.PlayRageDemoRoutine(rage.seconds);
         yield return UpgradeRoutine();
         yield return FightRoutine(TutorialEncounter.AfterUpgrade, TutorialStep.SecondAttack);
         yield return EquipSkillRoutine();

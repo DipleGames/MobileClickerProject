@@ -1,26 +1,76 @@
 using System;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using static PatternMesh;
 
-/// <summary>정령 위에 겹쳐진 두 줄의 사슬을 그리고 해제 입력을 배경 평타와 구분한다.</summary>
+/// <summary>정령 주변의 사슬을 터치한 순서대로 끊고 입력은 실제 평타 경로에서만 받는다.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
-public sealed class SpiritChainView : MaskableGraphic, IPointerDownHandler
+public sealed class SpiritChainView : MaskableGraphic
 {
     [SerializeField] private RectTransform _spirit; // 구속 중 따라다닐 정령의 위치
-    private int _hits; // 자물쇠 아래에 표시할 남은 터치 수
-    public event Action Tapped; // 전투가 진행 중인 동안만 연결하는 해제 입력
+    [SerializeField] private AudioClip _breakSound; // 사슬 하나를 끊을 때의 짧은 파열음
+    [SerializeField] private AudioClip _releaseSound; // 마지막 사슬을 풀었을 때의 해방음
+    private readonly float[] _brokenAt = new float[10]; // 연타 시에도 각 구간의 파편을 따로 재생할 시각
+    private int _hits; // 남은 터치 횟수
+    private int _total; // 이번 구속 시작 시 필요한 터치 횟수
+    private float _elapsed; // 빙결을 제외한 구속 연출 시간
+    private float _releasedAt; // 모든 사슬이 풀린 시각
+    public RectTransform Spirit => _spirit;
 
-    /// <summary>구속이 풀리면 그림과 터치 영역을 동시에 제거한다.</summary>
+    /// <summary>남은 횟수가 줄어든 구간만 분리하고 입력은 평타 레이어로 통과시킨다.</summary>
     public void SetHits(int hits)
     {
-        _hits = hits;
-        gameObject.SetActive(hits > 0);
-        if (hits > 0)
+        if (_hits == hits)
         {
-            FollowSpirit();
-            SetVerticesDirty();
+            return;
         }
+        if (hits > _hits)
+        {
+            _elapsed = 0f;
+            _total = hits;
+            Array.Fill(_brokenAt, -1f);
+            gameObject.SetActive(true);
+            FollowSpirit();
+        }
+        else
+        {
+            for (int i = _total - _hits; i < Mathf.Min(_total - hits, _brokenAt.Length); i++)
+            {
+                _brokenAt[i] = _elapsed;
+            }
+            if (hits == 0)
+            {
+                _releasedAt = _elapsed;
+            }
+        }
+
+        _hits = hits;
+        raycastTarget = false;
+        SetVerticesDirty();
+    }
+
+    /// <summary>전투 종료 시 해방 잔상과 터치 판정을 즉시 지운다.</summary>
+    public void ClearChain()
+    {
+        _hits = _total = 0;
+        raycastTarget = false;
+        gameObject.SetActive(false);
+    }
+
+    /// <summary>빙결 시 정지하는 대응 시계로 해방 파편을 재생한다.</summary>
+    public void Advance(float deltaTime)
+    {
+        if (_total == 0)
+        {
+            return;
+        }
+        _elapsed += deltaTime;
+        if (_hits == 0 && _elapsed - _releasedAt > 0.45f)
+        {
+            ClearChain();
+            return;
+        }
+        SetVerticesDirty();
     }
 
     /// <summary>전투 화면이 흔들릴 때도 사슬이 정령의 중심을 따라가게 한다.</summary>
@@ -35,61 +85,63 @@ public sealed class SpiritChainView : MaskableGraphic, IPointerDownHandler
         rectTransform.position = _spirit.TransformPoint(_spirit.rect.center);
     }
 
-    /// <summary>사슬 터치를 배경으로 넘기지 않고 일시정지가 아닐 때만 해제 횟수를 차감한다.</summary>
-    public void OnPointerDown(PointerEventData eventData)
+    /// <summary>평타 경로에서 해제가 확인된 경우에만 고리 파손음 또는 해방음을 낸다.</summary>
+    public void PlayHit()
     {
-        eventData.Use();
-        if (!GameManager.Instance.IsPaused)
-        {
-            Tapped?.Invoke();
-        }
+        AudioManager.Instance?.PlaySoundEffect(_hits == 0 ? _releaseSound : _breakSound);
     }
 
-    /// <summary>교차한 사슬과 중앙 자물쇠, 남은 터치 수를 작은 눈금으로 그린다.</summary>
+    /// <summary>얼굴을 비운 원형 사슬과 터치별 파편, 해방 시 푸른 섬광을 그린다.</summary>
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
         mesh.Clear();
-        Color32 edge = new(30, 17, 52, 255);
-        Color32 steel = new(177, 170, 255, 255);
-        Color32 gold = new(255, 198, 79, 255);
-        for (int row = -1; row <= 1; row += 2)
+        if (_total == 0)
         {
-            Vector2 axis = new Vector2(1f, row * 0.63f).normalized;
-            for (int link = -3; link <= 3; link++)
+            return;
+        }
+        var pen = new PatternMesh(mesh);
+        int count = Mathf.Min(_brokenAt.Length, _total);
+        float radius = 60f + 14f * (1f - Mathf.Clamp01(_elapsed * 6f));
+        if (_hits > 0)
+        {
+            pen.Arc(Vector2.zero, radius - 8f, _elapsed, 2f * Mathf.PI, 2f, Tint(Ember, 0.72f));
+            pen.Burst(Vector2.zero, _elapsed, 90f, Ember);
+        }
+        else
+        {
+            float age = _elapsed - _releasedAt;
+            pen.Burst(Vector2.zero, age, 120f, Aqua);
+            pen.Arc(Vector2.zero, 26f + age * 185f, 0f, 2f * Mathf.PI, 3f, Tint(Aqua, 1f - age / 0.45f));
+        }
+        int links = Mathf.Max(2, Mathf.RoundToInt(25f / count));
+        for (int i = 0; i < count; i++)
+        {
+            float angle = Mathf.PI * 0.5f - 2f * Mathf.PI * i / count;
+            bool intact = _brokenAt[i] < 0f;
+            if (_hits > 0)
             {
-                Vector2 center = axis * (link * 19f);
-                float width = link % 2 == 0 ? 9f : 6f;
-                DrawBar(mesh, center, axis, 15f, width + 2f, edge);
-                DrawBar(mesh, center, axis, 12f, width, steel);
-                DrawBar(mesh, center, axis, 7f, width - 4f, edge);
+                pen.Gem(new Vector2((i - (count - 1) * 0.5f) * 22f, -76f), 8f, intact ? Gold : Ink);
+            }
+            float age = intact ? 0f : _elapsed - _brokenAt[i];
+            if (age >= 0.42f)
+            {
+                continue;
+            }
+            if (!intact)
+            {
+                pen.Burst(Direction(angle - Mathf.PI / count) * radius, age, 76f, Gold);
+            }
+            float fade = 1f - age / 0.42f;
+            for (int j = 0; j < links; j++)
+            {
+                float theta = angle - 2f * Mathf.PI * j / (links * count);
+                Vector2 point = Direction(theta) * (radius + age * (102f + 19f * j)) + Vector2.down * (age * age * 220f);
+                pen.Link(point, Direction(theta + Mathf.PI * 0.5f + age * (j - 2)), j % 2 == 0, fade);
+                if (j == 0)
+                {
+                    pen.Gem(point, 10f, Tint(Gold, fade));
+                }
             }
         }
-        DrawBar(mesh, Vector2.up * 8f, Vector2.right, 14f, 17f, edge);
-        DrawBar(mesh, Vector2.up * 8f, Vector2.right, 10f, 13f, gold);
-        DrawBar(mesh, Vector2.up * 8f, Vector2.right, 5f, 8f, edge);
-        DrawBar(mesh, Vector2.down * 8f, Vector2.right, 21f, 16f, edge);
-        DrawBar(mesh, Vector2.down * 8f, Vector2.right, 17f, 12f, gold);
-        DrawBar(mesh, Vector2.down * 8f, Vector2.right, 4f, 7f, edge);
-        int marks = Mathf.Min(_hits, 10);
-        for (int i = 0; i < marks; i++)
-        {
-            Vector2 center = new((i - (marks - 1) * 0.5f) * 14f, -58f);
-            DrawBar(mesh, center, Vector2.right, 7f, 8f, edge);
-            DrawBar(mesh, center, Vector2.right, 4f, 5f, gold);
-        }
-    }
-
-    /// <summary>주어진 방향과 중심을 기준으로 사슬 한 부분을 그린다.</summary>
-    private static void DrawBar(VertexHelper mesh, Vector2 center, Vector2 axis, float halfLength, float halfWidth, Color32 tint)
-    {
-        Vector2 along = axis * halfLength;
-        Vector2 across = new Vector2(-axis.y, axis.x) * halfWidth;
-        int index = mesh.currentVertCount;
-        mesh.AddVert(center - along - across, tint, Vector2.zero);
-        mesh.AddVert(center - along + across, tint, Vector2.zero);
-        mesh.AddVert(center + along + across, tint, Vector2.zero);
-        mesh.AddVert(center + along - across, tint, Vector2.zero);
-        mesh.AddTriangle(index, index + 1, index + 2);
-        mesh.AddTriangle(index, index + 2, index + 3);
     }
 }

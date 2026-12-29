@@ -550,6 +550,10 @@ MonoBehaviour:
   _coin: {fileID: 3100020}
   _power: {fileID: 2119770706}
   _tapDamage: {fileID: 3170547312917106723}
+  _ragePanel: {fileID: 2109000001}
+  _rageFill: {fileID: 2109000062}
+  _rageMultiplier: {fileID: 2109000102}
+  _refinementConfig: {fileID: 11400000, guid: 3aef6c13bf2c4601a5a5930bc63dd1b8, type: 2}
 --- !u!1 &10000
 GameObject:
   m_ObjectHideFlags: 0
@@ -13686,8 +13690,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "재사용 대기시간  5초"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -13822,8 +13826,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "급소를 강타하여 큰 피해를 줍니다."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -13958,8 +13962,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "주문력 대비 피해"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -27917,8 +27921,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "터치 500회 달성 시 해금"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -28189,8 +28193,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "훈련 예시  ·  보유 효과"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -36569,8 +36573,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "정령을 눌러 연습용 정수 주기"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
-  m_sharedMaterial: {fileID: 6494801911471410095, guid: 6e20c7f6925eab64085e2af42106baa3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
+  m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

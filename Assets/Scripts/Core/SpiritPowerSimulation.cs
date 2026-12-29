@@ -66,7 +66,7 @@ internal struct SpiritPowerSimulation
         _avatar = config.GetActiveFeature<SpiritManaAvatar>(grade);
     }
 
-    /// <summary>초월 조합과 증폭을 적용하고 평타·마력·추가타의 직격 시각과 초당 기대 피해를 구한다.</summary>
+    /// <summary>초월 조합과 증폭, 정령의 치명타 확률을 반영해 평타·마력·추가타의 직격 시각과 초당 기대 피해를 구한다.</summary>
     internal BigDouble CalculateDps(SpiritStats spirit, int tapInterval, int[] hits, SpiritTranscendenceData transcendence)
     {
         double interval = spirit.AttackInterval.UpgradedValue.ToDouble();
@@ -77,7 +77,7 @@ internal struct SpiritPowerSimulation
             {
                 _ability = new SpiritTranscendenceSimulation(ability, transcendence.abilityLevel, _attack, _stepsPerSecond, hits);
                 _bonuses = new SpiritTranscendenceBonuses(transcendence, _catalog);
-                _criticalChance = Math.Clamp(spirit.CriticalChance.UpgradedValue.ToDouble() / 100d, 0d, 1d);
+                _criticalChance = Probability.ToRatio(spirit.CriticalChance.UpgradedValue.ToDouble());
                 _criticalDamage = spirit.CriticalDamage.UpgradedValue;
                 interval *= _ability.Shot.Weight;
             }

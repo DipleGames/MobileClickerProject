@@ -21,6 +21,12 @@ MonoBehaviour:
     dim: 0.19
     pointer: 1
     seconds: 0
+  - step: 22
+    message: "빠르게 연타하면 <color=#FFD179>분노</color>가 차고 <color=#FFD179>평타</color>가 강해져!\n공격을 멈추면 분노가 줄어들어."
+    height: 0.62
+    dim: 0.52
+    pointer: 0
+    seconds: 4.5
   - step: 2
     message: "연습 골드를 얻었어. <color=#FFD179>강화</color>를 열어 봐."
     height: 0.68

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10029_LastAnvil
+  m_EditorClassIdentifier:
+  artifactId: 10029
+  artifactName: "\uB9C8\uC9C0\uB9C9 \uBAA8\uB8E8"
+  description: "\uB9C8\uC9C0\uB9C9 \uAC80\uC744 \uBCBC\uB9AC\uACE0 \uCE68\uBB35\uD588\uB2E4."
+  icon: {fileID: 21300000, guid: d38b870d2b9b48409af0f51b12d69b1b, type: 3}
+  rarity: 3
+  condition:
+    conditionType: 700
+    requiredValue: 15
+  effects:
+  - effectType: 0
+    value: 0.12

@@ -5,6 +5,8 @@ using UnityEngine;
 /// <summary>한 몬스터의 저주와 남은 발동 횟수를 관리한다. 새 적이 등장하면 모든 상태를 비운다.</summary>
 public sealed class MonsterCurses
 {
+    internal const double ShockChancePercent = 30d; // 감전 직격 판정과 전투력 계산이 공유하는 발동 확률(%)이다.
+    public event Action<int> CurseAdded; // 재시전을 제외하고 새로 적용된 직후의 저주 종류 수를 알린다.
     public event Action<MonsterCurses> ActiveChanged; // 활성 저주 조합이 바뀌면 후경과 본체 표현을 함께 갱신한다.
     public event Action<int, int> CounterChanged; // 저주 종류별 남은 시간이나 중첩 수가 바뀌면 알린다.
     public event Action<CurseEffect> MarkTriggered; // 열 번째 타격에 발동한 낙인의 설정을 전달한다.
@@ -50,10 +52,28 @@ public sealed class MonsterCurses
         ActiveChanged?.Invoke(this);
     }
 
+    /// <summary>이번 프레임에 만료된 저주도 제외한 현재 조합을 반환한다.</summary>
+    public int GetLiveMask()
+    {
+        int mask = ActiveMask;
+        if (mask != 0)
+        {
+            for (int i = 0; i < _states.Length; i++)
+            {
+                if (!IsActive((CurseKind)i))
+                {
+                    mask &= ~(1 << i);
+                }
+            }
+        }
+        return mask;
+    }
+
     /// <summary>효과 설정과 지속 시간, 피해를 기록하고 새로 활성화된 저주를 알린다.</summary>
     public void Apply(CurseEffect effect, BigDouble damage)
     {
         int previous = ActiveMask;
+        bool added = !IsActive(effect.Kind);
         int index = (int)effect.Kind;
         ActiveMask |= 1 << index;
         _states[index] = new Status
@@ -65,13 +85,22 @@ public sealed class MonsterCurses
             Stacks = 1
         };
         UpdateCounter(index);
+        if (added)
+        {
+            int count = 0;
+            for (int mask = GetLiveMask(); mask != 0; mask &= mask - 1)
+            {
+                count++;
+            }
+            CurseAdded?.Invoke(count);
+        }
         if (previous != ActiveMask)
         {
             ActiveChanged?.Invoke(this);
         }
     }
 
-    /// <summary>직격 추가 피해를 정산하고 열 번째 타격에 낙인 발동과 해제를 알린다.</summary>
+    /// <summary>직격마다 감전 발동을 판정하고 출혈 중첩 및 열 번째 타격의 낙인 발동과 해제를 처리한다.</summary>
     public BigDouble HandleHit()
     {
         if (ActiveMask == 0)
@@ -102,7 +131,7 @@ public sealed class MonsterCurses
                 UpdateCounter((int)CurseKind.Mark);
             }
         }
-        if (IsActive(CurseKind.Shock) && UnityEngine.Random.value < 0.3f)
+        if (IsActive(CurseKind.Shock) && Probability.RollPercent(ShockChancePercent))
         {
             bonus += _states[(int)CurseKind.Shock].Damage;
         }

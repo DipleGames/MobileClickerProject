@@ -9,6 +9,7 @@ public sealed class InboxPopup : MessagePopup
     [SerializeField] private GameObject _badge; // 로비의 미수령 우편 표시다.
     [SerializeField] private Image _rewardIcon; // 상세 화면에 표시하는 첨부 보상 그림이다.
     [SerializeField] private TextMeshProUGUI _rewardLabel; // 상세 화면의 보상 이름과 수량이다.
+    [SerializeField] private TextMeshProUGUI _rewardStatus; // 상세 보상 옆에 수령 가능 여부와 완료 상태를 표시한다.
     [SerializeField] private Sprite _goldIcon; // 골드 보상 그림이다.
 
     private SaveData _profile; // 현재 우편의 수령 여부를 표시할 프로필이다.
@@ -42,41 +43,46 @@ public sealed class InboxPopup : MessagePopup
         return reward.Type == PlayerRewardType.Gold ? _goldIcon : reward.Item.Icon;
     }
 
-    /// <summary>한 줄에 보상 그림과 이름, 수량, 개별 수령 버튼을 표시한다.</summary>
+    /// <summary>우편 행에 보상과 수령 이력을 전달하고 받을 수 있는 우편에만 입력을 연결한다.</summary>
     protected override void UpdateRow(MessageRow row, InboxMessage message, int number)
     {
         bool available = CanClaim(message);
-        string label = _profile.claimedMailIds.Contains(message.Id) ? "완료" : available ? "받기" : "불가";
-        row.SetReward(GetIcon(message.Reward), label, available ? RequestSingle : null);
+        bool claimed = _profile.claimedMailIds.Contains(message.Id);
+        row.SetReward(GetIcon(message.Reward), claimed, available ? RequestSingle : null);
     }
 
-    /// <summary>한 번에 받을 우편이 두 건 이상일 때만 모두 받기를 노출한다.</summary>
+    /// <summary>현재 받을 수 있는 우편이 두 건 이상이면 모두 받기에 건수를 표시한다.</summary>
     protected override void UpdateListAction()
     {
         int count = 0;
         foreach (InboxMessage mail in Messages)
         {
-            if (!CanClaim(mail))
+            if (CanClaim(mail))
             {
-                continue;
+                count++;
             }
-            count++;
-            if (count == 2)
-            {
-                SetAction("모두 받기", RequestAll);
-                return;
-            }
+        }
+        if (count >= 2)
+        {
+            SetAction($"모두 받기 ({count})", RequestAll);
         }
     }
 
-    /// <summary>상세 본문 아래에도 같은 우편의 보상과 수령 상태를 표시한다.</summary>
+    /// <summary>받을 수 있는 우편은 하단에 수령 버튼을 두고 나머지는 첨부 보상 옆에 상태를 표시한다.</summary>
     protected override void UpdateDetail()
     {
         _rewardIcon.sprite = GetIcon(Selected.Reward);
         _rewardLabel.text = Selected.Reward.GetLabel();
-        bool available = CanClaim(Selected);
-        string label = _profile.claimedMailIds.Contains(Selected.Id) ? "수령 완료" : available ? "보상 받기" : "수령 불가";
-        SetAction(label, available ? () => RequestSingle(Selected) : null);
+        if (CanClaim(Selected))
+        {
+            _rewardStatus.text = string.Empty;
+            SetAction("보상 받기", () => RequestSingle(Selected));
+            return;
+        }
+
+        bool claimed = _profile.claimedMailIds.Contains(Selected.Id);
+        _rewardStatus.text = claimed ? "✓ 수령 완료" : "수령 불가";
+        _rewardStatus.color = claimed ? new Color32(105, 235, 206, 255) : new Color32(198, 186, 207, 255);
     }
 
     /// <summary>현재 창에서 선택한 우편 한 건의 재확인을 요청한다.</summary>

@@ -15,10 +15,14 @@ public sealed class StatUpgradeDisplay : MonoBehaviour
     [SerializeField] private GameObject _coin; // 구매 금액 앞의 골드 아이콘이다.
     [SerializeField] private GameObject _complete; // 강화가 끝난 버튼의 중앙 표시다.
 
+    private string _price; // 잔액이 회복되면 원래 비용 문구로 복원한다.
+    private bool _shortage; // 잔액 변동마다 텍스트를 다시 만들지 않도록 표시 상태를 기억한다.
+
     public Button ActionButton => _button;
 
-    /// <summary>선택한 강화 단위의 견적과 단계 상한을 표시하고 구매 불가 시 입력을 막는다.</summary>
-    public void SetStatDisplay(string title, int level, int limit, string current, string next, int gain, string cost, bool interactable)
+    /// <summary>단계 상한과 가격을 갱신하고 기존 견적 기준의 버튼 입력 여부를 유지한다.</summary>
+    public void SetStatDisplay(string title, int level, int limit, string current, string next,
+        int gain, string cost, bool interactable, bool shortage)
     {
         bool complete = next == null;
         _title.text = title;
@@ -31,6 +35,21 @@ public sealed class StatUpgradeDisplay : MonoBehaviour
         _cost.gameObject.SetActive(!complete);
         _coin.SetActive(!complete);
         _complete.SetActive(complete);
-        _cost.text = interactable ? cost : $"<color=#FFA79B>{cost}</color>";
+        SetGoldShortage(shortage, cost);
+    }
+
+    /// <summary>가격을 남긴 채 부족 문구와 배경색만 바꾼다. 1회 강화의 기존 실패음과 클릭 처리는 유지한다.</summary>
+    public void SetGoldShortage(bool shortage, string price = null)
+    {
+        if (_shortage == shortage && (price == null || price == _price))
+        {
+            return;
+        }
+        _price = price ?? _price;
+        _shortage = shortage;
+        _button.targetGraphic.color = shortage ? new Color32(117, 137, 177, 255) : Color.white;
+        _cost.text = shortage
+            ? $"<color=#E3DDEA>{_price}</color>\n<size=90%><color=#FFAC97>골드 부족</color></size>"
+            : _price;
     }
 }

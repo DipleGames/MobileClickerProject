@@ -8,8 +8,9 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     [SerializeField] private int _testArtifactId;
 
     private readonly Dictionary<int, ArtifactRuntime> _artifacts = new();
-    private readonly Dictionary<ArtifactConditionType, List<ArtifactRuntime>> _conditionMap = new();
+    private readonly Dictionary<ArtifactConditionType, List<ArtifactRuntime>> _conditionMap = new(); // 미획득 유물만 행동별로 분류한다.
 
+    private readonly List<int> _newUnlocks = new(); // 이번 진행도 변경으로 발견한 유물을 알림 순서대로 모은다.
     private ArtifactProgressTracker _progressTracker;
 
     public event Action OnArtifactsInitialized;
@@ -18,11 +19,6 @@ public class ArtifactManager : SingleTon<ArtifactManager>
 
     public IReadOnlyDictionary<int, ArtifactRuntime> Artifacts => _artifacts;
     public ArtifactEffectSummary EffectSummary { get; private set; } = new();
-
-    protected override void Awake()
-    {
-        base.Awake();
-    }
 
     /// <summary>유물 진행도 구독과 싱글톤 참조를 해제한다.</summary>
     protected override void OnDestroy()
@@ -35,27 +31,27 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     }
 
     /// <summary>
-    /// 설정과 저장 데이터로 유물을 복원하고 영구 효과와 화면을 초기화한다.
+    /// 카탈로그에 등록된 유물을 복원하고 해금 조건을 검사한 뒤 영구 효과와 도감을 한 번 초기화한다.
     /// </summary>
     public void InitializeArtifacts(List<ArtifactData> savedDatas)
     {
         _artifacts.Clear();
         _conditionMap.Clear();
+        _newUnlocks.Clear();
+        BindProgressTracker();
 
         foreach (ArtifactRuntime runtime in _catalog.RestoreArtifacts(savedDatas))
         {
             _artifacts.Add(runtime.Id, runtime);
+            // 초기화 시 모든 해금 조건을 검사한다.
+            if (!runtime.IsUnlocked && _progressTracker.IsEligible(runtime.Config) && runtime.Unlock())
+            {
+                _newUnlocks.Add(runtime.Id);
+            }
             RegisterCondition(runtime);
         }
 
-        BindProgressTracker();
-
-        CheckAllUnlockConditions();
-
-        RecalculateEffects();
-
-        OnArtifactsInitialized?.Invoke();
-        OnArtifactChanged?.Invoke();
+        ApplyUnlocks(initializing: true);
     }
 
     /// <summary>
@@ -64,7 +60,9 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     private void BindProgressTracker()
     {
         if (_progressTracker != null)
+        {
             _progressTracker.OnProgressChanged -= CheckUnlockConditions;
+        }
 
         _progressTracker = ArtifactProgressTracker.Instance;
 
@@ -72,11 +70,14 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     }
 
     /// <summary>
-    /// 유물을 해금 조건 종류에 따라 분류한다.
+    /// 잠긴 유물만 조건 종류에 따라 한 번씩 등록한다.
     /// </summary>
     private void RegisterCondition(ArtifactRuntime artifact)
     {
-        if (artifact.Config.condition == null) return;
+        if (artifact.IsUnlocked || artifact.Config.condition == null)
+        {
+            return;
+        }
 
         var type = artifact.Config.condition.conditionType;
 
@@ -86,116 +87,73 @@ public class ArtifactManager : SingleTon<ArtifactManager>
             _conditionMap.Add(type, list);
         }
 
-        list.Add(artifact);
-    }
-
-    /// <summary>
-    /// 초기화 시 모든 해금 조건을 검사한다.
-    /// </summary>
-    private void CheckAllUnlockConditions()
-    {
-        foreach (var type in _conditionMap.Keys)
+        if (!list.Contains(artifact))
         {
-            CheckUnlockConditions(type);
+            list.Add(artifact);
         }
     }
 
-    /// <summary>
-    /// 변경된 조건에 해당하는 유물만 검사한다.
-    /// </summary>
-    private void CheckUnlockConditions(ArtifactConditionType type)
+    /// <summary>변경된 조건에 해당하는 유물만 검사하고 새 해금이 있으면 효과와 화면을 한 번 갱신한다.</summary>
+    private void CheckUnlockConditions(ArtifactEvent action)
     {
-        if (!_conditionMap.TryGetValue(type, out var artifacts))
-            return;
-
-        double progress = _progressTracker.GetProgress(type);
-
-        foreach (var artifact in artifacts)
+        if (!_conditionMap.TryGetValue(action.Type, out var artifacts))
         {
-            if (artifact.IsUnlocked) continue;
-
-            if (progress >= artifact.Config.condition.requiredValue)
+            return;
+        }
+        for (int i = 0; i < artifacts.Count;)
+        {
+            ArtifactRuntime artifact = artifacts[i];
+            if (_progressTracker.TryAdvance(artifact.Config, action) && artifact.Unlock())
             {
-                TryUnlockArtifact(artifact.Id);
+                _newUnlocks.Add(artifact.Id);
+                artifacts.RemoveAt(i);
+            }
+            else
+            {
+                i++;
             }
         }
+        if (_newUnlocks.Count > 0)
+        {
+            ApplyUnlocks();
+        }
     }
 
-    /// <summary>
-    /// 유물을 해금하고 변경 상태를 알린다.
-    /// </summary>
+    /// <summary>지정한 유물 하나를 해금하고 조건 달성과 같은 순서로 효과와 알림을 반영한다.</summary>
     public bool TryUnlockArtifact(int artifactId)
     {
-        if (!_artifacts.TryGetValue(artifactId, out var artifact))
+        if (!_artifacts.TryGetValue(artifactId, out var artifact) || !artifact.Unlock())
         {
             return false;
         }
 
-        if (!artifact.Unlock())
+        if (artifact.Config.condition != null && _conditionMap.TryGetValue(artifact.Config.condition.conditionType, out var list))
         {
-            return false;
+            list.Remove(artifact);
         }
+        _newUnlocks.Add(artifactId);
+        ApplyUnlocks();
+        return true;
+    }
 
+    /// <summary>효과와 도감을 한 번 갱신하고 새 해금이 있을 때만 저장과 개별 발견 알림을 요청한다.</summary>
+    private void ApplyUnlocks(bool initializing = false)
+    {
         RecalculateEffects();
-
-        SaveDataChanges.Notify();
-
-        OnArtifactChanged?.Invoke();
-        OnArtifactUnlocked?.Invoke(artifactId);
-
-        return true;
-    }
-
-    /// <summary>
-    /// 해금된 유물을 수령한다.
-    /// </summary>
-    public bool TryClaimArtifact(int artifactId)
-    {
-        if (!_artifacts.TryGetValue(artifactId, out var artifact))
+        if (_newUnlocks.Count > 0)
         {
-            return false;
+            SaveDataChanges.Notify();
         }
-
-        if (!artifact.Claim())
+        if (initializing)
         {
-            return false;
+            OnArtifactsInitialized?.Invoke();
         }
-
-        SaveDataChanges.Notify();
-
         OnArtifactChanged?.Invoke();
-
-        return true;
-    }
-
-    /// <summary>
-    /// 지정한 ID의 유물을 반환한다.
-    /// </summary>
-    public ArtifactRuntime GetArtifact(int artifactId)
-    {
-        return _artifacts.TryGetValue(artifactId, out var artifact)
-            ? artifact : null;
-    }
-
-    /// <summary>
-    /// 유물 해금 조건의 현재 진행도를 반환한다.
-    /// </summary>
-    public double GetArtifactProgress(int artifactId)
-    {
-        var artifact = GetArtifact(artifactId);
-
-        if (artifact == null || artifact.Config.condition == null)
-            return 0;
-
-        return _progressTracker.GetProgress(artifact.Config.condition.conditionType);
-    }
-
-    /// <summary>
-    /// 미리 합산한 추가 효과를 반환한다. 0.1은 10% 증가 또는 감소를 뜻한다.
-    /// </summary>
-    public double GetEffectBonus(ArtifactEffectType type)
-    {
-        return EffectSummary.GetBonus(type);
+        foreach (int id in _newUnlocks)
+        {
+            OnArtifactUnlocked?.Invoke(id);
+        }
+        _newUnlocks.Clear();
     }
 
     /// <summary>
@@ -213,11 +171,11 @@ public class ArtifactManager : SingleTon<ArtifactManager>
     }
 
     /// <summary>
-    /// 유물의 현재 상태를 저장용 데이터로 복제한다.
+    /// 카탈로그에 등록된 유물의 해금·수령 기록만 저장용 목록에 복사한다.
     /// </summary>
     public List<ArtifactData> GetArtifactSaveData()
     {
-        List<ArtifactData> result = new();
+        List<ArtifactData> result = new(_artifacts.Count);
 
         foreach (var artifact in _artifacts.Values)
         {
@@ -233,10 +191,14 @@ public class ArtifactManager : SingleTon<ArtifactManager>
 
 #region 테스트
 
+    /// <summary>테스트 유물을 강제로 열고 실제 해금과 같은 표시와 저장을 요청한다.</summary>
     [ContextMenu("Test/Unlock Artifact")]
     private void TestUnlockArtifact()
     {
-        if (!Application.isPlaying) return;
+        if (!Application.isPlaying)
+        {
+            return;
+        }
 
         bool success = TryUnlockArtifact(_testArtifactId);
 
@@ -261,6 +223,7 @@ public class ArtifactManager : SingleTon<ArtifactManager>
 
         artifact.Data.isUnlocked = false;
         artifact.Data.isClaimed = false;
+        RegisterCondition(artifact);
 
         RecalculateEffects();
 

@@ -1,4 +1,3 @@
-using System.Text;
 using TMPro;
 using UnityEngine;
 
@@ -13,22 +12,28 @@ public sealed class BossPatternView : MonoBehaviour
     [SerializeField] private SkillConfig _lightning; // 기존 픽셀 낙뢰의 클립과 소리만 공유한다.
     [SerializeField] private AudioClip _gazeSound; // 시선이 닿을 때 울리는 저음
 
-    [SerializeField] private TMP_Text _castLabel; // 시전 중인 패턴의 이름
+    [SerializeField] private BossPatternGraphic _effects; // 전투와 같은 시계를 사용하는 패턴 연출 레이어
+    [SerializeField] private TMP_Text _castLabel; // 체력바 아래 시전 중인 패턴의 이름
     [SerializeField] private DebuffIconList _debuffIcons; // 전투 화면 왼쪽의 아군 디버프 목록
-    [SerializeField] private TMP_Text _chainHint; // 정령 구속을 풀기 위한 남은 터치 횟수
-    [SerializeField] private TMP_Text _buffLabel; // 보스의 강화와 남은 방어 횟수
-    [SerializeField] private SpiritChainView _chain; // 정령을 덮는 터치 가능한 사슬
+    [SerializeField] private TMP_Text _chainHint; // 상단 안내로 대체해 숨기는 기존 씬의 문구
+    [SerializeField] private TMP_Text _buffLabel; // 공격 흡수의 남은 방어 횟수
+    [SerializeField] private SpiritChainView _chain; // 정령 주위의 터치 가능한 사슬
     private PartyDebuffs _debuffs; // 현재 아군의 상태와 구속 해제 동작
     private BossDefense _defense; // 보스의 강화와 보호막
-    private readonly StringBuilder _status = new(64); // 상태 변경 때만 다시 채우는 표시 문구
-    private BossPattern _casting; // 직전에 표시한 패턴
 
-    /// <summary>이번 전투의 상태 변경만 구독하고 이전 도전의 표시를 초기화한다.</summary>
-    public void Bind(PartyDebuffs debuffs, BossDefense defense)
+    /// <summary>이번 보스의 원화와 전투 상태를 연결하고 이전 도전의 연출을 지운다.</summary>
+    public void Bind(PartyDebuffs debuffs, BossDefense defense, LayerBossDefinition boss, RectTransform portrait)
     {
         _debuffs = debuffs;
         _defense = defense;
-        _chain.Tapped += debuffs.HitChain;
+        _chain.ClearChain();
+        if (_chainHint != null)
+        {
+            _chainHint.gameObject.SetActive(false);
+        }
+        _effects.Bind(boss, portrait, _head, _chain.Spirit, _shield.rectTransform, _castLabel, _buffLabel, debuffs, defense);
+        defense.Triggered += _effects.PlayReaction;
+        SkillManager.Instance.SkillCast += _effects.TrackSkill;
         debuffs.Changed += RefreshDebuffs;
         defense.Changed += RefreshBuffs;
         defense.Shield.RatioChanged += UpdateShield;
@@ -37,30 +42,38 @@ public sealed class BossPatternView : MonoBehaviour
         RefreshDebuffs();
     }
 
-    /// <summary>시전 시작부터 정점까지만 디버프와 강화의 이름을 서로 다른 색으로 보여 준다.</summary>
-    public void ShowCast(BossPattern pattern, bool hasHit)
+    /// <summary>도전별 대응 상태를 예고와 같은 캔버스에 연결한다.</summary>
+    public void BindCounters(BossCounterController counters)
     {
-        BossPattern next = hasHit ? null : pattern;
-        if (_casting == next)
-        {
-            return;
-        }
-
-        _casting = next;
-        _castLabel.gameObject.SetActive(next != null);
-        if (next != null)
-        {
-            _castLabel.color = next is DebuffPattern
-                ? new Color(1f, 0.7f, 0.47f)
-                : new Color(0.55f, 1f, 0.9f);
-            _castLabel.text = next.displayName;
-        }
+        _effects.BindCounters(counters);
     }
 
-    /// <summary>기존 낙뢰와 쇠약 연출을 재사용하고 패턴에 지정한 효과음을 우선한다.</summary>
+    /// <summary>입력이 그려진 원 안인지 확인한다. 사슬은 정령에게 고정된 원을 쓴다.</summary>
+    public bool ContainsCounter(UnityEngine.EventSystems.PointerEventData input)
+    {
+        return _effects.ContainsCounter(input);
+    }
+
+    /// <summary>실제로 감소한 사슬만 효과음을 낸다.</summary>
+    public void PlayChainHit()
+    {
+        _chain.PlayHit();
+    }
+
+    /// <summary>보스 모션과 같은 시점을 기준으로 예고와 보스 효과를 그린다.</summary>
+    public void ShowCast(BossPatternController patterns, float elapsed)
+    {
+        _effects.UpdateCast(patterns, elapsed);
+    }
+
+    /// <summary>발동한 보스 효과의 시각을 기록하고 기존 낙뢰와 쇠약, 패턴별 효과음을 재생한다.</summary>
     public void PlayImpact(BossPattern pattern)
     {
         AudioClip sound = pattern.sound;
+        if (pattern is BuffPattern buff)
+        {
+            _effects.PlayImpact(buff);
+        }
         if (pattern is DebuffPattern debuff)
         {
             switch (debuff.kind)
@@ -83,10 +96,12 @@ public sealed class BossPatternView : MonoBehaviour
         }
     }
 
-    /// <summary>아군 시간에 맞춰 디버프의 남은 시간과 기절 표시를 갱신한다.</summary>
-    public void UpdateDebuffTimers()
+    /// <summary>사슬에는 보스 시간을 적용하고 일반 디버프는 아군의 남은 시간을 읽는다.</summary>
+    public void UpdateDebuffTimers(float bossDelta)
     {
         _debuffIcons.UpdateTimers(_debuffs);
+        _chain.Advance(bossDelta);
+        _effects.UpdateParty();
         if (_stunStars.activeSelf)
         {
             UpdateStunStars(_debuffs.GetStunElapsed());
@@ -106,44 +121,30 @@ public sealed class BossPatternView : MonoBehaviour
         }
         _debuffIcons.Refresh(_debuffs);
         _chain.SetHits(_debuffs.ChainHits);
-        _chainHint.gameObject.SetActive(_debuffs.IsSpiritBound);
-        if (_debuffs.IsSpiritBound)
-        {
-            _chainHint.SetText("사슬 터치 {0:0}회", _debuffs.ChainHits);
-        }
+        _effects.SetVerticesDirty();
     }
 
-    /// <summary>보스 강화 중 횟수 제한이 있는 방어에는 남은 횟수를 함께 표시한다.</summary>
+    /// <summary>공격 흡수 중에만 손바닥의 방어 표식 옆에 남은 횟수를 표시한다.</summary>
     private void RefreshBuffs()
     {
-        _status.Clear();
         for (int i = 0; i < _defense.Active.Count; i++)
         {
             BuffPattern buff = _defense.Active[i].buff;
-            AppendName(buff);
             if (buff.kind == BuffKind.AttackAbsorption)
             {
-                _status.Append(" ×").Append(_defense.RemainingBlocks);
+                _buffLabel.SetText("×{0:0}", _defense.RemainingBlocks);
+                _buffLabel.gameObject.SetActive(true);
+                return;
             }
         }
-        _buffLabel.SetText(_status);
-        _buffLabel.gameObject.SetActive(_status.Length > 0);
+        _buffLabel.gameObject.SetActive(false);
     }
 
-    /// <summary>동시에 남아 있는 효과의 이름을 구분점으로 연결한다.</summary>
-    private void AppendName(BossPattern pattern)
-    {
-        if (_status.Length > 0)
-        {
-            _status.Append(" · ");
-        }
-        _status.Append(pattern.displayName);
-    }
-
-    /// <summary>보호막 흡수량을 체력과 별개인 은색 게이지에 반영한다.</summary>
+    /// <summary>은색 게이지와 보호막 연출에 같은 잔량을 전달한다.</summary>
     private void UpdateShield(float ratio)
     {
         _shield.SetRatio(ratio);
+        _effects.UpdateShield(ratio);
     }
 
     /// <summary>용사 위치에 낙뢰와 충격파를 재생하고 별을 띄운다.</summary>
@@ -187,23 +188,30 @@ public sealed class BossPatternView : MonoBehaviour
         }
     }
 
-    /// <summary>전투 구독을 끊고 디버프 목록, 사슬 안내와 보스 상태 표시를 지운다.</summary>
+    /// <summary>전투 구독과 진행 중인 시전, 사슬 잔상, 보스 상태 표시를 함께 정리한다.</summary>
     public void Unbind()
     {
         _debuffs.Changed -= RefreshDebuffs;
         _defense.Changed -= RefreshBuffs;
         _defense.Shield.RatioChanged -= UpdateShield;
+        if (_effects != null)
+        {
+            _defense.Triggered -= _effects.PlayReaction;
+            if (SkillManager.Instance != null)
+            {
+                SkillManager.Instance.SkillCast -= _effects.TrackSkill;
+            }
+            _effects.Unbind();
+        }
         if (_chain != null)
         {
-            _chain.Tapped -= _debuffs.HitChain;
-            _chain.SetHits(0);
+            _chain.ClearChain();
         }
         _debuffs = null;
         _defense = null;
-        _casting = null;
         if (_shield != null)
         {
-            UpdateShield(0f);
+            _shield.SetRatio(0f);
         }
         if (_castLabel != null)
         {

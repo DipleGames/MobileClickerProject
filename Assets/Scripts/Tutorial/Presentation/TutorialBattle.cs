@@ -23,6 +23,10 @@ public sealed class TutorialBattle : MonoBehaviour
     [SerializeField] private Image _health; // 남은 체력 비율
     [SerializeField] private TMP_Text _power; // 훈련장 전투력 예시
     [SerializeField] private TMP_Text _tapDamage; // 훈련장 기본 공격 피해
+    [SerializeField] private RectTransform _ragePanel; // 첫 처치 후 강조할 왼쪽 분노 게이지 영역
+    [SerializeField] private Image _rageFill; // 아래에서 위로 차오르는 훈련용 분노 막대
+    [SerializeField] private TMP_Text _rageMultiplier; // 분노에 따른 평타 피해 배율
+    [SerializeField] private RefinementConfig _refinementConfig; // 훈련용 기본 무기의 최대 분노 배율 설정
     [SerializeField] private TMP_Text _gold; // 연습용 골드 잔액
     [SerializeField] private RectTransform _coin; // 처치 후 지갑으로 날아가는 골드
     private IAssetHandle<StageMonsterGroup> _group; // 씬을 벗어날 때 반환할 첫 지역 편성
@@ -33,6 +37,7 @@ public sealed class TutorialBattle : MonoBehaviour
     private int _idleFrame = -1; // 실제 대기 프레임이 바뀔 때만 그림을 교체한다.
 
     internal bool IsReady => _group != null && _group.IsReady;
+    internal RectTransform RagePanel => _ragePanel;
 
     /// <summary>몬스터가 준비되지 않으면 기존 건너뛰기 버튼으로 진행하도록 안내한다.</summary>
     internal void ShowLoadFailure()
@@ -239,6 +244,30 @@ public sealed class TutorialBattle : MonoBehaviour
         _coin.gameObject.SetActive(false);
         ShowGold(flow.Gold);
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.GoldCollect);
+    }
+
+    /// <summary>실전 분노와 훈련 피해는 건드리지 않고 충전, 최대 배율 유지, 자연 감소를 차례로 시연한다.</summary>
+    internal IEnumerator PlayRageDemoRoutine(float duration)
+    {
+        float maxMultiplier = _refinementConfig.GetMaxRageMultiplier(0);
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            float progress = elapsed / duration;
+            float gauge = progress < 0.6f
+                ? Mathf.InverseLerp(0.05f, 0.45f, progress)
+                : Mathf.InverseLerp(0.95f, 0.6f, progress);
+            ShowRage(gauge, maxMultiplier);
+            yield return null;
+        }
+        ShowRage(0f, maxMultiplier);
+    }
+
+    /// <summary>기본 무기의 충전율에 맞춰 세로 막대의 높이와 색, 평타 배율을 함께 표시한다.</summary>
+    private void ShowRage(float gauge, float maxMultiplier)
+    {
+        _rageFill.rectTransform.anchorMax = new Vector2(1f, gauge);
+        _rageFill.color = Color.Lerp(new Color32(255, 165, 63, 255), new Color32(255, 55, 40, 255), gauge);
+        _rageMultiplier.SetText("x{0:2}", Mathf.Lerp(1f, maxMultiplier, gauge));
     }
 
     /// <summary>실전 체력바의 왼쪽을 고정하고 남은 비율만 채운다.</summary>

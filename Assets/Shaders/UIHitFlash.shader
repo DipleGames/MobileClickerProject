@@ -16,6 +16,9 @@ Shader "Custom/UIHitFlash"
         [HideInInspector] _LayerAccent ("Layer Accent", Color) = (1,1,1,1)
         [HideInInspector] _LayerTarget ("Layer Target", Vector) = (0.5,0.5,0,0)
         [NoScaleOffset] _EmberSheet ("Spirit Ember (PixelFX)", 2D) = "black" {}
+        [NoScaleOffset] _MonsterDetailAtlas ("Monster Detail (PixelFX)", 2D) = "black" {}
+        [HideInInspector] _MonsterDetailFrame ("Monster Detail Frame", Float) = 0
+        [HideInInspector] _MonsterSrcBlend ("Monster Source Blend", Float) = 5
         [HideInInspector] _EmberBounds ("Burn Sprite UV Bounds", Vector) = (0,0,1,1)
         [HideInInspector] _Ember ("Burn Strength Pulse Ignition Time", Vector) = (0,0,0,0)
         [HideInInspector] _Curse ("Poison Bleed Mark Shock", Vector) = (0,0,0,0)
@@ -35,15 +38,15 @@ Shader "Custom/UIHitFlash"
         Lighting Off
         ZWrite Off
         ZTest [unity_GUIZTestMode]
-        Blend SrcAlpha OneMinusSrcAlpha
+        Blend [_MonsterSrcBlend] OneMinusSrcAlpha, SrcAlpha OneMinusSrcAlpha
 
         Pass
         {
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile_local _ SELENE_PORTRAIT VOLKARN_PORTRAIT NEREIA_PORTRAIT ERDANOK_PORTRAIT CHRONOS_PORTRAIT MINE_VEIN
-            #pragma target 3.0 MINE_VEIN
+            #pragma multi_compile_local _ SELENE_PORTRAIT VOLKARN_PORTRAIT NEREIA_PORTRAIT ERDANOK_PORTRAIT CHRONOS_PORTRAIT MINE_VEIN MONSTER_DETAIL
+            #pragma target 3.0 MINE_VEIN MONSTER_DETAIL
             #include "UnityCG.cginc"
             #if defined(MINE_VEIN)
             #include "MineVein.cginc"
@@ -67,9 +70,16 @@ Shader "Custom/UIHitFlash"
                 float2 uv : TEXCOORD0;
                 fixed4 color : COLOR;
                 half3 pulse : TEXCOORD1;
+                #if defined(MONSTER_DETAIL)
+                half2 detail : TEXCOORD2;
+                #endif
             };
 
             sampler2D _MainTex;
+            #if defined(MONSTER_DETAIL)
+            sampler2D _MonsterDetailAtlas;
+            float _MonsterDetailFrame;
+            #endif
             fixed4 _Color;
             float _FlashAmount;
             half4 _Curse;
@@ -87,6 +97,25 @@ Shader "Custom/UIHitFlash"
                 o.vertex = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
                 o.color = v.color * _Color;
+                #if defined(MONSTER_DETAIL)
+                // MonsterDetailMotion encodes the slot and effect type outside the body's 0..1 UVs.
+                o.detail = half2(step(1.5, v.uv.x), 0.0h);
+                if (o.detail.x > 0.5h)
+                {
+                    float slot = floor(v.uv.x) - 2.0;
+                    float index = fmod(_MonsterDetailFrame + 5.0 * slot, 24.0);
+                    // Two UV units per effect. Types 1 and 2 share the same heat tiles.
+                    float kind = floor(v.uv.y * 0.5);
+                    float columns = kind < 0.5 ? 6.0 : (kind < 2.5 ? 9.0 : 12.0);
+                    float size = 576.0 / columns;
+                    float startY = kind < 0.5 ? 0.0 : (kind < 2.5 ? 384.0 : 576.0 + (kind - 3.0) * 96.0);
+                    float2 cell = float2(fmod(index, columns), floor(index / columns));
+                    float2 corner = float2(frac(v.uv.x) * 2.0, v.uv.y - kind * 2.0);
+                    float2 pixel = cell * size + float2(0.0, startY) + 0.5 + corner * (size - 1.0);
+                    o.uv = float2(pixel.x / 576.0, 1.0 - pixel.y / 960.0);
+                    o.detail.y = kind == 1.0 ? 0.62h : (kind == 2.0 ? 1.45h : 0.0h);
+                }
+                #endif
                 // Generate the slow pulse, heartbeat and short electric flicker per vertex.
                 o.pulse = 0.5h + 0.5h * sin(_Time.y * float3(5.0, 8.0, 31.0));
                 return o;
@@ -94,6 +123,19 @@ Shader "Custom/UIHitFlash"
 
             fixed4 frag(v2f i) : SV_Target
             {
+                #if defined(MONSTER_DETAIL)
+                UNITY_BRANCH
+                if (i.detail.x > 0.5h)
+                {
+                    half4 fx = tex2Dlod(_MonsterDetailAtlas, float4(i.uv, 0, 0)) * i.color;
+                    fx.rgb = lerp(fx.rgb, half3(0.32h, 0.77h, 1.0h), _Seal.x * 0.75h);
+                    fx.rgb = lerp(fx.rgb, half3(1, 1, 1), _FlashAmount);
+                    // Premultiplied detail and additive heat share the body's draw call.
+                    fx.rgb *= fx.a * (i.detail.y > 0.0h ? i.detail.y : 1.0h);
+                    fx.a *= 1.0h - step(0.1h, i.detail.y);
+                    return fx;
+                }
+                #endif
                 #if defined(SELENE_PORTRAIT)
                 float2 sampleUV = SelenePortraitUV(i.uv);
                 fixed4 col = tex2D(_MainTex, sampleUV) * i.color;
@@ -165,6 +207,9 @@ Shader "Custom/UIHitFlash"
                 }
                 col.rgb = lerp(col.rgb, fixed3(1, 1, 1), _FlashAmount);
 
+                #if defined(MONSTER_DETAIL)
+                col.rgb *= col.a;
+                #endif
                 return col;
             }
             ENDCG
