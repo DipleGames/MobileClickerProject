@@ -142,7 +142,7 @@ public sealed class LobbyCloudSaveFlow
         return true;
     }
 
-    /// <summary>같은 이력은 자동으로 이어 가고, 독립된 진행이나 이전 공용 백업만 사용자에게 확인한다.</summary>
+    /// <summary>같은 이력은 자동으로 이어 가고 독립된 두 기록은 비교와 최종 확인을 마친 뒤에만 교체한다.</summary>
     private IEnumerator SelectSaveRoutine(SaveData local, SaveData cloud)
     {
         string localHash = SaveDataComparison.GetContentHash(local);
@@ -155,9 +155,7 @@ public sealed class LobbyCloudSaveFlow
         {
             SaveDataComparison.LogDifferences(local, cloud);
             bool? useCloud = null;
-            _view.ShowSaveChoice("이 계정의 로컬 백업과 클라우드가 다릅니다. 안전한 자동 선택 근거가 부족합니다.\n기본 진행은 클라우드입니다. 백업 복원은 현재 계정의 클라우드를 교체합니다.\n\n[클라우드]\n" +
-                Describe(cloud) + "\n\n[이 계정 백업]\n" + Describe(local),
-                "클라우드 사용", "이 계정에 백업 복원", first => useCloud = first);
+            _view.ShowSaveComparison(local, cloud, confirmedCloud => useCloud = confirmedCloud);
             while (_active && !useCloud.HasValue)
             {
                 yield return null;

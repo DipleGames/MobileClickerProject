@@ -200,6 +200,12 @@ public sealed class LobbyView : MonoBehaviour
         _saveChoiceView.Show(message, firstLabel, secondLabel, completed);
     }
 
+    /// <summary>기기와 Google Play 기록을 비교하고 이어하기로 확정한 선택만 전달한다.</summary>
+    public void ShowSaveComparison(SaveData local, SaveData cloud, Action<bool> completed)
+    {
+        _saveChoiceView.ShowComparison(local, cloud, completed);
+    }
+
     /// <summary>
     /// 진행 중인 저장 확인 선택 창을 닫는다.
     /// </summary>
