@@ -24,7 +24,7 @@ public sealed class DungeonEntryLedger
         }
     }
 
-    /// <summary>일반 진행 저장과 같은 프로필의 진행 초기화에 사용할 독립적인 복사본을 만든다.</summary>
+    /// <summary>전투 진행을 저장할 때 사용할 확정 입장 기록의 복사본을 만든다.</summary>
     internal List<DungeonEntryData> CopyEntries()
     {
         return new List<DungeonEntryData>(_entries);

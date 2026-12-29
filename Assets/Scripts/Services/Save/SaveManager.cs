@@ -490,7 +490,7 @@ public class SaveManager : SingleTon<SaveManager>
         return saveData;
     }
 
-    /// <summary>초기화 시 복귀 기준을 새로 정하고 같은 프로필의 우편 수령과 던전 사용 기록은 유지한다.</summary>
+    /// <summary>진행과 던전 입장 기록을 초기화하고 복귀 기준을 새로 정하되 우편 수령 기록은 유지한다.</summary>
     public void ResetSaveData()
     {
         Debug.Log("[Reset] 초기화 버튼 호출 성공");
@@ -513,8 +513,7 @@ public class SaveManager : SingleTon<SaveManager>
         {
             currentStage = 1,
             currentScore = 0,
-            claimedMailIds = new List<int>(_claimedMailIds),
-            dungeonEntries = DungeonEntries.CopyEntries()
+            claimedMailIds = new List<int>(_claimedMailIds)
         };
         resetData.SetInitialSaveTime(GameTimeService.UtcNow, GameTimeService.IsSynchronized);
 
