@@ -1,11 +1,13 @@
 using BreakInfinity;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Player : SingleTon<Player>
 {
     [SerializeField] private Animator _anim;
     [SerializeField] private GameObject _slash;
+    [SerializeField] private bool _useRageTrail = true; // 끄면 용사의 평타 잔상만 원래 파란색으로 유지한다.
     private AnimatorOverrideController _overrideController; // 무기 모션 교체용 컨트롤러
     private readonly List<KeyValuePair<AnimationClip, AnimationClip>> _clips = new(); // 한 번에 교체할 기본 클립과 무기 모션의 대응표다.
     private int _weaponIndex = -1; // 애니메이터에 반영된 무기 번호다.
@@ -36,10 +38,18 @@ public class Player : SingleTon<Player>
     private static readonly int _playerSkillAttackHash = Animator.StringToHash("Player_Skill_Attack");
 
     private int _nextAttackIndex; // 다음 클릭에서 재생할 공격 순서다.
+    private static readonly int _trailChannelId = Shader.PropertyToID("_TrailChannel"); // 공격 순번에 해당하는 마스크 채널이다.
+    private static readonly int _trailRageId = Shader.PropertyToID("_TrailRage"); // 발사 시점의 분노색 변화량이다.
+    private Image _playerImage; // 무기 모션이 스프라이트를 교체하는 용사 이미지다.
+    private Material _trailMaterial; // 공유 에셋에 분노 값을 기록하지 않도록 용사 한 명이 재사용하는 복사본이다.
+    private WeaponMotion _weaponMotion; // 현재 적용된 무기의 잔상 프레임과 머티리얼을 참조한다.
+    private int _trailAttackIndex = -1; // 분노색을 적용할 평타 순번이며 -1이면 원화를 유지한다.
 
-    /// <summary>용사 전용 컨트롤러의 원본 클립 목록을 확보하고 이번 씬의 재련 변경을 구독한다.</summary>
+    /// <summary>용사 전용 컨트롤러의 원본 클립을 확보하고 재련 변경과 잔상 프레임 표시를 연결한다.</summary>
     private void Start()
     {
+        _playerImage = _anim.GetComponent<Image>();
+        _playerImage.RegisterDirtyVerticesCallback(RefreshAttackTrail);
         _overrideController = new AnimatorOverrideController(_anim.runtimeAnimatorController);
         _overrideController.GetOverrides(_clips);
 
@@ -50,10 +60,18 @@ public class Player : SingleTon<Player>
         UpdateWeaponMotion();
     }
 
-    /// <summary>재련 이벤트와 미완료 모션 요청을 해제하고 전용 컨트롤러를 정리한다.</summary>
+    /// <summary>재련과 잔상 표시 구독을 해제하고 미완료 요청, 전용 머티리얼과 컨트롤러를 정리한다.</summary>
     protected override void OnDestroy()
     {
         ReleaseMotionRequest();
+        if (_playerImage != null)
+        {
+            _playerImage.UnregisterDirtyVerticesCallback(RefreshAttackTrail);
+        }
+        if (_trailMaterial != null)
+        {
+            Destroy(_trailMaterial);
+        }
         if (_refinementManager != null)
         {
             _refinementManager.OnRefinementChanged -= UpdateWeaponMotion;
@@ -113,7 +131,7 @@ public class Player : SingleTon<Player>
         }
     }
 
-    /// <summary>기존 상태의 클립을 한 번에 교체하고 사용이 끝난 무기 모션을 정리 대상으로 보낸다.</summary>
+    /// <summary>현재 무기의 클립과 잔상 프레임을 함께 교체하고 이전 무기 모션을 정리 대상으로 보낸다.</summary>
     private void ApplyWeaponMotion(int index, WeaponMotion motion)
     {
         if (motion == null)
@@ -123,6 +141,17 @@ public class Player : SingleTon<Player>
         }
         bool replaced = _weaponIndex >= 0;
         _weaponIndex = index;
+        if (_weaponMotion == null || _weaponMotion.TrailMaterial != motion.TrailMaterial)
+        {
+            _trailAttackIndex = -1;
+            if (_trailMaterial != null)
+            {
+                RefreshAttackTrail();
+                Destroy(_trailMaterial);
+            }
+            _trailMaterial = motion.TrailMaterial != null ? new Material(motion.TrailMaterial) : null;
+        }
+        _weaponMotion = motion;
         for (int i = 0; i < _clips.Count; i++)
         {
             AnimationClip original = _clips[i].Key;
@@ -136,13 +165,14 @@ public class Player : SingleTon<Player>
     }
 
     /// <summary>
-    /// 클릭마다 네 가지 기본 공격을 순환하며 검기를 발사하고 마력 주입 중에는 공명을 요청한다.
+    /// 클릭마다 네 가지 기본 공격을 순환하고 같은 순번의 검기를 발사한 뒤 마력 주입 중에는 공명을 요청한다.
     /// </summary>
     public void PlayAttack(RectTransform target, bool isCritical, BigDouble damage)
     {
-        _anim.Play(_attackHashes[_nextAttackIndex], 0, 0f);
+        int attackIndex = _nextAttackIndex;
+        _anim.Play(_attackHashes[attackIndex], 0, 0f);
         _nextAttackIndex = (_nextAttackIndex + 1) % _attackHashes.Length;
-        LaunchBasicAttackSlash(target, isCritical, damage);
+        LaunchBasicAttackSlash(target, isCritical, damage, attackIndex);
         spirit.HandlePlayerAttack();
     }
 
@@ -161,11 +191,41 @@ public class Player : SingleTon<Player>
     }
 
     /// <summary>
-    /// 플레이어의 칼 휘두름 위치에서 몬스터 몸통 방향으로 검기를 날린다.
+    /// 검기에 공격 순번과 피해를 전달하고, 발사 시점의 색과 동작별 잔상 마스크를 설정한다.
     /// </summary>
-    private void LaunchBasicAttackSlash(RectTransform target, bool isCritical, BigDouble damage)
+    private void LaunchBasicAttackSlash(RectTransform target, bool isCritical, BigDouble damage, int attackIndex)
     {
         BasicAttackSlash slash = PoolManager.Instance.Get<BasicAttackSlash>();
-        slash.Launch(target, isCritical, damage);
+        slash.Launch(target, isCritical, damage, attackIndex);
+        SetAttackTrail(attackIndex, slash.RageProgress);
+    }
+
+    /// <summary>검기와 같은 분노색을 사용할 평타 순번과 마스크 채널을 정한다.</summary>
+    private void SetAttackTrail(int attackIndex, float rage)
+    {
+        if (!_useRageTrail || _trailMaterial == null || rage <= 0f)
+        {
+            _trailAttackIndex = -1;
+            return;
+        }
+
+        _trailAttackIndex = attackIndex;
+        Vector4 channel = Vector4.zero;
+        channel[attackIndex] = 1f;
+        _trailMaterial.SetVector(_trailChannelId, channel);
+        _trailMaterial.SetFloat(_trailRageId, rage);
+    }
+
+    /// <summary>애니메이터가 잔상이 그려진 프레임을 표시할 때만 분노색 머티리얼을 사용한다.</summary>
+    private void RefreshAttackTrail()
+    {
+        if (_trailAttackIndex >= 0 && _playerImage.sprite == _weaponMotion.TrailFrames[_trailAttackIndex])
+        {
+            _playerImage.material = _trailMaterial;
+        }
+        else if (_playerImage.material == _trailMaterial)
+        {
+            _playerImage.material = null;
+        }
     }
 }

@@ -9,6 +9,8 @@ public sealed class WeaponMotion : ScriptableObject
     public AnimationClip Attack2; // 두 번째 평타다.
     public AnimationClip Attack3; // 세 번째 평타다.
     public AnimationClip Attack4; // 네 번째 평타다.
+    public Sprite[] TrailFrames; // 평타 1~4에서 잔상이 합성된 프레임이다.
+    public Material TrailMaterial; // 네 동작의 잔상 마스크를 담은 용사 전용 머티리얼 원본이다.
     public AnimationClip SkillAttack; // 공격 스킬 모션이다.
     public AnimationClip BuffMotion; // 축복과 저주 시전 모션이다.
 

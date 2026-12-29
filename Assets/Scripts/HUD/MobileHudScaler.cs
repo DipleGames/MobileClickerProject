@@ -16,7 +16,7 @@ public sealed class MobileHudScaler : CanvasScaler
     private Vector2 _lastScreenSize;
 
     /// <summary>
-    /// 화면의 안전 영역에 맞춰 HUD 배율과 공격 터치 영역, 상하단 패널 위치를 계산한다.
+    /// 기준 해상도가 안전 영역에 들어가는 배율을 적용하고 공격 영역과 상하단 패널을 전체 폭에 맞춘다.
     /// </summary>
     protected override void HandleScaleWithScreenSize()
     {
@@ -32,13 +32,9 @@ public sealed class MobileHudScaler : CanvasScaler
             viewport = new Rect(Vector2.zero, screenSize);
         }
 
-        float maxWidth = viewport.height * referenceResolution.x / referenceResolution.y;
-        if (viewport.width > maxWidth)
-        {
-            viewport = new Rect(viewport.center.x - maxWidth * 0.5f, viewport.y, maxWidth, viewport.height);
-        }
-
-        SetScaleFactor(viewport.width / referenceResolution.x);
+        float widthScale = viewport.width / referenceResolution.x;
+        float heightScale = viewport.height / referenceResolution.y;
+        SetScaleFactor(Mathf.Min(widthScale, heightScale));
         SetReferencePixelsPerUnit(referencePixelsPerUnit);
 
         if (viewport == _lastViewport && screenSize == _lastScreenSize)

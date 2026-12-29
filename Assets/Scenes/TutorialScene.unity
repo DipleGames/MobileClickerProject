@@ -838,10 +838,10 @@ RectTransform:
   - {fileID: 863041012}
   m_Father: {fileID: 667740140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchorMin: {x: 0.12962963, y: 1}
+  m_AnchorMax: {x: 0.8703704, y: 1}
   m_AnchoredPosition: {x: 0, y: -186}
-  m_SizeDelta: {x: 800, y: 100}
+  m_SizeDelta: {x: 0, y: 100}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &972297622
 GameObject:
@@ -909,7 +909,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 751805553491366862, guid: 5cf1586f8f0ccbc45861e5f8b3be080c, type: 3}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -917,7 +917,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 1.9635416
 --- !u!1 &863041011
 GameObject:
   m_ObjectHideFlags: 0

@@ -9,9 +9,6 @@ public class MenuUIContainer : MonoBehaviour
 
     [SerializeField] private GridLayoutGroup _gridLayoutGroup; // 메뉴 버튼 배치 레이아웃이다.
 
-    private float _width; // 메뉴 영역 너비다.
-    private float _height; // 메뉴 영역 높이다.
-
     /// <summary>
     /// 자식 오브젝트에서 메뉴 버튼을 수집한다.
     /// </summary>
@@ -32,18 +29,30 @@ public class MenuUIContainer : MonoBehaviour
     }
 
     /// <summary>
-    /// 메뉴 버튼 크기를 설정하고 초기 패널 상태를 강조 표시에 반영한다.
+    /// 메뉴 영역에 버튼을 맞추고 초기 패널 상태를 강조 표시에 반영한다.
     /// </summary>
     void Start()
     {
-        _width = GetComponent<RectTransform>().rect.width;
-        _height = GetComponent<RectTransform>().rect.height;
-
-        if (_menuButtonList.Count > 0)
-        {
-            _gridLayoutGroup.cellSize = new Vector2(_width / _menuButtonList.Count, _height);
-        }
+        UpdateButtonSize();
         UpdateMenuSelection(false);
+    }
+
+    /// <summary>화면을 접거나 펼쳐 메뉴 영역이 바뀌면 버튼 크기를 다시 맞춘다.</summary>
+    private void OnRectTransformDimensionsChange()
+    {
+        UpdateButtonSize();
+    }
+
+    /// <summary>하단 메뉴의 가로 폭을 버튼 수에 맞춰 균등하게 나눈다.</summary>
+    private void UpdateButtonSize()
+    {
+        if (_gridLayoutGroup == null || _menuButtonList.Count == 0)
+        {
+            return;
+        }
+
+        Rect bounds = ((RectTransform)transform).rect;
+        _gridLayoutGroup.cellSize = new Vector2(bounds.width / _menuButtonList.Count, bounds.height);
     }
 
     /// <summary>

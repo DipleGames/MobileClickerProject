@@ -12,16 +12,6 @@ public class GameManager : SingleTon<GameManager>
     public Inventory Inventory { get; } = new();
     public bool IsPaused => Time.timeScale == 0f;
 
-    /// <summary>첫 씬이 열리기 전에 모바일 로비와 전투의 목표 프레임을 60fps로 설정한다.</summary>
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void SetMobileFrameRate()
-    {
-        if (Application.isMobilePlatform)
-        {
-            Application.targetFrameRate = 60;
-        }
-    }
-
     /// <summary>메모리 경고 처리를 연결하고 저장 데이터를 불러와 게임을 시작한다.</summary>
     private void Start()
     {

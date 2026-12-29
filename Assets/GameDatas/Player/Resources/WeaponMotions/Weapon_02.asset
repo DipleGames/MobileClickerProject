@@ -17,5 +17,11 @@ MonoBehaviour:
   Attack2: {fileID: 7400000, guid: b48ecc9cf488ad44693796652b7308d8, type: 2}
   Attack3: {fileID: 7400000, guid: 9bdae40d20a1a704c82de60d5056c347, type: 2}
   Attack4: {fileID: 7400000, guid: 71d527abf47f3fc4696113ec27c458db, type: 2}
+  TrailFrames:
+  - {fileID: 21300000, guid: 4b98beaeac172bc4dba608a0d8f4c63e, type: 3}
+  - {fileID: 21300000, guid: 7b7e3e543704b2946a827fd83ad578d8, type: 3}
+  - {fileID: 21300000, guid: b95c0ae7e3a5b60438116978cfcc873a, type: 3}
+  - {fileID: 21300000, guid: 095ad424a6fa2bf449344c7cd504e479, type: 3}
+  TrailMaterial: {fileID: 2100000, guid: 37cf0827ca8237943951abec6a7f81e1, type: 2}
   SkillAttack: {fileID: 7400000, guid: c19cf3981953a7049af47575d33a2795, type: 2}
   BuffMotion: {fileID: 7400000, guid: 6e5ac021014385b4fad049bf12b43ddd, type: 2}
