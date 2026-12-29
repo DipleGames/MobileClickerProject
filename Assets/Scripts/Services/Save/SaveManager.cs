@@ -154,7 +154,7 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     private void OnApplicationQuit()
     {
-        SaveCurrentProgress(true);
+        TrySaveCurrentProgress(true);
         _cloudSaveService?.FlushReceipt();
     }
 
@@ -166,7 +166,7 @@ public class SaveManager : SingleTon<SaveManager>
         _offlineWindow.SetPaused(isPaused, GameTimeService.Realtime);
         if (isPaused)
         {
-            SaveCurrentProgress(true);
+            TrySaveCurrentProgress(true);
             _cloudSaveService?.FlushReceipt();
         }
         else if (_recovery != null)
@@ -339,26 +339,28 @@ public class SaveManager : SingleTon<SaveManager>
     /// </summary>
     public void SaveCurrentProgress()
     {
-        SaveCurrentProgress(false);
+        TrySaveCurrentProgress(false);
     }
 
-    /// <summary>복귀 구간과 접수 기록을 남기고 전투 추적을 끝낸 뒤 새 로비의 접속 시간을 센다.</summary>
-    public void SaveAndStopTrackingProgress()
+    /// <summary>로비 복귀 시각과 진행을 로컬에 저장한 뒤에만 전투 추적을 끝내고 새 접속 시간을 센다.</summary>
+    public bool TrySaveAndStopTrackingProgress()
     {
-        SaveCurrentProgress(true);
+        if (!TrySaveCurrentProgress(true))
+        {
+            return false;
+        }
+
         _cloudSaveService.FlushReceipt();
         StopTrackingProgress();
         _offlineWindow.BeginSession(GameTimeService.Realtime);
+        return true;
     }
 
-    /// <summary>확정된 진행만 저장하고 종료·일시정지·로비 이동 시에는 시각도 기록한다.</summary>
-    private void SaveCurrentProgress(bool forceTime)
+    /// <summary>확정된 진행을 로컬에 기록했는지 반환하며 종료·일시정지·로비 이동 시에는 시각도 갱신한다.</summary>
+    private bool TrySaveCurrentProgress(bool forceTime)
     {
         SaveData data = BuildProgressSnapshot();
-        if (data != null)
-        {
-            TrySaveSnapshot(data, forceTime);
-        }
+        return data != null && TrySaveSnapshot(data, forceTime);
     }
 
     /// <summary>현재 전투 진행의 복사본에 변경을 적용하고 로컬 저장이 성공했을 때만 확정본을 반환한다.</summary>

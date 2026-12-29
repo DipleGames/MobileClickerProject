@@ -72,6 +72,15 @@ public sealed class PauseMenu : MonoBehaviour
         return true;
     }
 
+    /// <summary>로비 복귀 저장이 실패하면 일시정지를 유지하고 같은 버튼으로 재시도할 수 있게 안내한다.</summary>
+    public void HandleReturnToLobbyClicked()
+    {
+        if (!GameManager.Instance.TryReturnToLobby())
+        {
+            ShowFeedback("저장에 실패했어요. ‘로비로’를 다시 눌러 주세요.");
+        }
+    }
+
     /// <summary>일시정지 중에도 가장 최근 안내가 일정 시간 보이도록 표시 시간을 갱신한다.</summary>
     private void ShowFeedback(string message)
     {

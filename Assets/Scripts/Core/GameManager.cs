@@ -129,13 +129,18 @@ public class GameManager : SingleTon<GameManager>
         base.OnDestroy();
     }
 
-    /// <summary>로비 이동 시각을 기록하고 이번 게임의 저장 및 랭킹 구독을 종료한다.</summary>
-    public void ReturnToLobby()
+    /// <summary>전투 진행을 저장한 경우에만 랭킹 추적을 종료하고 로비로 이동한다.</summary>
+    public bool TryReturnToLobby()
     {
-        SaveManager.Instance.SaveAndStopTrackingProgress();
+        if (!SaveManager.Instance.TrySaveAndStopTrackingProgress())
+        {
+            return false;
+        }
+
         GooglePlayManager.Instance.StopTrackingProgress();
         IsGameInitialized = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene("Lobby");
+        return true;
     }
 }
