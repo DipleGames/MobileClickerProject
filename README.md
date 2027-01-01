@@ -130,7 +130,17 @@ flowchart LR
 | 보스 패턴 편집 | [패턴 에셋](Assets/GameDatas/LayerBoss/Patterns/)의 Inspector | [BossPatternEditor](Assets/Editor/LayerBoss/BossPatternEditor.cs)가 공용 디버프와 전용 버프의 입력 항목을 구분합니다. |
 | 무기 외형과 모션 편집 | [Tools → Weapon Sprite Editor](Assets/Editor/WeaponSprites/WeaponSpriteEditor.cs) | [WeaponMotionExporter](Assets/Editor/WeaponSprites/WeaponMotionExporter.cs)가 무기별 스프라이트와 클립을 내보냅니다. [Player](Assets/Scripts/Combat/Player.cs)가 재련 구간에 맞춰 모션을 교체합니다. |
 
-**밸런스 편집기**는 강화 한 번의 효과가 누적되면서 생기는 차이를 보여 줍니다. 예를 들어 [용사 공격력](Assets/GameDatas/Player/Configs/AttackConfig.asset)은 100에서 시작해 강화할 때마다 4.4%씩 증가합니다. 첫 강화에는 100골드가 필요하고, 이후 비용은 5%씩 증가합니다. 두 곡선을 같은 레벨 구간에서 비교하면 후반으로 갈수록 공격력보다 강화 비용이 얼마나 빠르게 오르는지 알 수 있습니다.
+#### 성장 밸런스 편집기
+
+Unity에서 캡처한 밸런스 편집기 화면입니다. 두 화면의 변경안은 비교를 위한 예시이며, 실제 게임에는 적용하지 않았습니다.
+
+**핵심 배율** · [용사 공격력](Assets/GameDatas/Player/Configs/AttackConfig.asset)의 강화당 증가율을 4.4%에서 4.6%로 높이면 Lv.100 공격력이 약 7,101에서 8,583으로 오릅니다. 한 번의 강화에서 생기는 0.2%p 차이가 99회 누적되면 약 20.9%의 격차가 됩니다.
+
+[![밸런스 편집기 핵심 배율 탭에서 용사 공격력의 현재 성장 곡선과 변경안을 비교하는 화면](SharedDocs/Screenshots/BalanceEditor.png)](SharedDocs/Screenshots/BalanceEditor.png)
+
+**환생과 각인** · 100층에서 처음 환생할 때 영혼석 배율을 1배에서 1.25배로 높이면 보상이 200개에서 250개로 늘어납니다. 이때 영혼의 각인이 Lv.3에 도달해 최종 데미지는 3배에서 4배로, 분배 포인트는 2점에서 3점으로 증가합니다.
+
+[![밸런스 편집기 환생·각인 탭에서 100층 첫 환생 보상과 각인 투자 비용을 미리 보는 화면](SharedDocs/Screenshots/BalanceRebirth.png)](SharedDocs/Screenshots/BalanceRebirth.png)
 
 [BalanceBook](Assets/Editor/Balance/BalanceBook.cs)은 설정 에셋마다 편집용 복사본을 하나씩 관리합니다. 핵심 배율과 개별 콘텐츠 화면은 같은 변경안을 공유하며, 확정한 항목만 원본에 기록합니다.
 
