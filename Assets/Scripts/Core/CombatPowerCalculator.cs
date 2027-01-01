@@ -17,7 +17,7 @@ internal sealed class CombatPowerCalculator
     private readonly List<(CurseEffect Effect, int Start, int End, BigDouble Damage)> _curses = new(); // 직격을 모두 집계한 뒤 계산할 저주다.
     private int _reduction; // 시간 절단의 대기 시간 감소량이다.
 
-    /// <summary>각성·초월을 포함한 정령의 직격 시각을 먼저 채우고 양쪽 직격으로 발생한 저주는 용사 피해에 한 번만 더한다.</summary>
+    /// <summary>각성·초월을 포함한 정령 직격을 먼저 집계하고 저주는 용사에 한 번만 더한 뒤 합계에 각인 배율을 적용한다.</summary>
     internal BigDouble Calculate(PlayerStats player, SpiritStats spirit, double refinement, double maxRage,
         ArtifactEffectSummary effects, IReadOnlyList<SkillRuntime> equipped, SpiritAwakeningEffectConfig awakening,
         int grade, SpiritTranscendenceData transcendence = default)
@@ -25,7 +25,7 @@ internal sealed class CombatPowerCalculator
         Array.Clear(_hits, 0, Duration);
         BigDouble spiritDps = CalculateSpiritDps(spirit, effects, awakening, grade, transcendence);
         BigDouble heroDps = CalculateHeroDps(player, refinement, maxRage, effects, equipped);
-        return heroDps + spiritDps;
+        return (heroDps + spiritDps) * player.FinalDamageMultiplier;
     }
 
     /// <summary>영구 강화와 유물에 각성 단계와 저장된 초월 효과를 적용해 정령만의 DPS를 구한다.</summary>

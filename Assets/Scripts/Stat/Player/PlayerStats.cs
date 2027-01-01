@@ -16,6 +16,7 @@ public sealed class PlayerStats : StatGroup
     public DropChanceStat DropChance { get; private set; }
     public CriticalStat CriticalChance { get; private set; }
     public CriticalStat CriticalDamage { get; private set; }
+    public double FinalDamageMultiplier { get; internal set; } = 1d; // 영혼의 각인이 용사와 스킬, 정령 피해에 주는 공통 배율이다.
 
     public StageGoldScaling GoldScaling => _dropChance.GetGoldScaling(); // 전투와 오프라인 보상이 공유하는 골드 성장 규칙이다.
 
@@ -44,11 +45,11 @@ public sealed class PlayerStats : StatGroup
         }
     }
 
-    /// <summary>약화와 분노, 치명타를 반영해 대상의 방어력 적용 전 탭 피해를 계산한다.</summary>
+    /// <summary>약화와 분노, 치명타, 각인을 반영해 방어력 적용 전 탭 피해를 계산한다.</summary>
     public BigDouble CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
         BigDouble criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : BigDouble.One;
         return DamageCalculator.CalculateBasicAttackDamage(
-            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, criticalMultiplier);
+            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, criticalMultiplier) * FinalDamageMultiplier;
     }
 }

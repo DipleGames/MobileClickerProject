@@ -453,7 +453,7 @@ public class SaveManager : SingleTon<SaveManager>
         return true;
     }
 
-    /// <summary>재개 단계, 확정된 훈련 결과, 미정산 골드, 복귀 기준과 인벤토리, 정령 각성과 출석·우편·던전 기록의 복사본을 만든다.</summary>
+    /// <summary>복귀 층과 역대·회차 최고층, 환생, 미정산 골드, 인벤토리와 성장 및 보상 기록을 저장본에 복사한다.</summary>
     private SaveData BuildProgressSnapshot()
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -472,6 +472,9 @@ public class SaveManager : SingleTon<SaveManager>
         SaveData saveData = new SaveData()
         {
             currentStage = stage.ResumeStage,
+            highestStage = stage.HighestReachedStage,
+            rewardStage = stage.RewardStage,
+            rebirth = stats.Rebirth,
             tutorialProgress = _tutorialProgress,
             playerStatDatas = stats.GetPlayerStatSaveData(),
             spiritStatDatas = stats.GetSpiritStatSaveData(),
@@ -562,7 +565,7 @@ public class SaveManager : SingleTon<SaveManager>
     }
 
     /// <summary>스테이지 구독을 해제하고 이전 게임에 속한 재조회와 예약 저장을 취소한다.</summary>
-    private void StopTrackingProgress()
+    internal void StopTrackingProgress()
     {
         _recovery?.CancelRead();
         if (_trackedStageManager != null)

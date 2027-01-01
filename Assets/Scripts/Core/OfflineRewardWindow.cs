@@ -15,7 +15,7 @@ internal sealed class OfflineRewardWindow
         _startTicks = 0;
     }
 
-    /// <summary>미정산 상태로 입장한 경우에만 선택한 프로필의 이전 기준을 보존한다.</summary>
+    /// <summary>미정산 상태로 입장하면 이번 회차에서 보상이 열린 경우에만 이전 기준을 보존한다.</summary>
     internal void BeginCombat(SaveData data, bool synchronized)
     {
         if (synchronized)
@@ -23,7 +23,7 @@ internal sealed class OfflineRewardWindow
             _startTicks = 0;
             return;
         }
-        _startTicks = data.GetHighestReachedStage() >= 2 ? data.GetRewardStartTicks() : SaveData.NoRewardBaseline;
+        _startTicks = data.rewardStage >= 2 ? data.GetRewardStartTicks() : SaveData.NoRewardBaseline;
     }
 
     /// <summary>앱이 백그라운드에 있었던 구간은 복귀 보상 대상 시간으로 남긴다.</summary>

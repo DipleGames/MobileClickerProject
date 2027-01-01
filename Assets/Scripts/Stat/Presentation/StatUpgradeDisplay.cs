@@ -5,7 +5,13 @@ using UnityEngine.UI;
 /// <summary>강화 목록의 현재값, 예상값과 실제 구매 비용을 각 열에 표시한다.</summary>
 public sealed class StatUpgradeDisplay : MonoBehaviour
 {
+    private const int SingleDigitWidth = 56; // 한 자리 각인 레벨과 좌우 여백을 포함한 배지 폭이다.
+    private const int DigitWidth = 14; // 숫자 한 자리마다 추가할 폭이다.
+    private const int MaxBadgeWidth = 98; // 치명타 피해와 정령 공격력 이름이 표시될 공간을 남긴다.
+
     [SerializeField] private TMP_Text _title; // 강화할 능력치 이름이다.
+    [SerializeField] private LayoutElement _imprintLayout; // 이름 옆에 각인 레벨 자릿수만큼 공간을 확보한다.
+    [SerializeField] private TMP_Text _imprintLevel; // 배지에 표시할 영구 추가 레벨이다.
     [SerializeField] private TMP_Text _level; // 유효 단계와 일괄 구매 시 오를 단계다.
     [SerializeField] private TMP_Text _current; // 강화 전 수치다.
     [SerializeField] private TMP_Text _next; // 구매 가능한 수량을 반영한 예상값이다.
@@ -20,16 +26,37 @@ public sealed class StatUpgradeDisplay : MonoBehaviour
 
     public Button ActionButton => _button;
 
-    /// <summary>단계 상한과 가격을 갱신하고 기존 견적 기준의 버튼 입력 여부를 유지한다.</summary>
-    public void SetStatDisplay(string title, int level, int limit, string current, string next,
-        int gain, string cost, bool interactable, bool shortage)
+    /// <summary>영구 레벨의 자릿수에 맞춰 배지 폭을 조절하고 각인이 없으면 이름에 전체 폭을 돌려준다.</summary>
+    private void UpdateImprintBadge(int imprintLevel)
     {
-        bool complete = next == null;
+        bool hasImprint = imprintLevel > 0;
+        _imprintLayout.gameObject.SetActive(hasImprint);
+        if (!hasImprint)
+        {
+            return;
+        }
+
+        // 네 자리까지는 패널을 넓히고 그 이후에는 배지 안에서 글자 크기를 조절한다.
+        string digits = imprintLevel.ToString();
+        int width = SingleDigitWidth + (digits.Length - 1) * DigitWidth;
+        _imprintLayout.minWidth = Mathf.Min(width, MaxBadgeWidth);
+        _imprintLevel.text = $"+{digits}";
+    }
+
+    /// <summary>자릿수에 맞춘 각인 배지와 일반 강화 단계를 표시하고 다음 수치와 구매 가능 여부를 갱신한다.</summary>
+    public void SetStatDisplay(string title, int level, int limit, int imprintLevel,
+        string current, string next, int gain, string cost, bool interactable, bool shortage)
+    {
         _title.text = title;
+        UpdateImprintBadge(imprintLevel);
+
+        // 이번에 구매할 단계는 일반 레벨 옆에만 표시한다.
         string progress = limit > 0 ? $"{level}/{limit}" : $"Lv.{level}";
         _level.text = gain > 0 ? $"{progress}  <color=#81F6D9>+{gain}</color>" : progress;
         _current.text = current;
         _next.text = next ?? string.Empty;
+
+        bool complete = next == null;
         _arrow.SetActive(!complete);
         _button.interactable = interactable && !complete;
         _cost.gameObject.SetActive(!complete);

@@ -46,39 +46,47 @@ public sealed class StatUpgradeRow
         UpgradeManager.Instance.TryUpgradeStat(_stat, _mode);
     }
 
-    /// <summary>강화 또는 저장 복원 후 새 레벨을 기준으로 다시 표시한다.</summary>
+    /// <summary>각인 투자, 강화 또는 저장 복원 후 이전 견적을 무효화하고 다시 표시한다.</summary>
     private void HandleLevelChanged()
     {
+        _displayedLevel = 0;
         UpdatePreview(_mode);
     }
 
-    /// <summary>같은 레벨의 1회 강화는 잔액과 기존 가격만 비교하고, 일괄 강화는 단계 수가 바뀔 때 견적을 다시 표시한다.</summary>
+    /// <summary>구매 수량과 가격을 갱신하고 영구 각인 레벨은 구매 예정 단계와 별도로 전달한다.</summary>
     public void UpdatePreview(StatUpgradeMode mode)
     {
         BigDouble gold = GoldManager.Instance.CurrentGold;
-        bool unchanged = _mode == mode && _displayedLevel == _stat.Level;
-        if (unchanged && mode == StatUpgradeMode.Single)
+        bool sameModeAndLevel = _mode == mode && _displayedLevel == _stat.Level;
+
+        // 1회 가격은 잔액과 무관하므로 골드 부족 표시만 바꾼다.
+        if (sameModeAndLevel && mode == StatUpgradeMode.Single)
         {
             _row.SetGoldShortage(_stat.CanUpgrade && gold < _displayedCost);
             return;
         }
 
         var quote = _stat.GetUpgradeQuote(mode, gold);
-        if (unchanged && _displayedCount == quote.Levels)
+        if (sameModeAndLevel && _displayedCount == quote.Levels)
         {
             return;
         }
+
         _mode = mode;
         _displayedLevel = _stat.Level;
         _displayedCount = quote.Levels;
 
+        // 일괄 구매 수량이 0이어도 다음 1단계의 가격과 능력치는 보여 준다.
         bool showSingleCost = _stat.CanUpgrade && quote.Levels == 0;
         int gain = mode == StatUpgradeMode.Single ? 0 : quote.Levels;
         int previewLevels = showSingleCost ? 1 : quote.Levels;
         _displayedCost = showSingleCost ? _stat.UpgradeCost : quote.Cost;
         string next = _stat.CanUpgrade ? _formatDetail(_stat.GetValueAfterUpgrade(previewLevels)) : null;
-        _row.SetStatDisplay(_title, _stat.EffectiveLevel, _stat.MaxLevel,
+
+        bool canBuy = quote.Levels > 0;
+        bool insufficientGold = _stat.CanUpgrade && gold < _displayedCost;
+        _row.SetStatDisplay(_title, _stat.EffectiveLevel, _stat.MaxLevel, _stat.ImprintLevel,
             _formatDetail(_stat.UpgradedValue), next, gain,
-            NumberFormatter.Format(_displayedCost), quote.Levels > 0, _stat.CanUpgrade && gold < _displayedCost);
+            NumberFormatter.Format(_displayedCost), canBuy, insufficientGold);
     }
 }

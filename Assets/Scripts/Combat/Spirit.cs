@@ -62,10 +62,12 @@ public class Spirit : MonoBehaviour
         _target = StageManager.Instance.CurrentMonster;
     }
 
-    /// <summary>일반 공격과 마력 방출이 공유할 치명타 판정 전의 각성 공격력을 구한다.</summary>
+    /// <summary>일반 공격, 마력 방출과 초월이 공유할 각성 및 각인 적용 공격력을 구한다.</summary>
     internal static BigDouble CalculateBasicAttackPower()
     {
-        return StatManager.Instance.Spirit.Attack.CurrentValue * GameManager.Instance.Awakening.Effects.BasicAttackMultiplier;
+        StatManager stats = StatManager.Instance;
+        return stats.Spirit.Attack.CurrentValue * GameManager.Instance.Awakening.Effects.BasicAttackMultiplier
+            * stats.Player.FinalDamageMultiplier;
     }
 
     /// <summary>공격 주기를 갱신하고 정령의 치명타 확률을 한 번 판정해 평타와 조건부 초월 효과에 함께 사용한다.</summary>

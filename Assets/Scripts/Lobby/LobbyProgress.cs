@@ -23,7 +23,7 @@ internal sealed class LobbyProgress
     internal double AttackBuffSeconds => _attackBuff != null
         ? BuffRuntime.GetRemainingSeconds(_buffExpiresAt, _attackBuff.durationSeconds) : 0d;
 
-    /// <summary>저장된 강화·재련·각성·초월·유물·장착 스킬로 전투력을 계산하고 축복은 탭 피해 표시에만 사용한다.</summary>
+    /// <summary>각인·강화·재련·각성·초월·유물·장착 스킬로 전투력을 계산하고 축복은 탭 피해 표시에만 사용한다.</summary>
     internal void Restore(SaveData data)
     {
         if (_player.Attack == null)
@@ -31,6 +31,7 @@ internal sealed class LobbyProgress
             _player.Initialize();
             _spirit.Initialize();
         }
+        StatManager.ApplyImprints(data.rebirth, _player, _spirit);
         _player.RestoreLevels(data.playerStatDatas);
         _spirit.RestoreLevels(data.spiritStatDatas);
         _player.Attack.SetRefineMultiplier(_refinement.CalculateAttackMultiplier(data.refinementLevel));
@@ -79,10 +80,10 @@ internal sealed class LobbyProgress
         return _player.CalculateTapDamage();
     }
 
-    /// <summary>로비에 진입하기 전까지 누적한 시간만 기존 오프라인 공식에 전달한다.</summary>
+    /// <summary>이번 회차의 정산 최고층과 로비 진입 전까지 누적한 시간으로 복귀 보상을 계산한다.</summary>
     internal (BigDouble Gold, TimeSpan Duration) CalculateOfflineReward(SaveData data, DateTimeOffset enteredAt)
     {
-        return OfflineRewardCalculator.Calculate(data.GetHighestReachedStage(),
+        return OfflineRewardCalculator.Calculate(data.rewardStage,
             data.GetElapsedSinceLastSave(enteredAt), _player, _effects);
     }
 }

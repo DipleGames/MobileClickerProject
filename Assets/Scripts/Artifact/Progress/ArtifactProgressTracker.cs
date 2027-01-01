@@ -12,13 +12,11 @@ public class ArtifactProgressTracker : SingleTon<ArtifactProgressTracker>
     internal event Action<ArtifactEvent> OnProgressChanged; // 변경된 조건 종류와 행동 정보를 알린다.
 
     public bool IsInitialized { get; private set; }
-    public int HighestStage => _data.highestStage;
 
-    /// <summary>현재 프로필의 기록과 색인을 복원하고 첫 전투 전에 이벤트를 한 번만 연결한다.</summary>
+    /// <summary>유물 누적 기록과 재련 기록을 복원하고 첫 전투 전에 이벤트를 한 번만 연결한다.</summary>
     public void Initialize(SaveData profile)
     {
         _data = profile.artifactProgressData?.Copy() ?? new ArtifactProgressData();
-        _data.highestStage = Math.Max(1, profile.GetHighestReachedStage());
         _data.highestRefinement = Math.Max(profile.refinementLevel, _data.highestRefinement);
         _indices.Clear();
         for (int i = 0; i < _data.counters.Count; i++)
@@ -59,7 +57,7 @@ public class ArtifactProgressTracker : SingleTon<ArtifactProgressTracker>
         base.OnDestroy();
     }
 
-    /// <summary>공통 기록을 먼저 갱신하고 해당 조건을 구독하는 유물에만 행동을 전달한다.</summary>
+    /// <summary>유물 누적 기록을 갱신하고 스테이지에서 확정한 최고층 등 조건별 변화를 전달한다.</summary>
     private void RecordProgress(ArtifactEvent action)
     {
         switch (action.Type)
@@ -78,13 +76,6 @@ public class ArtifactProgressTracker : SingleTon<ArtifactProgressTracker>
                 break;
             case ArtifactConditionType.GoldDropped:
                 _data.totalGoldDrops++;
-                break;
-            case ArtifactConditionType.HighestStage:
-                if (action.Value <= _data.highestStage)
-                {
-                    return;
-                }
-                _data.highestStage = action.Value;
                 break;
             case ArtifactConditionType.RefinementLevel:
                 if (action.Value <= _data.highestRefinement)
@@ -131,10 +122,11 @@ public class ArtifactProgressTracker : SingleTon<ArtifactProgressTracker>
         return counter.count >= config.condition.requiredValue;
     }
 
-    /// <summary>복원한 누적 기록과 이미 적용된 성장 단계로 달성 여부를 확인한다.</summary>
+    /// <summary>스테이지 관리자의 역대 최고층과 현재 성장 단계로 유물 달성 여부를 확인한다.</summary>
     internal bool IsEligible(ArtifactConfig config)
     {
-        return _data.IsEligible(config, HighestStage, _refinement.CurrentLevel, _awakening.CurrentGrade);
+        return _data.IsEligible(config, StageManager.Instance.HighestReachedStage,
+            _refinement.CurrentLevel, _awakening.CurrentGrade);
     }
 
     /// <summary>현재 누적 진행도를 저장용 데이터로 복제한다.</summary>

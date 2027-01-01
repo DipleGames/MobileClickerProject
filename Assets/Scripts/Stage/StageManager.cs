@@ -6,6 +6,7 @@ using System.Collections;
 public class StageManager : SingleTon<StageManager>
 {
     public event Action<int> OnChangedStage;
+    public event Action<int> OnHighestStageChanged; // 새 최고층에 처음 진입한 경우에만 유물 해금 조건을 알린다.
     public event Action OnLayerCleared; // 계층 보스 처치와 보상 정산이 확정된 순간을 알린다.
     public event Action OnClearedLayerCountChanged; // 저장 복원이나 계층 돌파로 개방 조건이 달라졌음을 알린다.
 
@@ -21,12 +22,18 @@ public class StageManager : SingleTon<StageManager>
     [SerializeField] private LayerBossEncounter _layer = new(); // 계층 도전의 설정과 전투 흐름을 관리한다.
     private StageDataGenerator _generator; // 일반 몬스터와 계층 보스의 전투 데이터를 생성한다.
     private StageAssetCache _assets; // 현재 전투와 다음 구간, 입구 훈련에 필요한 편성의 사용 기간을 관리한다.
+    private int _rewardStage = 1; // 현재 회차에서 패배하거나 후퇴해도 보존하는 정산 최고층이다.
+    private int _highestStage = 1; // 환생해도 유지하는 전체 회차의 최고 도달 층이다.
     private Coroutine _bossRoutine; // 현재 적의 보스 제한시간을 관리한다.
 
     public int CombatId { get; private set; } // 계층 입구를 오갈 때 이전 전투의 예약 공격을 구분한다.
     public PartyDebuffs Debuffs => _layer?.Debuffs;
     public bool IsInDungeon { get; private set; } // 일반 스테이지 진행을 보류하고 별도 전투 대상을 사용하는 동안 유지한다.
     public bool IsAtLayerGate => _layer.IsAtGate;
+    /// <summary>던전과 보스전, 보스 연출 중에는 환생을 막고 계층 입구와 훈련 중에는 허용한다.</summary>
+    public bool CanOpenRebirth => !IsInDungeon && !_layer.IsPresentingBossResult &&
+        _currentMonster.currentMonsterData?.isBoss != true &&
+        (_layer.IsInactive || _layer.IsAtGate || _layer.IsTraining);
     public bool IsRegularBattle => !_isClear && !IsInDungeon && _layer.IsInactive &&
         _bossRoutine == null && _currentMonster.CanTakeDamage && !_currentMonster.currentMonsterData.isBoss;
     public bool CanEnterDungeon => !IsInDungeon && !_isClear && _layer.CanLeaveForDungeon &&
@@ -37,12 +44,13 @@ public class StageManager : SingleTon<StageManager>
     public int CurrentStage => _currentStage;
     public int ClearedLayerCount { get; private set; } // 최고 도달 기록과 승리 확정 시점까지 반영한 계층 돌파 수
     public int ResumeStage => IsLayerBoss && _isClear ? _currentStage + 1 : _currentStage; // 계층 승리 연출 중에도 다음 단계에서 재개한다.
-    public int HighestReachedStage => Math.Max(ResumeStage, ArtifactProgressTracker.Instance.HighestStage); // 승리 연출 중에도 스킬 개방과 재련 비용에 같은 기록을 적용한다.
+    public int RewardStage => Math.Max(_rewardStage, ResumeStage); // 계층 승리 직후 저장에도 다음 층을 반영한다.
+    public int HighestReachedStage => Math.Max(_highestStage, ResumeStage); // 계층 승리 연출 중에도 다음 층을 저장과 해금에 반영한다.
     public bool IsClear => _isClear;
     public Monster CurrentMonster => _currentMonster;
     public StageConfig StageConfig => _stageConfig;
 
-    /// <summary>로컬 번들 공급자와 씬 전용 편성 캐시를 연결하고 적중과 처치, 훈련 종료, 보스 도전과 후퇴 및 이동을 구독한다.</summary>
+    /// <summary>전투 리소스와 계층 진행을 연결하고 스테이지 이동 시 정령 대상과 최고층을 차례로 갱신한다.</summary>
     protected override void Awake()
     {
         base.Awake();
@@ -61,6 +69,19 @@ public class StageManager : SingleTon<StageManager>
         _layer.BattleStarted += StartBossTimer;
         _layer.VictoryCompleted += ChangeStage;
         OnChangedStage += Player.Instance.spirit.HandleStageChanged;
+        OnChangedStage += UpdateHighestStage;
+    }
+
+    /// <summary>새 층에 진입한 시점에만 최고 기록을 갱신하고 복귀나 재도전에서는 다시 알리지 않는다.</summary>
+    private void UpdateHighestStage(int stage)
+    {
+        if (stage <= _highestStage)
+        {
+            return;
+        }
+
+        _highestStage = stage;
+        OnHighestStageChanged?.Invoke(stage);
     }
 
     /// <summary>복원한 최고 기록과 이번 계층 승리를 반영해 돌파 수가 바뀔 때만 알린다.</summary>
@@ -96,7 +117,7 @@ public class StageManager : SingleTon<StageManager>
         base.OnDestroy();
     }
 
-    /// <summary>용사 평타가 적중하면 처치 정산 전에 현재 최고 기록과 훈련 여부로 골드 드롭을 한 번 판정한다.</summary>
+    /// <summary>용사 평타가 적중하면 현재 회차의 정산 최고층과 훈련 여부로 골드 드롭을 한 번 판정한다.</summary>
     private void HandleGoldDrop(DamageResult result)
     {
         if (!result.IsDirectHit || result.Request.Source != DamageSource.HeroBasic || IsInDungeon || IsLayerBoss)
@@ -104,7 +125,7 @@ public class StageManager : SingleTon<StageManager>
             return;
         }
 
-        DropManager.Instance.DropGold(StatManager.Instance.Player, HighestReachedStage, IsTraining);
+        DropManager.Instance.DropGold(StatManager.Instance.Player, RewardStage, IsTraining);
     }
 
     /// <summary>던전 처치는 해당 전투에 맡기고, 계층 승리는 연출 전에 정산하며 일반 처치는 후속 효과를 전달한다.</summary>
@@ -232,7 +253,14 @@ public class StageManager : SingleTon<StageManager>
         }
     }
 
-    /// <summary>새 편성으로 전투 대상을 교체하고 이전 번들 참조를 놓는다. 일반 처치로 전진할 때는 복귀 안내를 유지한다.</summary>
+    /// <summary>첫 전투를 시작하기 전에 유물 해금에 필요한 역대 최고층과 이번 회차 정산 최고층을 복원한다.</summary>
+    internal void RestoreStageRecords(SaveData data)
+    {
+        _highestStage = Math.Max(1, data.GetHighestReachedStage());
+        _rewardStage = data.rewardStage;
+    }
+
+    /// <summary>이번 회차 최고층을 갱신하고 새 편성으로 대상을 교체한다. 일반 처치로 전진할 때는 복귀 안내를 유지한다.</summary>
     public void ChangeStage(int stage)
     {
         using var previous = _assets.ActivateGroup(stage);
@@ -251,6 +279,7 @@ public class StageManager : SingleTon<StageManager>
         }
 
         _currentStage = stage;
+        _rewardStage = Math.Max(_rewardStage, stage);
         _isClear = false;
         UpdateClearedLayerCount();
         if (_layer.TryOpenGate(stage))

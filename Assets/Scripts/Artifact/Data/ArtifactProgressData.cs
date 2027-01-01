@@ -15,7 +15,6 @@ public class ArtifactProgressData
     public int totalBossKillCount;
     public int totalAdWatchCount;
     public int totalSkillUseCount;
-    public int highestStage;
     public int highestRefinement; // 정산된 자동 재련 묶음의 중간 단계까지 포함한 최고 기록이다.
     public int totalEssence; // 정수 광산에서 지급과 저장이 모두 성공한 수량이다.
     public int totalGoldDrops; // 골드 액수와 무관한 드롭 성공 횟수다.
@@ -29,8 +28,8 @@ public class ArtifactProgressData
         return copy;
     }
 
-    /// <summary>현재 단계와 저장 기록을 함께 사용해 로비와 전투의 해금 기준을 통일한다.</summary>
-    internal bool IsEligible(ArtifactConfig config, int stage, int refinement, int grade)
+    /// <summary>전달받은 역대 최고층과 성장 기록으로 로비와 전투에서 같은 해금 조건을 검사한다.</summary>
+    internal bool IsEligible(ArtifactConfig config, int highestStage, int refinement, int grade)
     {
         ArtifactUnlockCondition condition = config.condition;
         if (condition == null || condition.requiredValue < 1)
@@ -43,7 +42,7 @@ public class ArtifactProgressData
             ArtifactConditionType.BossKillCount => totalBossKillCount,
             ArtifactConditionType.AdWatchCount => totalAdWatchCount,
             ArtifactConditionType.SkillUseCount => totalSkillUseCount,
-            ArtifactConditionType.HighestStage => Math.Max(stage, highestStage),
+            ArtifactConditionType.HighestStage => highestStage,
             ArtifactConditionType.RefinementLevel => Math.Max(refinement, highestRefinement),
             ArtifactConditionType.AwakeningGrade => grade,
             ArtifactConditionType.EssenceReceived => totalEssence,

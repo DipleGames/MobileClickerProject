@@ -8,7 +8,7 @@ internal sealed class GrowthCollector : IArtifactCollector
     private RefinementManager _refinement; // 결제가 확정된 묶음의 최고 단계를 전달한다.
     private SpiritAwakeningManager _awakening; // 현재 계정의 각성 단계를 제공한다.
 
-    /// <summary>스테이지, 재련과 각성 이벤트를 연결한다.</summary>
+    /// <summary>최고 스테이지 경신, 재련과 각성 이벤트를 연결한다.</summary>
     public void Subscribe(Action<ArtifactEvent> record)
     {
         _record = record;
@@ -16,17 +16,17 @@ internal sealed class GrowthCollector : IArtifactCollector
         _refinement = RefinementManager.Instance;
         _awakening = GameManager.Instance.Awakening;
 
-        _stageManager.OnChangedStage += UpdateHighestStage;
+        _stageManager.OnHighestStageChanged += RecordHighestStage;
         _refinement.RefinementSettled += RecordRefinement;
         _awakening.GradeChanged += RecordAwakening;
     }
 
-    /// <summary>구독 당시의 대상에서 이벤트를 해제한다.</summary>
+    /// <summary>최고층과 재련, 각성 이벤트를 구독했던 대상에서 해제한다.</summary>
     public void Unsubscribe()
     {
         if (_stageManager != null)
         {
-            _stageManager.OnChangedStage -= UpdateHighestStage;
+            _stageManager.OnHighestStageChanged -= RecordHighestStage;
         }
         if (_refinement != null)
         {
@@ -38,8 +38,8 @@ internal sealed class GrowthCollector : IArtifactCollector
         }
     }
 
-    /// <summary>스테이지 이동 시 최고 기록 후보를 전달한다.</summary>
-    private void UpdateHighestStage(int stage)
+    /// <summary>새로 도달한 최고층을 유물 해금 조건에 전달한다.</summary>
+    private void RecordHighestStage(int stage)
     {
         _record(new ArtifactEvent(ArtifactConditionType.HighestStage, value: stage));
     }

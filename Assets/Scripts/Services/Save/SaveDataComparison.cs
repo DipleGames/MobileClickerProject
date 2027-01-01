@@ -80,40 +80,108 @@ public static class SaveDataComparison
         return (value & TutorialProgress.Active) != 0 && (value & ~allowed) == 0 && (value & retry) != retry;
     }
 
-    /// <summary>유물별 누적 기록, 튜토리얼, 골드와 아이템 수량, 정령 각성, 복귀 기준, 출석·우편 수령과 던전 입장 기록, 진행 이력, 필수 필드와 목록의 범위 및 중복 ID를 검사한다.</summary>
+    /// <summary>저장 필드와 진행 이력을 먼저 확인한 뒤 목록별 범위와 ID 중복, 장착한 스킬의 습득 여부를 검사한다.</summary>
     public static bool IsValid(SaveData data)
     {
-        bool valid = data != null && data.saveRevision >= 0 && data.currentStage >= 0 &&
-                data.HasValidGold() && IsValidTutorial(data.tutorialProgress) &&
-                data.saveVersion == SaveData.CurrentVersion && data.spiritAwakening.IsValid &&
-                data.deferredRewardStartUtcTicks >= SaveData.NoRewardBaseline &&
-                data.deferredRewardStartUtcTicks <= DateTime.MaxValue.Ticks &&
-                AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) &&
-                AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount) &&
-                data.skillDatas != null && data.equippedSkillIDs != null && data.equippedSkillIDs.Length == 6 &&
-                data.refinementLevel >= 0 && data.refinementLevel <= RefinementConfig.MaxLevel &&
-                data.itemDatas != null && IsValidAttendance(data) && data.claimedMailIds != null && data.dungeonEntries != null &&
-                DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
-        if (!valid)
+        if (!HasValidFields(data) || !IsValidSaveHistory(data))
         {
             return false;
         }
-        if (data.saveAncestors != null)
+
+        HashSet<int> ids = new();
+        return AreValidDungeonEntries(data.dungeonEntries, ids)
+            && AreValidMailIds(data.claimedMailIds, ids)
+            && AreValidItems(data.itemDatas, ids)
+            && AreValidSkills(data.skillDatas, ids)
+            && AreValidArtifacts(data.artifactDatas, ids)
+            && AreValidBuffs(data.buffDatas, ids)
+            && IsValidArtifactProgress(data.artifactProgressData, ids)
+            && AreValidEquippedSkills(data);
+    }
+
+    /// <summary>역대 최고층 원본과 현재 층, 회차별 정산 최고층, 최고 환생층의 범위를 검사한다.</summary>
+    private static bool HasValidStageRecords(SaveData data)
+    {
+        // 신규 프로필의 진행 기록은 0일 수 있지만 골드 정산은 1층에서 시작한다.
+        int highestStage = data.GetHighestReachedStage();
+        int minimumRewardStage = Math.Max(1, data.currentStage);
+        int maximumRewardStage = Math.Max(1, highestStage);
+        if (data.highestStage < 0 || data.rewardStage < minimumRewardStage || data.rewardStage > maximumRewardStage)
         {
-            if (data.saveAncestors.Count > 128)
+            return false;
+        }
+
+        if (data.rebirth.bestStage > highestStage)
+        {
+            return false;
+        }
+
+        // 첫 환생 전에는 회차 기록을 초기화한 적이 없어 두 최고층이 일치해야 한다.
+        return data.rebirth.count != 0 || data.rewardStage == maximumRewardStage;
+    }
+
+    /// <summary>진행과 층 기록, 환생 및 분배 한도, 복귀 기준과 필수 목록을 확인한다.</summary>
+    private static bool HasValidFields(SaveData data)
+    {
+        if (data == null || data.saveRevision < 0 || data.currentStage < 0 || !HasValidStageRecords(data))
+        {
+            return false;
+        }
+
+        if (!data.HasValidGold() || !IsValidTutorial(data.tutorialProgress) ||
+            data.saveVersion != SaveData.CurrentVersion || !data.spiritAwakening.IsValid || !data.rebirth.IsValid())
+        {
+            return false;
+        }
+
+        if (data.deferredRewardStartUtcTicks < SaveData.NoRewardBaseline ||
+            data.deferredRewardStartUtcTicks > DateTime.MaxValue.Ticks)
+        {
+            return false;
+        }
+
+        if (!AreValidStats(data.playerStatDatas, SaveData.LegacyPlayerCount) ||
+            !AreValidStats(data.spiritStatDatas, SaveData.LegacySpiritCount))
+        {
+            return false;
+        }
+
+        if (data.skillDatas == null || data.equippedSkillIDs == null || data.equippedSkillIDs.Length != 6 ||
+            data.refinementLevel < 0 || data.refinementLevel > RefinementConfig.MaxLevel)
+        {
+            return false;
+        }
+
+        return data.itemDatas != null && IsValidAttendance(data) &&
+            data.claimedMailIds != null && data.dungeonEntries != null &&
+            DateTimeOffset.TryParse(data.lastSaveTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+    }
+
+    /// <summary>이력이 없는 저장본을 허용하고 최대 128개의 이력 키가 현재 진행보다 이전인지 확인한다.</summary>
+    private static bool IsValidSaveHistory(SaveData data)
+    {
+        if (data.saveAncestors == null)
+        {
+            return true;
+        }
+        if (data.saveAncestors.Count > 128)
+        {
+            return false;
+        }
+        foreach (string key in data.saveAncestors)
+        {
+            if (!TryReadHistoryKey(key, out long revision) || revision >= data.saveRevision)
             {
                 return false;
             }
-            foreach (string key in data.saveAncestors)
-            {
-                if (!TryReadHistoryKey(key, out long revision) || revision >= data.saveRevision)
-                {
-                    return false;
-                }
-            }
         }
-        HashSet<int> ids = new HashSet<int>();
-        foreach (DungeonEntryData entry in data.dungeonEntries)
+        return true;
+    }
+
+    /// <summary>던전별 입장 기록의 고유 ID와 사용 횟수, 마지막 입장일을 검사한다.</summary>
+    private static bool AreValidDungeonEntries(List<DungeonEntryData> entries, HashSet<int> ids)
+    {
+        foreach (DungeonEntryData entry in entries)
         {
             if (entry.dungeonId <= 0 || !ids.Add(entry.dungeonId) || entry.usedEntries <= 0 ||
                 entry.lastEntryDay <= 0 || entry.lastEntryDay > DateTime.MaxValue.Ticks / TimeSpan.TicksPerDay)
@@ -121,56 +189,94 @@ public static class SaveDataComparison
                 return false;
             }
         }
+        return true;
+    }
+
+    /// <summary>수령한 우편의 ID가 양수이고 중복되지 않는지 확인한다.</summary>
+    private static bool AreValidMailIds(List<int> mailIds, HashSet<int> ids)
+    {
         ids.Clear();
-        foreach (int mailId in data.claimedMailIds)
+        foreach (int mailId in mailIds)
         {
             if (mailId <= 0 || !ids.Add(mailId))
             {
                 return false;
             }
         }
+        return true;
+    }
+
+    /// <summary>아이템 ID와 보유 수량이 양수이고 같은 아이템이 한 번만 기록됐는지 확인한다.</summary>
+    private static bool AreValidItems(List<ItemSaveData> items, HashSet<int> ids)
+    {
         ids.Clear();
-        foreach (ItemSaveData item in data.itemDatas)
+        foreach (ItemSaveData item in items)
         {
             if (item.itemId <= 0 || item.count <= 0 || !ids.Add(item.itemId))
             {
                 return false;
             }
         }
+        return true;
+    }
+
+    /// <summary>구버전 스킬 ID 0을 허용하고 음수 ID와 레벨, 중복 스킬을 거부한다.</summary>
+    private static bool AreValidSkills(List<SkillData> skills, HashSet<int> ids)
+    {
         ids.Clear();
-        foreach (SkillData skill in data.skillDatas)
+        foreach (SkillData skill in skills)
         {
             if (skill == null || skill.skillID < 0 || skill.skillLevel < 0 || !ids.Add(skill.skillID))
             {
                 return false;
             }
         }
+        return true;
+    }
+
+    /// <summary>유물 목록이 있으면 각 ID와 해금 전 수령 여부를 확인한다.</summary>
+    private static bool AreValidArtifacts(List<ArtifactData> artifacts, HashSet<int> ids)
+    {
         ids.Clear();
-        if (data.artifactDatas != null)
+        if (artifacts == null)
         {
-            foreach (ArtifactData artifact in data.artifactDatas)
+            return true;
+        }
+        foreach (ArtifactData artifact in artifacts)
+        {
+            if (artifact == null || artifact.artifactId < 0 ||
+                (artifact.isClaimed && !artifact.isUnlocked) || !ids.Add(artifact.artifactId))
             {
-                if (artifact == null || artifact.artifactId < 0 || (artifact.isClaimed && !artifact.isUnlocked) || !ids.Add(artifact.artifactId))
-                {
-                    return false;
-                }
+                return false;
             }
         }
+        return true;
+    }
+
+    /// <summary>축복 목록이 있으면 종류와 만료 시각의 범위, 같은 종류의 중복 기록을 확인한다.</summary>
+    private static bool AreValidBuffs(List<BuffData> buffs, HashSet<int> ids)
+    {
         ids.Clear();
-        if (data.buffDatas != null)
+        if (buffs == null)
         {
-            foreach (BuffData buff in data.buffDatas)
+            return true;
+        }
+        foreach (BuffData buff in buffs)
+        {
+            if (buff == null || !Enum.IsDefined(typeof(BuffType), buff.buffType) || buff.expiresAtUtcTicks < 0 ||
+                buff.expiresAtUtcTicks > DateTime.MaxValue.Ticks || !ids.Add((int)buff.buffType))
             {
-                if (buff == null || !Enum.IsDefined(typeof(BuffType), buff.buffType) || buff.expiresAtUtcTicks < 0 ||
-                    buff.expiresAtUtcTicks > DateTime.MaxValue.Ticks || !ids.Add((int)buff.buffType))
-                {
-                    return false;
-                }
+                return false;
             }
         }
-        ArtifactProgressData progress = data.artifactProgressData;
+        return true;
+    }
+
+    /// <summary>유물에 남은 공용 횟수와 최고 재련 단계, 개별 진행 횟수와 ID를 검사한다.</summary>
+    private static bool IsValidArtifactProgress(ArtifactProgressData progress, HashSet<int> ids)
+    {
         if (progress == null || progress.totalTapCount < 0 || progress.totalBossKillCount < 0 ||
-            progress.totalAdWatchCount < 0 || progress.totalSkillUseCount < 0 || progress.highestStage < 0 ||
+            progress.totalAdWatchCount < 0 || progress.totalSkillUseCount < 0 ||
             progress.totalEssence < 0 || progress.totalGoldDrops < 0 || progress.highestRefinement < 0 ||
             progress.highestRefinement > RefinementConfig.MaxLevel || progress.counters == null)
         {
@@ -184,6 +290,12 @@ public static class SaveDataComparison
                 return false;
             }
         }
+        return true;
+    }
+
+    /// <summary>빈 슬롯은 -1을 허용하고 나머지 슬롯은 습득한 스킬인지 확인한다.</summary>
+    private static bool AreValidEquippedSkills(SaveData data)
+    {
         foreach (int id in data.equippedSkillIDs)
         {
             bool found = id == -1;
@@ -212,7 +324,7 @@ public static class SaveDataComparison
     }
 
     /// <summary>
-    /// 기존 해시 순서를 유지하고 출석, 우편, 던전, 정령 성장, 튜토리얼과 비어 있지 않은 유물 기록을 추가한다. 목록은 ID 순으로 쓴다.
+    /// 역대 최고층은 V15와 같은 순서로 쓰고 출석, 우편, 던전, 정령 성장, 튜토리얼, 유물과 환생 기록을 포함한다. 목록은 ID 순으로 쓴다.
     /// </summary>
     public static string GetContentHash(SaveData data)
     {
@@ -267,7 +379,7 @@ public static class SaveDataComparison
                 writer.Write(progress?.totalBossKillCount ?? 0);
                 writer.Write(progress?.totalAdWatchCount ?? 0);
                 writer.Write(progress?.totalSkillUseCount ?? 0);
-                writer.Write(progress?.highestStage ?? 0);
+                writer.Write(data.highestStage);
                 foreach (int id in data.equippedSkillIDs)
                 {
                     writer.Write(id);
@@ -363,6 +475,20 @@ public static class SaveDataComparison
                         writer.Write(counter.artifactId);
                         writer.Write(counter.count);
                     }
+                }
+                // 환생 전에는 V14 진행 해시를 그대로 유지한다.
+                RebirthProgress rebirth = data.rebirth;
+                if (rebirth.count > 0)
+                {
+                    writer.Write("rebirth");
+                    writer.Write(data.rewardStage);
+                    writer.Write(rebirth.count);
+                    writer.Write(rebirth.bestStage);
+                    writer.Write(rebirth.totalStones);
+                    writer.Write(rebirth.sword);
+                    writer.Write(rebirth.critical);
+                    writer.Write(rebirth.magic);
+                    writer.Write(rebirth.spirit);
                 }
                 writer.Flush();
                 return BitConverter.ToString(algorithm.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length)).Replace("-", string.Empty);

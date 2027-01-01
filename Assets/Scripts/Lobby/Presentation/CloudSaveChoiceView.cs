@@ -16,13 +16,14 @@ public sealed class CloudSaveChoiceView : MonoBehaviour
         [SerializeField] private TMP_Text _refinement; // 저장 당시 무기 재련 단계다.
         [SerializeField] private TMP_Text _gold; // 저장 당시 골드 잔액이다.
 
-        /// <summary>비교 화면과 최종 확인 화면에 같은 기준으로 저장 정보를 표시한다.</summary>
+        /// <summary>환생 후 낮아진 층을 구분할 수 있도록 비교와 최종 확인에 환생 횟수를 함께 표시한다.</summary>
         public void Show(SaveData data)
         {
             _time.text = DateTimeOffset.TryParse(data.lastSaveTime, out DateTimeOffset savedAt)
                 ? savedAt.ToLocalTime().ToString("M월 d일  HH:mm 저장")
                 : "저장 시간 확인 불가";
-            _stage.text = $"스테이지 {Math.Max(1, data.currentStage)}";
+            int stage = Math.Max(1, data.currentStage);
+            _stage.text = data.rebirth.count == 0 ? $"스테이지 {stage}" : $"환생 {data.rebirth.count}회 · {stage}층";
             _refinement.text = $"무기 재련 +{data.refinementLevel}";
             string gold = data.currentScoreExponent == 0 && data.currentScore < 1_000_000_000
                 ? data.currentScore.ToString("N0")
