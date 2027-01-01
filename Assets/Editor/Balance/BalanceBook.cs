@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -184,7 +183,7 @@ internal sealed partial class BalanceBook : IDisposable
         return null;
     }
 
-    /// <summary>변경된 원본을 모두 확인한 후 해당 필드만 쓰고 Unity 실행 취소 한 단계로 묶는다.</summary>
+    /// <summary>원본을 확인한 뒤 편집한 수치만 저장하고 Unity 실행 취소 한 단계로 묶는다.</summary>
     public void Apply()
     {
         string error = GetError();
@@ -213,10 +212,6 @@ internal sealed partial class BalanceBook : IDisposable
             {
                 field.WriteValue(serialized);
             }
-            if (group.Key is BuffConfig buff && group.Any(f => f.Path == nameof(BuffConfig.multiplier)))
-            {
-                UpdateBuffDescription(serialized, buff.buffType);
-            }
             serialized.ApplyModifiedProperties();
         }
         Undo.FlushUndoRecordObjects();
@@ -226,17 +221,6 @@ internal sealed partial class BalanceBook : IDisposable
         {
             AssetDatabase.SaveAssetIfDirty(group.Key);
         }
-    }
-
-    /// <summary>축복 카드의 기존 효과명은 유지하고 끝에 붙은 배율 또는 쿨타임 증감률만 갱신한다.</summary>
-    private static void UpdateBuffDescription(SerializedObject serialized, BuffType type)
-    {
-        var description = serialized.FindProperty(nameof(BuffConfig.description));
-        double multiplier = serialized.FindProperty(nameof(BuffConfig.multiplier)).floatValue;
-        string suffix = type == BuffType.SkillCooldown
-            ? $"{(multiplier - 1) * 100:+0.##;-0.##;0}%"
-            : $"×{multiplier:G7}";
-        description.stringValue = Regex.Replace(description.stringValue, @"(?:×[\d.,Ee+\-]+|[+\-]?[\d.,]+%)$", suffix);
     }
 
     /// <summary>창을 닫거나 다시 불러올 때 미리보기 전용 객체를 해제한다.</summary>

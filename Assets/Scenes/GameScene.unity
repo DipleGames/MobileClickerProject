@@ -74985,7 +74985,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB2E4\uC74C  Lv.2"
+  m_text: Lv.2
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
@@ -85095,9 +85095,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _rageGauge: 0
-  _fastClickInterval: 0.18
-  _gaugeIncreasePerFastClick: 0.03
-  _gaugeDecayPerSecond: 0.1
 --- !u!4 &2120618707
 Transform:
   m_ObjectHideFlags: 0
@@ -88933,6 +88930,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _player:
     _attack: {fileID: 11400000, guid: 2deca9108b3f3a94b95b93610dce8730, type: 2}
+    _rage: {fileID: 11400000, guid: a7ef325c397d468897c59069171b43d0, type: 2}
     _ability: {fileID: 11400000, guid: 9e7555fd7b0afd441b08e6a9017429e2, type: 2}
     _dropChance: {fileID: 11400000, guid: fac696c7c707ec64cb679e9c1180a0af, type: 2}
     _criticalChance: {fileID: 11400000, guid: e543eefe8fccbb848bce51e047157da6, type: 2}
@@ -94650,7 +94648,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD604\uC7AC  Lv.1"
+  m_text: Lv.1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}
   m_sharedMaterial: {fileID: 7738085008259533222, guid: 55febe2cfba0bb84a9d098107c16e49d, type: 2}

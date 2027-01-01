@@ -75,6 +75,15 @@ namespace BalanceTool
             return data;
         }
 
+        /// <summary>시뮬레이터 창의 연타 간격, 충전량과 초당 감소량 초깃값을 전투용 분노 설정에서 읽는다.</summary>
+        internal static (float Interval, float Gain, float Decay) LoadRageDefaults()
+        {
+            using var rage = OpenAsset("Player/Configs/RageConfig");
+            return ((float)ReadNumber(rage, "_fastClickInterval"),
+                (float)ReadNumber(rage, "_gaugeIncreasePerFastClick"),
+                (float)ReadNumber(rage, "_gaugeDecayPerSecond"));
+        }
+
         /// <summary>게임의 드롭 설정에서 기본 금액과 스테이지 성장, 계층 진입, 샌드백 훈련 배율을 복사한다.</summary>
         private void LoadGoldScaling()
         {

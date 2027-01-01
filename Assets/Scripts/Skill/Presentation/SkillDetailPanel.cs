@@ -21,26 +21,45 @@ public sealed class SkillDetailPanel : MonoBehaviour
     [SerializeField] private TMP_Text _limit; // 잠금 조건이나 최대 단계 안내다.
     private SkillRowReferences _card; // 현재 선택한 카드다.
 
-    /// <summary>표시 중인 스킬에 대한 동작을 화면 생성 시 한 번만 연결한다.</summary>
+    /// <summary>화면 생성 시 상세 정보, 장착과 습득·강화 버튼을 한 번만 연결한다.</summary>
     public void Initialize(SkillInfoPopup popup)
     {
         _info.onClick.AddListener(() => popup.Show(_card.Skill));
         _equip.onClick.AddListener(() => SkillLoadout.Instance.SelectSkill(_card.Skill.Config.skillID));
-        _purchase.onClick.AddListener(() => _card.RequestPurchase());
+        _purchase.onClick.AddListener(HandlePurchaseClicked);
     }
 
-    /// <summary>현재 스킬의 설명과 재사용 시간, 개방 조건 및 강화 가능 여부를 갱신한다.</summary>
+    /// <summary>버튼을 누른 시점에 선택한 스킬이 있으면 보유 여부에 따라 강화 또는 습득을 요청한다.</summary>
+    private void HandlePurchaseClicked()
+    {
+        SkillRuntime skill = _card.Skill;
+        if (skill == null)
+        {
+            return;
+        }
+
+        if (skill.Data.isUnlocked)
+        {
+            SkillManager.Instance.TryUpgradeSkill(skill.Config.skillID);
+        }
+        else
+        {
+            SkillManager.Instance.TryPurchaseSkill(skill.Config.skillID);
+        }
+    }
+
+    /// <summary>선택한 스킬의 효과 수치와 설명, 피해율, 재사용 시간, 장착 상태 및 습득·강화 조건을 표시한다.</summary>
     public void Show(SkillRowReferences card, int clearedLayers, int slot)
     {
         _card = card;
         SkillRuntime skill = card.Skill;
         SkillConfig config = skill.Config;
         bool owned = skill.Data.isUnlocked;
-        int level = owned ? skill.Data.skillLevel : 1;
+        int level = SkillDisplay.GetLevel(skill);
         _title.text = config.skillName;
         _level.text = owned ? $"Lv.{level}" : "미습득";
         RefreshCooldown();
-        _description.text = config.skillDesc;
+        _description.text = SkillDisplay.FormatDescription(config);
         _basis.text = GetDamageBasis(config) + (owned ? string.Empty : " · Lv.1");
         _equip.interactable = owned;
         _equipLabel.text = slot >= 0 ? "이동" : "장착";
@@ -66,17 +85,16 @@ public sealed class SkillDetailPanel : MonoBehaviour
         }
         else
         {
-            ShowPrice("강화", null, upgrade != null && upgrade.maxLevel > 0 && level >= upgrade.maxLevel ? "MAX" : "강화 불가");
+            ShowPrice("강화", null, SkillDisplay.IsMaxLevel(upgrade, level) ? "MAX" : "강화 불가");
         }
     }
 
-    /// <summary>선택한 스킬의 다음 시전 시간을 유물과 축복에 맞춰 갱신한다.</summary>
+    /// <summary>선택한 스킬의 재사용 시간만 상세 패널 문구와 함께 갱신한다.</summary>
     internal void RefreshCooldown()
     {
         if (_card != null && _card.Skill != null)
         {
-            float seconds = _card.Skill.CalculateCooldown(SkillManager.GetCooldownMultiplier());
-            _cooldown.text = $"재사용 대기시간  {seconds:0.##}초";
+            _cooldown.text = $"재사용 대기시간  {SkillDisplay.FormatCooldown(_card.Skill)}";
         }
     }
 
@@ -91,24 +109,10 @@ public sealed class SkillDetailPanel : MonoBehaviour
         _cost.text = price ?? string.Empty;
     }
 
-    /// <summary>다단 공격과 조건부 공격에서 기본 계수가 적용되는 단위를 명시한다.</summary>
+    /// <summary>주문력 대비 피해의 단위를 안내하고 빙결은 기본 피해로 표시한다.</summary>
     private static string GetDamageBasis(SkillConfig config)
     {
-        string unit = config.skillEffect switch
-        {
-            CurseEffect curse => curse.Kind switch
-            {
-                CurseKind.Poison => "초당",
-                CurseKind.Bleed => "중첩당 초당",
-                CurseKind.Mark => "폭발",
-                CurseKind.Shock => "감전당",
-                CurseKind.Death => "다음 적",
-                _ => "기본"
-            },
-            BladeRain => "한 타",
-            Execution or RageBurst => "기본",
-            _ => string.Empty
-        };
+        string unit = SkillDisplay.GetDamageUnit(config.skillEffect, defaultCurseUnit: "기본");
         return unit.Length == 0 ? "주문력 대비 피해" : $"주문력 대비 {unit} 피해";
     }
 

@@ -22,7 +22,8 @@ namespace BalanceTool
         private float _layerTransition = 3, _laterRegionBoss = 3; // 비교안의 계층 돌파 배율과 2계층부터의 지역 보스 배율
         private float _attackFactor = 1, _goldFactor = 1, _boss = 10; // 공격·골드 가정 배율과 보스 제한 시간이다.
         private float _layerBoss = Scenario.DefaultLayerBossSeconds, _training; // 계층 도전의 제한 시간과 시도 전 샌드백 공격 시간
-        private float _fast = 0.18f, _gain = 0.03f, _loss = 0.1f; // GameScene 분노 설정의 초깃값이다.
+        [SerializeField] private float _fast, _gain, _loss; // 창을 열 때 읽은 연타 간격, 충전량, 초당 감소량을 비교용으로 조정한다.
+        [SerializeField] private bool _rageInitialized; // 창을 다시 활성화해도 사용자가 조정한 분노 가정을 유지한다.
         private bool _advanced, _dirty; // 추가 설정 표시와 실행 후 입력 변경 여부다.
         private Vector2 _scroll; // 결과 스크롤 위치다.
         private Task<SimulationReport[]> _task; // 백그라운드 계산 작업이다.
@@ -39,10 +40,15 @@ namespace BalanceTool
             window.minSize = new Vector2(620, 480);
         }
 
-        /// <summary>결과 그래프를 탐색할 수 있도록 마우스 이동 이벤트를 받는다.</summary>
+        /// <summary>그래프 탐색에 필요한 마우스 이동을 받고 새 창에서만 전투용 분노 설정을 복사한다.</summary>
         private void OnEnable()
         {
             wantsMouseMove = true;
+            if (!_rageInitialized)
+            {
+                (_fast, _gain, _loss) = BalanceData.LoadRageDefaults();
+                _rageInitialized = true;
+            }
         }
 
         /// <summary>창 종료와 스크립트 재로드 시 진행 중인 계산을 취소한다.</summary>

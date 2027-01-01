@@ -282,7 +282,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2216724652916708456}
   - component: {fileID: 9122570239639905670}
-  - component: {fileID: -1493599500330929342}
   - component: {fileID: 4011425352473282746}
   - component: {fileID: 6649346162948884980}
   - component: {fileID: 9026075608423745894}
@@ -330,7 +329,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b5627abbf5ca0844b9331e06adf018a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _controller: {fileID: -1493599500330929342}
   _select: {fileID: 9026075608423745894}
   _icon: {fileID: 8594384398949006084}
   _name: {fileID: 3039099312817761384}
@@ -339,18 +337,6 @@ MonoBehaviour:
   _slot: {fileID: 373009108686649708}
   _badge: {fileID: 8792309185184413737}
   _highlight: {fileID: 3996515687232046359}
---- !u!114 &-1493599500330929342
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2085378186773806315}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 43954386cc969e241ab63a81152cafed, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!222 &4011425352473282746
 CanvasRenderer:
   m_ObjectHideFlags: 0

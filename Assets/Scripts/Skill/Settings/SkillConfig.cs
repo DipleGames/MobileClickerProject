@@ -16,7 +16,7 @@ public class SkillConfig : ScriptableObject
     public string skillName; // 스킬 이름
     public Sprite skillIcon; // 스킬 아이콘
     [TextArea(1,3)]
-    public string skillDesc; // 스킬 설명
+    public string skillDesc; // 효과별 수치 자리를 포함하는 상세 패널과 팝업의 공용 설명문이다.
 
     public float skillCoolTime = 5f; // 스킬 쿨타임
 

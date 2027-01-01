@@ -9,8 +9,6 @@ internal sealed class CombatPowerCalculator
     private const int StepsPerSecond = 60; // 기기 프레임 속도와 독립적으로 적중 시점을 구분한다.
     private const int Duration = Seconds * StepsPerSecond; // 마지막 시각 이후의 공격은 제외한다.
     private const int TapInterval = StepsPerSecond / 6; // 초당 6회 연타를 가정한다.
-    private const double RageGain = 0.03; // 0.18초 이내 연타에 적용되는 표준 충전량이다.
-    private const double RageDecay = 0.1; // 초당 감소하는 분노 게이지다.
     private readonly int[] _hits = new int[Duration]; // 출혈, 낙인, 감전이 참조할 직접 적중 횟수다.
     private readonly double[] _rage = new double[Duration]; // 탭 직전과 분노 폭발 적중 시점의 배율이다.
     private readonly List<int> _timeSlashes = new(); // 다른 스킬의 쿨타임을 줄이는 실제 적중 시점이다.
@@ -38,7 +36,7 @@ internal sealed class CombatPowerCalculator
         return simulation.CalculateDps(spirit, TapInterval, _hits, transcendence);
     }
 
-    /// <summary>평타 피해에 시간 절단을 반영한 장착 스킬과 저주 피해를 더해 용사의 초당 피해를 구한다.</summary>
+    /// <summary>용사의 분노 설정을 적용한 평타에 시간 절단을 반영한 장착 스킬과 저주 피해를 더해 초당 피해를 구한다.</summary>
     private BigDouble CalculateHeroDps(PlayerStats player, double refinement, double maxRage,
         ArtifactEffectSummary effects, IReadOnlyList<SkillRuntime> equipped)
     {
@@ -47,7 +45,7 @@ internal sealed class CombatPowerCalculator
         BigDouble attack = player.Attack.UpgradedValue * refinement * (1d + effects.AttackPowerBonus);
         BigDouble heroCritical = CalculateCriticalMultiplier(player.CriticalChance.UpgradedValue + effects.CriticalChanceBonus,
             CriticalStat.ApplyDamageBonus(player.CriticalDamage.UpgradedValue, effects.CriticalValueBonus));
-        BigDouble total = CalculateHeroDamage(attack, maxRage, heroCritical);
+        BigDouble total = CalculateHeroDamage(attack, maxRage, heroCritical, player.Rage);
 
         // 시간 절단의 적중 시각을 먼저 정해 슬롯 순서와 무관하게 다른 스킬에 반영한다.
         foreach (SkillRuntime skill in equipped)
@@ -78,9 +76,11 @@ internal sealed class CombatPowerCalculator
         return 1d + Probability.ToRatio(chance.ToDouble()) * (multiplier - 1d);
     }
 
-    /// <summary>방어력 적용 전 평타를 누적한다. 첫 탭은 분노를 충전하지 않고 다음 탭부터 타격 직후에 충전한다.</summary>
-    private BigDouble CalculateHeroDamage(BigDouble attack, double maxRage, BigDouble critical)
+    /// <summary>방어력과 최종 배율 적용 전 평타를 누적한다. 첫 탭 이후 표준 탭 간격이 연타 기준을 만족하면 타격 직후 충전한다.</summary>
+    private BigDouble CalculateHeroDamage(BigDouble attack, double maxRage, BigDouble critical, RageConfig rage)
     {
+        double charge = rage.GetCharge((float)TapInterval / StepsPerSecond);
+        double decay = rage.DecayPerSecond / StepsPerSecond;
         double gauge = 0d;
         BigDouble damage = 0d;
         for (int t = 0; t < Duration; t++)
@@ -96,10 +96,10 @@ internal sealed class CombatPowerCalculator
                     finalDamageMultiplier: 1d);
                 if (t > 0)
                 {
-                    gauge = Math.Min(1d, gauge + RageGain);
+                    gauge = Math.Min(1d, gauge + charge);
                 }
             }
-            gauge = Math.Max(0d, gauge - RageDecay / StepsPerSecond);
+            gauge = Math.Max(0d, gauge - decay);
         }
         return damage;
     }
@@ -162,7 +162,7 @@ internal sealed class CombatPowerCalculator
         return hits;
     }
 
-    /// <summary>독과 출혈은 매초 계산하고 낙인과 감전은 전체 직격 수로 계산한다. 단일 대상에서는 처치 후 전이가 없다.</summary>
+    /// <summary>실전의 출혈 상한과 낙인·감전 발동 기준으로 저주 피해를 계산한다. 단일 대상에서는 처치 후 전이가 없다.</summary>
     private BigDouble CalculateCurseDamage()
     {
         BigDouble total = 0d;
@@ -183,11 +183,11 @@ internal sealed class CombatPowerCalculator
                 }
                 else if (curse.Effect.Kind == CurseKind.Bleed)
                 {
-                    total += curse.Damage * Math.Min(10, 1 + hits);
+                    total += curse.Damage * Math.Min(MonsterCurses.MaxBleedStacks, 1 + hits);
                 }
             }
 
-            if (curse.Effect.Kind == CurseKind.Mark && hits >= 10)
+            if (curse.Effect.Kind == CurseKind.Mark && hits >= MonsterCurses.MarkRequiredHits)
             {
                 total += curse.Damage;
             }

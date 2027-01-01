@@ -1,4 +1,3 @@
-using BreakInfinity;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -31,6 +30,8 @@ public class SaveManager : SingleTon<SaveManager>
     public CloudSaveService CloudSaveService => _cloudSaveService;
     public SaveProfileService Profiles => _profiles;
     public string PlayerId { get; private set; }
+    internal bool CanUseBattleRewards => _trackedStageManager != null && !_cloudSaveService.RequiresLobby; // 현재 전투에서 보상을 조회하고 저장할 수 있는지 나타낸다.
+    internal double LastStandardGold => _lastStandardGold; // 보상 전후 잔액이 같을 때 유지할 직전 저장의 일반 금액이다.
     public event Action LobbySyncRequested; // 로비가 활성화된 동안 재접속 시 저장 선택을 다시 요청한다.
     public event Action<SaveData> LobbyProgressSaved; // 로비에서 보상 수령이나 초기화를 기록한 뒤 화면을 갱신한다.
 
@@ -377,83 +378,17 @@ public class SaveManager : SingleTon<SaveManager>
         return true;
     }
 
-    /// <summary>전투 중 보상 창을 열 때 현재 지갑과 아이템, 수령 기록을 같은 진행 번호로 읽는다.</summary>
-    internal SaveData GetBattleRewardProfile()
-    {
-        if (_trackedStageManager == null || _cloudSaveService.RequiresLobby || !GameManager.Instance.IsGameInitialized)
-        {
-            return null;
-        }
-        var data = new SaveData();
-        CopyRewardState(data);
-        data.SetGold(GoldManager.Instance.CurrentGold, _lastStandardGold);
-        return data;
-    }
-
-    /// <summary>보상 화면과 실제 수령에 동일한 진행 번호, 보유 아이템과 중복 수령 방지 기록을 복사한다.</summary>
-    private void CopyRewardState(SaveData data)
+    /// <summary>보상 화면과 전투 저장본에 같은 프로필의 진행 번호와 출석·우편 수령 기록을 복사한다.</summary>
+    internal void CopyRewardRecords(SaveData data)
     {
         data.saveRevision = _saveRevision;
-        data.itemDatas = GameManager.Instance.Inventory.GetSaveData();
         data.lastAttendanceDay = _lastAttendanceDay;
         data.attendanceClaimedDays = _attendanceClaimedDays;
         data.attendanceWeekMask = _attendanceWeekMask;
         data.claimedMailIds = new List<int>(_claimedMailIds);
     }
 
-    /// <summary>재접속 시 샌드백은 사라지므로 바닥 골드를 지갑에 넣지 않고 저장 잔액에만 포함한다.</summary>
-    private void SetProgressGold(SaveData data, BigDouble wallet)
-    {
-        if (StageManager.Instance.IsTraining)
-        {
-            wallet += DropManager.Instance.PendingGold;
-        }
-        data.SetGold(wallet, _lastStandardGold);
-    }
-
-    /// <summary>현재 진행의 복사본에 수령 기록과 보상을 함께 저장하고 성공한 경우에만 전투의 지갑과 인벤토리에 반영한다.</summary>
-    internal bool TrySaveBattleReward(Func<SaveData, bool> applyReward, out SaveData saved)
-    {
-        saved = null;
-        if (_trackedStageManager == null || _cloudSaveService.RequiresLobby)
-        {
-            return false;
-        }
-
-        // 훈련 중 저장 잔액에는 바닥 골드가 포함되므로 실제 지갑에서 보상을 계산하고 미정산분은 저장본에만 더한다.
-        BigDouble wallet = GoldManager.Instance.CurrentGold;
-        BigDouble rewarded = wallet;
-        if (!TrySaveProgressChange(data =>
-        {
-            data.SetGold(wallet, _lastStandardGold);
-            if (!applyReward(data))
-            {
-                return false;
-            }
-            rewarded = data.Gold;
-            SetProgressGold(data, rewarded);
-            return true;
-        }, out saved))
-        {
-            return false;
-        }
-
-        Inventory inventory = GameManager.Instance.Inventory;
-        foreach (ItemSaveData item in saved.itemDatas)
-        {
-            if (inventory.GetCount(item.itemId) != item.count)
-            {
-                inventory.ApplySavedCount(saved.itemDatas, item.itemId);
-            }
-        }
-        if (rewarded != wallet)
-        {
-            GoldManager.Instance.RestoreGold(rewarded);
-        }
-        return true;
-    }
-
-    /// <summary>복귀 층과 역대·회차 최고층, 환생, 미정산 골드, 인벤토리와 성장 및 보상 기록을 저장본에 복사한다.</summary>
+    /// <summary>초기화된 전투에서 수집한 진행에 현재 프로필의 진행 번호와 수령 기록을 붙인다.</summary>
     private SaveData BuildProgressSnapshot()
     {
         if (Instance != this || GameManager.Instance == null || !GameManager.Instance.IsGameInitialized)
@@ -461,38 +396,12 @@ public class SaveManager : SingleTon<SaveManager>
             return null;
         }
 
-        StatManager stats = StatManager.Instance;
-        if (stats == null || !stats.IsReady)
+        SaveData data = BattleProgressSnapshot.Capture(_tutorialProgress, _offlineWindow, DungeonEntries, _lastStandardGold);
+        if (data != null)
         {
-            SaveDiagnostics.Warn("스탯 복원이 완료되지 않아 진행 저장을 중단했습니다.");
-            return null;
+            CopyRewardRecords(data);
         }
-
-        StageManager stage = StageManager.Instance;
-        SaveData saveData = new SaveData()
-        {
-            currentStage = stage.ResumeStage,
-            highestStage = stage.HighestReachedStage,
-            rewardStage = stage.RewardStage,
-            rebirth = stats.Rebirth,
-            tutorialProgress = _tutorialProgress,
-            playerStatDatas = stats.GetPlayerStatSaveData(),
-            spiritStatDatas = stats.GetSpiritStatSaveData(),
-            lastSaveTime = GameTimeService.UtcNow.UtcDateTime.ToString("O"),
-            deferredRewardStartUtcTicks = _offlineWindow.GetDeferredStartTicks(GameTimeService.Realtime, GameTimeService.IsSynchronized),
-            skillDatas = SkillManager.Instance.GetSkillSaveData(),
-            buffDatas = BuffManager.Instance.GetBuffSaveData(),
-            artifactDatas = ArtifactManager.Instance.GetArtifactSaveData(),
-            artifactProgressData = ArtifactProgressTracker.Instance.GetSaveData(),
-            refinementLevel = RefinementManager.Instance.CurrentLevel,
-            spiritAwakening = GameManager.Instance.Awakening.GetSaveData(),
-            dungeonEntries = DungeonEntries.CopyEntries(),
-            equippedSkillIDs = SkillLoadout.Instance.GetEquippedSkillIds()
-        };
-
-        CopyRewardState(saveData);
-        SetProgressGold(saveData, GoldManager.Instance.CurrentGold);
-        return saveData;
+        return data;
     }
 
     /// <summary>진행과 던전 입장 기록을 초기화하고 복귀 기준을 새로 정하되 우편 수령 기록은 유지한다.</summary>
