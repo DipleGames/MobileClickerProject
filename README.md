@@ -10,7 +10,7 @@
 
 Unity 에디터에서 촬영용 프로필로 캡처한 게임 화면입니다. 이미지를 누르면 원본을 볼 수 있습니다.
 
-[전투와 성장](#전투와-성장) · [정령 각성과 초월](#정령-각성과-초월) · [계층 보스](#계층-보스) · [프로젝트 구조](#프로젝트-구조) · [개발 도구](#개발-도구)
+[전투와 성장](#전투와-성장) · [정령 각성과 초월](#정령-각성과-초월) · [계층 보스](#계층-보스) · [환생과 영혼의 각인](#환생과-영혼의-각인) · [프로젝트 구조](#프로젝트-구조) · [개발 도구](#개발-도구)
 
 ## 전투와 성장
 
@@ -61,6 +61,20 @@ Unity 에디터에서 촬영용 프로필로 캡처한 게임 화면입니다. �
 
 다섯 보스를 쓰러뜨리면 다음 등급의 볼카튼부터 다시 시작합니다. 등급은 **일반 → 분노한 → 타락한 → 각성한 → 전능한** 순서로 오르며, 이후에는 전능한 보스들이 계속 등장합니다.
 
+## 환생과 영혼의 각인
+
+100층 계층 입구에서 용사는 네레이아에게 도전하거나, 환생으로 힘을 키워 다시 돌아올 수 있습니다. 첫 환생은 100층부터, 이후에는 50층부터 가능합니다. 보스전과 던전에서는 환생할 수 없습니다.
+
+환생할 때 받는 영혼석은 현재 층과 계층에 비례합니다. 영혼석이 쌓이면 **영혼의 각인** 레벨이 오릅니다. 각인 레벨이 높을수록, 지금까지 환생한 최고층이 높을수록 용사·스킬·정령의 최종 데미지가 함께 증가합니다.
+
+[기본 설정](Assets/Resources/RebirthBalance.asset)에서 100층은 2계층이므로 첫 환생으로 영혼석 200개를 얻습니다. 영혼의 각인은 Lv.2가 되고, 다음 회차는 **최종 데미지 3배와 분배 포인트 2점**으로 시작합니다.
+
+분배 포인트는 용사 공격력, 주문력, 치명타 피해, 정령 공격력에 투자합니다. 각인으로 얻은 레벨은 다음 회차에도 남습니다. 예를 들어 공격력에 2레벨을 더한 용사는 **Lv.1 + 2**의 위력으로 시작하면서 첫 강화에는 Lv.1에 해당하는 골드만 지불합니다.
+
+| 환생 시 초기화 | 다음 회차에도 유지 |
+| --- | --- |
+| 보유 골드, 용사와 정령의 일반 강화, 스킬 강화 레벨 | 스킬 해금과 장착 상태, 유물, 재련, 정령 각성·초월, 영혼의 각인과 개별 투자 |
+
 ## 프로젝트 구조
 
 **Unity 6000.0.61f1 · C# · Android**
@@ -85,6 +99,7 @@ flowchart LR
 
 | 기능 | 진입점과 동작 |
 | --- | --- |
+| 환생과 층 기록 | [RebirthService](Assets/Scripts/Rebirth/RebirthService.cs)가 영혼석 지급과 회차 초기화를 한 번에 저장합니다. [StageManager](Assets/Scripts/Stage/StageManager.cs)는 랭킹과 유물에 쓰는 역대 최고층을 유지하고, 골드 드롭과 복귀 보상의 기준인 이번 회차 최고층을 1층으로 되돌립니다. |
 | 전투력 | [CombatPowerCalculator](Assets/Scripts/Core/CombatPowerCalculator.cs)가 30초간 초당 6회 탭을 가정하고 용사와 [정령의 예상 DPS](Assets/Scripts/Core/SpiritPowerSimulation.cs)를 합산합니다. [초월 능력](Assets/Scripts/SpiritAwakening/Simulation/SpiritTranscendenceSimulation.cs)도 계산하고 일시적인 축복은 제외합니다. |
 | 정수 광산 | [StageManager](Assets/Scripts/Stage/StageManager.cs)가 전투 대상을 광맥으로 바꾸고 기존 스킬 쿨타임을 보관합니다. [EssenceMineEncounter](Assets/Scripts/Dungeon/Runtime/EssenceMineEncounter.cs)가 채굴률과 종료 시점을 관리하고, 복귀할 때 이전 쿨타임을 복원합니다. |
 | 던전 정산 | [DungeonEncounter](Assets/Scripts/Dungeon/Runtime/DungeonEncounter.cs)가 종료 시 입장 기록과 보상을 한 저장본에 반영합니다. [DungeonEntryLedger](Assets/Scripts/Dungeon/Runtime/DungeonEntryLedger.cs)는 입장 시점의 한국 날짜로 횟수를 계산합니다. 완료 전에 앱이 종료되면 보상과 차감이 모두 발생하지 않습니다. |
@@ -110,8 +125,13 @@ flowchart LR
 
 | 작업 | 시작 위치 | 관련 자료 |
 | --- | --- | --- |
+| 성장 수치 편집 | [Balance Editor](Assets/Editor/Balance/BalanceEditorWindow.cs) | 용사·정령 강화, 스킬, 몬스터 체력, 골드, 환생 등 여러 콘텐츠의 설정을 한곳에 모았습니다. [미리보기](Assets/Editor/Balance/BalancePreview.cs)는 게임의 계산식으로 원본과 변경안의 성장 곡선을 비교합니다. |
 | 성장과 전투 밸런스 계산 | [Tools → Balance Simulator](Assets/BalanceTool/Editor/BalanceWindow.cs) | [BalanceData](Assets/BalanceTool/Editor/BalanceData.cs)가 [정령 기본 능력치](Assets/GameDatas/Spirit/Configs/Stats/)를 포함해 설정 에셋을 읽는 경로를 관리합니다. |
 | 보스 패턴 편집 | [패턴 에셋](Assets/GameDatas/LayerBoss/Patterns/)의 Inspector | [BossPatternEditor](Assets/Editor/LayerBoss/BossPatternEditor.cs)가 공용 디버프와 전용 버프의 입력 항목을 구분합니다. |
 | 무기 외형과 모션 편집 | [Tools → Weapon Sprite Editor](Assets/Editor/WeaponSprites/WeaponSpriteEditor.cs) | [WeaponMotionExporter](Assets/Editor/WeaponSprites/WeaponMotionExporter.cs)가 무기별 스프라이트와 클립을 내보냅니다. [Player](Assets/Scripts/Combat/Player.cs)가 재련 구간에 맞춰 모션을 교체합니다. |
+
+**밸런스 편집기**는 강화 한 번의 효과가 누적되면서 생기는 차이를 보여 줍니다. 예를 들어 [용사 공격력](Assets/GameDatas/Player/Configs/AttackConfig.asset)은 100에서 시작해 강화할 때마다 4.4%씩 증가합니다. 첫 강화에는 100골드가 필요하고, 이후 비용은 5%씩 증가합니다. 두 곡선을 같은 레벨 구간에서 비교하면 후반으로 갈수록 공격력보다 강화 비용이 얼마나 빠르게 오르는지 알 수 있습니다.
+
+[BalanceBook](Assets/Editor/Balance/BalanceBook.cs)은 설정 에셋마다 편집용 복사본을 하나씩 관리합니다. 핵심 배율과 개별 콘텐츠 화면은 같은 변경안을 공유하며, 확정한 항목만 원본에 기록합니다.
 
 [리소스 스타일 가이드](SharedDocs/RESOURCE_STYLE_GUIDE.md) · [몬스터 제작 가이드](SharedDocs/MONSTER_RESOURCE_GUIDE.md)
