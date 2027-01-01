@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public class HUDManager : SingleTon<HUDManager>
 {
     [SerializeField] private RectTransform _contentUIContainer; // 하단 메뉴에 대응하는 콘텐츠 패널의 부모다.
+    [SerializeField] private ContentUnlockPresenter _contentUnlocks; // 이 전투 씬에서 콘텐츠 해금 알림을 순서대로 보여 준다.
+    public ContentUnlockPresenter ContentUnlocks => _contentUnlocks;
     internal event System.Action ContentPanelChanged; // 하단 메뉴의 열기·전환·닫기가 끝난 뒤 알린다.
 
     [Header("UI")]

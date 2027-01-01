@@ -7,17 +7,18 @@ using UnityEngine.UI;
 public sealed class RebirthPopup : Popup
 {
     [SerializeField] private Button _openButton; // 전투 화면 오른쪽의 환생 진입 버튼이다.
-    [SerializeField] private GameObject _entryBadge; // 환생 가능 또는 분배 포인트 알림이다.
+    [SerializeField] private ContentUnlockNotice _unlock; // 최초 환생 해금 문구와 도착할 HUD 아이콘이다.
+    [SerializeField] private GameObject _entryBadge; // 환생 기준 도달 또는 각인 강화 가능 알림이다.
     [SerializeField] private Button _close; // 두 탭에서 공통으로 사용하는 닫기 버튼이다.
     [SerializeField] private Button _rebirthTab; // 이번 회차의 환생 보상을 보여 준다.
     [SerializeField] private Button _treeTab; // 영구 각인과 분배 화면을 보여 준다.
     [SerializeField] private Sprite _activeTab; // 선택 중인 탭의 금색 테두리다.
     [SerializeField] private Sprite _inactiveTab; // 선택되지 않은 탭의 배경이다.
-    [SerializeField] private GameObject _treeBadge; // 남은 포인트가 있을 때 탭에 표시한다.
+    [SerializeField] private GameObject _treeBadge; // 강화 가능한 각인이 있을 때 탭에 표시한다.
     [SerializeField] private GameObject _preview; // 예상 보상과 환생 실행 버튼 영역이다.
     [SerializeField] private GameObject _tree; // 영혼의 각인 화면이다.
     [SerializeField] private RebirthTreeView _treeView; // 각인 선택과 분배 표시를 관리한다.
-    [SerializeField] private TMP_Text _stage; // 이번 회차의 층과 계층이다.
+    [SerializeField] private TMP_Text _stage; // 영혼석 계산에 쓰는 회차 정산 최고층과 계층이다.
     [SerializeField] private TMP_Text _reward; // 지급 예정 영혼석이다.
     [SerializeField] private TMP_Text _level; // 영혼의 각인 레벨 변화다.
     [SerializeField] private TMP_Text _damage; // 최종 데미지 배율 변화다.
@@ -26,7 +27,7 @@ public sealed class RebirthPopup : Popup
     [SerializeField] private Button _rebirth; // 초기화와 유지 항목을 먼저 보여 준다.
     [SerializeField] private GameObject _confirmation; // 최종 확인 전 뒤쪽 버튼을 가리는 전체 화면이다.
     [SerializeField] private TMP_Text _confirmReward; // 최종 확인창 상단에 표시하는 영혼석 획득량이다.
-    [SerializeField] private TMP_Text _confirmStage; // 초기화 목록에 표시하는 현재 층과 환생 후 시작 층이다.
+    [SerializeField] private TMP_Text _confirmStage; // 이번 생 최고층과 환생 후 시작 층을 표시한다.
     [SerializeField] private Button _cancel; // 저장하지 않고 미리보기로 돌아간다.
     [SerializeField] private Button _confirm; // 확인한 회차에 한해 환생을 시작한다.
     [SerializeField] private RebirthCast _cast; // 일시정지 상태에서도 진행되는 시전 연출이다.
@@ -34,14 +35,16 @@ public sealed class RebirthPopup : Popup
     [SerializeField] private TMP_Text _resultReward; // 확정된 영혼석과 영혼의 각인 결과다.
     [SerializeField] private Button _distribute; // 결과창을 닫고 각인을 분배한다.
 
-    private static int _completedStage; // 씬 교체 직후 결과 표시용으로만 한 번 전달하는 층이다.
+    private static long _completedReward; // 새 씬의 결과창에 한 번만 전달하는 영혼석 지급량이다.
     private Image _entryHitArea; // 아이콘과 글자를 포함한 버튼 전체의 터치 범위다.
     private RebirthService _service; // 전투 초기화 이후에 사용할 환생 서비스다.
-    private int _confirmedStage; // 확인창을 띄운 시점의 층이다.
+    private StageManager _stageManager; // 최초 도달 알림을 구독하는 전투 씬의 스테이지 관리자다.
+    private int _confirmedStage; // 환생 확정 시 위치가 바뀌지 않았는지 확인할 실제 현재 층이다.
+    private long _confirmedReward; // 확인창에 표시한 회차 정산 최고층 기준 영혼석 수량이다.
     private bool _casting; // 시전 중 중복 입력과 팝업 종료를 차단한다.
     private bool _pausedByPopup; // 직접 정지한 전투만 재개한다.
 
-    /// <summary>전투 복원을 기다렸다가 팝업 입력을 연결하고 환생으로 돌아온 경우에만 결과를 연다.</summary>
+    /// <summary>전투 복원 후 해금 상태와 팝업 입력을 연결하고 직전 환생 지급량이 있으면 결과를 연다.</summary>
     private IEnumerator Start()
     {
         _openButton.interactable = false;
@@ -51,6 +54,8 @@ public sealed class RebirthPopup : Popup
         }
 
         _service = GameManager.Instance.Rebirth;
+        _stageManager = StageManager.Instance;
+        BindUnlock();
         _treeView.Bind(_service);
 
         _close.onClick.AddListener(Close);
@@ -62,24 +67,23 @@ public sealed class RebirthPopup : Popup
         _confirm.onClick.AddListener(HandleConfirmClicked);
         _distribute.onClick.AddListener(HideResult);
 
-        if (_completedStage > 0)
+        if (_completedReward > 0)
         {
             ShowRebirthResult();
         }
     }
 
-    /// <summary>직전 환생의 영혼석과 복원된 각인 정보를 한 번 표시하고 뒤에 분배 화면을 열어 둔다.</summary>
+    /// <summary>저장에 성공한 영혼석 지급량과 복원된 각인 정보를 한 번 표시하고 뒤에 분배 화면을 열어 둔다.</summary>
     private void ShowRebirthResult()
     {
-        // 씬이 바뀐 뒤 현재 층은 이미 1층이므로 보상은 환생을 확정했던 층으로 표시한다.
-        int completedStage = _completedStage;
-        _completedStage = 0;
+        // 씬이 바뀐 뒤 정산 최고층은 이미 1층이므로 확정한 수량을 그대로 표시한다.
+        long reward = _completedReward;
+        _completedReward = 0;
 
         Open();
         ShowTree();
 
         RebirthProgress progress = _service.Progress;
-        long reward = RebirthProgress.GetReward(completedStage);
         _resultReward.text = $"영혼석  <color=#85EFFF>+{reward:N0}</color>\n" +
             $"영혼의 각인  Lv.{progress.Level}\n" +
             $"최종 데미지  <color=#74FFDA>+{progress.BonusPercent:#,0.##}%</color>\n" +
@@ -89,16 +93,48 @@ public sealed class RebirthPopup : Popup
         AudioManager.Instance.PlaySoundEffect(SoundEffectId.RewardClaim);
     }
 
-    /// <summary>프리팹 외부에 있는 HUD 버튼을 연결한다.</summary>
+    /// <summary>저장 기록을 복원하기 전에는 버튼을 숨기고, 다시 켜지면 해금 상태를 복구한다.</summary>
     private void OnEnable()
     {
         _entryHitArea = _openButton.GetComponent<Image>();
         _openButton.onClick.AddListener(Open);
+        if (_service == null)
+        {
+            _openButton.gameObject.SetActive(false);
+            return;
+        }
+        BindUnlock();
     }
 
-    /// <summary>HUD 버튼의 구독을 풀고 중단된 시전과 일시정지를 정리한다.</summary>
+    /// <summary>기존 최고층 또는 환생 기록으로 열린 버튼은 재생 없이 복구하고 잠겨 있을 때만 새 기록을 기다린다.</summary>
+    private void BindUnlock()
+    {
+        bool unlocked = _service.IsUnlocked;
+        _openButton.gameObject.SetActive(unlocked);
+        if (!unlocked)
+        {
+            _stageManager.OnHighestStageChanged += HandleHighestStageChanged;
+        }
+    }
+
+    /// <summary>첫 환생 기준을 넘은 순간에만 공통 연출에 버튼 공개를 맡긴다.</summary>
+    private void HandleHighestStageChanged(int stage)
+    {
+        if (stage < RebirthConfig.Current.firstStage)
+        {
+            return;
+        }
+        _stageManager.OnHighestStageChanged -= HandleHighestStageChanged;
+        HUDManager.Instance.ContentUnlocks.Enqueue(_unlock, $"{stage}층 도달", _openButton.gameObject);
+    }
+
+    /// <summary>최고층과 HUD 버튼 구독을 풀고 중단된 시전과 일시정지를 정리한다.</summary>
     private void OnDisable()
     {
+        if (_stageManager != null)
+        {
+            _stageManager.OnHighestStageChanged -= HandleHighestStageChanged;
+        }
         if (_openButton != null)
         {
             _openButton.onClick.RemoveListener(Open);
@@ -112,10 +148,10 @@ public sealed class RebirthPopup : Popup
         _pausedByPopup = false;
     }
 
-    /// <summary>환생 진입 버튼의 터치 범위와 전투 화면 및 각인 탭의 알림을 갱신한다.</summary>
+    /// <summary>전투 상태에 따라 환생창 진입을 제어하고 환생 기준과 각인 강화 가능 여부로 알림을 갱신한다.</summary>
     private void Update()
     {
-        if (_service == null)
+        if (_service == null || !_openButton.gameObject.activeInHierarchy)
         {
             return;
         }
@@ -129,27 +165,28 @@ public sealed class RebirthPopup : Popup
         }
         _entryHitArea.raycastTarget = canOpenPopup;
 
-        // 환생 기준에 못 미쳐도 남은 포인트가 있으면 각인 분배를 안내한다.
+        // 환생 기준에 못 미쳐도 강화할 수 있는 각인이 있으면 분배를 안내한다.
         RebirthProgress progress = _service.Progress;
-        bool hasPoints = progress.Points > 0;
-        bool reachedMinimumStage = _service.Stage >= progress.MinimumStage;
-        bool showEntryBadge = canOpenPopup && (hasPoints || reachedMinimumStage);
+        bool canUpgradeImprint = _treeView.CanUpgradeAnyImprint(progress);
+        bool reachedMinimumStage = _service.CurrentStage >= progress.MinimumStage;
+        bool showEntryBadge = canOpenPopup && (canUpgradeImprint || reachedMinimumStage);
         if (_entryBadge.activeSelf != showEntryBadge)
         {
             _entryBadge.SetActive(showEntryBadge);
         }
 
-        if (_treeBadge.activeSelf != hasPoints)
+        if (_treeBadge.activeSelf != canUpgradeImprint)
         {
-            _treeBadge.SetActive(hasPoints);
+            _treeBadge.SetActive(canUpgradeImprint);
         }
     }
 
-    /// <summary>현재 층이 환생 기준보다 낮아도 각인을 관리할 수 있도록 팝업을 연다.</summary>
+    /// <summary>해금 후에는 현재 층이 환생 기준보다 낮아도 각인을 관리할 수 있도록 팝업을 연다.</summary>
     public override void Open()
     {
         GameManager game = GameManager.Instance;
-        if (_service == null || !game.IsGameInitialized || game.IsPaused || !_service.CanOpen || _pausedByPopup)
+        if (_service == null || !_openButton.gameObject.activeInHierarchy || !game.IsGameInitialized ||
+            game.IsPaused || !_service.CanOpen || _pausedByPopup)
         {
             return;
         }
@@ -187,36 +224,38 @@ public sealed class RebirthPopup : Popup
         _treeView.ShowSoul();
     }
 
-    /// <summary>환생 전후 수치를 비교하고 저장 상태와 전투 정산 여부에 따라 실행 버튼과 안내를 갱신한다.</summary>
+    /// <summary>이번 생 최고층에 따른 보상과 각인 변화를 표시하고 저장 상태와 환생에 필요한 층을 안내한다.</summary>
     private void ShowPreview()
     {
         SetTreeVisible(false);
 
         // 잠긴 상태에서는 다음 기록도 현재 값이므로 보너스가 오르는 것처럼 표시되지 않는다.
         RebirthProgress current = _service.Progress;
-        int stage = _service.Stage;
-        bool canEarnReward = current.TryRebirth(stage, out RebirthProgress next);
-        int layer = StageProgression.GetClearedLayerCount(stage) + 1;
-        _stage.text = $"{stage:N0}층  ×  제{layer}계층";
-        _reward.text = canEarnReward ? $"+{RebirthProgress.GetReward(stage):N0}" : "잠김";
+        int currentStage = _service.CurrentStage;
+        int rewardStage = _service.RewardStage;
+        bool canEarnReward = current.TryRebirth(currentStage, rewardStage, out RebirthProgress next);
+        int layer = StageProgression.GetClearedLayerCount(rewardStage) + 1;
+        string prefix = rewardStage > currentStage ? "이번 생 최고층 " : "";
+        _stage.text = $"{prefix}{rewardStage:N0}층  ×  제{layer}계층";
+        _reward.text = canEarnReward ? $"+{next.totalStones - current.totalStones:N0}" : "잠김";
 
         _level.text = $"Lv.{current.Level}   →   <color=#77FFDC>Lv.{next.Level}</color>";
         _damage.text = $"×{current.DamageMultiplier:N2}   →   <color=#77FFDC>×{next.DamageMultiplier:N2}</color>";
         _points.text = $"{current.Points}   →   <color=#77FFDC>{next.Points}</color>";
 
-        // 보상을 미리 볼 수 있어도 저장 충돌이나 진행 중인 정산이 있으면 실행은 보류한다.
-        _rebirth.interactable = canEarnReward && !_service.RequiresLobby && !_service.NeedsSettlement;
+        // 저장 충돌이 있으면 보상 미리보기만 허용한다.
+        _rebirth.interactable = canEarnReward && !_service.RequiresLobby;
         if (_service.RequiresLobby)
         {
             _hint.text = "로비에서 저장 상태를 확인하세요.";
         }
-        else if (_service.NeedsSettlement)
-        {
-            _hint.text = "현재 전투 정산을 마친 후 환생할 수 있습니다.";
-        }
         else if (!canEarnReward)
         {
-            _hint.text = $"{current.MinimumStage}층부터 환생할 수 있습니다.";
+            int minimumStage = current.MinimumStage;
+            bool requiresLayerClear = current.count > 0 && StageProgression.IsLayerEntrance(minimumStage - 1);
+            _hint.text = requiresLayerClear
+                ? $"{StageProgression.GetClearedLayerCount(minimumStage)}계층 돌파 후 환생할 수 있습니다."
+                : $"{minimumStage}층부터 환생할 수 있습니다.";
         }
         else
         {
@@ -224,19 +263,22 @@ public sealed class RebirthPopup : Popup
         }
     }
 
-    /// <summary>확인 시점의 층을 기준으로 영혼석 보상과 1층 복귀를 표시한다. 진행은 확정 전까지 유지한다.</summary>
+    /// <summary>이번 생 최고층을 기준으로 영혼석과 1층 복귀 안내를 표시하고 확정에 필요한 현재 층을 기록한다.</summary>
     private void ShowConfirmation()
     {
-        _confirmedStage = _service.Stage;
-        _confirmReward.text = $"+{RebirthProgress.GetReward(_confirmedStage):N0}";
-        _confirmStage.text = $"<color=#DED3EC>{_confirmedStage:N0}층  →  </color>1층";
+        int rewardStage = _service.RewardStage;
+        _confirmedStage = _service.CurrentStage;
+        _confirmedReward = RebirthProgress.GetReward(rewardStage);
+        _confirmReward.text = $"+{_confirmedReward:N0}";
+        _confirmStage.text = $"<color=#DED3EC>{rewardStage:N0}층  →  </color>1층";
         _confirmation.SetActive(true);
     }
 
-    /// <summary>취소한 회차를 비우고 보상 탭으로 돌아간다.</summary>
+    /// <summary>취소한 층과 보상 수량을 비우고 미리보기로 돌아간다.</summary>
     private void HideConfirmation()
     {
         _confirmedStage = 0;
+        _confirmedReward = 0;
         _confirmation.SetActive(false);
     }
 
@@ -251,16 +293,16 @@ public sealed class RebirthPopup : Popup
         }
     }
 
-    /// <summary>시전 후 저장에 성공하면 새 씬에 환생 층을 전달하고 실패하면 현재 회차로 복귀한다.</summary>
+    /// <summary>시전 후 저장에 성공하면 새 씬에 영혼석 지급량을 전달하고 실패하면 현재 회차로 복귀한다.</summary>
     private IEnumerator PlayRebirthRoutine()
     {
         // 시전 중에는 팝업만 숨기고 전투는 계속 멈춰 둔다.
         base.Close();
         yield return _cast.PlayRoutine();
 
-        if (GameManager.Instance.TryRestartAfterRebirth(_confirmedStage))
+        if (GameManager.Instance.TryRestartAfterRebirth(_confirmedStage, _confirmedReward))
         {
-            _completedStage = _confirmedStage;
+            _completedReward = _confirmedReward;
             yield break;
         }
 

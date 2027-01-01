@@ -134,15 +134,15 @@ public class GameManager : SingleTon<GameManager>
         base.OnDestroy();
     }
 
-    /// <summary>전투를 멈춘 상태에서 환생을 저장한 뒤 이전 회차의 추적을 종료하고 전투 씬을 다시 연다.</summary>
-    internal bool TryRestartAfterRebirth(int confirmedStage)
+    /// <summary>확인한 층과 영혼석 수량으로 환생을 저장한 뒤 이전 회차의 추적을 종료하고 전투 씬을 다시 연다.</summary>
+    internal bool TryRestartAfterRebirth(int confirmedStage, long confirmedReward)
     {
         if (!IsGameInitialized || !IsPaused)
         {
             return false;
         }
 
-        if (!Rebirth.TryRebirth(confirmedStage))
+        if (!Rebirth.TryRebirth(confirmedStage, confirmedReward))
         {
             return false;
         }

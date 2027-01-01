@@ -99,7 +99,7 @@ public static class SaveDataComparison
             && AreValidEquippedSkills(data);
     }
 
-    /// <summary>역대 최고층 원본과 현재 층, 회차별 정산 최고층, 최고 환생층의 범위를 검사한다.</summary>
+    /// <summary>역대 최고층 원본과 현재 층, 회차별 정산 최고층의 범위를 검사한다.</summary>
     private static bool HasValidStageRecords(SaveData data)
     {
         // 신규 프로필의 진행 기록은 0일 수 있지만 골드 정산은 1층에서 시작한다.
@@ -111,16 +111,11 @@ public static class SaveDataComparison
             return false;
         }
 
-        if (data.rebirth.bestStage > highestStage)
-        {
-            return false;
-        }
-
         // 첫 환생 전에는 회차 기록을 초기화한 적이 없어 두 최고층이 일치해야 한다.
         return data.rebirth.count != 0 || data.rewardStage == maximumRewardStage;
     }
 
-    /// <summary>진행과 층 기록, 환생 및 분배 한도, 복귀 기준과 필수 목록을 확인한다.</summary>
+    /// <summary>진행과 층 기록, 역대 최고층에 따른 환생 보상 한도, 복귀 기준과 필수 목록을 확인한다.</summary>
     private static bool HasValidFields(SaveData data)
     {
         if (data == null || data.saveRevision < 0 || data.currentStage < 0 || !HasValidStageRecords(data))
@@ -129,7 +124,8 @@ public static class SaveDataComparison
         }
 
         if (!data.HasValidGold() || !IsValidTutorial(data.tutorialProgress) ||
-            data.saveVersion != SaveData.CurrentVersion || !data.spiritAwakening.IsValid || !data.rebirth.IsValid())
+            data.saveVersion != SaveData.CurrentVersion || !data.spiritAwakening.IsValid ||
+            !data.rebirth.IsValid(data.GetHighestReachedStage()))
         {
             return false;
         }

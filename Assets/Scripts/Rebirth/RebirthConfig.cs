@@ -9,11 +9,11 @@ public sealed class RebirthConfig : ScriptableObject
     private static RebirthConfig _current; // 실제 게임에서 사용할 설정이다.
 
     [Min(1)] public int firstStage = 100; // 첫 환생에 필요한 층이다.
-    [Min(1)] public int repeatStage = 50; // 두 번째 환생부터 필요한 층이다.
+    [Min(1)] public int repeatStage = StageProgression.StagesPerLayer + 1; // 반복 환생은 기본적으로 1계층 돌파 직후부터 가능하다.
     [Range(0.01f, 100f)] public double stoneMultiplier = 1d; // 층과 계층에 곱하는 영혼석 배율이다.
     [Min(1)] public int baseStones = 50; // 각인 레벨과 무관한 기본 요구량이다.
     [Min(1)] public int stonesPerLevel = 50; // 각인 레벨마다 추가되는 요구량이다.
-    [Min(0)] public double damageCoefficient = 1d; // 최고 환생층과 각인 레벨에 곱하는 최종 피해 증가율이다.
+    [Min(0)] public double damageCoefficient = 1d; // 직전 생 최고층과 각인 레벨에 곱하는 최종 피해 증가율이다.
     [Min(1)] public int levelsPerStep = 5; // 개별 각인에 필요한 포인트가 하나씩 오르는 주기다.
 
     public static RebirthConfig Current
@@ -64,7 +64,7 @@ public sealed class RebirthConfig : ScriptableObject
         return level < int.MaxValue && GetTotalCost(level + 1) <= stones ? level + 1 : level;
     }
 
-    /// <summary>최고 환생층과 영혼의 각인 레벨로 공통 최종 데미지 증가율을 계산한다.</summary>
+    /// <summary>직전 생 최고층과 영혼의 각인 레벨로 공통 최종 데미지 증가율을 계산한다.</summary>
     public double CalculateBonus(int bestStage, int level)
     {
         return (long)bestStage * level * damageCoefficient;

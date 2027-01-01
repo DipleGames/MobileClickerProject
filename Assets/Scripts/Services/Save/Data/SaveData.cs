@@ -6,8 +6,6 @@ using BreakInfinity;
 public class SaveData
 {
     public const int CurrentVersion = 16; // V16부터 역대 최고층을 유물 진행도와 분리해 저장한다.
-    public RebirthProgress rebirth; // 첫 환생 전에는 기본값이며 영혼의 각인은 1레벨이다.
-    public TutorialProgress tutorialProgress = TutorialProgress.Active; // 신규·초기화 프로필만 안내를 시작한다.
     public const long NoRewardBaseline = -1; // 첫 동기화 전 새 프로필에는 인정할 오프라인 구간이 없다.
     public const int LegacyPlayerCount = 3; // 기존 해시에서 플레이어가 차지한 레벨 수다.
     public const int LegacySpiritCount = 2; // 기존 해시에서 정령이 차지한 레벨 수다.
@@ -44,6 +42,9 @@ public class SaveData
 
     // 스킬 장착 정보 (슬롯 6개)
     public int[] equippedSkillIDs = { -1, -1, -1, -1, -1, -1 };
+
+    public RebirthProgress rebirth; // 첫 환생 전에는 기본값이며 영혼의 각인은 1레벨이다.
+    public TutorialProgress tutorialProgress = TutorialProgress.Active; // 신규·초기화 프로필만 안내를 시작한다.
 
     public BigDouble Gold => new BigDouble(currentScore, currentScoreExponent);
 

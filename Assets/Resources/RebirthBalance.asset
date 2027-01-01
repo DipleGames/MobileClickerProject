@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RebirthBalance
   m_EditorClassIdentifier:
   firstStage: 100
-  repeatStage: 50
+  repeatStage: 51
   stoneMultiplier: 1
   baseStones: 50
   stonesPerLevel: 50

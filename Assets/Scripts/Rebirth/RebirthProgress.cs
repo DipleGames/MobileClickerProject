@@ -14,7 +14,7 @@ public enum Imprint
 public struct RebirthProgress
 {
     public int count; // 완료한 환생 횟수다.
-    public int bestStage; // 실제로 환생한 스테이지 중 최고 기록이다.
+    public int bestStage; // 직전 생 최고층이다. 환생할 때마다 이번 생 최고층으로 교체한다.
     public long totalStones; // 영혼의 각인 경험치로 전환한 누적 영혼석이다.
 
     public int sword; // 용사 공격력에 더할 레벨이다.
@@ -58,8 +58,8 @@ public struct RebirthProgress
         return previousCost + currentCost;
     }
 
-    /// <summary>첫 환생 전에는 빈 기록만 허용하고 이후에는 영혼석의 상하한과 투자 포인트를 검사한다.</summary>
-    public bool IsValid()
+    /// <summary>직전 생과 그 이전 회차의 보상 상한을 구분해 누적 영혼석과 투자 포인트를 검사한다.</summary>
+    public bool IsValid(int highestStage)
     {
         if (count < 0 || totalStones < 0 || sword < 0 || critical < 0 || magic < 0 || spirit < 0)
         {
@@ -71,15 +71,21 @@ public struct RebirthProgress
             return bestStage == 0 && totalStones == 0 && hasNoImprints;
         }
 
-        if (bestStage < 1)
+        if (bestStage < 1 || bestStage > highestStage)
         {
             return false;
         }
 
         // 과거 보상과 투자 레벨은 현재 편집 중인 배율이나 비용으로 다시 판정하지 않는다.
         long minimum = RebirthConfig.CalculateReward(bestStage, RebirthConfig.MinRewardRate);
-        long maximum = RebirthConfig.CalculateReward(bestStage, RebirthConfig.MaxRewardRate);
-        if (totalStones < minimum + count - 1L || (totalStones - 1) / count >= maximum)
+        // 이전 저장본은 보스 패배 후 구간 첫 층을 기록하고 영혼석은 보스층 기준으로 받기도 했다.
+        long groupEnd = (long)StageProgression.GetGroupStart(bestStage) + StageProgression.StagesPerGroup - 1;
+        int maxRewardStage = (int)Math.Min(highestStage, groupEnd);
+        long lastMaximum = RebirthConfig.CalculateReward(maxRewardStage, RebirthConfig.MaxRewardRate);
+        // 직전 생보다 더 높은 층에서 받은 과거 보상도 누적 영혼석에 포함된다.
+        long previousMaximum = RebirthConfig.CalculateReward(highestStage, RebirthConfig.MaxRewardRate);
+        decimal maximum = lastMaximum + (count - 1m) * previousMaximum;
+        if (totalStones < minimum + count - 1L || totalStones > maximum)
         {
             return false;
         }
@@ -89,29 +95,29 @@ public struct RebirthProgress
         return invested <= int.MaxValue && (invested - 1) * (invested + 2) / 2 <= totalStones;
     }
 
-    /// <summary>현재 설정에 따른 이번 환생의 영혼석을 계산한다.</summary>
-    public static long GetReward(int stage)
+    /// <summary>이번 회차의 정산 최고층과 해당 계층으로 영혼석을 계산한다.</summary>
+    public static long GetReward(int rewardStage)
     {
-        return RebirthConfig.CalculateReward(stage, Config.stoneMultiplier);
+        return RebirthConfig.CalculateReward(rewardStage, Config.stoneMultiplier);
     }
 
-    /// <summary>보상 미리보기와 저장에 사용할 다음 회차 기록을 만들고, 환생할 수 없으면 원래 기록을 반환한다.</summary>
-    public bool TryRebirth(int stage, out RebirthProgress next)
+    /// <summary>현재 층으로 환생 조건을 판정하고 이번 생 최고층으로 최종 피해 기준을 교체한 뒤 영혼석을 누적한다.</summary>
+    public bool TryRebirth(int currentStage, int rewardStage, out RebirthProgress next)
     {
         next = this;
-        if (stage < MinimumStage || count == int.MaxValue)
+        if (currentStage < MinimumStage || rewardStage < currentStage || count == int.MaxValue)
         {
             return false;
         }
 
-        long reward = GetReward(stage);
+        long reward = GetReward(rewardStage);
         if (totalStones > long.MaxValue - reward)
         {
             return false;
         }
 
         next.count++;
-        next.bestStage = Math.Max(bestStage, stage);
+        next.bestStage = rewardStage;
         next.totalStones += reward;
         return true;
     }

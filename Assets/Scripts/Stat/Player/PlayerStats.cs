@@ -45,11 +45,15 @@ public sealed class PlayerStats : StatGroup
         }
     }
 
-    /// <summary>약화와 분노, 치명타, 각인을 반영해 방어력 적용 전 탭 피해를 계산한다.</summary>
+    /// <summary>약화된 공격력과 분노·치명타·최종 피해 배율을 전달해 방어력 적용 전 탭 피해를 구한다.</summary>
     public BigDouble CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
         BigDouble criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : BigDouble.One;
+        BigDouble attackPower = Attack.CurrentValue * (1d - _attackPenalty);
         return DamageCalculator.CalculateBasicAttackDamage(
-            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, criticalMultiplier) * FinalDamageMultiplier;
+            attackPower,
+            rageMultiplier,
+            criticalMultiplier,
+            FinalDamageMultiplier);
     }
 }

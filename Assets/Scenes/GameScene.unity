@@ -10777,6 +10777,7 @@ RectTransform:
   - {fileID: 192469746}
   - {fileID: 1741588013}
   - {fileID: 440796486}
+  - {fileID: 2129380001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -10802,7 +10803,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2129370001
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11206,6 +11207,10 @@ PrefabInstance:
       value:
       objectReference: {fileID: 2129370004}
     - target: {fileID: 910005, guid: d9104ac7010e4e2d961cca130000000c, type: 3}
+      propertyPath: _unlock.destination
+      value:
+      objectReference: {fileID: 2129370013}
+    - target: {fileID: 910005, guid: d9104ac7010e4e2d961cca130000000c, type: 3}
       propertyPath: _entryBadge
       value:
       objectReference: {fileID: 2129370030}
@@ -11219,6 +11224,39 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 910001, guid: d9104ac7010e4e2d961cca130000000c, type: 3}
   m_PrefabInstance: {fileID: 2129370100}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &2129380000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 271805966}
+    m_Modifications:
+    - target: {fileID: 5464078698855083522, guid: 9c3b50137f3ee4646a6a18f062589f4f, type: 3}
+      propertyPath: _gateMotion
+      value:
+      objectReference: {fileID: 80450356}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9c3b50137f3ee4646a6a18f062589f4f, type: 3}
+--- !u!224 &2129380001 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8559037422737220432, guid: 9c3b50137f3ee4646a6a18f062589f4f, type: 3}
+  m_PrefabInstance: {fileID: 2129380000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2129380002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5464078698855083522, guid: 9c3b50137f3ee4646a6a18f062589f4f, type: 3}
+  m_PrefabInstance: {fileID: 2129380000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd298ca2cb4b4489945138c22b16cd01, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &271805967
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70252,6 +70290,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _contentUIContainer: {fileID: 708585828}
+  _contentUnlocks: {fileID: 2129380002}
   _goldText: {fileID: 1808541187}
   _tapDamageText: {fileID: 3170547312917106723}
   _stageText: {fileID: 2003928380}

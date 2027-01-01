@@ -6,9 +6,10 @@ internal sealed class RebirthService
     private readonly StatManager _stats; // 확정된 각인을 보관하고 영구 레벨을 적용한다.
 
     public RebirthProgress Progress => _stats.Rebirth;
-    public int Stage => _stage.CurrentStage;
-    public bool CanOpen => _stage.CanOpenRebirth;
-    public bool NeedsSettlement => _stage.IsClear;
+    public int CurrentStage => _stage.CurrentStage;
+    public int RewardStage => _stage.RewardStage;
+    public bool IsUnlocked => Progress.count > 0 || _stage.HighestReachedStage >= RebirthConfig.Current.firstStage;
+    public bool CanOpen => IsUnlocked && _stage.CanOpenRebirth;
     public bool RequiresLobby => _saves.CloudSaveService.RequiresLobby;
 
     /// <summary>게임 씬에 속한 진행과 스탯, 현재 프로필의 저장 경로를 연결한다.</summary>
@@ -19,20 +20,21 @@ internal sealed class RebirthService
         _stats = stats;
     }
 
-    /// <summary>확인한 층과 전투 상태가 유지될 때만 보상 및 초기화를 같은 저장에 기록한다.</summary>
-    public bool TryRebirth(int confirmedStage)
+    /// <summary>환생창을 열 수 있는 상태이고 확인한 현재 층과 영혼석 수량이 그대로일 때만 환생을 저장한다.</summary>
+    public bool TryRebirth(int confirmedStage, long confirmedReward)
     {
-        if (!CanOpen || NeedsSettlement || RequiresLobby || Stage != confirmedStage)
+        if (!CanOpen || RequiresLobby || CurrentStage != confirmedStage ||
+            RebirthProgress.GetReward(RewardStage) != confirmedReward)
         {
             return false;
         }
         return _saves.TrySaveProgressChange(ApplyRebirth, out _);
     }
 
-    /// <summary>진행 복사본에 환생 보상을 더하고 이번 회차의 층, 골드와 일반 강화 레벨을 초기화한다.</summary>
+    /// <summary>진행 복사본의 정산 최고층으로 영혼석을 지급한 뒤 층, 골드와 일반 강화 레벨을 초기화한다.</summary>
     private static bool ApplyRebirth(SaveData data)
     {
-        if (!data.rebirth.TryRebirth(data.currentStage, out RebirthProgress next))
+        if (!data.rebirth.TryRebirth(data.currentStage, data.rewardStage, out RebirthProgress next))
         {
             return false;
         }

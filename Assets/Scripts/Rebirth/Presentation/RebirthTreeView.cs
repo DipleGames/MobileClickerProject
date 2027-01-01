@@ -42,13 +42,32 @@ internal sealed class RebirthTreeView
         _upgrade.onClick.AddListener(HandleUpgradeClicked);
     }
 
+    /// <summary>현재 분배 포인트로 강화할 수 있는 각인이 트리에 하나라도 있는지 확인한다.</summary>
+    internal bool CanUpgradeAnyImprint(RebirthProgress progress)
+    {
+        long points = progress.Points;
+        if (points == 0 || _service.RequiresLobby)
+        {
+            return false;
+        }
+
+        foreach (Node node in _nodes)
+        {
+            if (points >= progress.GetCost(node.type))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>중앙 각인에서 현재 최종 피해와 다음 레벨에 필요한 영혼석을 보여 준다.</summary>
     internal void ShowSoul()
     {
         SelectNode(null);
     }
 
-    /// <summary>저장된 포인트와 각인 레벨을 갱신한 뒤 선택한 각인의 효과와 비용을 표시한다.</summary>
+    /// <summary>포인트와 각인 레벨을 갱신하고 직전 생 기준의 최종 피해 또는 선택한 각인의 효과와 비용을 표시한다.</summary>
     private void SelectNode(Node selected)
     {
         _selected = selected;
@@ -68,7 +87,7 @@ internal sealed class RebirthTreeView
         if (selected == null)
         {
             _detailTitle.text = $"영혼의 각인   Lv.{progress.Level}";
-            _description.text = $"용사 · 스킬 · 정령 최종 데미지 +{progress.BonusPercent:#,0.##}%  (최고 환생 {progress.bestStage}층)";
+            _description.text = $"용사 · 스킬 · 정령 최종 데미지 +{progress.BonusPercent:#,0.##}%  (직전 생 최고 {progress.bestStage}층)";
             _value.text = $"영혼석   {progress.Stones:N0} / {progress.RequiredStones:N0}";
             _price.text = "각인 선택";
             _upgrade.interactable = false;

@@ -36,7 +36,7 @@ public class RefinementView : MonoBehaviour
     private RefinementManager _manager; // 재련 단계 변경을 구독한 매니저다.
     private Inventory _inventory; // 전투 중 다른 경로로 재련석을 얻을 때도 수량을 갱신한다.
     private GoldManager _goldManager; // 보유 골드 변경을 구독한 매니저다.
-    private StageManager _stageManager; // 최고 기록과 계층 돌파에 따른 비용 변경을 알린다.
+    private StageManager _stageManager; // 스테이지 이동과 계층 승리 시 재련 비용을 갱신한다.
     private AutoRefinement _auto; // 패널이 열려 있는 동안에만 진행하는 자동 재련이다.
     private BigDouble _cost; // 표시한 1회 비용이다.
     private bool _canAttempt; // 확률표와 단계 상한에 따른 시도 가능 여부다.
@@ -55,7 +55,7 @@ public class RefinementView : MonoBehaviour
         _statusTextColor = _statusText.color;
     }
 
-    /// <summary>패널을 열면 다음 무기 교체 단계를 제안하고 각 재련석 선택과 수량, 재련 입력 및 가격 변동을 구독한다.</summary>
+    /// <summary>패널을 열면 다음 무기 교체 단계를 제안하고 재련 입력과 재료 수량, 스테이지 이동 및 계층 승리를 구독한다.</summary>
     private void OnEnable()
     {
         _manager = RefinementManager.Instance;
@@ -71,7 +71,8 @@ public class RefinementView : MonoBehaviour
         _inventory.CountChanged += HandleItemCountChanged;
         _goldManager.OnGoldChanged += HandleGoldChanged;
         _stageManager.OnChangedStage += HandleStageChanged;
-        _stageManager.OnClearedLayerCountChanged += UpdateCost;
+        // 환생 후 같은 계층을 다시 돌파해도 승리 시점부터 다음 층의 기본 골드를 쓴다.
+        _stageManager.OnLayerCleared += UpdateCost;
         _refinementButton.onClick.AddListener(HandleRefinementButtonClicked);
         foreach (RefinementStoneSlot slot in _stoneSlots)
         {
@@ -84,7 +85,7 @@ public class RefinementView : MonoBehaviour
         UpdateCost();
     }
 
-    /// <summary>메뉴를 닫으면 자동 결제를 중지하고 각 재련석 선택과 인벤토리 수량, 재련 입력 및 이벤트 구독을 해제한다.</summary>
+    /// <summary>메뉴를 닫으면 자동 결제를 중지하고 재련 입력과 재료 수량, 스테이지 이동 및 계층 승리 구독을 해제한다.</summary>
     private void OnDisable()
     {
         _auto?.Stop();
@@ -103,7 +104,7 @@ public class RefinementView : MonoBehaviour
         if (_stageManager != null)
         {
             _stageManager.OnChangedStage -= HandleStageChanged;
-            _stageManager.OnClearedLayerCountChanged -= UpdateCost;
+            _stageManager.OnLayerCleared -= UpdateCost;
         }
         _refinementButton.onClick.RemoveListener(HandleRefinementButtonClicked);
         foreach (RefinementStoneSlot slot in _stoneSlots)
@@ -181,7 +182,7 @@ public class RefinementView : MonoBehaviour
         UpdateControls();
     }
 
-    /// <summary>스테이지 전환 직후 최고 도달 기록으로 가격을 갱신한다.</summary>
+    /// <summary>스테이지 전환 직후 이번 회차의 정산 최고층에 맞춰 가격을 갱신한다.</summary>
     private void HandleStageChanged(int stage)
     {
         UpdateCost();

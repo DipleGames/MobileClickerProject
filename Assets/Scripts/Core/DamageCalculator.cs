@@ -3,23 +3,40 @@ using BreakInfinity;
 /// <summary>공격 시점에 전달받은 수치로 용사, 정령, 스킬의 피해를 계산한다.</summary>
 public static class DamageCalculator
 {
-    /// <summary>방어력 적용 전 용사 평타를 최소 1로 보정한 뒤 치명타 배율을 곱한다.</summary>
+    /// <summary>용사 평타를 최소 1로 보정한 뒤 치명타와 최종 피해 배율을 순서대로 적용한다.</summary>
     public static BigDouble CalculateBasicAttackDamage(
-        BigDouble attackPower, double rageMultiplier = 1, BigDouble? criticalMultiplier = null)
+        BigDouble attackPower,
+        double rageMultiplier,
+        BigDouble criticalMultiplier,
+        double finalDamageMultiplier)
     {
         BigDouble damage = BigDouble.Max(1d, attackPower * rageMultiplier);
-        return damage * (criticalMultiplier ?? BigDouble.One);
+        return ApplyFinalDamage(damage * criticalMultiplier, finalDamageMultiplier);
     }
 
-    /// <summary>발사 시점의 정령 공격력과 치명타 배율을 큰 수 범위에서 곱한다.</summary>
-    public static BigDouble CalculateSpiritDamage(BigDouble attackPower, BigDouble criticalMultiplier)
+    /// <summary>정령 평타·마력탄·초월의 공통 피해에 각성 배율과 최종 피해 배율을 적용한다.</summary>
+    public static BigDouble CalculateSpiritDamage(
+        BigDouble attackPower,
+        double awakeningMultiplier,
+        double finalDamageMultiplier)
     {
-        return attackPower * criticalMultiplier;
+        return ApplyFinalDamage(attackPower * awakeningMultiplier, finalDamageMultiplier);
     }
 
-    /// <summary>주문력 또는 정령 공격력에 강화된 스킬 계수와 유물의 추가 피해를 적용한다.</summary>
-    public static BigDouble CalculateSkillDamage(BigDouble skillMultiplier, BigDouble abilityPower, double skillDamageBonus)
+    /// <summary>스킬 계수와 주문력에 유물 보너스와 최종 피해 배율을 적용한다.</summary>
+    public static BigDouble CalculateSkillDamage(
+        BigDouble skillMultiplier,
+        BigDouble abilityPower,
+        double skillDamageBonus,
+        double finalDamageMultiplier)
     {
-        return skillMultiplier * abilityPower * (1d + skillDamageBonus);
+        BigDouble damage = skillMultiplier * abilityPower * (1d + skillDamageBonus);
+        return ApplyFinalDamage(damage, finalDamageMultiplier);
+    }
+
+    /// <summary>공격별 피해 또는 전투력 계산에서 합산한 초당 피해에 최종 피해 배율을 곱한다.</summary>
+    public static BigDouble ApplyFinalDamage(BigDouble damage, double finalDamageMultiplier)
+    {
+        return damage * finalDamageMultiplier;
     }
 }

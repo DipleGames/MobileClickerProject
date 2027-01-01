@@ -14,14 +14,14 @@ public class RefinementManager : SingleTon<RefinementManager>
     public int CurrentLevel => _currentLevel;
     public ItemConfig AppliedStone { get; private set; }
 
-    /// <summary>스킬 개방과 같은 최고 도달 기록으로 재련 한 번의 비용을 구한다.</summary>
+    /// <summary>이번 회차의 정산 최고층으로 기본 비용을 구하고 역대 계층 돌파 수로 재련 효율을 적용한다.</summary>
     public BigDouble RefineCost
     {
         get
         {
-            int highestStage = StageManager.Instance.HighestReachedStage;
-            int clearedLayers = StageProgression.GetClearedLayerCount(highestStage);
-            BigDouble baseGold = StatManager.Instance.Player.GoldScaling.CalculateGold(highestStage);
+            StageManager stage = StageManager.Instance;
+            BigDouble baseGold = StatManager.Instance.Player.GoldScaling.CalculateGold(stage.RewardStage);
+            int clearedLayers = StageProgression.GetClearedLayerCount(stage.HighestReachedStage);
             return RefinementCost.Calculate(baseGold, clearedLayers, _config.EfficiencyPerLayer);
         }
     }

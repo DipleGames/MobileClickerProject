@@ -17,7 +17,7 @@ internal sealed class CombatPowerCalculator
     private readonly List<(CurseEffect Effect, int Start, int End, BigDouble Damage)> _curses = new(); // 직격을 모두 집계한 뒤 계산할 저주다.
     private int _reduction; // 시간 절단의 대기 시간 감소량이다.
 
-    /// <summary>각성·초월을 포함한 정령 직격을 먼저 집계하고 저주는 용사에 한 번만 더한 뒤 합계에 각인 배율을 적용한다.</summary>
+    /// <summary>정령 직격을 먼저 집계하고 저주는 용사에 한 번만 더한다. 최종 피해 배율은 두 DPS의 합계에만 적용한다.</summary>
     internal BigDouble Calculate(PlayerStats player, SpiritStats spirit, double refinement, double maxRage,
         ArtifactEffectSummary effects, IReadOnlyList<SkillRuntime> equipped, SpiritAwakeningEffectConfig awakening,
         int grade, SpiritTranscendenceData transcendence = default)
@@ -25,7 +25,7 @@ internal sealed class CombatPowerCalculator
         Array.Clear(_hits, 0, Duration);
         BigDouble spiritDps = CalculateSpiritDps(spirit, effects, awakening, grade, transcendence);
         BigDouble heroDps = CalculateHeroDps(player, refinement, maxRage, effects, equipped);
-        return (heroDps + spiritDps) * player.FinalDamageMultiplier;
+        return DamageCalculator.ApplyFinalDamage(heroDps + spiritDps, player.FinalDamageMultiplier);
     }
 
     /// <summary>영구 강화와 유물에 각성 단계와 저장된 초월 효과를 적용해 정령만의 DPS를 구한다.</summary>
@@ -89,7 +89,11 @@ internal sealed class CombatPowerCalculator
             if (t % TapInterval == 0)
             {
                 _hits[t]++;
-                damage += DamageCalculator.CalculateBasicAttackDamage(attack, _rage[t], critical);
+                damage += DamageCalculator.CalculateBasicAttackDamage(
+                    attack,
+                    _rage[t],
+                    critical,
+                    finalDamageMultiplier: 1d);
                 if (t > 0)
                 {
                     gauge = Math.Min(1d, gauge + RageGain);
@@ -100,13 +104,16 @@ internal sealed class CombatPowerCalculator
         return damage;
     }
 
-    /// <summary>모든 슬롯이 준비된 상태에서 시작해 유물과 시간 절단을 반영한 시전별 피해를 더한다.</summary>
+    /// <summary>모든 슬롯이 준비된 상태에서 시작해 유물과 시간 절단을 반영한 최종 배율 적용 전 피해를 더한다.</summary>
     private BigDouble CalculateSkillDamage(SkillRuntime skill, BigDouble power, ArtifactEffectSummary effects)
     {
         SkillConfig config = skill.Config;
         SkillEffect effect = config.skillEffect;
-        BigDouble hit = DamageCalculator.CalculateSkillDamage(config.CalculateDamageMultiplier(skill.Data.skillLevel),
-            power, effects.SkillDamageBonus);
+        BigDouble hit = DamageCalculator.CalculateSkillDamage(
+            config.CalculateDamageMultiplier(skill.Data.skillLevel),
+            power,
+            effects.SkillDamageBonus,
+            finalDamageMultiplier: 1d);
         int cooldown = CalculateCooldown(skill, effects);
         int delay = ToSteps(effect.ImpactDelay);
         int slashIndex = 0;

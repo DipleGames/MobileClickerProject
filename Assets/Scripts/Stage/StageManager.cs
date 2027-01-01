@@ -30,8 +30,8 @@ public class StageManager : SingleTon<StageManager>
     public PartyDebuffs Debuffs => _layer?.Debuffs;
     public bool IsInDungeon { get; private set; } // 일반 스테이지 진행을 보류하고 별도 전투 대상을 사용하는 동안 유지한다.
     public bool IsAtLayerGate => _layer.IsAtGate;
-    /// <summary>던전과 보스전, 보스 연출 중에는 환생을 막고 계층 입구와 훈련 중에는 허용한다.</summary>
-    public bool CanOpenRebirth => !IsInDungeon && !_layer.IsPresentingBossResult &&
+    /// <summary>처치 정산, 던전, 보스전과 결과 연출 중에는 환생창을 막고 계층 입구와 훈련 중에는 허용한다.</summary>
+    public bool CanOpenRebirth => !_isClear && !IsInDungeon && !_layer.IsPresentingBossResult &&
         _currentMonster.currentMonsterData?.isBoss != true &&
         (_layer.IsInactive || _layer.IsAtGate || _layer.IsTraining);
     public bool IsRegularBattle => !_isClear && !IsInDungeon && _layer.IsInactive &&

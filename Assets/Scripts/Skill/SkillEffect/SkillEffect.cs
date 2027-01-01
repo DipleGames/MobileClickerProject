@@ -38,13 +38,17 @@ public abstract class SkillEffect : ScriptableObject
     public float ImpactDelay => _impactDelay;
     public float ImpactSpeed => _impactSpeed;
 
-    /// <summary>주문력과 스킬 계수, 유물과 영혼의 각인으로 한 타의 피해를 계산한다.</summary>
+    /// <summary>스킬 계수와 주문력, 유물 보너스와 최종 피해 배율을 전달해 한 타의 피해를 구한다.</summary>
     protected static BigDouble CalculateHitDamage(SkillRuntime skill)
     {
         BigDouble multiplier = skill.Config.CalculateDamageMultiplier(skill.Data.skillLevel);
         PlayerStats player = StatManager.Instance.Player;
-        return DamageCalculator.CalculateSkillDamage(multiplier, player.Ability.CurrentValue,
-            ArtifactManager.Instance.EffectSummary.SkillDamageBonus) * player.FinalDamageMultiplier;
+        double skillDamageBonus = ArtifactManager.Instance.EffectSummary.SkillDamageBonus;
+        return DamageCalculator.CalculateSkillDamage(
+            multiplier,
+            player.Ability.CurrentValue,
+            skillDamageBonus,
+            player.FinalDamageMultiplier);
     }
 
     public abstract void Execute(SkillRuntime skill);

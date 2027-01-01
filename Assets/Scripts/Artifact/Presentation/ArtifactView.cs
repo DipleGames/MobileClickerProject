@@ -50,7 +50,7 @@ public class ArtifactView : MonoBehaviour
         }
     }
 
-    /// <summary>제한시간 전투와 보스 결과를 가리지 않도록 던전·보스 종료 후 발견을 하나씩 보여 준다.</summary>
+    /// <summary>던전·보스와 콘텐츠 해금 연출이 끝난 뒤 발견한 유물을 하나씩 보여 준다.</summary>
     private IEnumerator ShowPendingUnlocksRoutine()
     {
         // 처치 집계는 승리 상태 진입보다, 단계 도달 집계는 명패 표시보다 먼저 호출된다.
@@ -60,7 +60,7 @@ public class ArtifactView : MonoBehaviour
         {
             bool inBattle = stage != null && (stage.IsInDungeon || stage.IsLayerBoss || stage.IsPresentingBossResult ||
                 (!stage.IsAtLayerGate && stage.CurrentMonster.currentMonsterData?.isBoss == true));
-            if (inBattle || _artifactUnlockPopup.Overlay.activeSelf)
+            if (inBattle || _artifactUnlockPopup.Overlay.activeSelf || HUDManager.Instance.ContentUnlocks.IsPlaying)
             {
                 yield return null;
                 continue;
