@@ -38,7 +38,7 @@ internal sealed class CombatPowerCalculator
         return simulation.CalculateDps(spirit, TapInterval, _hits, transcendence);
     }
 
-    /// <summary>분노와 유물 보정 후 치명타를 반영한 탭, 장착 공격 스킬과 저주의 초당 피해를 구한다.</summary>
+    /// <summary>평타 피해에 시간 절단을 반영한 장착 스킬과 저주 피해를 더해 용사의 초당 피해를 구한다.</summary>
     private BigDouble CalculateHeroDps(PlayerStats player, double refinement, double maxRage,
         ArtifactEffectSummary effects, IReadOnlyList<SkillRuntime> equipped)
     {
@@ -52,16 +52,19 @@ internal sealed class CombatPowerCalculator
         // 시간 절단의 적중 시각을 먼저 정해 슬롯 순서와 무관하게 다른 스킬에 반영한다.
         foreach (SkillRuntime skill in equipped)
         {
-            if (skill.Config.skillEffect is TimeSlash slash)
+            if (skill.Config.skillEffect is not TimeSlash slash)
             {
-                _reduction = ToSteps(slash.ReductionSeconds);
-                int cooldown = CalculateCooldown(skill, effects);
-                for (int t = ToSteps(slash.ImpactDelay); t < Duration; t += cooldown)
-                {
-                    _timeSlashes.Add(t);
-                }
+                continue;
+            }
+
+            _reduction = ToSteps(slash.ReductionSeconds);
+            int cooldown = CalculateCooldown(skill, effects);
+            for (int t = ToSteps(slash.ImpactDelay); t < Duration; t += cooldown)
+            {
+                _timeSlashes.Add(t);
             }
         }
+
         foreach (SkillRuntime skill in equipped)
         {
             total += CalculateSkillDamage(skill, player.Ability.UpgradedValue, effects);
@@ -132,16 +135,16 @@ internal sealed class CombatPowerCalculator
         return damage;
     }
 
-    /// <summary>칼날비의 반복 간격을 적용하고 전투 종료 전에 들어온 용사 스킬 타격만 기록한다.</summary>
+    /// <summary>칼날비의 반복 간격을 적용하고 전투 종료 전에 기록한 스킬 타격 수를 반환한다.</summary>
     private int RecordSkillHits(SkillEffect effect, int start)
     {
         BladeRain rain = effect as BladeRain;
         int count = rain != null ? rain.HitCount : 1;
         int interval = rain != null ? ToSteps(rain.HitInterval) : 0;
         int hits = 0;
-        for (int i = 0; i < count; i++)
+        while (hits < count)
         {
-            int time = start + i * interval;
+            int time = start + hits * interval;
             if (time >= Duration)
             {
                 break;
@@ -152,7 +155,7 @@ internal sealed class CombatPowerCalculator
         return hits;
     }
 
-    /// <summary>저주 지속 중 직격을 집계하고 실제 감전 확률로 기대 피해를 구한다. 단일 대상에서는 처치 후 전이가 없다.</summary>
+    /// <summary>독과 출혈은 매초 계산하고 낙인과 감전은 전체 직격 수로 계산한다. 단일 대상에서는 처치 후 전이가 없다.</summary>
     private BigDouble CalculateCurseDamage()
     {
         BigDouble total = 0d;
@@ -162,18 +165,21 @@ internal sealed class CombatPowerCalculator
             for (int t = curse.Start; t < curse.End; t++)
             {
                 hits += _hits[t];
-                if ((t - curse.Start + 1) % StepsPerSecond == 0)
+                if ((t - curse.Start + 1) % StepsPerSecond != 0)
                 {
-                    if (curse.Effect.Kind == CurseKind.Poison)
-                    {
-                        total += curse.Damage;
-                    }
-                    else if (curse.Effect.Kind == CurseKind.Bleed)
-                    {
-                        total += curse.Damage * Math.Min(10, 1 + hits);
-                    }
+                    continue;
+                }
+
+                if (curse.Effect.Kind == CurseKind.Poison)
+                {
+                    total += curse.Damage;
+                }
+                else if (curse.Effect.Kind == CurseKind.Bleed)
+                {
+                    total += curse.Damage * Math.Min(10, 1 + hits);
                 }
             }
+
             if (curse.Effect.Kind == CurseKind.Mark && hits >= 10)
             {
                 total += curse.Damage;

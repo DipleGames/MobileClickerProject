@@ -129,9 +129,12 @@ public sealed class TutorialBattle : MonoBehaviour
         _effect.enabled = _effect.sprite != null;
     }
 
-    /// <summary>검기와 스킬 적중 시점에 확정된 피해와 남은 체력을 표시한다.</summary>
+    /// <summary>공격 모션에 맞춰 검기나 스킬을 재생하고 적중과 처치 연출을 순서대로 진행한다.</summary>
     internal IEnumerator StrikeRoutine(TutorialFlow flow, int damage, SkillConfig skill)
     {
+        const float slashDelay = 0.07f;
+        const float castDelay = 0.16f;
+
         _attacking = true;
         _idleFrame = -1;
         bool cast = skill != null;
@@ -141,41 +144,32 @@ public sealed class TutorialBattle : MonoBehaviour
         Vector2 target = _enemy.rectTransform.anchoredPosition;
         Vector2 launch = rest + new Vector2(70f, 42f);
         Vector2 end = target + Vector2.up * 30f;
-        float impact = cast ? 0.16f + fx.ImpactDelay : 0.07f + Vector2.Distance(launch, end) / 3200f;
-        float effectEnd = cast ? 0.16f + fx.effectClip.length / Mathf.Max(0.1f, fx.EffectSpeed) : 0f;
+        float impact = cast ? castDelay + fx.ImpactDelay : slashDelay + Vector2.Distance(launch, end) / 3200f;
+        float effectEnd = cast ? castDelay + fx.effectClip.length / Mathf.Max(0.1f, fx.EffectSpeed) : 0f;
         float duration = cast ? Mathf.Max(0.58f, effectEnd) : impact + 0.17f;
-        bool hit = false;
-        bool effectStarted = false;
-        int lastFrame = -1;
+
         if (!cast)
         {
             Vector2 direction = end - launch;
             _slash.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
         }
-        if (cast)
+        else
         {
             AudioManager.Instance?.PlaySoundEffect(skill.skill_SFX);
             _effect.rectTransform.anchoredPosition = target + fx.EffectOffset;
             _effect.rectTransform.sizeDelta = fx.EffectSize;
         }
+        bool hit = false;
+        bool effectStarted = false;
+        int lastFrame = -1;
         for (float t = 0f; t < duration || !hit; t += Time.unscaledDeltaTime)
         {
-            float p = Mathf.Clamp01(t / duration);
-            int frame = Mathf.Min(frames.Length - 1, (int)(p * frames.Length));
-            if (frame != lastFrame)
+            UpdateAttackFrame(frames, Mathf.Clamp01(t / duration), ref lastFrame);
+            if (!cast && t >= slashDelay && t < impact)
             {
-                _hero.sprite = frames[frame];
-                lastFrame = frame;
+                UpdateSlashPosition(launch, end, Mathf.InverseLerp(slashDelay, impact, t));
             }
-            if (!cast && t >= 0.07f && t < impact)
-            {
-                if (!_slash.gameObject.activeSelf)
-                {
-                    _slash.gameObject.SetActive(true);
-                }
-                _slash.anchoredPosition = Vector2.Lerp(launch, end, Mathf.InverseLerp(0.07f, impact, t));
-            }
-            if (cast && !effectStarted && t >= 0.16f)
+            if (cast && !effectStarted && t >= castDelay)
             {
                 effectStarted = true;
                 PlaySkillEffect(fx);
@@ -187,23 +181,15 @@ public sealed class TutorialBattle : MonoBehaviour
             if (!hit && t >= impact)
             {
                 hit = true;
-                _slash.gameObject.SetActive(false);
-                _damage.text = damage.ToString();
-                _damage.gameObject.SetActive(true);
-                _motion.Play("Hit", 0, 0f);
-                UpdateHealth(flow);
-                AudioManager.Instance?.PlaySoundEffect(cast ? SoundEffectId.SkillImpact : SoundEffectId.AttackImpact);
+                ShowImpact(flow, damage, cast);
             }
             if (hit)
             {
-                float elapsed = t - impact;
-                float recoil = Mathf.Max(0f, 1f - elapsed * 6f);
-                _enemy.rectTransform.anchoredPosition = target + Vector2.right * (recoil * 30f);
-                _damage.rectTransform.anchoredPosition = target + Vector2.up * (180f + elapsed * 310f);
-                _damage.rectTransform.localScale = Vector3.one * ((cast ? 1.5f : 1f) + 0.35f * recoil);
+                UpdateHitMotion(target, t - impact, cast);
             }
             yield return null;
         }
+
         _attacking = false;
         _slash.gameObject.SetActive(false);
         _enemy.rectTransform.anchoredPosition = target;
@@ -213,6 +199,47 @@ public sealed class TutorialBattle : MonoBehaviour
         {
             yield return PlayDefeatRoutine(flow, cast);
         }
+    }
+
+    /// <summary>공격 진행률에 해당하는 용사 프레임이 바뀌었을 때만 스프라이트를 교체한다.</summary>
+    private void UpdateAttackFrame(Sprite[] frames, float progress, ref int lastFrame)
+    {
+        int frame = Mathf.Min(frames.Length - 1, (int)(progress * frames.Length));
+        if (frame != lastFrame)
+        {
+            _hero.sprite = frames[frame];
+            lastFrame = frame;
+        }
+    }
+
+    /// <summary>검기를 발사 지점에서 적중 지점까지 이동한다.</summary>
+    private void UpdateSlashPosition(Vector2 launch, Vector2 end, float progress)
+    {
+        if (!_slash.gameObject.activeSelf)
+        {
+            _slash.gameObject.SetActive(true);
+        }
+        _slash.anchoredPosition = Vector2.Lerp(launch, end, progress);
+    }
+
+    /// <summary>적중 순간에 검기를 숨기고 확정된 피해와 남은 체력, 피격 모션과 효과음을 표시한다.</summary>
+    private void ShowImpact(TutorialFlow flow, int damage, bool cast)
+    {
+        _slash.gameObject.SetActive(false);
+        _damage.text = damage.ToString();
+        _damage.gameObject.SetActive(true);
+        _motion.Play("Hit", 0, 0f);
+        UpdateHealth(flow);
+        AudioManager.Instance?.PlaySoundEffect(cast ? SoundEffectId.SkillImpact : SoundEffectId.AttackImpact);
+    }
+
+    /// <summary>적중 후 경과 시간에 맞춰 몬스터의 반동과 피해 숫자의 위치 및 크기를 갱신한다.</summary>
+    private void UpdateHitMotion(Vector2 target, float elapsed, bool cast)
+    {
+        float recoil = Mathf.Max(0f, 1f - elapsed * 6f);
+        _enemy.rectTransform.anchoredPosition = target + Vector2.right * (recoil * 30f);
+        _damage.rectTransform.anchoredPosition = target + Vector2.up * (180f + elapsed * 310f);
+        _damage.rectTransform.localScale = Vector3.one * ((cast ? 1.5f : 1f) + 0.35f * recoil);
     }
 
     /// <summary>처치 자세를 픽셀로 흩뜨리고 일반 적의 골드를 안전 영역 상단의 지갑으로 보낸다.</summary>

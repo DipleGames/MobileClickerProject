@@ -46,7 +46,7 @@ public sealed class RefinementStoneSlot
         _onClicked?.Invoke(_item);
     }
 
-    /// <summary>보유량과 효과를 표시하고 자동 재련이 진행 중이면 모든 종류의 선택을 잠근다.</summary>
+    /// <summary>재련석 보유량과 적용 효과를 표시하고 자동 재련 중에는 선택을 잠근다.</summary>
     public void UpdateDisplay(RefinementManager manager, bool canAttempt, bool running, Color actionColor)
     {
         int count = manager.GetStoneCount(_item);
@@ -63,10 +63,38 @@ public sealed class RefinementStoneSlot
 
         bool applied = _item != null && manager.AppliedStone == _item;
         _button.interactable = canAttempt && _effect != null && count > 0 && !running;
-        _actionText.text = !canAttempt ? "종료" : _effect == null ? "불가" : count == 0 ? "없음"
-            : running ? "잠김" : applied ? "해제" : "적용";
-        _effectText.text = _effect == null ? "효과 미설정" : applied ? "적용 중 · 1회당 1개" : _bonusLabel;
+        _actionText.text = GetActionText(canAttempt, count, running, applied);
+        if (_effect == null)
+        {
+            _effectText.text = "효과 미설정";
+        }
+        else
+        {
+            _effectText.text = applied ? "적용 중 · 1회당 1개" : _bonusLabel;
+        }
         _actionText.color = applied ? new Color32(128, 229, 189, 255) : actionColor;
         _button.image.color = applied ? new Color32(117, 244, 204, 255) : Color.white;
+    }
+
+    /// <summary>재련석을 선택할 수 없는 이유를 먼저 표시하고 선택 가능하면 적용 또는 해제를 안내한다.</summary>
+    private string GetActionText(bool canAttempt, int count, bool running, bool applied)
+    {
+        if (!canAttempt)
+        {
+            return "종료";
+        }
+        if (_effect == null)
+        {
+            return "불가";
+        }
+        if (count == 0)
+        {
+            return "없음";
+        }
+        if (running)
+        {
+            return "잠김";
+        }
+        return applied ? "해제" : "적용";
     }
 }

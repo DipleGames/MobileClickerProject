@@ -204,25 +204,35 @@ public class RefinementView : MonoBehaviour
         UpdateControls();
     }
 
-    /// <summary>목표와 잔액에 맞춰 버튼과 비용 안내를 갱신하고 자동 재련 중에는 모든 재련석 선택을 막는다.</summary>
+    /// <summary>잔액과 목표 단계에 맞춰 재련 버튼과 안내를 갱신한다. 자동 재련 중에는 중지 버튼만 사용할 수 있다.</summary>
     private void UpdateControls()
     {
-        bool running = _auto.IsRunning;
+        bool isAutoRunning = _auto.IsRunning;
         _canPay = _goldManager.CurrentGold >= _cost;
-        bool canStart = _canAttempt && _canPay && !running;
-        _refinementButton.interactable = canStart;
-        _decreaseTargetButton.interactable = !running && _auto.TargetLevel > _manager.CurrentLevel + 1;
-        _increaseTargetButton.interactable = !running && _auto.TargetLevel < RefinementConfig.MaxLevel;
-        _autoButton.interactable = running || (canStart && !_auto.TargetReached);
+        bool canRefine = _canAttempt && _canPay && !isAutoRunning;
+        _refinementButton.interactable = canRefine;
+
+        // 목표는 현재 재련 단계보다 최소 한 단계 높아야 한다.
+        int minTargetLevel = _manager.CurrentLevel + 1;
+        _decreaseTargetButton.interactable = !isAutoRunning && _auto.TargetLevel > minTargetLevel;
+        _increaseTargetButton.interactable = !isAutoRunning && _auto.TargetLevel < RefinementConfig.MaxLevel;
+
+        // 실행 중에는 잔액이나 목표 도달 여부와 관계없이 같은 버튼으로 중지할 수 있다.
+        bool canStartAuto = canRefine && !_auto.TargetReached;
+        _autoButton.interactable = isAutoRunning || canStartAuto;
         UpdateStoneButtons();
+
         _targetText.text = $"+{_auto.TargetLevel}";
         _buttonText.text = _canAttempt ? "1회 재련" : "재련 종료";
-        _autoButtonText.text = running ? "자동 중지" : "자동 재련";
-        bool insufficientGold = _canAttempt && !_canPay && !running;
-        _statusText.text = GetStatusText(insufficientGold);
+        _autoButtonText.text = isAutoRunning ? "자동 중지" : "자동 재련";
+
+        // 자동 재련 중에는 골드가 부족해져도 종료 전까지 1회 비용을 표시한다.
+        bool showGoldShortage = _canAttempt && !_canPay && !isAutoRunning;
+        _statusText.text = GetStatusText(showGoldShortage);
+
         _buttonText.color = _refinementButton.interactable ? _manualTextColor : _disabledTextColor;
         _autoButtonText.color = _autoButton.interactable ? _autoTextColor : _disabledTextColor;
-        _statusText.color = insufficientGold ? _insufficientGoldColor : _statusTextColor;
+        _statusText.color = showGoldShortage ? _insufficientGoldColor : _statusTextColor;
     }
 
     /// <summary>자동 재련 진행과 종료 후에도 1회 비용을 표시하고 재련이 불가능하면 사유를 안내한다.</summary>

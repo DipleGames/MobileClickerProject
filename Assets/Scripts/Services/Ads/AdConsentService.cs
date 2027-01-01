@@ -81,7 +81,7 @@ public static class AdConsentService
         RequestConsentUpdate();
     }
 
-    /// <summary>최초 실행 또는 실패 후 명시적 요청에 따라 동의 정보를 갱신한다.</summary>
+    /// <summary>최초 실행과 재시도 때 동의 정보를 요청하고 같은 세션에서만 결과를 처리한다.</summary>
     private static void RequestConsentUpdate()
     {
         _busy = true;
@@ -91,25 +91,30 @@ public static class AdConsentService
         int session = _session;
         try
         {
-            ConsentInformation.Update(new ConsentRequestParameters(), error => Dispatch(session, () =>
-            {
-                if (error != null)
-                {
-                    CompleteConsent(error.Message);
-                    return;
-                }
-                try
-                {
-                    ConsentState = ConsentCheckState.ProcessingForm;
-                    StateChanged?.Invoke();
-                    ConsentForm.LoadAndShowConsentFormIfRequired(formError => Dispatch(session,
-                        () => CompleteConsent(formError?.Message)));
-                }
-                catch (Exception exception)
-                {
-                    CompleteConsent(exception.Message);
-                }
-            }));
+            ConsentInformation.Update(new ConsentRequestParameters(),
+                error => Dispatch(session, () => HandleConsentUpdated(session, error)));
+        }
+        catch (Exception exception)
+        {
+            CompleteConsent(exception.Message);
+        }
+    }
+
+    /// <summary>갱신 실패 시 동의 확인을 마치고 성공 시 SDK가 요구하는 동의 폼을 표시한다.</summary>
+    private static void HandleConsentUpdated(int session, FormError error)
+    {
+        if (error != null)
+        {
+            CompleteConsent(error.Message);
+            return;
+        }
+
+        try
+        {
+            ConsentState = ConsentCheckState.ProcessingForm;
+            StateChanged?.Invoke();
+            ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
+                Dispatch(session, () => CompleteConsent(formError?.Message)));
         }
         catch (Exception exception)
         {
@@ -136,7 +141,7 @@ public static class AdConsentService
         StateChanged?.Invoke();
     }
 
-    /// <summary>동의가 허용된 경우에만 앱 단위 광고 SDK 초기화를 한 번 실행한다.</summary>
+    /// <summary>광고 요청이 허용되면 현재 세션의 SDK 초기화를 시작하고 시도 횟수를 기록한다.</summary>
     private static void InitializeAdsIfAllowed()
     {
         if (!CanRequestAds || SdkState != SdkInitializationState.NotStarted)
@@ -149,21 +154,24 @@ public static class AdConsentService
         int session = _session;
         try
         {
-            MobileAds.Initialize(status => Dispatch(session, () =>
-            {
-                if (status == null)
-                {
-                    HandleInitializationFailed("AdMob SDK 초기화 결과가 없습니다.");
-                    return;
-                }
-                SdkState = SdkInitializationState.Succeeded;
-                StateChanged?.Invoke();
-            }));
+            MobileAds.Initialize(status => Dispatch(session, () => HandleSdkInitialized(status)));
         }
         catch (Exception exception)
         {
             HandleInitializationFailed(exception.Message);
         }
+    }
+
+    /// <summary>SDK 초기화 결과가 없으면 실패로 처리하고 결과가 있으면 광고를 준비할 수 있도록 알린다.</summary>
+    private static void HandleSdkInitialized(InitializationStatus status)
+    {
+        if (status == null)
+        {
+            HandleInitializationFailed("AdMob SDK 초기화 결과가 없습니다.");
+            return;
+        }
+        SdkState = SdkInitializationState.Succeeded;
+        StateChanged?.Invoke();
     }
 
     /// <summary>SDK 초기화 실패를 알리고 제한된 사용자 재시도를 예약한다.</summary>
