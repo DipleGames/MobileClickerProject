@@ -6,16 +6,19 @@ using UnityEngine;
 public sealed class PlayerStats : StatGroup
 {
     [SerializeField] private AttackConfig _attack; // 용사 공격력 설정이다.
+    [SerializeField] private RageConfig _rage; // 로비와 전투에서 공통으로 사용하는 분노 게이지 설정이다.
     [SerializeField] private AbilityConfig _ability; // 주문력 설정이다.
     [SerializeField] private DropConfig _dropChance; // 골드 드롭 확률과 스테이지별 지급액 설정이다.
     [SerializeField] private CriticalChanceConfig _criticalChance; // 치명타 확률 설정이다.
     [SerializeField] private CriticalValueConfig _criticalDamage; // 치명타 피해 배율 설정이다.
 
     public AttackStat Attack { get; private set; }
+    internal RageConfig Rage => _rage;
     public StatRuntime Ability { get; private set; }
     public DropChanceStat DropChance { get; private set; }
     public CriticalStat CriticalChance { get; private set; }
     public CriticalStat CriticalDamage { get; private set; }
+    public double FinalDamageMultiplier { get; internal set; } = 1d; // 영혼의 각인이 용사와 스킬, 정령 피해에 주는 공통 배율이다.
 
     public StageGoldScaling GoldScaling => _dropChance.GetGoldScaling(); // 전투와 오프라인 보상이 공유하는 골드 성장 규칙이다.
 
@@ -44,11 +47,15 @@ public sealed class PlayerStats : StatGroup
         }
     }
 
-    /// <summary>용사 공격력에 약화와 분노를 반영하고 치명타일 때 성장한 피해 배율을 적용한다.</summary>
+    /// <summary>약화된 공격력과 분노·치명타·최종 피해 배율을 전달해 방어력 적용 전 탭 피해를 구한다.</summary>
     public BigDouble CalculateTapDamage(float rageMultiplier = 1, bool isCritical = false)
     {
         BigDouble criticalMultiplier = isCritical ? CriticalDamage.CurrentValue : BigDouble.One;
+        BigDouble attackPower = Attack.CurrentValue * (1d - _attackPenalty);
         return DamageCalculator.CalculateBasicAttackDamage(
-            Attack.CurrentValue * (1d - _attackPenalty), rageMultiplier, 1, criticalMultiplier);
+            attackPower,
+            rageMultiplier,
+            criticalMultiplier,
+            FinalDamageMultiplier);
     }
 }

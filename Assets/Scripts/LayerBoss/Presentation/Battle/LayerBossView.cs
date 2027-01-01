@@ -3,18 +3,20 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>계층 보스의 등장과 전투, 격파 연출과 다음 계층 명패를 표시한다.</summary>
+/// <summary>계층 보스의 등장과 전투, 격파 연출 및 두 종류의 보스전 결과 명패를 표시한다.</summary>
 public sealed class LayerBossView : MonoBehaviour
 {
     [SerializeField] private CanvasGroup[] _battleHud; // 컷신 동안 가리는 전투 정보와 조작 영역이다.
     [SerializeField] private TMP_Text _seconds; // 계층 보스에게 남은 도전 시간이다.
+    [SerializeField] private GameObject _dungeonButton; // 계층 보스와 싸울 때만 숨기는 던전 입구다.
+    [SerializeField] private Button _retreatButton; // 던전 버튼 자리에 표시하며 같은 계층 입구로 돌아간다.
     private int _lastSeconds; // 초가 바뀔 때만 타이머 글자를 갱신한다.
     [SerializeField] private Button _skip; // 컷신 중 전투 입력을 가리고 건너뛰기를 받는다.
-    [SerializeField] private GameObject _closeUp; // 대사와 눈 클로즈업이다.
+    [SerializeField] private GameObject _closeUp; // 영상을 재생할 수 없는 기기에서 사용할 초상 연출이다.
     [SerializeField] private RectTransform _slit; // 눈을 드러내는 가로 마스크다.
     [SerializeField] private RectTransform _face; // 클로즈업의 카메라 구도다.
     [SerializeField] private Image _closePortrait; // 컷신의 상세 구도와 얼굴에 사용할 원화
-    [SerializeField] private TMP_Text _line; // 보스별 등장 대사
+    [SerializeField] private TMP_Text _line; // 대체 연출에서도 숨기는 기존 대사 영역
     [SerializeField] private LayerBossPortrait _rig; // 신규 보스의 대기와 퇴장 동작
     [SerializeField] private CanvasGroup _eyes; // 양쪽 눈에 켜지는 빛이다.
     [SerializeField] private Image _flash; // 보스 등장 시 화면을 밝히는 섬광이다.
@@ -27,20 +29,22 @@ public sealed class LayerBossView : MonoBehaviour
     private const float MistSideMargin = 32f; // 전장 양쪽 끝에서 안개를 더 그릴 폭(캔버스 단위)
     private const float RevealTime = 2.58f; // 등장 섬광과 함께 전신이 드러나는 시각(초)
     private const float ShatterTime = 0.64f; // 흑일이 부서지며 안개가 걷히는 시각(초)
-    private const float IntroDuration = 6.5f; // 눈 클로즈업부터 명패가 사라질 때까지의 전주 길이(초)
+    private const float IntroDuration = 6.5f; // 등장 영상과 전투곡이 공유하는 전주 길이(초)
     [SerializeField] private AudioClip _battleMusic; // 등장부터 처치 연출까지 재생할 세레네 전용곡
     [SerializeField, Range(0f, 1f)] private float _musicVolume = 0.28f; // 사용자 BGM 설정을 곱하기 전 기본 음량
     [SerializeField] private AudioClip _eclipseSound; // 화면이 어두워지는 저음이다.
     [SerializeField] private AudioClip _gazeSound; // 눈을 뜰 때 울리는 소리다.
     [SerializeField] private AudioClip _dawnSound; // 전투 화면이 열리는 충격음이다.
     [SerializeField] private Image _rays; // 초상 뒤의 흑일 광선이다.
-    [SerializeField] private TMP_Text _epithet; // 명패 위쪽 칭호 또는 보스 격파 안내다.
-    [SerializeField] private TMP_Text _nameplate; // 명패의 보스 이름 또는 계층 시작 문구다.
+    [SerializeField] private TMP_Text _epithet; // 등장 칭호 또는 격파 후 다음 계층 안내다.
+    [SerializeField] private TMP_Text _nameplate; // 등장 이름 또는 보스 격파 문구다.
     [SerializeField] private GameObject _skipLabel; // 터치로 건너뛸 수 있는 컷신에서만 보이는 안내다.
     private static readonly Color _night = new(0.03f, 0.018f, 0.068f, 1f); // 두 전장을 연결하는 암전 색이다.
     private SeleneMotion _motion; // 전투 중 초상의 대기 및 소멸 동작이다.
-    private Coroutine _bannerRoutine; // 새로운 도전이 시작되면 중단할 계층 시작 안내다.
-    private LayerBossTitle _bossTitle; // 등장과 격파 때 공유하는 명패
+    private Coroutine _bannerRoutine; // 다음 계층 시작 또는 시간 초과 안내다.
+    private bool _showingTimeout; // 복귀 후 훈련이나 던전에 들어갈 때 닫을 시간 초과 안내다.
+    private LayerBossTitle _bossTitle; // 등장과 보스전 결과에 공유하는 명패
+    private LayerBossIntro _intro; // 계층별 영상을 재생하는 공용 출력면
     private CanvasRenderer _mistRenderer; // 보스가 소멸할 때 함께 걷히는 안개의 투명도
     private Material _atmosphere; // 계층 보스들이 공유하는 전투 화면 전용 안개 머티리얼
     private float _introElapsed; // 등장 후 전투 직전까지 재생한 대기 시간
@@ -55,6 +59,8 @@ public sealed class LayerBossView : MonoBehaviour
     private AudioClip Music => _boss.music != null ? _boss.music : _battleMusic;
     private AudioClip Cue => _boss.cue != null ? _boss.cue : _gazeSound;
     public Image Portrait => _portrait;
+    public bool IsShowingResult => _bannerRoutine != null;
+    public Button.ButtonClickedEvent RetreatRequested => _retreatButton.onClick;
     public MonsterBackdrop Backdrop => new(_aura, _portrait, _core.position);
 
     /// <summary>기본 클로즈업 구도를 기억하고 초상과 안개, 명패를 준비한다.</summary>
@@ -98,9 +104,17 @@ public sealed class LayerBossView : MonoBehaviour
         _skip.onClick.AddListener(RequestSkip);
     }
 
-    /// <summary>비활성화된 동안에는 건너뛰기 입력을 받지 않는다.</summary>
+    /// <summary>비활성화 시 입력과 영상 출력을 중단하고 결과 안내를 기다리는 팝업을 해제한다.</summary>
     private void OnDisable()
     {
+        if (IsShowingResult)
+        {
+            ResetBanner();
+        }
+        else
+        {
+            _intro?.StopVideo();
+        }
         _skip.onClick.RemoveListener(RequestSkip);
     }
 
@@ -113,7 +127,14 @@ public sealed class LayerBossView : MonoBehaviour
         }
     }
 
-    /// <summary>승리와 시간 초과, 중도 이탈 시 전투 연출과 음악, HUD를 복원한다.</summary>
+    /// <summary>전투 중에만 던전 입구를 후퇴 버튼으로 교체한다.</summary>
+    public void SetRetreatVisible(bool visible)
+    {
+        _dungeonButton.SetActive(!visible);
+        _retreatButton.gameObject.SetActive(visible);
+    }
+
+    /// <summary>승리와 시간 초과, 중도 이탈 시 던전 입구와 전투 연출, 음악, HUD를 복원한다.</summary>
     public void Hide()
     {
         AudioManager.Instance?.RestoreGameMusic(Music);
@@ -126,6 +147,7 @@ public sealed class LayerBossView : MonoBehaviour
         ResetBanner();
         _backdrop.gameObject.SetActive(false);
         _seconds.gameObject.SetActive(false);
+        SetRetreatVisible(false);
         SetBattleHudVisible(true);
         _boss = null;
     }
@@ -170,7 +192,7 @@ public sealed class LayerBossView : MonoBehaviour
         {
             _rig.Begin(_boss);
         }
-        _line.text = $"“ {_boss.line} ”";
+        _line.gameObject.SetActive(false);
         _backdrop.sizeDelta = Vector2.one * _boss.size;
         _backdrop.anchoredPosition = _boss.position;
         _core.anchorMin = _core.anchorMax = _boss.target;
@@ -221,45 +243,102 @@ public sealed class LayerBossView : MonoBehaviour
         _closePortrait.color = Color.Lerp(new Color(0.44f, 0.39f, 0.5f), Color.white, open);
     }
 
-    /// <summary>도전이 확정되면 전투 HUD를 숨기고 전주에 맞춰 클로즈업과 명패를 재생한다.</summary>
+    /// <summary>보스별로 망치, 진주, 숲, 시간 정지, 흑일의 움직임에 상징음을 맞춘다.</summary>
+    private float GetIntroCueTime()
+    {
+        return _boss.style switch
+        {
+            LayerBossStyle.Nereia => 1.31f,
+            LayerBossStyle.Erdanok => 1.02f,
+            LayerBossStyle.Chronos => 1.69f,
+            LayerBossStyle.Selene => 2.1f,
+            _ => 1.27f
+        };
+    }
+
+    /// <summary>출력 지연이나 디코더 오류가 발생하면 같은 시각부터 대사 없는 초상과 섬광을 표시한다.</summary>
+    private bool UpdateIntroFrame(float elapsed, bool playing)
+    {
+        if (playing)
+        {
+            float opacity = Mathf.SmoothStep(1f, 0f, (elapsed - 6.18f) / 0.32f);
+            if (_intro.TryShowFrame(elapsed, opacity))
+            {
+                _skip.image.color = new Color(0f, 0f, 0f, opacity);
+                return true;
+            }
+            _intro.StopVideo();
+        }
+
+        _skip.image.color = Color.clear;
+        if (elapsed < RevealTime)
+        {
+            _closeUp.SetActive(true);
+            UpdateCloseUp(elapsed);
+        }
+        Color flash = _boss.accent;
+        flash.a = Mathf.Clamp01(1f - Mathf.Abs(elapsed - RevealTime) / 0.24f);
+        _flash.color = flash;
+        return false;
+    }
+
+    /// <summary>건너뛰기를 먼저 열고 전용 영상과 전투곡을 시작한다. 재생 불가 시 같은 시각의 초상을 표시한다.</summary>
     public IEnumerator PlayIntro()
     {
         _skipRequested = false;
         SetBattleHudVisible(false);
         _skip.gameObject.SetActive(true);
+        _skip.image.color = Color.black;
+        _flash.color = Color.clear;
+        _closeUp.SetActive(false);
         _closePortrait.rectTransform.anchoredPosition = _originalClosePosition;
         _closePortrait.color = _originalCloseColor;
-        _closeUp.SetActive(true);
         _eyes.alpha = 0f;
         _title.alpha = 0f;
         _introElapsed = 0f;
+        _intro ??= new LayerBossIntro((RectTransform)_skip.transform);
+        _intro.PrepareVideo(_boss.intro);
+        while (!_skipRequested && _intro.IsPreparing)
+        {
+            yield return null;
+        }
+
+        bool playing = !_skipRequested && _intro.TryPlayVideo();
+        if (!playing)
+        {
+            _intro.StopVideo();
+        }
+        float cueTime = GetIntroCueTime();
         bool cuePlayed = false;
         bool revealed = false;
         AudioManager.Instance?.PlayBackgroundMusic(Music, _musicVolume);
-        AudioManager.Instance?.PlaySoundEffect(_eclipseSound);
+        if (IsSelene && !_skipRequested)
+        {
+            AudioManager.Instance?.PlaySoundEffect(_eclipseSound);
+        }
         for (float t = 0f; t < IntroDuration && !_skipRequested; t += Time.deltaTime)
         {
-            if (!revealed)
+            playing = UpdateIntroFrame(t, playing);
+            if (!cuePlayed && t >= cueTime)
             {
-                UpdateCloseUp(t);
-                if (!cuePlayed && t >= 1.27f)
+                cuePlayed = true;
+                AudioManager.Instance?.PlaySoundEffect(Cue);
+            }
+            if (!revealed && t >= RevealTime)
+            {
+                revealed = true;
+                _closeUp.SetActive(false);
+                _backdrop.gameObject.SetActive(true);
+                if (IsSelene)
                 {
-                    cuePlayed = true;
-                    AudioManager.Instance?.PlaySoundEffect(Cue);
-                }
-                if (t >= RevealTime)
-                {
-                    revealed = true;
-                    _closeUp.SetActive(false);
-                    _backdrop.gameObject.SetActive(true);
                     AudioManager.Instance?.PlaySoundEffect(_dawnSound);
+                }
+                if (!playing)
+                {
                     ScreenShakeManager.Instance.Shake();
                 }
             }
 
-            Color flash = _boss.accent;
-            flash.a = Mathf.Clamp01(1f - Mathf.Abs(t - RevealTime) / 0.24f);
-            _flash.color = flash;
             if (revealed && !IsSelene)
             {
                 float settle = Mathf.SmoothStep(0f, 1f, (t - RevealTime) / 0.83f);
@@ -275,6 +354,8 @@ public sealed class LayerBossView : MonoBehaviour
         {
             AudioManager.Instance?.SkipMusicIntro(Music, IntroDuration);
         }
+        _intro.StopVideo();
+        _skip.image.color = Color.clear;
         _skip.gameObject.SetActive(false);
         SetBattleHudVisible(true);
         _lastSeconds = -1;
@@ -379,25 +460,66 @@ public sealed class LayerBossView : MonoBehaviour
     /// <summary>도전 종료 전에 받은 보스 이름으로 새 계층을 알린다.</summary>
     public void ShowLayerStart(string bossName, int layer)
     {
-        _bannerRoutine = StartCoroutine(ShowLayerStartRoutine(bossName, layer));
+        PrepareResultBanner();
+        _bossTitle.ShowVictory(bossName, layer);
+        AudioManager.Instance?.PlaySoundEffect(_dawnSound);
+        _bannerRoutine = StartCoroutine(ShowResultRoutine());
     }
 
-    /// <summary>격파한 보스와 다음 계층을 표시하고 전투 입력을 열어 둔 채 암전을 걷는다.</summary>
-    private IEnumerator ShowLayerStartRoutine(string bossName, int layer)
+    /// <summary>복귀가 끝난 전장 위에서 시간 초과와 복귀 위치를 알린다.</summary>
+    public void ShowTimeout(string destination)
     {
+        PrepareResultBanner();
+        _showingTimeout = true;
+        _bossTitle.ShowTimeout(destination);
+        _bannerRoutine = StartCoroutine(ShowResultRoutine());
+    }
+
+    /// <summary>새 전장 또는 훈련으로 전환할 때 남아 있는 시간 초과 안내만 닫는다.</summary>
+    public void DismissTimeout()
+    {
+        if (_showingTimeout)
+        {
+            ResetBanner();
+        }
+    }
+
+    /// <summary>기존 명패를 정리하고 결과 표시 중에도 전투와 계층 선택 입력을 허용한다.</summary>
+    private void PrepareResultBanner()
+    {
+        if (IsShowingResult)
+        {
+            ResetBanner();
+        }
         _skip.image.raycastTarget = false;
         _skipLabel.SetActive(false);
         _skip.gameObject.SetActive(true);
         _closeUp.SetActive(false);
         _flash.color = Color.clear;
-        _bossTitle.ShowVictory(bossName, layer);
-        AudioManager.Instance?.PlaySoundEffect(_dawnSound);
-        for (float t = 0f; t < 1.85f; t += Time.deltaTime)
+    }
+
+    /// <summary>시간 초과는 붉은 잔광으로 시작하고 격파는 기존 암전에서 이어진다.</summary>
+    private IEnumerator ShowResultRoutine()
+    {
+        float duration = _showingTimeout ? 2.25f : 1.85f;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
         {
             float reveal = Mathf.SmoothStep(0f, 1f, t / 0.32f);
-            float fade = Mathf.SmoothStep(0f, 1f, (t - 1.25f) / 0.6f);
-            _skip.image.color = new Color(_night.r, _night.g, _night.b, (1f - 0.51f * reveal) * (1f - fade));
-            _bossTitle.UpdateVictory(reveal, fade);
+            float detail = Mathf.SmoothStep(0f, 1f, (t - 0.25f) / 0.28f);
+            float fade = Mathf.SmoothStep(0f, 1f, (t - (duration - 0.6f)) / 0.6f);
+            Color shade = _night;
+            if (_showingTimeout)
+            {
+                shade = Color.Lerp(new Color(0.47f, 0.04f, 0.035f), _night, reveal);
+                shade.a = 0.32f + 0.16f * reveal;
+            }
+            else
+            {
+                shade.a = 1f - 0.32f * reveal;
+            }
+            shade.a *= 1f - fade;
+            _skip.image.color = shade;
+            _bossTitle.UpdateResult(reveal, detail, fade);
             yield return null;
         }
         _bannerRoutine = null;
@@ -407,6 +529,8 @@ public sealed class LayerBossView : MonoBehaviour
     /// <summary>진행 중인 안내를 중단하고 다음 컷신의 입력과 명패를 복원한다.</summary>
     private void ResetBanner()
     {
+        _showingTimeout = false;
+        _intro?.StopVideo();
         if (_bannerRoutine != null)
         {
             StopCoroutine(_bannerRoutine);

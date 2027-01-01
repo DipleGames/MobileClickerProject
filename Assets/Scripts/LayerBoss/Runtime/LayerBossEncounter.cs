@@ -33,6 +33,7 @@ public sealed class LayerBossEncounter : IDisposable
     private MonsterData _dummy; // 다음 소환을 위해 입구에서 준비한 독립 전투 데이터
 
     public event Action TrainingRemovalRequested; // 샌드백 제거 시 전투 종료와 정산 요청
+    public event Action RetreatRequested; // 계층 도전을 종료하고 같은 계층 입구로 돌아가도록 요청한다.
     public event Action BattleStarted; // 타이머 시작 요청
     public event Action<int> VictoryCompleted; // 다음 스테이지 이동 요청
 
@@ -44,8 +45,9 @@ public sealed class LayerBossEncounter : IDisposable
     public bool IsFighting => _state == State.Fighting;
     public PartyDebuffs Debuffs => IsFighting ? _battle.Debuffs : null;
     public bool IsBossActive => IsFighting || _state == State.Victory;
+    public bool IsPresentingBossResult => _state == State.Victory || (_view != null && _view.IsShowingResult);
 
-    /// <summary>공유 대상과 생성기를 받고 입구와 훈련에 필요한 버튼을 연결한다.</summary>
+    /// <summary>공유 대상과 생성기를 받고 입구, 훈련과 보스전 후퇴 버튼을 연결한다.</summary>
     public void Initialize(Monster monster, StageDataGenerator generator)
     {
         _monster = monster;
@@ -53,6 +55,7 @@ public sealed class LayerBossEncounter : IDisposable
         _gateView.ChallengeRequested.AddListener(HandleChallengeRequested);
         _gateView.SummonRequested.AddListener(StartTraining);
         _trainingView.RemovalRequested.AddListener(RequestTrainingRemoval);
+        _view.RetreatRequested.AddListener(RequestRetreat);
     }
 
     /// <summary>도전 가능한 입구에만 일반 몬스터 대신 계층 선택 화면을 연다.</summary>
@@ -67,7 +70,7 @@ public sealed class LayerBossEncounter : IDisposable
         return true;
     }
 
-    /// <summary>훈련 종료나 보스 실패 후 같은 계층의 입구로 복귀한다.</summary>
+    /// <summary>훈련 종료, 보스전 후퇴 또는 시간 초과 시 같은 계층의 입구로 복귀한다.</summary>
     public void ReturnToGate()
     {
         if (IsFighting)
@@ -83,6 +86,13 @@ public sealed class LayerBossEncounter : IDisposable
         ShowGate();
     }
 
+    /// <summary>시간 초과로 복귀한 일반 단계 또는 계층 입구를 공용 명패에 표시한다.</summary>
+    public void ShowTimeout(int stage)
+    {
+        string destination = IsAtGate ? $"제{_challenge.Layer}계층 입구로 복귀" : $"{stage}단계로 복귀";
+        _view.ShowTimeout(destination);
+    }
+
     /// <summary>공격 대상을 비우고 입구에 계층 번호와 샌드백 소환 가능 여부를 전달한다.</summary>
     private void ShowGate()
     {
@@ -93,7 +103,7 @@ public sealed class LayerBossEncounter : IDisposable
         _gateView.Show(_challenge.Layer, _dummy != null);
     }
 
-    /// <summary>훈련 대상에게만 무한 체력과 새 측정기를 부여한다.</summary>
+    /// <summary>샌드백 소환 시 복귀 안내를 닫고 무한 체력과 새 측정기로 훈련을 시작한다.</summary>
     private void StartTraining()
     {
         if (_state != State.Gate || _dummy == null || GameManager.Instance.IsPaused)
@@ -101,11 +111,21 @@ public sealed class LayerBossEncounter : IDisposable
             return;
         }
 
+        _view.DismissTimeout();
         _state = State.Training;
         _gateView.Hide();
         var defense = new TrainingDummyDefense();
         _monster.InitializeMonster(_dummy, defense: defense);
         _trainingView.Show(defense.Meter);
+    }
+
+    /// <summary>일시정지, 등장과 승리 연출 중에는 후퇴 요청을 받지 않는다.</summary>
+    private void RequestRetreat()
+    {
+        if (IsFighting && !GameManager.Instance.IsPaused)
+        {
+            RetreatRequested?.Invoke();
+        }
     }
 
     /// <summary>훈련 중인 경우에만 스테이지 관리자에게 제거와 정산을 맡긴다.</summary>
@@ -131,19 +151,19 @@ public sealed class LayerBossEncounter : IDisposable
         _cutscene = _view.StartCoroutine(EnterBattleRoutine());
     }
 
-    /// <summary>컷신이 끝나면 새 보스와 패턴을 준비하고 스킬 쿨타임을 초기화한 뒤 제한 시간을 시작한다.</summary>
+    /// <summary>컷신 후 등급별 체력과 방어력, 패턴을 준비하고 쿨타임을 초기화한 뒤 후퇴 버튼과 제한 시간을 켠다.</summary>
     private IEnumerator EnterBattleRoutine()
     {
         yield return _view.PlayIntro();
         _cutscene = null;
 
-        LayerBossDefinition definition = _challenge.Boss;
-        MonsterData boss = _generator.CreateLayerBoss(_challenge.Stage, definition.monster, _challenge.HealthMultiplier);
+        MonsterData boss = _generator.CreateLayerBoss(_challenge);
         _battle = new LayerBossBattle(_monster, _view, _patternView);
         _battle.Begin(boss, _challenge);
         SkillManager.Instance.ResetLayerCooldowns();
         HUDManager.Instance.ShowLayerBoss(_challenge.Name);
         _state = State.Fighting;
+        _view.SetRetreatVisible(true);
         BattleStarted?.Invoke();
     }
 
@@ -159,11 +179,12 @@ public sealed class LayerBossEncounter : IDisposable
         _battle.Tick(bossDelta, playerDelta);
     }
 
-    /// <summary>처치 즉시 패턴과 상태 이상을 해제하고 승리 연출을 시작한다.</summary>
+    /// <summary>처치 즉시 후퇴 버튼을 숨기고 패턴과 상태 이상을 해제한 뒤 승리 연출을 시작한다.</summary>
     public void PlayVictory(float hitDelay)
     {
         _battle.End();
         _state = State.Victory;
+        _view.SetRetreatVisible(false);
         _cutscene = _view.StartCoroutine(PlayVictoryRoutine(hitDelay));
     }
 
@@ -183,9 +204,13 @@ public sealed class LayerBossEncounter : IDisposable
         _view.ShowLayerStart(cleared.Name, cleared.Layer + 1);
     }
 
-    /// <summary>다른 스테이지로 이동할 때 전투와 컷신을 먼저 중단하고 사용 중이던 화면을 닫는다.</summary>
-    public void Close()
+    /// <summary>전장을 떠날 때 전투와 컷신을 정리하고 일반 적을 연속 처치하는 동안에만 복귀 안내를 유지한다.</summary>
+    public void Close(bool keepTimeout = false)
     {
+        if (!keepTimeout)
+        {
+            _view.DismissTimeout();
+        }
         if (_state == State.Inactive)
         {
             return;
@@ -226,7 +251,7 @@ public sealed class LayerBossEncounter : IDisposable
         _state = State.Inactive;
     }
 
-    /// <summary>씬 종료 시 남아 있는 화면의 버튼 구독과 전투를 정리한다.</summary>
+    /// <summary>씬 종료 시 입구, 훈련과 후퇴 버튼 구독 및 진행 중인 전투를 정리한다.</summary>
     public void Dispose()
     {
         if (_gateView != null)
@@ -237,6 +262,10 @@ public sealed class LayerBossEncounter : IDisposable
         if (_trainingView != null)
         {
             _trainingView.RemovalRequested.RemoveListener(RequestTrainingRemoval);
+        }
+        if (_view != null)
+        {
+            _view.RetreatRequested.RemoveListener(RequestRetreat);
         }
         CancelEncounter();
     }

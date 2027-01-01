@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : SingleTon<GameManager>
 {
+    [SerializeField] private SkillView _skillView; // 스킬 복원 직후 카드를 연결할 게임 씬의 화면이다.
     [SerializeField] private SpiritAwakeningManager _awakening = new(); // 이 전투에서 현재 프로필의 정령 성장과 외형을 관리한다.
     private readonly CombatAssetCleanup _assetCleanup = new(); // 전투 씬에서 발생한 리소스 교체를 모아 정리한다.
 
@@ -10,17 +11,11 @@ public class GameManager : SingleTon<GameManager>
     public bool IsGameInitialized { get; private set; }
     public Inventory Inventory { get; } = new();
     public bool IsPaused => Time.timeScale == 0f;
+    internal RebirthService Rebirth { get; private set; } // 현재 전투의 환생과 각인 저장을 담당한다.
 
-    /// <summary>
-    /// 모바일 프레임과 메모리 경고 처리를 설정하고 저장 데이터를 불러와 게임을 시작한다.
-    /// </summary>
+    /// <summary>메모리 경고 처리를 연결하고 저장 데이터를 불러와 게임을 시작한다.</summary>
     private void Start()
     {
-        if (Application.isMobilePlatform)
-        {
-            Application.targetFrameRate = 60;
-        }
-
         Application.lowMemory += _assetCleanup.HandleLowMemory;
         InitializeGame();
     }
@@ -52,7 +47,7 @@ public class GameManager : SingleTon<GameManager>
     }
 
     /// <summary>
-    /// 선택한 진행과 잔액을 복원한 뒤 미정산 복귀 구간, 저장과 랭킹 추적을 시작한다.
+    /// 진행과 잔액을 복원한 뒤 환생과 저장을 연결하고 스테이지 관리자의 최고 기록으로 랭킹 추적을 시작한다.
     /// </summary>
     private void InitializeGame()
     {
@@ -66,17 +61,21 @@ public class GameManager : SingleTon<GameManager>
         // 골드까지 복원한 뒤부터 진행 상황을 기록한다.
         IsGameInitialized = true;
         StageManager stageManager = StageManager.Instance;
+        Rebirth = new RebirthService(saveManager, stageManager, StatManager.Instance);
         saveManager.StartTrackingProgress(stageManager, data);
 
-        int highestStage = data.artifactProgressData?.highestStage ?? 0;
-        GooglePlayManager.Instance.StartTrackingProgress(stageManager, saveManager.PlayerId, highestStage);
+        GooglePlayManager.Instance.StartTrackingProgress(stageManager, saveManager.PlayerId);
     }
 
     /// <summary>
-    /// 스탯, 인벤토리와 정령 각성, 재련 단계, 축복, 유물과 스킬을 복원한 뒤 첫 스테이지를 초기화한다.
+    /// 유물 해금 검사 전에 층 기록을 복원하고 스킬 슬롯 연결 후 저장된 스테이지에서 전투를 시작한다.
     /// </summary>
     private void ApplySaveData(SaveData saveData)
     {
+        // 재련과 유물이 초기화될 때도 환생 전의 최고 기록을 사용한다.
+        StageManager stageManager = StageManager.Instance;
+        stageManager.RestoreStageRecords(saveData);
+
         // 스탯 반영
         StatManager.Instance.InitializeStats(saveData);
 
@@ -93,7 +92,7 @@ public class GameManager : SingleTon<GameManager>
         BuffManager.Instance.InitializeBuffs(saveData.buffDatas);
 
         // 유물 진행도 초기화
-        ArtifactProgressTracker.Instance.Initialize(saveData.artifactProgressData);
+        ArtifactProgressTracker.Instance.Initialize(saveData);
 
         // 유물 상태 불러오기
         ArtifactManager.Instance.InitializeArtifacts(saveData.artifactDatas);
@@ -102,13 +101,13 @@ public class GameManager : SingleTon<GameManager>
         SkillManager.Instance.InitializeSkills(saveData.skillDatas);
 
         // 스킬 패널 세팅
-        ViewContainer.Instance.skillView.CreateSkillButtons();
+        _skillView.CreateSkillButtons();
 
         // 스킬 장착 상태 불러오기
         SkillLoadout.Instance.RestoreEquippedSkills(saveData.equippedSkillIDs);
 
         // 저장된 스테이지 진입
-        StageManager.Instance.ChangeStage(Mathf.Max(1, saveData.currentStage));
+        stageManager.ChangeStage(Mathf.Max(1, saveData.currentStage));
     }
 
     /// <summary>
@@ -135,13 +134,41 @@ public class GameManager : SingleTon<GameManager>
         base.OnDestroy();
     }
 
-    /// <summary>로비 이동 시각을 기록하고 이번 게임의 저장 및 랭킹 구독을 종료한다.</summary>
-    public void ReturnToLobby()
+    /// <summary>확인한 층과 영혼석 수량으로 환생을 저장한 뒤 이전 회차의 추적을 종료하고 전투 씬을 다시 연다.</summary>
+    internal bool TryRestartAfterRebirth(int confirmedStage, long confirmedReward)
     {
-        SaveManager.Instance.SaveAndStopTrackingProgress();
+        if (!IsGameInitialized || !IsPaused)
+        {
+            return false;
+        }
+
+        if (!Rebirth.TryRebirth(confirmedStage, confirmedReward))
+        {
+            return false;
+        }
+
+        // 이전 회차의 프레임 종료 저장이 방금 기록한 환생 결과를 덮어쓰지 않게 한다.
+        IsGameInitialized = false;
+        SaveManager.Instance.StopTrackingProgress();
+        GooglePlayManager.Instance.StopTrackingProgress();
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(gameObject.scene.name);
+        return true;
+    }
+
+    /// <summary>전투 진행을 저장한 경우에만 랭킹 추적을 종료하고 로비로 이동한다.</summary>
+    public bool TryReturnToLobby()
+    {
+        if (!SaveManager.Instance.TrySaveAndStopTrackingProgress())
+        {
+            return false;
+        }
+
         GooglePlayManager.Instance.StopTrackingProgress();
         IsGameInitialized = false;
         Time.timeScale = 1f;
         SceneManager.LoadScene("Lobby");
+        return true;
     }
 }

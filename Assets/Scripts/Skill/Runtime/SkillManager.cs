@@ -5,20 +5,23 @@ using System.Collections.Generic;
 
 public class SkillManager : SingleTon<SkillManager>
 {
+    public event System.Action<SkillConfig> SkillCast; // 쿨타임 시작에 성공한 스킬을 타격 전에 한 번 알린다.
     public event System.Action SkillUsed; // 실제로 사용에 성공한 스킬마다 한 번 알린다.
     public event System.Action<int> OnSkillPurchased; // 구매한 스킬 ID를 알린다.
     public event System.Action<int> OnSkillUpgraded; // 강화한 스킬 ID를 알린다.
     [SerializeField] private List<SkillConfig> _skillConfigs; // 목록에 표시할 순서대로 배치한 스킬 설정이다.
     private readonly Dictionary<int, SkillRuntime> _skills = new(); // 스킬 ID로 전투와 구매에 사용할 상태를 찾는다.
     private readonly List<(SkillRuntime Skill, MonsterData Target, float HitAt)> _pendingHits = new(6); // 시전 후 적중을 기다리는 스킬과 대상이다.
+    private readonly List<SkillRuntime> _orderedSkills = new(); // 중복을 제외한 카드 표시 순서다.
 
-    public IReadOnlyList<SkillConfig> SkillConfigs => _skillConfigs;
+    public IReadOnlyList<SkillRuntime> OrderedSkills => _orderedSkills;
 
-    /// <summary>대기 중인 적중을 비우고 등록된 공격·저주 스킬마다 저장 원본과 독립된 상태를 만든다.</summary>
+    /// <summary>예약 적중을 비우고 현재 등록된 스킬만 설정 순서대로 복원한다.</summary>
     public void InitializeSkills(List<SkillData> savedSkillDatas)
     {
         _pendingHits.Clear();
         _skills.Clear();
+        _orderedSkills.Clear();
 
         Dictionary<int, SkillData> savedSkills = SkillSaveMapper.IndexSavedSkills(savedSkillDatas);
         foreach (SkillConfig config in _skillConfigs)
@@ -30,7 +33,9 @@ public class SkillManager : SingleTon<SkillManager>
 
             savedSkills.TryGetValue(config.skillID, out SkillData saved);
             SkillData data = SkillSaveMapper.CreateSkillData(config.skillID, saved);
-            _skills.Add(config.skillID, new SkillRuntime(config, data));
+            SkillRuntime skill = new(config, data);
+            _skills.Add(config.skillID, skill);
+            _orderedSkills.Add(skill);
         }
     }
 
@@ -114,7 +119,15 @@ public class SkillManager : SingleTon<SkillManager>
         }
     }
 
-    /// <summary>기절과 침묵, 대상과 쿨타임을 확인하고 장착 스킬의 시전과 적중을 처리한다.</summary>
+    /// <summary>현재 유물과 축복으로 다음 시전에 적용할 재사용 시간 배율을 구한다.</summary>
+    internal static float GetCooldownMultiplier()
+    {
+        double reduction = ArtifactManager.Instance?.EffectSummary.SkillCooldownReduction ?? 0d;
+        float blessing = BuffManager.Instance?.GetMultiplier(BuffType.SkillCooldown) ?? 1f;
+        return (float)System.Math.Max(0d, 1d - reduction) * blessing;
+    }
+
+    /// <summary>기절과 침묵, 대상과 현재 재사용 시간을 확인하고 성공한 시전을 알린 뒤 타격을 처리한다.</summary>
     public void UseSkill(int skillID)
     {
         if (Player.Instance.IsStunned || !_skills.TryGetValue(skillID, out SkillRuntime skill))
@@ -133,13 +146,12 @@ public class SkillManager : SingleTon<SkillManager>
             return;
         }
 
-        double cooldownReduction = ArtifactManager.Instance.EffectSummary.SkillCooldownReduction;
-        float cooldownMultiplier = (float)System.Math.Max(0d, 1d - cooldownReduction) * BuffManager.Instance.GetMultiplier(BuffType.SkillCooldown);
-        if (!skill.TryUse(cooldownMultiplier))
+        if (!skill.TryUse(GetCooldownMultiplier()))
         {
             return;
         }
 
+        SkillCast?.Invoke(skill.Config);
         SkillUsed?.Invoke();
         SkillEffect effect = skill.Config.skillEffect;
         SkillEffectPlayer.PlayCast(skill.Config, target);
@@ -213,7 +225,7 @@ public class SkillManager : SingleTon<SkillManager>
     }
 
     /// <summary>
-    /// 각 스킬의 현재 성장 상태를 저장용 데이터 목록으로 복제해 반환한다.
+    /// 현재 등록된 스킬의 습득 여부와 레벨만 저장용 목록에 복사한다.
     /// </summary>
     public List<SkillData> GetSkillSaveData()
     {

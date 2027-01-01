@@ -27,7 +27,10 @@ public sealed class EssenceMineView : MonoBehaviour
     [SerializeField] private TMP_Text _estimate; // 현재 확보 가능한 예상 정수 개수다.
     [SerializeField] private TMP_Text _next; // 다음 보상 구간까지 필요한 채굴률이다.
     [SerializeField] private Button _stop; // 조기 종료 요청 버튼이다.
-    [SerializeField] private GameObject _result; // 채굴 종료 후 전투 입력을 막는 결과 화면이다.
+    [SerializeField] private GameObject _result; // 수동 정산 확인과 채굴 결과를 표시하는 공용 화면이다.
+    [SerializeField] private TMP_Text _resultTitle; // 정산 확인과 결과를 구분하는 제목이다.
+    [SerializeField] private Button _continueMining; // 정산을 취소하고 채굴을 계속한다.
+    [SerializeField] private Button _confirmStop; // 현재 채굴량으로 정산을 확정한다.
     [SerializeField] private TMP_Text _resultPercent; // 최종 채굴률이다.
     [SerializeField] private Image _resultIcon; // 결과 화면의 지급 아이템 그림이다.
     [FormerlySerializedAs("_resultEstimate")]
@@ -44,20 +47,30 @@ public sealed class EssenceMineView : MonoBehaviour
     public event Action StopRequested; // 플레이어가 채굴 종료를 선택했다.
     public event Action ReturnRequested; // 플레이어가 결과를 확인했다.
 
-    /// <summary>패널 상태를 기록할 공간을 준비하고 종료 및 복귀 입력을 연결한다.</summary>
+    /// <summary>패널 상태를 기록할 공간을 준비하고 정산 확인, 취소와 복귀 입력을 연결한다.</summary>
     private void Awake()
     {
         _previousVisibility = new bool[_normalPanels.Length];
         _stop.onClick.AddListener(HandleStopClicked);
+        _continueMining.onClick.AddListener(CloseStopConfirmation);
+        _confirmStop.onClick.AddListener(HandleConfirmStopClicked);
         _return.onClick.AddListener(HandleReturnClicked);
     }
 
-    /// <summary>씬에서 제거될 때 남아 있는 버튼의 입력 연결을 해제한다.</summary>
+    /// <summary>씬에서 제거될 때 정산과 복귀 버튼의 입력 연결을 해제한다.</summary>
     private void OnDestroy()
     {
         if (_stop != null)
         {
             _stop.onClick.RemoveListener(HandleStopClicked);
+        }
+        if (_continueMining != null)
+        {
+            _continueMining.onClick.RemoveListener(CloseStopConfirmation);
+        }
+        if (_confirmStop != null)
+        {
+            _confirmStop.onClick.RemoveListener(HandleConfirmStopClicked);
         }
         if (_return != null)
         {
@@ -65,9 +78,34 @@ public sealed class EssenceMineView : MonoBehaviour
         }
     }
 
-    /// <summary>채굴 중단 요청을 전투에 전달한다.</summary>
+    /// <summary>채굴을 잠시 멈추고 현재 예상 보상과 도전 종료 여부를 확인한다.</summary>
     private void HandleStopClicked()
     {
+        GameManager.Instance.PauseGame();
+        _resultTitle.text = "지금 정산할까요?";
+        _resultReward.text = _estimate.text;
+        _resultPercent.text = _progress.text;
+        _resultNotice.text = "정산하면 오늘의 도전이 끝나요.";
+        _return.gameObject.SetActive(false);
+        _continueMining.gameObject.SetActive(true);
+        _confirmStop.gameObject.SetActive(true);
+        _result.SetActive(true);
+    }
+
+    /// <summary>확인창을 닫고 남은 채굴 시간과 전투를 재개한다.</summary>
+    private void CloseStopConfirmation()
+    {
+        _result.SetActive(false);
+        _continueMining.gameObject.SetActive(false);
+        _confirmStop.gameObject.SetActive(false);
+        _return.gameObject.SetActive(true);
+        GameManager.Instance.ResumeGame();
+    }
+
+    /// <summary>정산을 확정한 경우에만 채굴 중단 요청을 전투에 전달한다.</summary>
+    private void HandleConfirmStopClicked()
+    {
+        CloseStopConfirmation();
         StopRequested?.Invoke();
     }
 
@@ -134,12 +172,17 @@ public sealed class EssenceMineView : MonoBehaviour
         _next.text = percent == 100 ? "채굴 완료" : $"다음 정수까지  {next}%";
     }
 
-    /// <summary>정산 성공 시 실제 지급량과 보유량을, 실패 시 횟수 유지를 표시하며 광맥 파괴 시에만 파편 연출을 기다린다.</summary>
+    /// <summary>남은 확인창을 닫고 실제 지급 결과를 표시하며 광맥 파괴 시에만 파편 연출을 기다린다.</summary>
     public void ShowResult(int percent, int received, int owned, bool granted)
     {
+        if (_result.activeSelf)
+        {
+            CloseStopConfirmation();
+        }
         _stop.gameObject.SetActive(false);
         _summary.SetActive(false);
         _header.SetActive(false);
+        _resultTitle.text = "채굴 결과";
         _resultPercent.text = $"최종 채굴률  {percent}%";
         _resultReward.text = $"{_rewardName}  {received}개 획득";
         _resultNotice.text = granted ? $"현재 보유  {owned:N0}개" : "정산 실패 · 입장 횟수 유지";

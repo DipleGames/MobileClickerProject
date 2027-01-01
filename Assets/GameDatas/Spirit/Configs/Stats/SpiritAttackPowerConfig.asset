@@ -16,4 +16,4 @@ MonoBehaviour:
   baseUpgradeCost: 100
   upgradeCostMultiplier: 1.05
   baseAttackPower: 100
-  attackMultiplier: 1.05
+  attackMultiplier: 1.044

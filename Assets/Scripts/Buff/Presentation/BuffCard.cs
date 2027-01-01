@@ -16,12 +16,16 @@ public sealed class BuffCard : MonoBehaviour
     [SerializeField] private Sprite _idleFrame; // 광고를 볼 수 있는 기본 카드다.
     [SerializeField] private Sprite _activeFrame; // 적용 중인 청록색 카드다.
 
-    /// <summary>설정과 시청 요청을 연결하고 지속 시간이 다른 경우 개별 시간을 표시한다.</summary>
+    /// <summary>효과 이름에 배율이나 쿨타임 증감률을 붙이고 개별 지속 시간과 시청 요청을 연결한다.</summary>
     public void Initialize(BuffConfig config, bool commonDuration, UnityEngine.Events.UnityAction request)
     {
         _icon.sprite = config.icon;
         _name.text = config.buffName;
-        _effect.text = commonDuration ? config.description : $"{config.description} · {config.durationSeconds / 60f:0.#}분";
+        double multiplier = config.multiplier;
+        string effect = config.buffType == BuffType.SkillCooldown
+            ? $"{config.description} {(multiplier - 1) * 100:+0.##;-0.##;0}%"
+            : $"{config.description} ×{multiplier:G7}";
+        _effect.text = commonDuration ? effect : $"{effect} · {config.durationSeconds / 60f:0.#}분";
         _watch.onClick.AddListener(request);
     }
 

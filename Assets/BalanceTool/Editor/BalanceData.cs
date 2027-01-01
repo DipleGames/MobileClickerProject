@@ -39,7 +39,8 @@ namespace BalanceTool
         public StatData[] Stats; // 용사 5종, 정령 4종 순서다.
         public SkillData[] Skills; // 공격 계열 ID 101~106을 순서대로 복사한 시뮬레이션 슬롯이다.
         private readonly double[] _bossHealth = new double[5]; // 보스별 기본 체력과 개별 배율의 곱
-        private double[] _rankFactors; // 순환별로 실제 적용할 준비된 등급 배율
+        private (double HealthFactor, int DefensePercent)[] _ranks; // 같은 등급에서 읽은 체력 배율과 방어력이다.
+        private int _regionBossDefensePercent; // 계층 보스와 별도로 적용하는 지역 보스 방어력이다.
         public double[] Health; // 순환하는 지역별 일반·보스 기본 체력이다.
         public StageHealthScaling HealthScaling; // 시뮬레이션을 시작할 때 복사한 계층별 체력 설정
         public StageGoldScaling GoldScaling; // 시뮬레이션을 시작할 때 복사한 최고 도달 스테이지별 골드 설정
@@ -74,6 +75,15 @@ namespace BalanceTool
             return data;
         }
 
+        /// <summary>시뮬레이터 창의 연타 간격, 충전량과 초당 감소량 초깃값을 전투용 분노 설정에서 읽는다.</summary>
+        internal static (float Interval, float Gain, float Decay) LoadRageDefaults()
+        {
+            using var rage = OpenAsset("Player/Configs/RageConfig");
+            return ((float)ReadNumber(rage, "_fastClickInterval"),
+                (float)ReadNumber(rage, "_gaugeIncreasePerFastClick"),
+                (float)ReadNumber(rage, "_gaugeDecayPerSecond"));
+        }
+
         /// <summary>게임의 드롭 설정에서 기본 금액과 스테이지 성장, 계층 진입, 샌드백 훈련 배율을 복사한다.</summary>
         private void LoadGoldScaling()
         {
@@ -95,10 +105,11 @@ namespace BalanceTool
             };
         }
 
-        /// <summary>번들을 실행하지 않고 전투 편성의 GUID로 원본 체력과 계층별 성장 설정을 읽는다.</summary>
+        /// <summary>번들을 실행하지 않고 편성의 원본 체력, 계층별 성장 설정과 지역 보스 방어력을 읽는다.</summary>
         private void LoadStages()
         {
             using var stage = OpenAsset("Stage/Configs/StageConfig");
+            _regionBossDefensePercent = ReadProperty(stage, "regionBossDefensePercent").intValue;
             HealthScaling = new StageHealthScaling
             {
                 FirstLayerGrowth = ReadNumber(stage, "hpMultiplier"),
@@ -126,7 +137,7 @@ namespace BalanceTool
             }
         }
 
-        /// <summary>편집기 전용 어셈블리에서 보스 순서와 등급 배율을 읽고 빈 슬롯의 대체값을 정한다.</summary>
+        /// <summary>보스 순서와 등급별 체력 배율, 방어력을 읽고 빈 슬롯에 실전과 같은 대체값을 지정한다.</summary>
         private void LoadLayerBosses()
         {
             using var catalog = OpenAsset("LayerBoss/Configs/LayerBossCatalog");
@@ -168,15 +179,17 @@ namespace BalanceTool
             }
 
             SerializedProperty ranks = ReadProperty(catalog, "_ranks");
-            _rankFactors = new double[Math.Max(1, ranks.arraySize)];
-            _rankFactors[0] = 1d;
+            _ranks = new (double HealthFactor, int DefensePercent)[Math.Max(1, ranks.arraySize)];
+            _ranks[0] = (1d, StageDefense.BaseLayerDefensePercent);
             for (int i = 0; i < ranks.arraySize; i++)
             {
                 var rank = ranks.GetArrayElementAtIndex(i);
                 double factor = rank.FindPropertyRelative("healthMultiplier").doubleValue;
                 string prefix = rank.FindPropertyRelative("prefix").stringValue;
                 bool ready = factor > 0d && (i == 0 || !string.IsNullOrWhiteSpace(prefix));
-                _rankFactors[i] = ready ? factor : _rankFactors[Math.Max(0, i - 1)];
+                _ranks[i] = ready
+                    ? (factor, rank.FindPropertyRelative("defensePercent").intValue)
+                    : _ranks[Math.Max(0, i - 1)];
             }
         }
 
@@ -186,12 +199,28 @@ namespace BalanceTool
             return StageProgression.IsLayerEntrance(stage) && _bossHealth[0] > 0d;
         }
 
-        /// <summary>스테이지 번호에서 계층을 구해 순환과 등급을 반영한 성장 전 체력을 반환한다.</summary>
+        /// <summary>현재 계층에 해당하는 등급을 조회하고 마지막 등급 이후에도 같은 설정을 유지한다.</summary>
+        private (double HealthFactor, int DefensePercent) GetLayerRank(int stage)
+        {
+            int cycle = StageProgression.GetClearedLayerCount(stage) / _bossHealth.Length;
+            return _ranks[Math.Min(cycle, _ranks.Length - 1)];
+        }
+
+        /// <summary>계층 보스의 등장 순서와 해당 등급의 배율로 성장 전 체력을 구한다.</summary>
         public double GetLayerHealth(int stage)
         {
             int index = StageProgression.GetClearedLayerCount(stage);
-            int rank = Math.Min(index / _bossHealth.Length, _rankFactors.Length - 1);
-            return _bossHealth[index % _bossHealth.Length] * _rankFactors[rank];
+            return _bossHealth[index % _bossHealth.Length] * GetLayerRank(stage).HealthFactor;
+        }
+
+        /// <summary>계층 보스를 우선하고 지역 보스와 일반 몬스터를 구분해 전투 방어력을 정한다.</summary>
+        public int GetDefensePercent(int stage)
+        {
+            if (IsLayerStage(stage))
+            {
+                return GetLayerRank(stage).DefensePercent;
+            }
+            return stage % StageProgression.StagesPerGroup == 0 ? _regionBossDefensePercent : 0;
         }
 
         /// <summary>공격 스킬의 저장 ID를 확인하고 개방 계층, 가격, 피해 성장과 효과 설정을 읽는다.</summary>

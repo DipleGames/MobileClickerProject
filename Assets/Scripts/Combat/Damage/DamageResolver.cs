@@ -3,9 +3,9 @@ using BreakInfinity;
 /// <summary>적중 차단과 저주 발동, 출처별 저항, 보호막을 순서대로 한 번씩 처리한다.</summary>
 internal static class DamageResolver
 {
-    /// <summary>출처별 차단을 먼저 판정하고 통과한 직격만 저주 횟수를 소모한다.</summary>
+    /// <summary>차단을 통과한 용사 평타에만 방어력을 적용하고 저주 추가 피해는 별도로 보정한다.</summary>
     public static bool TryResolve(in DamageRequest request, BigDouble health, MonsterCurses curses,
-        IMonsterDefense defense, out DamageResult result)
+        int defensePercent, IMonsterDefense defense, out DamageResult result)
     {
         if (request.CanBeBlocked && defense?.TryBlock(request.Source, request.Amount) == true)
         {
@@ -13,7 +13,9 @@ internal static class DamageResolver
             return false;
         }
 
-        BigDouble damage = request.Amount;
+        BigDouble damage = request.Source == DamageSource.HeroBasic
+            ? StageDefense.ApplyToHeroAttack(request.Amount, defensePercent)
+            : request.Amount;
         BigDouble bonus = request.IsDirectHit ? curses.HandleHit() : 0d;
         if (defense != null)
         {

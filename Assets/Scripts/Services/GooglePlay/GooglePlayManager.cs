@@ -15,7 +15,6 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     private LeaderboardService _leaderboardService; // 최고 스테이지 랭킹 서비스
     private StageManager _trackedStageManager; // 현재 랭킹에 연결된 게임 씬의 스테이지 매니저다.
     private string _trackedPlayerId; // 로비에서 확정한 저장 계정이다.
-    private int _highestStageToSubmit; // 이번 계정의 저장본과 플레이에서 확인한 최고 스테이지다.
     private string _authenticationDebugMessage; // 화면에 잠시 표시할 인증 성공 메시지
     private float _authenticationDebugExpiresAt; // 인증 성공 메시지가 사라질 시각
     private GUIStyle _authenticationDebugStyle; // 인증 성공 디버그 메시지 스타일
@@ -95,8 +94,8 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
         AuthenticateAutomatically();
     }
 
-    /// <summary>게임을 복원할 때마다 선택한 계정의 최고 기록과 스테이지 구독을 설정한다.</summary>
-    public void StartTrackingProgress(StageManager stageManager, string playerId, int highestStage)
+    /// <summary>선택한 계정과 스테이지 관리자를 연결하고 복원된 역대 최고층을 제출한다.</summary>
+    public void StartTrackingProgress(StageManager stageManager, string playerId)
     {
         StopTrackingProgress();
         if (stageManager == null || string.IsNullOrEmpty(playerId))
@@ -106,12 +105,11 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
 
         _trackedStageManager = stageManager;
         _trackedPlayerId = playerId;
-        _highestStageToSubmit = highestStage;
         stageManager.OnChangedStage += HandleStageChanged;
-        HandleStageChanged(stageManager.CurrentStage);
+        SubmitHighestStage();
     }
 
-    /// <summary>기존 씬의 이벤트 구독과 계정별 제출 대기 기록을 함께 비운다.</summary>
+    /// <summary>기존 씬의 스테이지 구독을 해제하고 랭킹에 연결된 계정을 비운다.</summary>
     public void StopTrackingProgress()
     {
         if (_trackedStageManager != null)
@@ -120,7 +118,6 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
         }
         _trackedStageManager = null;
         _trackedPlayerId = null;
-        _highestStageToSubmit = 0;
     }
 
     /// <summary>
@@ -238,21 +235,20 @@ public class GooglePlayManager : SingleTon<GooglePlayManager>
     }
 
     /// <summary>
-    /// 이번 게임의 최고 스테이지를 갱신하고 제출을 요청한다.
+    /// 스테이지가 바뀔 때마다 역대 최고층 제출을 요청한다.
     /// </summary>
     private void HandleStageChanged(int stage)
     {
-        _highestStageToSubmit = Math.Max(_highestStageToSubmit, stage);
         SubmitHighestStage();
     }
 
-    /// <summary>현재 게임의 저장 계정과 실제 인증 계정이 같을 때만 기록을 제출한다.</summary>
+    /// <summary>게임의 저장 계정과 인증 계정이 같을 때 스테이지 관리자의 역대 최고층을 제출한다.</summary>
     private void SubmitHighestStage()
     {
-        if (_trackedStageManager != null && _highestStageToSubmit > 0 && IsAuthenticated &&
+        if (_trackedStageManager != null && IsAuthenticated &&
             !string.IsNullOrEmpty(_trackedPlayerId) && _trackedPlayerId == GetAuthenticatedPlayerId())
         {
-            _leaderboardService.SubmitScore(_highestStageToSubmit);
+            _leaderboardService.SubmitScore(_trackedStageManager.HighestReachedStage);
         }
     }
 

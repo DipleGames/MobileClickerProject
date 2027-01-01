@@ -130,6 +130,18 @@ public sealed class EssenceMineEncounter : DungeonEncounter
         FinishMining();
     }
 
+    /// <summary>입장권과 정수 수량이 확정될 때만 광산 누적 기록도 함께 저장한다.</summary>
+    protected override bool TryRecordReward(SaveData data, int amount)
+    {
+        ArtifactProgressData progress = data.artifactProgressData;
+        if (progress.totalEssence > int.MaxValue - amount)
+        {
+            return false;
+        }
+        progress.totalEssence += amount;
+        return true;
+    }
+
     /// <summary>파괴·시간 만료·수동 중단 중 최초 종료 시에만 횟수와 보상을 함께 저장하고 확정된 수량을 표시한다.</summary>
     private void FinishMining()
     {
@@ -143,7 +155,11 @@ public sealed class EssenceMineEncounter : DungeonEncounter
         _target.StopCombat();
         Inventory inventory = GameManager.Instance.Inventory;
         int itemId = Config.RewardItem.ItemId;
-        bool granted = TrySettleEncounter(_rewardCount);
+        bool granted = TrySettleEncounter(_rewardCount, out SaveData saved);
+        if (granted && _rewardCount > 0)
+        {
+            ArtifactProgressTracker.Instance.ApplyEssenceTotal(saved.artifactProgressData.totalEssence);
+        }
         int received = granted ? _rewardCount : 0;
         _view.ShowResult(_percent, received, inventory.GetCount(itemId), granted);
     }

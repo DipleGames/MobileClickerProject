@@ -5,7 +5,7 @@ using BreakInfinity;
 
 public class SaveData
 {
-    public const int CurrentVersion = 11; // V11부터 초월 조합과 위치별 증폭 단계를 보존한다.
+    public const int CurrentVersion = 16; // V16부터 역대 최고층을 유물 진행도와 분리해 저장한다.
     public const long NoRewardBaseline = -1; // 첫 동기화 전 새 프로필에는 인정할 오프라인 구간이 없다.
     public const int LegacyPlayerCount = 3; // 기존 해시에서 플레이어가 차지한 레벨 수다.
     public const int LegacySpiritCount = 2; // 기존 해시에서 정령이 차지한 레벨 수다.
@@ -17,6 +17,8 @@ public class SaveData
     public List<string> saveAncestors = new(); // 선후 관계를 증명하는 이전 Revision·내용 해시 목록이다.
     
     public int currentStage; // 현재 스테이지
+    public int highestStage; // 모든 환생 회차를 통틀어 도달한 최고층이다.
+    public int rewardStage = 1; // 이번 환생 회차의 최고 도달 층으로 전투 골드와 복귀 보상을 정산한다.
     public double currentScore; // 일반 금액은 기존 잔액 그대로, 초대형 금액은 가수만 기록한다.
     public long currentScoreExponent; // 일반 금액은 0이며 큰 금액에만 10의 지수를 사용한다.
     public string lastSaveTime; // 마지막 저장 시각이다.
@@ -41,12 +43,15 @@ public class SaveData
     // 스킬 장착 정보 (슬롯 6개)
     public int[] equippedSkillIDs = { -1, -1, -1, -1, -1, -1 };
 
+    public RebirthProgress rebirth; // 첫 환생 전에는 기본값이며 영혼의 각인은 1레벨이다.
+    public TutorialProgress tutorialProgress = TutorialProgress.Active; // 신규·초기화 프로필만 안내를 시작한다.
+
     public BigDouble Gold => new BigDouble(currentScore, currentScoreExponent);
 
-    /// <summary>복귀 스테이지와 유물 진행도에 남은 최고 도달 기록 중 더 높은 값을 반환한다.</summary>
+    /// <summary>구버전의 계층 승리 직후 저장처럼 복귀 층이 기록보다 앞서면 그 층까지 도달한 것으로 본다.</summary>
     public int GetHighestReachedStage()
     {
-        return Math.Max(currentStage, artifactProgressData?.highestStage ?? 0);
+        return Math.Max(currentStage, highestStage);
     }
 
     /// <summary>새 프로필과 진행 초기화는 시간을 확인한 경우에만 복귀 보상의 기준을 만든다.</summary>

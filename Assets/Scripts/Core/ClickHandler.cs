@@ -6,6 +6,7 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
 {
     [SerializeField] private RectTransform _skillPanel; // 장착 전환 중 레이캐스트가 꺼지는 스킬 목록 영역이다.
 
+    internal static event System.Action<PointerEventData, float> BattleTapped; // 한 번 발사한 평타의 위치와 충전 직전 분노 배율
     public static event System.Action AttackTapped; // 실제로 기본 공격을 시작한 터치만 알린다.
 
     /// <summary>터치 시 검기를 발사하고 터치 횟수를 알리며 던전 밖에서만 분노를 충전한다.</summary>
@@ -23,11 +24,13 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
         }
 
         bool isDungeonAtTap = stage.IsInDungeon;
-        StartBasicAttack(stage, StatManager.Instance.Player);
+        float rageMultiplier = RageClickManager.Instance.RageGaugeMultiplier;
+        StartBasicAttack(stage, StatManager.Instance.Player, rageMultiplier);
         AttackTapped?.Invoke();
         if (!isDungeonAtTap)
         {
             RageClickManager.Instance.HandleAttackClicked();
+            BattleTapped?.Invoke(eventData, rageMultiplier);
         }
     }
 
@@ -44,13 +47,12 @@ public class ClickHandler : MonoBehaviour, IPointerDownHandler
             _skillPanel, eventData.position, eventData.pressEventCamera);
     }
 
-    /// <summary>치명타 봉인을 확인하고 이번 터치로 분노가 오르기 전의 배율로 검기를 발사한다.</summary>
-    private static void StartBasicAttack(StageManager stage, PlayerStats stats)
+    /// <summary>봉인되지 않은 용사의 최종 치명타 확률을 판정하고 분노가 오르기 전 배율로 검기를 발사한다.</summary>
+    private static void StartBasicAttack(StageManager stage, PlayerStats stats, float rageMultiplier)
     {
         bool isCriticalSealed = stage.Debuffs?.IsCriticalSealed ?? false;
-        bool isCritical = !isCriticalSealed && CriticalHitChance.Roll(stats.CriticalChance.CurrentValue.ToDouble());
+        bool isCritical = !isCriticalSealed && Probability.RollPercent(stats.CriticalChance.CurrentValue.ToDouble());
 
-        float rageMultiplier = RageClickManager.Instance.RageGaugeMultiplier;
         BigDouble damage = stats.CalculateTapDamage(rageMultiplier, isCritical);
         RectTransform target = (RectTransform)stage.CurrentMonster.transform;
         Player.Instance.PlayAttack(target, isCritical, damage);

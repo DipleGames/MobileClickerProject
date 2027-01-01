@@ -9,6 +9,14 @@
 - 두 씬에서 함께 쓰는 버튼과 팝업은 [공용 프리팹](../Assets/GameDatas/UI/Prefabs/Common/)과 [공용 이미지](../Assets/GameDatas/UI/Sprites/Common/)를 우선 활용한다. 아이콘은 `UI/Sprites/Icons`, 전투 화면과 로비 전용 이미지는 `HUD`와 `Lobby`에 둔다. [오디오](../Assets/GameDatas/Audio/)는 `BGM`, `SFX`, `Mixers`로 구분하고 음원은 사용 기능으로 나눈다.
 - 제작 원본과 사용이 끝난 시안은 [Archive](../Archive/)에 보관한다. 이동 전에 씬·프리팹·클립·설정 에셋의 의존성, 코드 경로, Addressables 주소와 제작 도구를 확인한다. 파일·폴더를 옮길 때 기존 `.meta`를 동반하고 제작 도구에서도 기존 GUID를 유지한다.
 
+## 유물 설정과 아이콘
+
+- [카탈로그](../Assets/GameDatas/Artifact/Configs/ArtifactCatalog.asset)의 ‘신규 유물’에서 한글 이름, 영문명, 해금 조건을 입력한다. [발급 도구](../Assets/Editor/ArtifactCatalogAssets.cs)는 마지막 발급 ID와 프로젝트의 모든 유물 ID보다 큰 번호를 사용한다. 번호는 10001부터 발급하며 삭제한 번호를 재사용하지 않는다. 도감의 위치나 조건을 바꿔도 ID는 유지한다.
+- [설정](../Assets/GameDatas/Artifact/Configs/)과 [아이콘](../Assets/GameDatas/Artifact/Sprites/)은 횟수를 세거나 최고값을 확인하는 기준으로 같은 하위 폴더를 쓴다. 예를 들어 공격 적중 유물은 `Configs/Hits/10012_PiercingEye.asset`, `Sprites/Hits/Artifact_10012_PiercingEye.png`다. 중독·출혈 중 타격은 Hits, 낙인 폭발은 Curses, 특정 저주 중 스킬 시전은 Skills다. 공용 도감 UI는 Sprites/Vault에 둔다.
+- 생성 시 같은 경로의 아이콘이 있으면 자동 연결한다. 나중에 제작한 아이콘은 설정에서 연결한다. 목표값, 필터, 한 줄 대사, 효과를 채운 뒤 [카탈로그 편집기](../Assets/Editor/ArtifactCatalogEditor.cs)에서 미등록·중복·누락과 효과별 합계를 확인한다. 검색을 초기화하면 전체 도감의 순서를 드래그할 수 있다.
+- 기믹을 바꾸면 Unity에서 설정과 아이콘을 함께 옮기고 해당 카운터를 유지할지 결정한다. 폴더명과 ID는 런타임 판정에 사용하지 않으며 실제 조건은 [ArtifactUnlockCondition](../Assets/Scripts/Artifact/Conditions/ArtifactUnlockCondition.cs)에서 정한다.
+- 유물 하나에 기본 행동과 추가 조건 하나까지만 조합한다. 저주 조합은 최대 두 종류로 제한한다. 실패·정밀한 타이밍·특정 전투에서의 연속 성공을 요구하지 않고, 조건을 벗어나도 기록을 유지한다.
+
 ## 공통 아트 스타일
 
 - 게임 분위기에 맞는 어두운 픽셀 아트 스타일을 유지한다.

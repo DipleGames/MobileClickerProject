@@ -9,17 +9,19 @@ public class RefinementManager : SingleTon<RefinementManager>
     [SerializeField] private int _currentLevel; // 마지막으로 결제가 끝났거나 저장에서 복원한 재련 단계다.
     private Inventory _inventory; // 현재 프로필에서 종류별 재련석 수량을 조회하고 차감한다.
 
+    public event System.Action<int> RefinementSettled; // 재료와 골드가 차감된 묶음에서 도달한 최고 단계다.
+
     public int CurrentLevel => _currentLevel;
     public ItemConfig AppliedStone { get; private set; }
 
-    /// <summary>스킬 개방과 같은 최고 도달 기록으로 재련 한 번의 비용을 구한다.</summary>
+    /// <summary>이번 회차의 정산 최고층으로 기본 비용을 구하고 역대 계층 돌파 수로 재련 효율을 적용한다.</summary>
     public BigDouble RefineCost
     {
         get
         {
-            int highestStage = StageManager.Instance.HighestReachedStage;
-            int clearedLayers = StageProgression.GetClearedLayerCount(highestStage);
-            BigDouble baseGold = StatManager.Instance.Player.GoldScaling.CalculateGold(highestStage);
+            StageManager stage = StageManager.Instance;
+            BigDouble baseGold = StatManager.Instance.Player.GoldScaling.CalculateGold(stage.RewardStage);
+            int clearedLayers = StageProgression.GetClearedLayerCount(stage.HighestReachedStage);
             return RefinementCost.Calculate(baseGold, clearedLayers, _config.EfficiencyPerLayer);
         }
     }
@@ -113,7 +115,7 @@ public class RefinementManager : SingleTon<RefinementManager>
         return true;
     }
 
-    /// <summary>결제한 횟수만큼 선택한 재련석만 차감하고 소진 시 자동 재련을 중단한다. 저장 시점은 수동·자동 재련에서 정한다.</summary>
+    /// <summary>결제한 횟수만큼 선택한 재련석을 차감하고 최고 단계를 알리며 소진 시 자동 재련을 중단한다. 저장 시점은 수동·자동 재련에서 정한다.</summary>
     internal int RefineUpTo(int targetLevel, int attemptLimit, out bool canContinue)
     {
         canContinue = false;
@@ -130,6 +132,7 @@ public class RefinementManager : SingleTon<RefinementManager>
             attemptLimit = Math.Min(attemptLimit, GetStoneCount(stone));
         }
         int level = CurrentLevel;
+        int highest = level;
         int attempts = 0;
         int change = 0;
         while (attempts < attemptLimit && level < targetLevel && cost * (attempts + 1) <= wallet.CurrentGold)
@@ -142,6 +145,7 @@ public class RefinementManager : SingleTon<RefinementManager>
             int roll = UnityEngine.Random.Range(0, RefinementRates.RollRange);
             change = rates.CalculateLevelChange(roll);
             level = Math.Max(0, level + change);
+            highest = Math.Max(highest, level);
             attempts++;
         }
 
@@ -167,6 +171,7 @@ public class RefinementManager : SingleTon<RefinementManager>
         canContinue = attempts == attemptLimit && level < targetLevel && wallet.CurrentGold >= cost
             && AppliedStone == stone;
         ApplyLevel(level);
+        RefinementSettled?.Invoke(highest);
         if (attemptLimit == 1 || level == targetLevel)
         {
             AudioManager.Instance?.PlaySoundEffect(change switch

@@ -45,6 +45,12 @@ public readonly struct DamageRequest
         DefeatDelay = defeatDelay;
     }
 
+    /// <summary>균열 보상은 평타 방어력과 보호막을 거치되 별도 직격, 치명타, 저주를 발생시키지 않는다.</summary>
+    public static DamageRequest CreateRiftBonus(BigDouble amount)
+    {
+        return new DamageRequest(amount, DamageSource.HeroBasic, DamageType.Attack, false);
+    }
+
     /// <summary>용사 검기에 발사 시점의 치명타 표시와 평타 출처를 기록한다.</summary>
     public static DamageRequest CreateHeroAttack(BigDouble amount, bool critical)
     {

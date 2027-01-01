@@ -16,10 +16,10 @@ public readonly struct SpiritBasicShot
         Visual = visual;
     }
 
-    /// <summary>응축된 평타에만 주입·폭주·치명타를 적용하고 추가 위력을 합산한다.</summary>
+    /// <summary>정령 공통 피해에서 평타에만 주입·폭주·치명타를 적용하고 추가 위력을 합산한다.</summary>
     internal BigDouble CalculateDamage(BigDouble power, double multiplier, BigDouble critical)
     {
-        BigDouble basic = DamageCalculator.CalculateSpiritDamage(power * multiplier, critical);
+        BigDouble basic = power * multiplier * critical;
         return Weight == 1 && _extra == 0d ? basic : basic * Weight + power * _extra;
     }
 }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10017_SunkenCrystal
+  m_EditorClassIdentifier:
+  artifactId: 10017
+  artifactName: "\uAC00\uB77C\uC549\uC740 \uACB0\uC815"
+  description: "\uAC31\uB3C4 \uAE4A\uC740 \uACF3\uC5D0\uC11C \uBCC4\uBE5B\uC744 \uAC74\uC84C\uB2E4."
+  icon: {fileID: 21300000, guid: 663573264f324f3b847e3bf57afeedfd, type: 3}
+  rarity: 0
+  condition:
+    conditionType: 900
+    requiredValue: 30
+  effects:
+  - effectType: 7
+    value: 0.03

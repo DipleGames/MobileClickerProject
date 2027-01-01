@@ -1,44 +1,20 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SlashRageEffect : MonoBehaviour
 {
-    [SerializeField] private RectTransform _rageEffectTransform;
-
-    [SerializeField] private float _minScale = 1f;
-    [SerializeField] private float _maxScale = 1.8f;
-
-    private Vector3 _baseScale;
-
-    private void Awake()
-    {
-        _baseScale = _rageEffectTransform.localScale;
-    }
+    [SerializeField] private Image _image; // 발사 시점의 색상 변화량을 검기 셰이더에 전달한다.
 
     /// <summary>
-    /// 켜질때 스케일 조정함.
+    /// 발사 시 분노가 50%를 넘으면 게이지에 따라 검기 색만 붉게 바꾼다.
     /// </summary>
     private void OnEnable()
-    {
-        UpdateSlashScale();
-    }
-
-    private void OnDisable()
-    {
-        _rageEffectTransform.localScale = _baseScale;
-    }
-
-    private void UpdateSlashScale()
     {
         float gauge = RageClickManager.Instance != null
             ? RageClickManager.Instance.RageGauge
             : 0f;
 
-        float scale = Mathf.Lerp(
-            _minScale,
-            _maxScale,
-            Mathf.Clamp01(gauge)
-        );
-
-        _rageEffectTransform.localScale = _baseScale * scale;
+        float colorProgress = Mathf.InverseLerp(0.5f, 1f, gauge);
+        _image.color = new Color(1f, 1f - colorProgress, 1f, 1f);
     }
 }

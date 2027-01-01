@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public class HUDManager : SingleTon<HUDManager>
 {
     [SerializeField] private RectTransform _contentUIContainer; // 하단 메뉴에 대응하는 콘텐츠 패널의 부모다.
+    [SerializeField] private ContentUnlockPresenter _contentUnlocks; // 이 전투 씬에서 콘텐츠 해금 알림을 순서대로 보여 준다.
+    public ContentUnlockPresenter ContentUnlocks => _contentUnlocks;
     internal event System.Action ContentPanelChanged; // 하단 메뉴의 열기·전환·닫기가 끝난 뒤 알린다.
 
     [Header("UI")]
@@ -67,6 +69,13 @@ public class HUDManager : SingleTon<HUDManager>
     public void UpdateBossTimerUI(float remainingRatio)
     {
         _bossTimeSlider.SetValueWithoutNotify(remainingRatio);
+    }
+
+    /// <summary>시간 초과 명패에서 기존 보스 타이머와 같은 모래시계를 사용하도록 아이콘을 제공한다.</summary>
+    public Image GetBossTimerIcon()
+    {
+        Transform icon = _bossTimeSlider.transform.Find("hourglass_Icon");
+        return icon != null ? icon.GetComponent<Image>() : null;
     }
 
     /// <summary>명패에 이름을 표시하고 보스전 여부에 따라 글자 그라데이션과 제한 시간 표시를 전환한다.</summary>

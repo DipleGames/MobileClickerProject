@@ -9,12 +9,13 @@ public class StatRuntime : IUpgradeable, ISaveableStat
     public int MaxLevel => Config.MaxLevel;
     // 상한을 넘긴 이전 저장 레벨은 Level에 보존하고 전투와 표시에는 적용 가능한 레벨만 사용한다.
     public int EffectiveLevel => Math.Min(Level, LevelLimit);
+    public int ImprintLevel { get; private set; } // 골드 비용과 구매 상한에 포함하지 않는 영구 레벨이다.
     private int LevelLimit => MaxLevel > 0 ? MaxLevel : int.MaxValue;
     public bool CanUpgrade => Level < LevelLimit;
     public BigDouble UpgradeCost => CostCalculator.CalculateExponentialCost(Config.BaseUpgradeCost, Config.UpgradeCostMultiplier, Level);
 
-    public BigDouble UpgradedValue => ClampValue(Config.CalculateLevelValue(EffectiveLevel));
-    public BigDouble CurrentValue => ClampValue(ApplyModifiers(Config.CalculateLevelValue(EffectiveLevel)));
+    public BigDouble UpgradedValue => ClampValue(CalculateBaseValue(EffectiveLevel));
+    public BigDouble CurrentValue => ClampValue(ApplyModifiers(CalculateBaseValue(EffectiveLevel)));
 
     public event Action OnLevelChanged; // 강화 행에 레벨 변경을 알린다.
     public event Action OnStatChanged; // 전투 수치에 영향을 주는 레벨과 보정 변경을 알린다.
@@ -44,11 +45,30 @@ public class StatRuntime : IUpgradeable, ISaveableStat
             Config.BaseUpgradeCost, Config.UpgradeCostMultiplier, Level, limit, gold);
     }
 
-    /// <summary>강화 후 스탯을 유물과 축복 보정 없이 미리 계산한다.</summary>
+    /// <summary>골드로 올린 단계에만 구매 한도를 적용하고 각인 레벨은 별도로 더한다.</summary>
+    private BigDouble CalculateBaseValue(int paidLevel)
+    {
+        int combined = paidLevel + Math.Min(ImprintLevel, int.MaxValue - paidLevel);
+        return Config.CalculateLevelValue(combined);
+    }
+
+    /// <summary>각인 투자로 달라진 전투 수치와 강화 미리보기를 갱신한다.</summary>
+    internal void SetImprintLevel(int level)
+    {
+        if (ImprintLevel == level)
+        {
+            return;
+        }
+        ImprintLevel = level;
+        OnLevelChanged?.Invoke();
+        NotifyStatChanged();
+    }
+
+    /// <summary>강화 후 각인을 포함한 스탯을 유물과 축복 보정 없이 미리 계산한다.</summary>
     public BigDouble GetValueAfterUpgrade(int levels)
     {
         int targetLevel = EffectiveLevel + Math.Clamp(levels, 0, LevelLimit - EffectiveLevel);
-        return ClampValue(Config.CalculateLevelValue(targetLevel));
+        return ClampValue(CalculateBaseValue(targetLevel));
     }
 
     /// <summary>결제한 단계만큼 올리고 레벨과 스탯 변경을 한 번씩 알린다.</summary>

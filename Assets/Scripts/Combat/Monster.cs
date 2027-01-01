@@ -100,6 +100,15 @@ public class Monster : MonoBehaviour
         Defeated?.Invoke(delay, effect);
     }
 
+    /// <summary>쓰러진 일반 적의 모습만 남긴다. 체력과 공격 대상은 기존 단계 전환에서 처리한다.</summary>
+    internal void PlayDefeat()
+    {
+        if (_isDie && currentMonsterData != null && !currentMonsterData.IsStationary)
+        {
+            _presentation.PlayDefeat(currentMonsterData);
+        }
+    }
+
     /// <summary>처치와 후속 효과를 발생시키지 않고 공격과 지속 피해를 중단한다.</summary>
     public void StopCombat()
     {
@@ -117,7 +126,7 @@ public class Monster : MonoBehaviour
         _presentation.Hide(portrait);
     }
 
-    /// <summary>이전 적의 저주를 지우고 새 대상의 전투 데이터, 후경과 방어 효과를 연결한다.</summary>
+    /// <summary>이전 저주를 지우고 새 적의 전투 데이터로 체형별 등장과 대기, 후경과 방어 효과를 연결한다.</summary>
     public void InitializeMonster(MonsterData monsterData, MonsterBackdrop? backdrop = null, IMonsterDefense defense = null)
     {
         ClearCurses();
@@ -127,7 +136,7 @@ public class Monster : MonoBehaviour
         _monsterID = monsterData.monsterID;
         _monsterHP = monsterData.MaxHealth;
         _isDie = monsterData.isDie;
-        _presentation.Show(_monsterAOC, backdrop);
+        _presentation.Show(monsterData, backdrop);
         CurrentMonsterHP = _monsterHP;
     }
 
@@ -176,9 +185,10 @@ public class Monster : MonoBehaviour
         Curses.Apply(effect, damage);
     }
 
-    /// <summary>활성 저주의 만료를 반영하고 지속 피해가 발생한 경우에만 판정을 요청한다.</summary>
+    /// <summary>저주 유무와 별개로 몬스터 자세와 섬광을 갱신하고 활성 저주의 지속 피해만 판정한다.</summary>
     private void Update()
     {
+        _presentation.Tick(Time.deltaTime);
         if (!CanTakeDamage || Curses.ActiveMask == 0)
         {
             return;
@@ -191,10 +201,11 @@ public class Monster : MonoBehaviour
         }
     }
 
-    /// <summary>한 번의 판정을 공유하고 마지막 체력과 처치 이벤트를 발생시킨 뒤 대상이 유지된 경우에만 피격을 표시한다.</summary>
+    /// <summary>대상의 방어력과 패턴을 반영해 체력과 처치 이벤트를 처리하고 대상이 유지된 직격만 표시한다.</summary>
     public void ApplyDamage(in DamageRequest request)
     {
-        if (!CanTakeDamage || !DamageResolver.TryResolve(request, _currentMonsterHP, Curses, _defense, out DamageResult result))
+        if (!CanTakeDamage || !DamageResolver.TryResolve(request, _currentMonsterHP, Curses,
+            currentMonsterData.DefensePercent, _defense, out DamageResult result))
         {
             return;
         }
@@ -213,7 +224,7 @@ public class Monster : MonoBehaviour
         }
         if (currentMonsterData == target && result.IsDirectHit)
         {
-            _presentation.PlayHitReaction(target.isBoss, target.IsStationary);
+            _presentation.PlayHitReaction(target.IsStationary, result.Request);
         }
     }
 }

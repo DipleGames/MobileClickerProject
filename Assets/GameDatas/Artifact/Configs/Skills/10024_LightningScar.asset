@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10024_LightningScar
+  m_EditorClassIdentifier:
+  artifactId: 10024
+  artifactName: "\uBCBC\uB77D\uC758 \uD754\uC801"
+  description: "\uBC88\uAC1C\uB294 \uAC19\uC740 \uACF3\uC5D0 \uB450 \uBC88 \uB0B4\uB9AC\uCCE4\uB2E4."
+  icon: {fileID: 21300000, guid: 46c933abc5d14de6af81c1c3d13f7303, type: 3}
+  rarity: 2
+  condition:
+    conditionType: 601
+    requiredValue: 50
+    skill: {fileID: 11400000, guid: cc91cd476006b354bbc905c08d0ed1c9, type: 2}
+    curses: 8
+  effects:
+  - effectType: 5
+    value: 0.1

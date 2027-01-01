@@ -17,6 +17,7 @@ public sealed class LayerGateMotion : MonoBehaviour
     private Material _portal; // 이 화면에서만 사용하는 흑일 머티리얼
     private Material _light; // 광선 가장자리를 부드럽게 줄이는 머티리얼
     private bool _wasHealthVisible; // 도전 전에 체력바가 켜져 있었는지 여부
+    public bool IsOpening { get; private set; }
 
     /// <summary>흑일과 광선에 각자 필요한 셰이더 변형을 연결한다.</summary>
     private void Awake()
@@ -35,9 +36,10 @@ public sealed class LayerGateMotion : MonoBehaviour
         }
     }
 
-    /// <summary>도전 대기 중에만 이전 체력바를 숨기고 버튼 입력과 독립적으로 연출을 시작한다.</summary>
+    /// <summary>체력바를 숨기고 다음 연출이 입구 개방을 기다릴 수 있도록 시작 상태를 기록한다.</summary>
     private void OnEnable()
     {
+        IsOpening = true;
         _wasHealthVisible = _healthBar.activeSelf;
         _healthBar.SetActive(false);
         StartCoroutine(PlayOpeningRoutine());
@@ -52,7 +54,7 @@ public sealed class LayerGateMotion : MonoBehaviour
         }
     }
 
-    /// <summary>흑일과 안내가 나타난 뒤 실제 계층 도전 버튼의 폭을 따라 빛을 이동한다.</summary>
+    /// <summary>흑일과 안내가 나타난 뒤 계층 도전 버튼의 빛이 지나가면 개방 연출을 마친다.</summary>
     private IEnumerator PlayOpeningRoutine()
     {
         RectTransform button = (RectTransform)_glint.rectTransform.parent;
@@ -79,12 +81,14 @@ public sealed class LayerGateMotion : MonoBehaviour
             yield return null;
         }
         _glint.canvasRenderer.SetAlpha(0f);
+        IsOpening = false;
     }
 
-    /// <summary>도전 즉시 연출을 끝내고 이전 체력바 상태를 복원한다.</summary>
+    /// <summary>도전이나 화면 전환으로 중단된 개방 상태를 해제하고 이전 체력바 상태를 복원한다.</summary>
     private void OnDisable()
     {
         StopAllCoroutines();
+        IsOpening = false;
         if (_healthBar != null)
         {
             _healthBar.SetActive(_wasHealthVisible);

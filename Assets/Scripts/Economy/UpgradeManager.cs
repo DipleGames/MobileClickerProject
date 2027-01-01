@@ -26,17 +26,20 @@ public class UpgradeManager : SingleTon<UpgradeManager>
         return TryUpgrade(quote.Cost, () => stat.Upgrade(quote.Levels));
     }
 
-    /// <summary>결제 결과에 따라 효과음을 재생하고 강화에 성공하면 저장을 요청한다.</summary>
+    /// <summary>잔액 부족일 때만 실패음을 재생하고 강화에 성공하면 저장을 요청한다.</summary>
     public bool TryUpgrade(BigDouble cost, Action applyUpgrade)
     {
-        if (applyUpgrade == null || cost < 0 || BigDouble.IsNaN(cost) || BigDouble.IsInfinity(cost))
+        if (applyUpgrade == null)
         {
             return false;
         }
 
-        if (!GoldManager.Instance.TrySubtractGold(cost))
+        if (!GoldManager.Instance.TrySubtractGold(cost, out bool insufficientGold))
         {
-            AudioManager.Instance.PlaySoundEffect(_upgradeFail);
+            if (insufficientGold)
+            {
+                AudioManager.Instance.PlaySoundEffect(_upgradeFail);
+            }
             return false;
         }
 

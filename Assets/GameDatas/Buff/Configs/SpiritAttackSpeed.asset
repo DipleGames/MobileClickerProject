@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buffType: 3
   buffName: "\uC2E0\uC18D\uC758 \uCD95\uBCF5"
-  description: "\uC815\uB839 \uACF5\uACA9\uC18D\uB3C4 \xD71.5"
+  description: "\uC815\uB839 \uACF5\uACA9\uC18D\uB3C4"
   icon: {fileID: 21300000, guid: 6dcca35bb30c2334e99e0d03eb4dddb7, type: 3}
   multiplier: 1.5
   durationSeconds: 900

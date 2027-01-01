@@ -55,21 +55,30 @@ public sealed class PauseMenu : MonoBehaviour
             GameManager.Instance != null && GameManager.Instance.IsGameInitialized;
     }
 
-    /// <summary>클라우드에서 프로필 재선택이 필요하면 수령을 잠그고 이전 기록을 지운다.</summary>
+    /// <summary>현재 전투의 보상 기록을 표시하고 프로필 재선택이 필요하면 이전 기록을 지운다.</summary>
     private void RefreshProfile()
     {
-        _communityMenu.SetProfile(IsProfileCurrent() ? _saves.GetBattleRewardProfile() : null);
+        _communityMenu.SetProfile(IsProfileCurrent() ? BattleRewardService.GetProfile(_saves) : null);
     }
 
-    /// <summary>전투 진행과 수령 기록을 함께 저장한 뒤 확정된 보유량과 알림을 갱신한다.</summary>
+    /// <summary>같은 프로필에서 전투 보상 수령이 확정된 뒤에만 보유량과 알림을 갱신한다.</summary>
     private bool TryClaimReward(Func<SaveData, bool> applyReward)
     {
-        if (!IsProfileCurrent() || !_saves.TrySaveBattleReward(applyReward, out SaveData saved))
+        if (!IsProfileCurrent() || !BattleRewardService.TryClaimReward(_saves, applyReward, out SaveData saved))
         {
             return false;
         }
         _communityMenu.SetProfile(saved);
         return true;
+    }
+
+    /// <summary>로비 복귀 저장이 실패하면 일시정지를 유지하고 같은 버튼으로 재시도할 수 있게 안내한다.</summary>
+    public void HandleReturnToLobbyClicked()
+    {
+        if (!GameManager.Instance.TryReturnToLobby())
+        {
+            ShowFeedback("저장에 실패했어요. ‘로비로’를 다시 눌러 주세요.");
+        }
     }
 
     /// <summary>일시정지 중에도 가장 최근 안내가 일정 시간 보이도록 표시 시간을 갱신한다.</summary>

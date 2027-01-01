@@ -15,7 +15,7 @@ MonoBehaviour:
   skillID: 105
   skillName: "\uAC80\uC758 \uBE44"
   skillIcon: {fileID: 21300000, guid: 33ed33b8fd4c61a4a9e99d58030a9e57, type: 3}
-  skillDesc: "0.2\uCD08 \uAC04\uACA9\uC73C\uB85C 5\uD68C \uACF5\uACA9\uD569\uB2C8\uB2E4.
+  skillDesc: "{interval}\uCD08 \uAC04\uACA9\uC73C\uB85C {hits}\uD68C \uACF5\uACA9\uD569\uB2C8\uB2E4.
     \uC801\uC744 \uCC98\uCE58\uD558\uBA74 \uB0A8\uC740 \uD0C0\uACA9\uC774 \uB2E4\uC74C
     \uC801\uC5D0\uAC8C \uC774\uC5B4\uC9D1\uB2C8\uB2E4."
   skillCoolTime: 18

@@ -31,11 +31,10 @@ public class DropManager : SingleTon<DropManager>
         _buffGoldMultiplier = multiplier;
     }
 
-    /// <summary>드롭에 성공하면 축복과 유물을 반영하고 샌드백 훈련 배율까지 적용한 골드를 누적한다.</summary>
+    /// <summary>축복을 포함한 드롭 확률을 백분율로 판정하고 성공하면 유물과 훈련 배율까지 적용한 골드를 누적한다.</summary>
     public void DropGold(PlayerStats player, int highestStage, bool isTraining)
     {
-        double chance = player.DropChance.CurrentValue.ToDouble();
-        if (UnityEngine.Random.value >= chance / 100)
+        if (!Probability.RollPercent(player.DropChance.CurrentValue.ToDouble()))
         {
             return;
         }

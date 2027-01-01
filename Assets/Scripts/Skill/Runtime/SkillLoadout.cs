@@ -9,6 +9,7 @@ public class SkillLoadout : SingleTon<SkillLoadout>
     public SkillRuntime SelectedSkill { get; private set; }
     public bool HasSelectedSkill => SelectedSkill != null;
     public string SelectionMessage { get; private set; }
+    public event System.Action OnEquipmentChanged; // 모든 슬롯에 장착 변경이나 복원을 반영한 후 한 번 알린다.
     public event System.Action OnSelectionChanged; // 장착 선택과 안내 변경을 알린다.
 
     /// <summary>
@@ -32,7 +33,7 @@ public class SkillLoadout : SingleTon<SkillLoadout>
     }
 
     /// <summary>
-    /// 재사용 대기 중인 스킬을 제외하고 슬롯의 장착 상태가 실제로 바뀌면 장착음을 한 번 재생한다.
+    /// 재사용 대기 중인 스킬을 제외하고 이동할 슬롯과 대상 슬롯이 모두 확정되면 한 번 알린다.
     /// </summary>
     public bool TryEquipSelectedSkill(SkillExecutor target)
     {
@@ -55,16 +56,30 @@ public class SkillLoadout : SingleTon<SkillLoadout>
         }
         foreach (SkillExecutor executor in _skillExecutors)
         {
-            if (executor != null && executor != target && executor.Skill != null && executor.Skill.Config != null && executor.Skill.Config.skillID == skill.Config.skillID)
+            if (executor != null && executor != target && executor.Skill?.Config?.skillID == skill.Config.skillID)
             {
                 executor.SetSkill(null);
             }
         }
         target.SetSkill(skill);
+        OnEquipmentChanged?.Invoke();
         AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillEquip);
         CancelSelection();
         SaveDataChanges.Notify();
         return true;
+    }
+
+    /// <summary>사용 가능한 슬롯의 스킬을 해제하고 장착 표시와 저장을 갱신한다.</summary>
+    internal void UnequipSkill(SkillExecutor slot)
+    {
+        if (slot.Skill?.Config == null || slot.Skill.RemainingCoolTime > 0f)
+        {
+            return;
+        }
+        slot.SetSkill(null);
+        OnEquipmentChanged?.Invoke();
+        AudioManager.Instance?.PlaySoundEffect(SoundEffectId.SkillUnequip);
+        SaveDataChanges.Notify();
     }
 
     /// <summary>
@@ -110,7 +125,7 @@ public class SkillLoadout : SingleTon<SkillLoadout>
     }
 
     /// <summary>
-    /// 슬롯별 장착 스킬 ID를 반환하고 빈 슬롯은 -1로 표시한다.
+    /// 장착한 스킬의 ID를 반환하고 스킬이나 설정이 없는 슬롯은 -1로 기록한다.
     /// </summary>
     public int[] GetEquippedSkillIds()
     {
@@ -133,7 +148,7 @@ public class SkillLoadout : SingleTon<SkillLoadout>
     }
 
     /// <summary>
-    /// 이전 스킬 ID를 변환해 슬롯 순서대로 복원하고 빈 슬롯과 중복 장착을 정리한다.
+    /// 이전 ID를 변환하고 등록된 습득 스킬만 중복 없이 복원한 후 한 번 알린다.
     /// </summary>
     public void RestoreEquippedSkills(int[] equippedIDs)
     {
@@ -152,5 +167,6 @@ public class SkillLoadout : SingleTon<SkillLoadout>
             bool canEquip = skill != null && skill.Config != null && skill.Data.isUnlocked && restored.Add(skillId);
             executor.SetSkill(canEquip ? skill : null);
         }
+        OnEquipmentChanged?.Invoke();
     }
 }

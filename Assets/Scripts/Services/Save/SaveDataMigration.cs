@@ -11,7 +11,7 @@ internal static class SaveDataMigration
     private static readonly string[] _playerFields = { "currentAttackLevel", "currentAbilityLevel", "currentDropLevel" }; // 순서대로 ID 1~3이다.
     private static readonly string[] _spiritFields = { "currentSpritAttackPowerLevel", "currentSpritAttackIntervalLevel" }; // 기존 철자를 유지한 ID 1~2다.
 
-    /// <summary>진행과 출석·우편·던전·정령 각성 기록을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
+    /// <summary>역대 최고층과 환생 기록을 포함한 진행을 복원하고 미지원 형식은 복구본으로 덮어쓰지 않는다.</summary>
     public static bool TryRead(string json, out SaveData data, out bool protectOriginal)
     {
         data = null;
@@ -61,6 +61,7 @@ internal static class SaveDataMigration
             // JsonUtility가 소수점 끝자리를 바꾸면 진행 해시가 달라지므로 원문에서 읽은 값을 쓴다.
             result.currentScore = (double)root["currentScore"];
             if (result.currentScoreExponent != (long)root["currentScoreExponent"] || HasLegacyFields(root) ||
+                ReadInteger(root["tutorialProgress"]) != (int)result.tutorialProgress ||
                 result.deferredRewardStartUtcTicks != (long)root["deferredRewardStartUtcTicks"] ||
                 root["refinementStoneCount"] != null || !MatchesItems(root["itemDatas"], result.itemDatas) ||
                 ReadInteger(root["lastAttendanceDay"]) != result.lastAttendanceDay ||
@@ -68,6 +69,10 @@ internal static class SaveDataMigration
                 ReadInteger(root["attendanceWeekMask"]) != result.attendanceWeekMask ||
                 !MatchesMailIds(root["claimedMailIds"], result.claimedMailIds) ||
                 !MatchesDungeonEntries(root["dungeonEntries"], result.dungeonEntries) ||
+                !MatchesArtifactProgress(root["artifactProgressData"], result.artifactProgressData) ||
+                !MatchesRebirth(root["rebirth"], result.rebirth) ||
+                ReadInteger(root["highestStage"]) != result.highestStage ||
+                ReadInteger(root["rewardStage"]) != result.rewardStage ||
                 !MatchesAwakening(root["spiritAwakening"], result.spiritAwakening) ||
                 !MatchesList(root["playerStatDatas"], result.playerStatDatas) ||
                 !MatchesList(root["spiritStatDatas"], result.spiritStatDatas))
@@ -90,7 +95,7 @@ internal static class SaveDataMigration
         }
     }
 
-    /// <summary>현재 버전에 해당하는 변환을 한 단계씩 실행하고 성공한 경우에만 저장 버전을 올린다.</summary>
+    /// <summary>최고층 분리를 포함한 각 버전 변환을 순서대로 실행하고 성공한 경우에만 버전을 올린다.</summary>
     private static bool TryMigrateToCurrentVersion(JObject root, int version)
     {
         while (version < SaveData.CurrentVersion)
@@ -107,6 +112,11 @@ internal static class SaveDataMigration
                 8 => TryMigrateV8ToV9(root),
                 9 => TryMigrateV9ToV10(root),
                 10 => TryMigrateV10ToV11(root),
+                11 => TryMigrateV11ToV12(root),
+                12 => TryMigrateV12ToV13(root),
+                13 => TryMigrateV13ToV14(root),
+                14 => TryMigrateV14ToV15(root),
+                15 => TryMigrateV15ToV16(root),
                 _ => false
             };
             if (!migrated)
@@ -118,6 +128,60 @@ internal static class SaveDataMigration
             root["saveVersion"] = version;
         }
         return true;
+    }
+
+    /// <summary>저장 이력 비교를 위해 유물에 있던 최고층 원본을 값 변경 없이 스테이지 기록으로 옮긴다.</summary>
+    private static bool TryMigrateV15ToV16(JObject root)
+    {
+        if (root["highestStage"] != null || root["artifactProgressData"] is not JObject progress)
+        {
+            return false;
+        }
+
+        // 유물 진행도가 없던 구버전은 최고층을 0으로 읽고 복귀 층을 도달 기록으로 사용한다.
+        JToken highestStage = progress["highestStage"];
+        root["highestStage"] = highestStage == null ? 0 : ReadInteger(highestStage);
+        progress.Remove("highestStage");
+        return true;
+    }
+
+    /// <summary>환생 도입 전 저장의 골드 정산 기준을 이어받고 빈 각인 기록을 추가한다.</summary>
+    private static bool TryMigrateV14ToV15(JObject root)
+    {
+        if (root["rebirth"] != null || root["rewardStage"] != null)
+        {
+            return false;
+        }
+
+        root["rebirth"] = JObject.Parse(JsonUtility.ToJson(default(RebirthProgress)));
+
+        // 보스에게 패배해 낮은 층으로 돌아온 저장도 이전에 받던 골드가 줄지 않도록 한다.
+        int recordedHighestStage = (int?)root["artifactProgressData"]?["highestStage"] ?? 0;
+        int currentStage = ReadInteger(root["currentStage"]);
+        root["rewardStage"] = Math.Max(1, Math.Max(currentStage, recordedHighestStage));
+        return true;
+    }
+
+    /// <summary>원문과 복원한 환생 횟수, 최고층, 누적 영혼석과 개별 각인 레벨을 대조한다.</summary>
+    private static bool MatchesRebirth(JToken token, RebirthProgress value)
+    {
+        if (token is not JObject data || ReadInteger(data["count"]) != value.count ||
+            ReadInteger(data["bestStage"]) != value.bestStage)
+        {
+            return false;
+        }
+
+        // 누적 영혼석은 다른 레벨 필드와 달리 64비트 정수로 저장한다.
+        JToken totalStones = data["totalStones"];
+        if (totalStones?.Type != JTokenType.Integer || (long)totalStones != value.totalStones)
+        {
+            return false;
+        }
+
+        return ReadInteger(data["sword"]) == value.sword &&
+            ReadInteger(data["critical"]) == value.critical &&
+            ReadInteger(data["magic"]) == value.magic &&
+            ReadInteger(data["spirit"]) == value.spirit;
     }
 
     /// <summary>버전 1의 다섯 강화 필드를 버전 2의 그룹별 목록으로 교체한다.</summary>
@@ -242,6 +306,115 @@ internal static class SaveDataMigration
             return false;
         }
         awakening["transcendence"] = JObject.Parse(JsonUtility.ToJson(default(SpiritTranscendenceData)));
+        return true;
+    }
+
+    /// <summary>기존 프로필에는 첫 전투 안내를 다시 표시하지 않고 이전 진행 해시를 유지한다.</summary>
+    private static bool TryMigrateV11ToV12(JObject root)
+    {
+        if (root["tutorialProgress"] != null)
+        {
+            return false;
+        }
+        root["tutorialProgress"] = (int)TutorialProgress.Completed;
+        return true;
+    }
+
+    /// <summary>기존 획득 및 공용 누적값을 보존하고 추적하지 않았던 조건은 빈 기록으로 시작한다.</summary>
+    private static bool TryMigrateV12ToV13(JObject root)
+    {
+        if (root["artifactProgressData"] == null || root["artifactProgressData"].Type == JTokenType.Null)
+        {
+            root["artifactProgressData"] = new JObject();
+        }
+        if (!(root["artifactProgressData"] is JObject progress) || progress["counters"] != null ||
+            progress["highestRefinement"] != null || progress["totalEssence"] != null || progress["totalGoldDrops"] != null)
+        {
+            return false;
+        }
+        progress["highestRefinement"] = 0;
+        progress["totalEssence"] = 0;
+        progress["totalGoldDrops"] = 0;
+        progress["counters"] = new JArray();
+        return true;
+    }
+
+    /// <summary>획득·수령 기록과 진행 중인 조건에 같은 고정 ID 대응표를 적용한다.</summary>
+    private static bool TryMigrateV13ToV14(JObject root)
+    {
+        JToken artifacts = root["artifactDatas"];
+        if (artifacts != null && artifacts.Type != JTokenType.Null && !TryConvertArtifactIds(artifacts))
+        {
+            return false;
+        }
+        return root["artifactProgressData"] is JObject progress && TryConvertArtifactIds(progress["counters"]);
+    }
+
+    /// <summary>V13의 30종만 이전하고 새 번호가 섞인 구버전이나 중복 기록은 원본을 보호한다.</summary>
+    private static bool TryConvertArtifactIds(JToken token)
+    {
+        if (token is not JArray records)
+        {
+            return false;
+        }
+
+        HashSet<int> converted = new();
+        foreach (JToken entry in records)
+        {
+            if (entry is not JObject record)
+            {
+                return false;
+            }
+
+            int id = ReadInteger(record["artifactId"]);
+            if (id < 0 || id >= 10001)
+            {
+                return false;
+            }
+            // 출시 후 도감 순서를 바꿔도 이 대응표는 V13 당시의 식별자를 기준으로 유지한다.
+            int newId = id switch
+            {
+                101 => 10001,
+                102 => 10002,
+                201 => 10003,
+                202 => 10004,
+                301 => 10005,
+                302 => 10006,
+                401 => 10007,
+                402 => 10008,
+                501 => 10009,
+                502 => 10010,
+                >= 1001 and <= 1020 => id + 9010,
+                _ => id
+            };
+            if (!converted.Add(newId))
+            {
+                return false;
+            }
+            record["artifactId"] = newId;
+        }
+        return true;
+    }
+
+    /// <summary>유물에 구형 최고층이 남거나 개별 조건의 ID와 횟수가 잘못 복원되는 것을 막는다.</summary>
+    private static bool MatchesArtifactProgress(JToken token, ArtifactProgressData progress)
+    {
+        if (!(token is JObject entry) || entry["highestStage"] != null || progress == null || progress.counters == null ||
+            ReadInteger(entry["highestRefinement"]) != progress.highestRefinement ||
+            ReadInteger(entry["totalEssence"]) != progress.totalEssence ||
+            ReadInteger(entry["totalGoldDrops"]) != progress.totalGoldDrops ||
+            !(entry["counters"] is JArray records) || records.Count != progress.counters.Count)
+        {
+            return false;
+        }
+        for (int i = 0; i < records.Count; i++)
+        {
+            if (!(records[i] is JObject record) || ReadInteger(record["artifactId"]) != progress.counters[i].artifactId ||
+                ReadInteger(record["count"]) != progress.counters[i].count)
+            {
+                return false;
+            }
+        }
         return true;
     }
 

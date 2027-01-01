@@ -6,15 +6,16 @@ public class VolumeView : MonoBehaviour
 {
     [SerializeField] private Slider _bgmSlider;
     [SerializeField] private Slider _sfxSlider;
-    [SerializeField] private TMP_Text _bgmPercent; // 일시정지 창의 배경음 비율 표시다.
-    [SerializeField] private TMP_Text _sfxPercent; // 일시정지 창의 효과음 비율 표시다.
+    [SerializeField] private TMP_Text _bgmPercent; // 설정과 일시정지 창의 배경음 비율 표시다.
+    [SerializeField] private TMP_Text _sfxPercent; // 설정과 일시정지 창의 효과음 비율 표시다.
 
     [SerializeField] private Button _muteButton; // 두 음원을 함께 끄거나 다시 켜는 공용 스피커 버튼이다.
     [SerializeField] private GameObject _muteMark; // 음소거 상태에서 스피커 위에 표시할 빗금이다.
+    [SerializeField] private TMP_Text _muteLabel; // 로비에서 전체 음소거와 해제 동작을 안내한다.
 
     private AudioManager _audioManager; // 슬라이더 이벤트를 연결한 오디오 매니저다.
 
-    /// <summary>설정 화면이 열릴 때 공용 음소거 상태와 음량을 표시하고 스피커 버튼과 두 슬라이더의 변경을 연결한다.</summary>
+    /// <summary>창을 열면 현재 음소거 상태와 음량 비율을 표시하고 버튼과 슬라이더를 연결한다.</summary>
     private void OnEnable()
     {
         _audioManager = AudioManager.Instance;
@@ -24,7 +25,7 @@ public class VolumeView : MonoBehaviour
             return;
         }
 
-        _muteMark.SetActive(_audioManager.IsMuted);
+        UpdateMuteDisplay();
         _muteButton.onClick.AddListener(ToggleMute);
         _bgmSlider.SetValueWithoutNotify(_audioManager.BgmVolume);
         _sfxSlider.SetValueWithoutNotify(_audioManager.SfxVolume);
@@ -39,11 +40,21 @@ public class VolumeView : MonoBehaviour
         }
     }
 
-    /// <summary>두 슬라이더의 설정값을 바꾸지 않고 전체 음소거와 스피커 표시를 전환한다.</summary>
+    /// <summary>두 슬라이더의 설정값을 유지하며 전체 음소거와 표시를 전환한다.</summary>
     private void ToggleMute()
     {
         _audioManager.SetMuted(!_audioManager.IsMuted);
+        UpdateMuteDisplay();
+    }
+
+    /// <summary>스피커 빗금과 로비 버튼의 다음 동작을 음소거 상태에 맞춘다.</summary>
+    private void UpdateMuteDisplay()
+    {
         _muteMark.SetActive(_audioManager.IsMuted);
+        if (_muteLabel != null)
+        {
+            _muteLabel.text = _audioManager.IsMuted ? "음소거 해제" : "전체 음소거";
+        }
     }
 
     /// <summary>배경음 슬라이더의 사용자 설정을 정수 백분율로 표시한다.</summary>

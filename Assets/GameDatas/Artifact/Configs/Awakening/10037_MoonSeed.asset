@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10037_MoonSeed
+  m_EditorClassIdentifier:
+  artifactId: 10037
+  artifactName: "\ub2ec\ube5b \uc528\uc557"
+  description: "\uc791\uc740 \uc228\uacb0\uc5d0 \uc2f9\uc774 \ud144\ub2e4."
+  icon: {fileID: 21300000, guid: 42b3be07a51d4ec3968e375cc18eece4, type: 3}
+  rarity: 0
+  condition:
+    conditionType: 800
+    requiredValue: 1
+  effects:
+  - effectType: 4
+    value: 0.05

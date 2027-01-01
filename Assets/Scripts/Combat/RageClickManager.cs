@@ -4,9 +4,6 @@ public class RageClickManager : SingleTon<RageClickManager>
 {
     [Header("게이지")]
     [SerializeField, Min(0f)] private float _rageGauge; // 현재 분노 게이지 (0~1)
-    [SerializeField, Min(0.01f)] private float _fastClickInterval = 0.25f; // 빠른 터치로 판정할 최대 간격 (초)
-    [SerializeField, Min(0f)] private float _gaugeIncreasePerFastClick = 0.08f; // 빠른 터치 1회당 게이지 증가량
-    [SerializeField, Min(0f)] private float _gaugeDecayPerSecond = 0.1f; // 입력이 없을 때 초당 게이지 감소량
 
     private float _lastClickTime; // 직전 터치가 발생한 게임 시간
     private bool _hasClicked; // 첫 터치 이후인지 여부
@@ -24,8 +21,14 @@ public class RageClickManager : SingleTon<RageClickManager>
     /// </summary>
     public float RageGaugeMultiplier => StageManager.Instance?.IsInDungeon == true ? 1f : Mathf.Lerp(1f, MaxRageMultiplier, _rageGauge);
 
+    /// <summary>강탈 실패 시 게이지만 비운다. 다음 연타의 정상 충전과 시간 기록은 유지한다.</summary>
+    public void DrainRage()
+    {
+        _rageGauge = 0f;
+    }
+
     /// <summary>
-    /// 빠른 터치에는 게이지를 더하고 느린 터치에는 게이지를 낮춘다.
+    /// 첫 터치 이후부터 용사의 연타 기준을 만족한 공격에만 분노를 충전한다.
     /// </summary>
     public void HandleAttackClicked()
     {
@@ -34,10 +37,7 @@ public class RageClickManager : SingleTon<RageClickManager>
         if (_hasClicked)
         {
             float elapsed = now - _lastClickTime;
-            if (elapsed <= _fastClickInterval)
-            {
-                _rageGauge += _gaugeIncreasePerFastClick;
-            }
+            _rageGauge += (float)StatManager.Instance.Player.Rage.GetCharge(elapsed);
         }
 
         _lastClickTime = now;
@@ -46,7 +46,7 @@ public class RageClickManager : SingleTon<RageClickManager>
     }
 
     /// <summary>
-    /// 던전에서는 기존 분노를 보존하고 일반 전투 중에는 시간에 비례해 감소시킨다.
+    /// 던전에서는 기존 분노를 보존하고 일반 전투 중에는 공용 초당 감소량을 적용한다.
     /// </summary>
     private void Update()
     {
@@ -55,7 +55,7 @@ public class RageClickManager : SingleTon<RageClickManager>
             return;
         }
 
-        _rageGauge -= _gaugeDecayPerSecond * Time.deltaTime;
+        _rageGauge -= (float)StatManager.Instance.Player.Rage.DecayPerSecond * Time.deltaTime;
         ClampRageGauge();
     }
 

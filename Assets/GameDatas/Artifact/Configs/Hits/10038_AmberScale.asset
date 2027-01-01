@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f62acb017eb2afb489339078c84a209c, type: 3}
+  m_Name: 10038_AmberScale
+  m_EditorClassIdentifier:
+  artifactId: 10038
+  artifactName: "\ud638\ubc15\ube5b \ube44\ub298"
+  description: "\ube57\ub098\uac04 \uce7c\ub05d\uc5d0 \ub0a8\uc740 \ud55c \uc870\uac01."
+  icon: {fileID: 21300000, guid: 60f31fc498eb460dabd3fef6c47d8a1d, type: 3}
+  rarity: 0
+  condition:
+    conditionType: 600
+    requiredValue: 200
+    criticalOnly: 1
+  effects:
+  - effectType: 3
+    value: 0.03

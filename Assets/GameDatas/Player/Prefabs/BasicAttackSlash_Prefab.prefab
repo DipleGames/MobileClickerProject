@@ -37,7 +37,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 280, y: 140}
+  m_SizeDelta: {x: 182, y: 142}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4566209849543654889
 CanvasRenderer:
@@ -59,7 +59,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 5624af66de20491988c305163cc21160, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -67,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e587b74a0337a424cb9383b49661c16d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 48fe8f35617c45cf950a874f049fa4cf, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -89,7 +89,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30faf09002c698749b0bea5212a044af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _speed: 3200
+  _image: {fileID: 9168684120661103460}
+  _blades:
+  - {fileID: 21300000, guid: 48fe8f35617c45cf950a874f049fa4cf, type: 3}
+  - {fileID: 21300000, guid: 5e1c4bc6459e4f23b7ebfbd7a2ef1f32, type: 3}
+  - {fileID: 21300000, guid: 1ad7aae24bd6432584f791f76b63e727, type: 3}
+  - {fileID: 21300000, guid: f163e452b79c4769b937426946db1015, type: 3}
+  _releaseOffset: 0.02
+  _smearStrength: 0.3
+  _speed: 4800
   _targetPoint: {x: 0.5, y: 0.55}
   _arrivalDistance: 0.1
   _angleOffset: 0
@@ -106,6 +114,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b65c668fa028ef4f8f1741857ea6b0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _rageEffectTransform: {fileID: 4917099104277640153}
-  _minScale: 1
-  _maxScale: 1.8
+  _image: {fileID: 9168684120661103460}

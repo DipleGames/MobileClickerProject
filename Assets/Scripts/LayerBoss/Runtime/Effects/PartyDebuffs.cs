@@ -50,12 +50,17 @@ public sealed class PartyDebuffs
         Changed?.Invoke();
     }
 
-    /// <summary>보스가 얼어 있어도 용사와 정령의 상태 이상은 제시간에 해제한다.</summary>
-    public void Tick(float deltaTime)
+    /// <summary>빙결 중에는 대응 시간과 묶인 정령 구속만 정지하고 일반 디버프는 계속 만료한다.</summary>
+    public void Tick(float deltaTime, float bossDelta)
     {
         _elapsed += deltaTime;
         for (int i = _active.Count - 1; i >= 0; i--)
         {
+            var entry = _active[i];
+            if (entry.pattern.kind == DebuffKind.SpiritChain)
+            {
+                _active[i] = (entry.pattern, entry.end + (deltaTime - bossDelta));
+            }
             if (_elapsed >= _active[i].end)
             {
                 RemoveAt(i);

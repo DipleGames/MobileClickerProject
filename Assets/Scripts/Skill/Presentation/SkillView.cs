@@ -14,6 +14,8 @@ public class SkillView : MonoBehaviour
     private SkillRowReferences _current; // 장착 선택과 별도로 보고 있는 카드다.
     private SkillManager _manager; // 구매 이벤트 구독 대상이다.
     private StageManager _stageManager; // 계층 돌파 수가 달라질 때 스킬 목록을 갱신한다.
+    private ArtifactManager _artifacts; // 유물 획득 시 재사용 시간 표시를 갱신한다.
+    private BuffManager _buffs; // 축복 적용과 만료 시 재사용 시간 표시를 갱신한다.
     private SkillLoadout _loadout; // 스킬 목록과 슬롯이 공유하는 장착 선택 상태다.
     [SerializeField] private TextMeshProUGUI _selectionHint; // 장착할 슬롯을 고르는 동안 선택 안내와 교체 제한을 표시한다.
     [SerializeField] private Button _cancelSelectionButton; // 장착 선택 취소 버튼이다.
@@ -35,7 +37,7 @@ public class SkillView : MonoBehaviour
         }
     }
 
-    /// <summary>현재 계열에 맞춰 카드에 런타임을 다시 연결하고 첫 카드를 선택한다.</summary>
+    /// <summary>초기화된 스킬 중 현재 계열만 설정 순서로 카드에 연결하고 첫 카드를 선택한다.</summary>
     private void ShowCategory(SkillCategory category)
     {
         _category = category;
@@ -46,15 +48,9 @@ public class SkillView : MonoBehaviour
         }
 
         int count = 0;
-        SkillManager manager = SkillManager.Instance;
-        foreach (SkillConfig config in manager.SkillConfigs)
+        foreach (SkillRuntime skill in SkillManager.Instance.OrderedSkills)
         {
-            if (config == null || !config.IsPlayable || config.Category != category)
-            {
-                continue;
-            }
-            SkillRuntime skill = manager.GetSkill(config.skillID);
-            if (skill == null)
+            if (skill.Config.Category != category)
             {
                 continue;
             }
@@ -83,12 +79,22 @@ public class SkillView : MonoBehaviour
         }
     }
 
-    /// <summary>구매, 계층, 장착 알림을 연결하고 현재 카드 상태를 갱신한다.</summary>
+    /// <summary>구매·계층·선택·장착과 재사용 시간 변경 알림을 연결하고 슬롯과 카드를 갱신한다.</summary>
     private void OnEnable()
     {
         _loadout = SkillLoadout.Instance;
         _manager = SkillManager.Instance;
         _stageManager = StageManager.Instance;
+        _artifacts = ArtifactManager.Instance;
+        _buffs = BuffManager.Instance;
+        if (_artifacts != null)
+        {
+            _artifacts.OnArtifactChanged += RefreshCooldown;
+        }
+        if (_buffs != null)
+        {
+            _buffs.OnBuffChanged += RefreshCooldown;
+        }
         _loadout.OnSelectionChanged += UpdateSelectionUI;
         _cancelSelectionButton.onClick.AddListener(_loadout.CancelSelection);
         if (_manager != null)
@@ -100,14 +106,22 @@ public class SkillView : MonoBehaviour
         {
             _stageManager.OnClearedLayerCountChanged += RefreshSkillRows;
         }
-        SkillExecutor.OnEquipmentChanged += UpdateEquipmentUI;
-        RefreshSlots();
+        _loadout.OnEquipmentChanged += UpdateEquipmentUI;
+        UpdateEquipmentUI();
         UpdateSelectionUI();
     }
 
-    /// <summary>알림과 취소 입력을 해제하고 상세창과 장착 선택을 닫는다.</summary>
+    /// <summary>장착·선택과 재사용 시간 변경 구독을 해제하고 상세창과 장착 선택을 닫는다.</summary>
     private void OnDisable()
     {
+        if (_artifacts != null)
+        {
+            _artifacts.OnArtifactChanged -= RefreshCooldown;
+        }
+        if (_buffs != null)
+        {
+            _buffs.OnBuffChanged -= RefreshCooldown;
+        }
         if (_infoPopup != null)
         {
             _infoPopup.Close();
@@ -121,12 +135,22 @@ public class SkillView : MonoBehaviour
         {
             _stageManager.OnClearedLayerCountChanged -= RefreshSkillRows;
         }
-        SkillExecutor.OnEquipmentChanged -= UpdateEquipmentUI;
         if (_loadout != null)
         {
+            _loadout.OnEquipmentChanged -= UpdateEquipmentUI;
             _loadout.OnSelectionChanged -= UpdateSelectionUI;
             _cancelSelectionButton.onClick.RemoveListener(_loadout.CancelSelection);
             _loadout.CancelSelection();
+        }
+    }
+
+    /// <summary>선택 상태와 팝업 애니메이션을 유지하며 다음 시전의 재사용 시간만 갱신한다.</summary>
+    private void RefreshCooldown()
+    {
+        if (_current != null && _current.Skill != null)
+        {
+            _detail.RefreshCooldown();
+            _infoPopup.RefreshCooldown(_current.Skill);
         }
     }
 
@@ -146,7 +170,7 @@ public class SkillView : MonoBehaviour
         ShowCategory(_category);
     }
 
-    /// <summary>스킬을 선택한 동안만 장착 안내와 취소 버튼을 보이고 슬롯 강조와 목록을 갱신한다.</summary>
+    /// <summary>장착 선택에 따라 안내와 취소 버튼, 슬롯 강조만 갱신한다.</summary>
     private void UpdateSelectionUI()
     {
         bool selected = _loadout.HasSelectedSkill;
@@ -160,7 +184,6 @@ public class SkillView : MonoBehaviour
                 slot.SelectionHighlight.enabled = selected;
             }
         }
-        RefreshSkillRows();
     }
 
     /// <summary>습득하거나 강화한 스킬이 현재 탭에 있으면 상세 정보까지 갱신한다.</summary>

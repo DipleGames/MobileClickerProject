@@ -9,7 +9,7 @@ public sealed class ProfilePopup : Popup
     [SerializeField] private Button _backdrop; // 패널 바깥을 눌러 닫는 버튼이다.
     [SerializeField] private Button _closeButton; // 하단 닫기 버튼이다.
     [SerializeField] private TMP_Text _playerName; // 상단 프로필과 같은 계정명 또는 게스트 표시다.
-    [SerializeField] private TMP_Text _highestStage; // 복귀 지점과 유물 기록 중 더 높은 스테이지다.
+    [SerializeField] private TMP_Text _highestStage; // 환생 전후를 통틀어 도달한 최고 스테이지다.
     [SerializeField] private TMP_Text _refinementLevel; // 현재 재련 단계다.
     [SerializeField] private TMP_Text _tapDamage; // 전투 HUD와 같은 기본 탭 피해다.
     [SerializeField] private TMP_Text _combatPower; // 선택된 저장본의 30초 평균 전투력이다.

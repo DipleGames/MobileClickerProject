@@ -17,6 +17,7 @@ public sealed class LobbyController : MonoBehaviour
     private bool _syncAfterReward; // 광고 중 재연결된 경우 창을 닫은 후 저장본을 비교한다.
     private bool _manualLoginPending; // 로그인 중 게스트 저장을 다시 연결하지 않도록 한다.
     [SerializeField] private string _gameSceneName = "GameScene"; // 게임 시작 버튼이 열 씬 이름
+    private bool _needsTutorial; // 저장 선택과 로비 보상 반영을 마친 프로필의 첫 훈련 여부다.
     private bool _isStarting; // 준비 중 한 번만 받을 전투 시작 요청
     private LobbyCloudSaveFlow _cloudSaveFlow; // 현재 로그인 계정의 저장 선택 결과
     private Coroutine _preparation; // 로비에서 시작한 조회가 끝날 때까지 중복 실행을 막는다.
@@ -288,9 +289,10 @@ public sealed class LobbyController : MonoBehaviour
         }
     }
 
-    /// <summary>선택된 진행을 모든 로비 팝업에 전달하고 인증과 저장 선택 중에는 함께 잠근다.</summary>
+    /// <summary>선택한 진행에서 훈련 여부와 로비 팝업을 갱신하고 선택 중에는 함께 잠근다.</summary>
     private void SetLobbyProfile(SaveData data)
     {
+        _needsTutorial = data != null && (data.tutorialProgress & TutorialProgress.Active) != 0;
         if (data != null)
         {
             _progress.Restore(data);
@@ -320,7 +322,7 @@ public sealed class LobbyController : MonoBehaviour
         SetLobbyProfile(IsLobbyProfileReady() ? data : null);
     }
 
-    /// <summary>입장 직전까지 같은 계정인지 확인하고 로비에서 복귀 정산 기회가 있었는지 기록한 뒤 전투로 이동한다.</summary>
+    /// <summary>입장이 확정되면 정산 여부를 기록하고 훈련 준비를 알리거나 실전으로 이동한다.</summary>
     private void StartPreparedGame()
     {
         if (_cloudSaveFlow.TryStartGame())
@@ -328,7 +330,15 @@ public sealed class LobbyController : MonoBehaviour
             SaveManager.Instance.RecordLobbyExit(_enteredAt.HasValue);
             _isStarting = true;
             _lobbyView.SetBusy(true);
-            SceneManager.LoadScene(_gameSceneName);
+            if (_needsTutorial)
+            {
+                _lobbyView.ShowFeedbackMessage("첫 전투 훈련을 준비하고 있어요.");
+                TutorialStage.EnterFromLobby(SaveManager.Instance.LocalSaveService, _gameSceneName);
+            }
+            else
+            {
+                SceneManager.LoadScene(_gameSceneName);
+            }
             return;
         }
 
@@ -397,7 +407,7 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 인증 상태와 이름을 먼저 표시하고 잔액과 복귀 스테이지는 저장 선택이 끝날 때까지 비워 둔다.
+    /// 계정 확인 상태와 이름을 표시하고, 게스트는 로그인 버튼 옆에 백업 상태만 표시한다.
     /// </summary>
     private void UpdateAuthenticationUI(bool isAuthenticated, bool isAuthenticationComplete)
     {
@@ -411,7 +421,7 @@ public sealed class LobbyController : MonoBehaviour
 
         string name = isAuthenticated ? GooglePlayManager.Instance.GetAuthenticatedDisplayName() : "게스트";
         _lobbyView.SetProfileName(string.IsNullOrWhiteSpace(name) ? "Google Play Games 계정" : name);
-        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : "Google Play Games");
+        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : string.Empty);
         if (!isAuthenticated)
         {
             _lobbyView.SetCloudSaveStatus("게스트 백업 사용 중");
@@ -419,7 +429,7 @@ public sealed class LobbyController : MonoBehaviour
     }
 
     /// <summary>
-    /// 수동 Google Play Games 로그인 중에는 이전 계정의 프로필 상세와 보상 화면을 잠근다.
+    /// 수동 로그인 중에는 계정 확인 상태를 한 줄로 표시하고 이전 계정의 프로필 상세와 보상 화면을 잠근다.
     /// </summary>
     private void HandleManualAuthenticationRequested()
     {
@@ -432,14 +442,14 @@ public sealed class LobbyController : MonoBehaviour
         SetLobbyProfile(null);
         _manualLoginPending = true;
         _lobbyView.SetManualLoginBusy(true);
-        _lobbyView.SetAuthenticationStatus("Google Play Games");
+        _lobbyView.SetAuthenticationStatus(string.Empty);
         _lobbyView.SetCloudSaveStatus("계정 확인 중…");
         manager.OnManualAuthenticationCompleted += HandleManualAuthenticationCompleted;
         manager.RequestManualAuthentication();
     }
 
     /// <summary>
-    /// 수동 로그인 상태를 화면에 보여주고 로그인, 프로필과 보상 버튼을 갱신한다.
+    /// 인증 결과에 맞게 계정 문구와 로그인 버튼을 갱신하고 프로필과 보상을 새로 확인한다.
     /// </summary>
     private void HandleManualAuthenticationCompleted(string result, bool isAuthenticated)
     {
@@ -451,7 +461,7 @@ public sealed class LobbyController : MonoBehaviour
         _manualLoginPending = false;
         _lobbyView.SetManualLoginBusy(false);
         _lobbyView.SetManualLoginAvailable(!isAuthenticated);
-        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : "Google Play Games");
+        _lobbyView.SetAuthenticationStatus(isAuthenticated ? "Google Play Games 로그인됨" : string.Empty);
         if (!isAuthenticated)
         {
             _lobbyView.ShowManualLoginRetry();

@@ -5,9 +5,13 @@ using UnityEngine;
 /// <summary>한 몬스터의 저주와 남은 발동 횟수를 관리한다. 새 적이 등장하면 모든 상태를 비운다.</summary>
 public sealed class MonsterCurses
 {
+    internal const double ShockChancePercent = 30d; // 감전 직격 판정과 전투력 계산이 공유하는 발동 확률(%)이다.
+    internal const int MaxBleedStacks = 10; // 직격으로 누적하는 출혈의 최대 중첩 수다.
+    internal const int MarkRequiredHits = 10; // 낙인을 한 번 폭발시키는 데 필요한 직격 횟수다.
+    public event Action<int> CurseAdded; // 재시전을 제외하고 새로 적용된 직후의 저주 종류 수를 알린다.
     public event Action<MonsterCurses> ActiveChanged; // 활성 저주 조합이 바뀌면 후경과 본체 표현을 함께 갱신한다.
     public event Action<int, int> CounterChanged; // 저주 종류별 남은 시간이나 중첩 수가 바뀌면 알린다.
-    public event Action<CurseEffect> MarkTriggered; // 열 번째 타격에 발동한 낙인의 설정을 전달한다.
+    public event Action<CurseEffect> MarkTriggered; // 필요한 직격 횟수를 채워 발동한 낙인의 설정을 전달한다.
 
     private struct Status
     {
@@ -50,10 +54,28 @@ public sealed class MonsterCurses
         ActiveChanged?.Invoke(this);
     }
 
-    /// <summary>효과 설정과 지속 시간, 피해를 기록하고 새로 활성화된 저주를 알린다.</summary>
+    /// <summary>이번 프레임에 만료된 저주도 제외한 현재 조합을 반환한다.</summary>
+    public int GetLiveMask()
+    {
+        int mask = ActiveMask;
+        if (mask != 0)
+        {
+            for (int i = 0; i < _states.Length; i++)
+            {
+                if (!IsActive((CurseKind)i))
+                {
+                    mask &= ~(1 << i);
+                }
+            }
+        }
+        return mask;
+    }
+
+    /// <summary>효과와 피해, 낙인에 필요한 직격 횟수 또는 지속 시간을 기록하고 새로 활성화된 저주를 알린다.</summary>
     public void Apply(CurseEffect effect, BigDouble damage)
     {
         int previous = ActiveMask;
+        bool added = !IsActive(effect.Kind);
         int index = (int)effect.Kind;
         ActiveMask |= 1 << index;
         _states[index] = new Status
@@ -61,17 +83,26 @@ public sealed class MonsterCurses
             Effect = effect,
             Damage = damage,
             ExpiresAt = Time.time + effect.Seconds,
-            Count = effect.Kind == CurseKind.Mark ? 10 : effect.Seconds,
+            Count = effect.Kind == CurseKind.Mark ? MarkRequiredHits : effect.Seconds,
             Stacks = 1
         };
         UpdateCounter(index);
+        if (added)
+        {
+            int count = 0;
+            for (int mask = GetLiveMask(); mask != 0; mask &= mask - 1)
+            {
+                count++;
+            }
+            CurseAdded?.Invoke(count);
+        }
         if (previous != ActiveMask)
         {
             ActiveChanged?.Invoke(this);
         }
     }
 
-    /// <summary>직격 추가 피해를 정산하고 열 번째 타격에 낙인 발동과 해제를 알린다.</summary>
+    /// <summary>직격마다 출혈을 상한까지 쌓고 필요한 타격을 채운 낙인을 발동·해제하며 감전 여부를 판정한다.</summary>
     public BigDouble HandleHit()
     {
         if (ActiveMask == 0)
@@ -82,7 +113,7 @@ public sealed class MonsterCurses
         if (IsActive(CurseKind.Bleed))
         {
             ref Status bleed = ref _states[(int)CurseKind.Bleed];
-            bleed.Stacks = Math.Min(10, bleed.Stacks + 1);
+            bleed.Stacks = Math.Min(MaxBleedStacks, bleed.Stacks + 1);
             UpdateCounter((int)CurseKind.Bleed);
         }
 
@@ -102,7 +133,7 @@ public sealed class MonsterCurses
                 UpdateCounter((int)CurseKind.Mark);
             }
         }
-        if (IsActive(CurseKind.Shock) && UnityEngine.Random.value < 0.3f)
+        if (IsActive(CurseKind.Shock) && Probability.RollPercent(ShockChancePercent))
         {
             bonus += _states[(int)CurseKind.Shock].Damage;
         }

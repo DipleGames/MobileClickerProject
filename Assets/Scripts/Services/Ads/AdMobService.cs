@@ -103,7 +103,7 @@ public sealed class AdMobService : IAdService
     }
 
     /// <summary>
-    /// 광고를 중복 없이 불러오고 동기 예외가 발생하면 재시도 가능한 실패 상태로 전환한다.
+    /// 광고를 중복 없이 요청하고 동기 예외가 발생하면 해당 요청을 무효화한 뒤 실패로 알린다.
     /// </summary>
     public void LoadRewardedAd()
     {
@@ -127,24 +127,8 @@ public sealed class AdMobService : IAdService
         try
         {
             SetState(AdState.Loading);
-            RewardedAd.Load(_adUnitId, new AdRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
-            {
-                if (_disposed || version != _loadVersion || !AdConsentService.CanRequestAds)
-                {
-                    DestroyAd(ad);
-                    return;
-                }
-                if (error != null || ad == null)
-                {
-                    DestroyAd(ad);
-                    Debug.LogWarning($"보상형 광고 로드 실패: {error}");
-                    SetState(AdState.Failed);
-                    return;
-                }
-                _rewardedAd = ad;
-                _loadedAt = Time.realtimeSinceStartupAsDouble;
-                SetState(AdState.Ready);
-            }));
+            RewardedAd.Load(_adUnitId, new AdRequest(), (ad, error) =>
+                MobileAdsEventExecutor.ExecuteInUpdate(() => HandleAdLoaded(version, ad, error)));
         }
         catch (Exception exception)
         {
@@ -154,9 +138,27 @@ public sealed class AdMobService : IAdService
         }
     }
 
-    /// <summary>
-    /// 만료 광고는 다시 로드하고 표시 호출 예외는 종료 이벤트를 기다리지 않고 실패로 처리한다.
-    /// </summary>
+    /// <summary>이전 요청의 결과는 폐기하고 현재 요청에서 받은 광고만 표시 대기 상태로 둔다.</summary>
+    private void HandleAdLoaded(int version, RewardedAd ad, LoadAdError error)
+    {
+        if (_disposed || version != _loadVersion || !AdConsentService.CanRequestAds)
+        {
+            DestroyAd(ad);
+            return;
+        }
+        if (error != null || ad == null)
+        {
+            DestroyAd(ad);
+            Debug.LogWarning($"보상형 광고 로드 실패: {error}");
+            SetState(AdState.Failed);
+            return;
+        }
+        _rewardedAd = ad;
+        _loadedAt = Time.realtimeSinceStartupAsDouble;
+        SetState(AdState.Ready);
+    }
+
+    /// <summary>만료 광고는 다시 요청하고 유효한 광고의 보상과 종료를 구분한다. 표시 호출 예외는 즉시 실패로 처리한다.</summary>
     public bool TryShowRewardedAd(Action onRewardEarned, Action onClosed)
     {
         if (_disposed || !AdConsentService.CanRequestAds || State != AdState.Ready)
@@ -165,17 +167,8 @@ public sealed class AdMobService : IAdService
         }
         bool closed = false;
         bool showFailed = false;
-        Action finish = () => MobileAdsEventExecutor.ExecuteInUpdate(() =>
-        {
-            if (_disposed || closed)
-            {
-                return;
-            }
-            closed = true;
-            onClosed?.Invoke();
-            SetState(AdState.Uninitialized);
-            LoadRewardedAd();
-        });
+        Action finish = () => MobileAdsEventExecutor.ExecuteInUpdate(HandleAdClosed);
+
         try
         {
             if (_rewardedAd == null || Time.realtimeSinceStartupAsDouble - _loadedAt >= AdLifetimeSeconds || !_rewardedAd.CanShowAd())
@@ -186,13 +179,7 @@ public sealed class AdMobService : IAdService
             _rewardedAd.OnAdFullScreenContentClosed += finish;
             _rewardedAd.OnAdFullScreenContentFailed += error => finish();
             SetState(AdState.Showing);
-            _rewardedAd.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(() =>
-            {
-                if (!_disposed && !showFailed)
-                {
-                    onRewardEarned?.Invoke();
-                }
-            }));
+            _rewardedAd.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(HandleRewardEarned));
             return true;
         }
         catch (Exception exception)
@@ -205,6 +192,28 @@ public sealed class AdMobService : IAdService
             SetState(AdState.Failed);
             Debug.LogWarning($"보상형 광고 Show 호출 예외: {exception.Message}");
             return false;
+        }
+
+        /// <summary>표시 호출이 실패하지 않았다면 종료 알림 뒤에 도착한 보상도 전달한다.</summary>
+        void HandleRewardEarned()
+        {
+            if (!_disposed && !showFailed)
+            {
+                onRewardEarned?.Invoke();
+            }
+        }
+
+        /// <summary>닫힘과 전체 화면 표시 실패를 한 번만 처리하고 종료를 알린 뒤 다음 광고를 요청한다.</summary>
+        void HandleAdClosed()
+        {
+            if (_disposed || closed)
+            {
+                return;
+            }
+            closed = true;
+            onClosed?.Invoke();
+            SetState(AdState.Uninitialized);
+            LoadRewardedAd();
         }
     }
 

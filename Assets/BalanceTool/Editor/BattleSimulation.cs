@@ -14,6 +14,7 @@ namespace BalanceTool
         private readonly BigDouble[] _stats; // 레벨 변경 시 갱신하는 수치다.
         private double _time, _entered; // 경과 시간과 스테이지 진입 시각이다.
         private BigDouble _health, _maxHealth, _pending; // 현재 체력, 최대 체력과 정산 대기 골드다.
+        private int _defensePercent; // 이번 스테이지의 실전 대상에게 적용할 방어력이다.
         private double _rage, _lastTap = double.NegativeInfinity; // 분노 게이지와 직전 터치 시각이다.
         private double _rainTime = double.PositiveInfinity; // 다음 낙검 시각이다.
         private BigDouble _rainDamage; // 시전 시점의 낙검 피해다.
@@ -145,7 +146,7 @@ namespace BalanceTool
             return !BigDouble.IsInfinity(value) && !BigDouble.IsNaN(value);
         }
 
-        /// <summary>현재 무기의 분노 배율로 탭 피해를 계산한 뒤 게이지 비율을 갱신하고 계층 보스전 외에는 훈련 여부에 맞춰 골드를 지급한다.</summary>
+        /// <summary>분노와 치명타를 반영한 탭 피해로 골드를 계산하고 실전에서만 대상의 방어력을 적용한다.</summary>
         private void ApplyTap()
         {
             BigDouble damage = BigDouble.Max(1, Attack * Rage) * RollCritical(StatIndex.CriticalChance, StatIndex.CriticalDamage);
@@ -171,7 +172,7 @@ namespace BalanceTool
                 _pending = pending;
             }
 
-            ApplyHit(0, damage);
+            ApplyHit(0, _training ? damage : StageDefense.ApplyToHeroAttack(damage, _defensePercent));
         }
 
         /// <summary>공격 주체의 치명타 확률로 추첨해 이번 타격에 적용할 배율을 구한다.</summary>
@@ -267,11 +268,12 @@ namespace BalanceTool
             BeginStage();
         }
 
-        /// <summary>일반 전투와 계층을 구분하고 훈련 시간이 없으면 보스에게 바로 도전한다.</summary>
+        /// <summary>스테이지의 체력과 방어력을 정하고 계층 입구에서 훈련 시간이 없으면 바로 도전한다.</summary>
         private void BeginStage()
         {
             _entered = _time;
             int stage = _result.Stage;
+            _defensePercent = _data.GetDefensePercent(stage);
             _health = _maxHealth = _options.CalculateHealth(stage);
             if (!IsFinite(_health))
             {

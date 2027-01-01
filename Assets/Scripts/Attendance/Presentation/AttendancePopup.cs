@@ -100,7 +100,7 @@ public sealed class AttendancePopup : Popup
         }
     }
 
-    /// <summary>새 날짜를 확인하기 전에는 연결 안내를 표시하고 확인 후에는 다음 한국 자정까지 남은 시간을 표시한다.</summary>
+    /// <summary>날짜 확인이 필요하면 연결을 안내하고, 확인 후에는 다음 출석 갱신까지 남은 시간을 표시한다.</summary>
     private void UpdateCountdown()
     {
         if (_attendance.IsDatePending)
@@ -117,7 +117,7 @@ public sealed class AttendancePopup : Popup
         }
 
         _displayedSeconds = seconds;
-        _countdownLabel.SetText("{0:00}시간 {1:00}분 {2:00}초 남음", seconds / 3600, seconds / 60 % 60, seconds % 60);
+        _countdownLabel.SetText("다음 갱신까지 {0:00}시간 {1:00}분 {2:00}초", seconds / 3600, seconds / 60 % 60, seconds % 60);
     }
 
     /// <summary>앱 복귀 직후에도 지난 날짜가 남지 않도록 보상표를 갱신하고 공용 팝업을 연다.</summary>
@@ -154,7 +154,7 @@ public sealed class AttendancePopup : Popup
         }
     }
 
-    /// <summary>첫 날짜 확인 전에는 특정 요일을 강조하지 않고 확인 후 수령 상태와 남은 시간을 표시한다.</summary>
+    /// <summary>출석 알림과 요일별 보상을 갱신하고 날짜 확인과 수령 상태에 맞춰 버튼을 표시한다.</summary>
     private void UpdateDisplay()
     {
         _claimed = _attendance.HasClaimedToday;
@@ -173,29 +173,78 @@ public sealed class AttendancePopup : Popup
         }
 
         _claimButton.interactable = _available;
-        _claimLabel.text = !_attendance.HasConfirmedDate ? "시간 확인 대기"
-            : _claimed ? "오늘 수령 완료"
-            : _available ? $"{_attendance.GetReward(today).GetLabel()} 받기" : "수령 불가";
+        _claimLabel.color = _available ? new Color32(255, 241, 218, 255) : new Color32(198, 186, 207, 255);
+        if (!_attendance.HasConfirmedDate)
+        {
+            _claimLabel.text = "시간 확인 대기";
+        }
+        else if (_claimed)
+        {
+            _claimLabel.text = "수령완료";
+        }
+        else
+        {
+            _claimLabel.text = _available ? $"{_attendance.GetReward(today).GetLabel()} 받기" : "수령 불가";
+        }
     }
 
-    /// <summary>요일별 아이콘과 보상을 표시하고 수령 완료, 기한 종료, 오늘과 예정 상태를 구분한다.</summary>
+    /// <summary>수령한 날을 먼저 구분하고 나머지 보상은 기한 종료, 오늘, 기본 상태에 맞춰 표시한다.</summary>
     private void UpdateSlot(RewardSlot slot, int weekday, int todayWeekday)
     {
         PlayerReward reward = _attendance.GetReward(weekday);
         string name = DailyAttendance.GetWeekdayName(weekday);
-        bool completed = _attendance.HasClaimedWeekday(weekday);
-        bool expired = weekday < todayWeekday && !completed;
-        bool today = weekday == todayWeekday && !completed;
-        slot.Frame.color = today ? Color.white : completed
-            ? new Color32(95, 142, 132, 255) : expired ? new Color32(109, 103, 110, 255) : new Color32(158, 148, 158, 255);
-        slot.Icon.sprite = reward.Type == PlayerRewardType.Gold ? _goldIcon
-            : reward.Item != null ? reward.Item.Icon : null;
+        Color frameColor;
+        Color iconColor;
+        string dayText;
+        Color dayColor;
+        Color rewardColor;
+        if (_attendance.HasClaimedWeekday(weekday))
+        {
+            frameColor = new Color32(109, 103, 120, 255);
+            iconColor = new Color32(165, 160, 178, 255);
+            dayText = $"{name}  완료";
+            dayColor = new Color32(188, 177, 197, 255);
+            rewardColor = new Color32(169, 161, 180, 255);
+        }
+        else if (weekday < todayWeekday)
+        {
+            frameColor = new Color32(109, 103, 120, 255);
+            iconColor = new Color32(255, 255, 255, 65);
+            dayText = $"{name}  종료";
+            dayColor = new Color32(169, 161, 180, 255);
+            rewardColor = new Color32(169, 161, 180, 255);
+        }
+        else if (weekday == todayWeekday)
+        {
+            frameColor = Color.white;
+            iconColor = Color.white;
+            dayText = $"{name}  오늘";
+            dayColor = new Color32(255, 213, 104, 255);
+            rewardColor = new Color32(255, 219, 136, 255);
+        }
+        else
+        {
+            frameColor = new Color32(158, 148, 158, 255);
+            iconColor = Color.white;
+            dayText = name;
+            dayColor = new Color32(216, 199, 178, 255);
+            rewardColor = new Color32(255, 242, 215, 255);
+        }
+
+        slot.Frame.color = frameColor;
+        if (reward.Type == PlayerRewardType.Gold)
+        {
+            slot.Icon.sprite = _goldIcon;
+        }
+        else
+        {
+            slot.Icon.sprite = reward.Item != null ? reward.Item.Icon : null;
+        }
         slot.Icon.enabled = slot.Icon.sprite != null;
-        slot.Icon.color = expired ? new Color32(255, 255, 255, 65) : completed ? new Color32(255, 255, 255, 110) : Color.white;
-        slot.Day.text = completed ? $"{name}  완료" : expired ? $"{name}  종료" : today ? $"{name}  오늘" : name;
-        slot.Day.color = completed ? new Color32(121, 230, 187, 255) : expired ? new Color32(172, 164, 155, 255)
-            : today ? new Color32(255, 213, 104, 255) : new Color32(216, 199, 178, 255);
+        slot.Icon.color = iconColor;
+        slot.Day.text = dayText;
+        slot.Day.color = dayColor;
         slot.Reward.text = reward.GetLabel();
-        slot.Reward.color = completed || expired ? new Color32(172, 164, 155, 255) : new Color32(255, 241, 213, 255);
+        slot.Reward.color = rewardColor;
     }
 }

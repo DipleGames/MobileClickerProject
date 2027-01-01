@@ -7,13 +7,29 @@ using UnityEngine.UI;
 /// <summary>용사와 정령 탭이 공유하는 강화 단위를 선택하고 강화 패널에 표시한다.</summary>
 public sealed class StatUpgradePopup : Popup
 {
+    [Serializable]
+    private sealed class ModeOption
+    {
+        [SerializeField] private Image _background; // 선택 여부에 따라 교체할 공용 버튼 배경이다.
+        [SerializeField] private TMP_Text _amount; // 강화 단위 이름이다.
+        [SerializeField] private GameObject _check; // 선택한 항목에만 보이는 금색 체크다.
+
+        /// <summary>선택한 단위의 배경과 글자색을 바꾸고 체크 표시를 갱신한다.</summary>
+        public void SetSelected(bool selected, Sprite selectedSprite, Sprite normalSprite)
+        {
+            _background.sprite = selected ? selectedSprite : normalSprite;
+            _amount.color = selected ? new Color32(255, 210, 121, 255) : new Color32(255, 240, 205, 255);
+            _check.SetActive(selected);
+        }
+    }
+
     [FormerlySerializedAs("_playerLabel")]
     [SerializeField] private TextMeshProUGUI _modeLabel; // 강화 패널 상단의 공통 강화 단위다.
-    [SerializeField] private Image _singleOption; // 한 번에 한 단계씩 올리는 선택지다.
-    [SerializeField] private Image _tenOption; // 한 번에 최대 열 단계까지 올리는 선택지다.
-    [SerializeField] private Image _maxOption; // 보유 골드로 가능한 만큼 올리는 선택지다.
-    [SerializeField] private Color _selectedColor; // 현재 선택한 버튼의 배경색이다.
-    [SerializeField] private Color _normalColor; // 선택하지 않은 버튼의 배경색이다.
+    [SerializeField] private ModeOption _singleOption; // 한 번에 한 단계씩 올리는 선택지다.
+    [SerializeField] private ModeOption _tenOption; // 한 번에 최대 열 단계까지 올리는 선택지다.
+    [SerializeField] private ModeOption _maxOption; // 보유 골드로 가능한 만큼 올리는 선택지다.
+    [SerializeField] private Sprite _selectedSprite; // 선택한 단위에 쓰는 갈색 배경이다.
+    [SerializeField] private Sprite _normalSprite; // 선택하지 않은 단위에 쓰는 남색 배경이다.
 
     public StatUpgradeMode Mode { get; private set; } = StatUpgradeMode.Single;
     public event Action ModeChanged; // 각 강화 행에서 예상 수치와 합계 비용을 갱신한다.
@@ -54,7 +70,7 @@ public sealed class StatUpgradePopup : Popup
         Close();
     }
 
-    /// <summary>상단에는 강화 단위를 짧게 표시하고 팝업에서 같은 선택지를 강조한다.</summary>
+    /// <summary>강화 패널 상단의 단위와 팝업 세 항목의 배경 및 체크를 같은 선택 상태로 맞춘다.</summary>
     private void UpdateSelection()
     {
         string label = Mode switch
@@ -64,8 +80,8 @@ public sealed class StatUpgradePopup : Popup
             _ => "×1"
         };
         _modeLabel.text = label;
-        _singleOption.color = Mode == StatUpgradeMode.Single ? _selectedColor : _normalColor;
-        _tenOption.color = Mode == StatUpgradeMode.Ten ? _selectedColor : _normalColor;
-        _maxOption.color = Mode == StatUpgradeMode.Max ? _selectedColor : _normalColor;
+        _singleOption.SetSelected(Mode == StatUpgradeMode.Single, _selectedSprite, _normalSprite);
+        _tenOption.SetSelected(Mode == StatUpgradeMode.Ten, _selectedSprite, _normalSprite);
+        _maxOption.SetSelected(Mode == StatUpgradeMode.Max, _selectedSprite, _normalSprite);
     }
 }

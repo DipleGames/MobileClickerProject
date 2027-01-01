@@ -6,7 +6,7 @@ public sealed class NoticePopup : MessagePopup
     private readonly HiddenNotices _hidden = new(); // 기기에 저장된 오늘의 공지 숨김 상태다.
 
     protected override string EmptyText => Messages != null && Messages.Length > 0
-        ? "오늘 볼 공지를 모두 숨겼습니다." : "등록된 공지가 없습니다.";
+        ? "모든 공지를 숨겼어요.\n자정이 지나면 다시 표시됩니다." : "등록된 공지가 없습니다.";
 
     /// <summary>목록이 바뀌거나 팝업을 다시 열면 새 한국 날짜에 맞춰 숨김 상태를 갱신한다.</summary>
     protected override void UpdateDisplay()
@@ -24,10 +24,10 @@ public sealed class NoticePopup : MessagePopup
         return !_hidden.Contains(message);
     }
 
-    /// <summary>숨긴 글을 제외한 표시 순서를 붙인다.</summary>
+    /// <summary>숨긴 글을 제외한 공지 순번과 미리보기를 갱신한다.</summary>
     protected override void UpdateRow(MessageRow row, InboxMessage message, int number)
     {
-        row.SetNumber(number);
+        row.SetNotice(number);
     }
 
     /// <summary>현재 목록에서 숨긴 공지가 있을 때 직접 다시 표시할 수 있게 한다.</summary>
@@ -39,7 +39,7 @@ public sealed class NoticePopup : MessagePopup
         }
     }
 
-    /// <summary>열어 본 글에만 하루 숨기기 동작을 제공한다.</summary>
+    /// <summary>공지 상세에서 목록으로 버튼 옆에 오늘 하루 숨기기 버튼을 표시한다.</summary>
     protected override void UpdateDetail()
     {
         SetAction("오늘 하루 숨기기", HideNotice);

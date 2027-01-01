@@ -16,7 +16,7 @@ public sealed class CombatPowerView : MonoBehaviour
     private SpiritAwakeningManager _awakening; // 현재 단계와 공용 설정을 제공하고 진화 시 다시 계산하도록 알린다.
     private bool _dirty; // 같은 프레임의 복원과 일괄 강화를 한 번만 계산한다.
 
-    /// <summary>스탯 등록 후 강화, 각성 단계, 초월 조합과 영구 효과의 변경을 구독한다.</summary>
+    /// <summary>스탯 등록 후 강화, 장착 완료, 각성 단계, 초월 조합과 영구 효과의 변경을 구독한다.</summary>
     private void OnEnable()
     {
         PlayerStats player = StatManager.Instance.Player;
@@ -40,18 +40,21 @@ public sealed class CombatPowerView : MonoBehaviour
         _skills.OnSkillUpgraded += HandleSkillUpgraded;
         _artifacts.OnArtifactChanged += RequestRefresh;
         _refinement.OnRefinementChanged += RequestRefresh;
-        SkillExecutor.OnEquipmentChanged += RequestRefresh;
+        _loadout.OnEquipmentChanged += RequestRefresh;
         RequestRefresh();
     }
 
-    /// <summary>상단 패널을 닫으면 각성·초월을 포함한 전투력 갱신 구독을 해제한다.</summary>
+    /// <summary>상단 패널을 닫으면 장착·각성·초월을 포함한 전투력 갱신 구독을 해제한다.</summary>
     private void OnDisable()
     {
         foreach (StatRuntime stat in _stats)
         {
             stat.OnLevelChanged -= RequestRefresh;
         }
-        SkillExecutor.OnEquipmentChanged -= RequestRefresh;
+        if (_loadout != null)
+        {
+            _loadout.OnEquipmentChanged -= RequestRefresh;
+        }
         if (_awakening != null)
         {
             _awakening.GradeChanged -= HandleGradeChanged;
