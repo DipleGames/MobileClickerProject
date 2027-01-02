@@ -30,6 +30,7 @@ public struct RebirthProgress
     public double BonusPercent => Config.CalculateBonus(bestStage, Level);
     public double DamageMultiplier => 1d + BonusPercent / 100d;
 
+    /// <summary>첫 환생부터 레벨별 총 지급량에서 네 각인에 투자한 비용을 뺀다.</summary>
     public long Points
     {
         get
@@ -43,7 +44,7 @@ public struct RebirthProgress
             long spent = GetSpentPoints(sword) + GetSpentPoints(critical)
                 + GetSpentPoints(magic) + GetSpentPoints(spirit);
             // 출시 전 비용 조정으로 초과한 투자는 유지하고 부족분을 채울 때까지 추가 투자를 막는다.
-            return Math.Max(0, Level - spent);
+            return Math.Max(0, Config.GetTotalPoints(Level) - spent);
         }
     }
 
@@ -58,7 +59,7 @@ public struct RebirthProgress
         return previousCost + currentCost;
     }
 
-    /// <summary>직전 생과 그 이전 회차의 보상 상한을 구분해 누적 영혼석과 투자 포인트를 검사한다.</summary>
+    /// <summary>회차별 보상 상한으로 영혼석을 검사하고 최대 지급량으로 가능한 투자 레벨인지 확인한다.</summary>
     public bool IsValid(int highestStage)
     {
         if (count < 0 || totalStones < 0 || sword < 0 || critical < 0 || magic < 0 || spirit < 0)
@@ -90,9 +91,11 @@ public struct RebirthProgress
             return false;
         }
 
-        // 기본 요구량과 레벨당 추가량이 모두 1이고, 한 단계에 1점만 썼을 때가 최대 투자량이다.
+        // 한 단계에 1점만 쓰고 매 레벨 최대 포인트를 받았을 때 필요한 최소 레벨을 구한다.
         long invested = (long)sword + critical + magic + spirit;
-        return invested <= int.MaxValue && (invested - 1) * (invested + 2) / 2 <= totalStones;
+        long minimumLevel = (invested + RebirthConfig.MaxPointsPerLevel - 1) / RebirthConfig.MaxPointsPerLevel;
+        // 기본 요구량과 레벨당 추가량이 모두 1일 때 필요한 누적 영혼석을 적용한다.
+        return invested <= int.MaxValue && (minimumLevel - 1) * (minimumLevel + 2) / 2 <= totalStones;
     }
 
     /// <summary>이번 회차의 정산 최고층과 해당 계층으로 영혼석을 계산한다.</summary>

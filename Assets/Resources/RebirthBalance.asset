@@ -18,4 +18,5 @@ MonoBehaviour:
   baseStones: 50
   stonesPerLevel: 50
   damageCoefficient: 1
+  pointsPerLevel: 4
   levelsPerStep: 5

@@ -6,6 +6,7 @@ public sealed class RebirthConfig : ScriptableObject
 {
     public const double MinRewardRate = 0.01d; // 이전 설정에서 획득할 수 있었던 최소 배율이다.
     public const double MaxRewardRate = 100d; // 저장 기록을 검사할 때도 적용할 최대 배율이다.
+    public const int MaxPointsPerLevel = 5; // 설정 변경 후에도 투자 기록을 인정할 레벨당 최대 포인트다.
     private static RebirthConfig _current; // 실제 게임에서 사용할 설정이다.
 
     [Min(1)] public int firstStage = 100; // 첫 환생에 필요한 층이다.
@@ -14,6 +15,7 @@ public sealed class RebirthConfig : ScriptableObject
     [Min(1)] public int baseStones = 50; // 각인 레벨과 무관한 기본 요구량이다.
     [Min(1)] public int stonesPerLevel = 50; // 각인 레벨마다 추가되는 요구량이다.
     [Min(0)] public double damageCoefficient = 1d; // 직전 생 최고층과 각인 레벨에 곱하는 최종 피해 증가율이다.
+    [Range(1, MaxPointsPerLevel)] public int pointsPerLevel = 4; // 영혼의 각인 한 레벨당 지급하는 분배 포인트다.
     [Min(1)] public int levelsPerStep = 5; // 개별 각인에 필요한 포인트가 하나씩 오르는 주기다.
 
     public static RebirthConfig Current
@@ -37,6 +39,12 @@ public sealed class RebirthConfig : ScriptableObject
         }
         int layer = StageProgression.GetClearedLayerCount(stage) + 1;
         return Math.Max(1L, (long)((decimal)stage * layer * (decimal)multiplier));
+    }
+
+    /// <summary>첫 환생 후 기본 1레벨을 포함해 영혼의 각인 레벨로 얻은 총 분배 포인트를 계산한다.</summary>
+    public long GetTotalPoints(int level)
+    {
+        return (long)level * pointsPerLevel;
     }
 
     /// <summary>현재 레벨에서 다음 레벨까지 필요한 영혼석을 계산한다.</summary>

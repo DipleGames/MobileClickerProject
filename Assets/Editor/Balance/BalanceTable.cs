@@ -159,16 +159,17 @@ public sealed partial class BalanceEditorWindow
         Text(new Rect(rect.xMax - suffix, rect.y, suffix, rect.height), field.Suffix, color, 11);
     }
 
-    /// <summary>강화 배율과 환생 시 이번 생 최고층으로 계산하는 영혼석 및 최종 피해 공식을 표시한다.</summary>
+    /// <summary>강화 배율과 환생 시 영혼석, 최종 피해 및 총 분배 포인트 공식을 표시한다.</summary>
     private void DrawFormula(BalanceRow row, float y, float w)
     {
         if (row.Draft is RebirthConfig config)
         {
-            EditorGUI.DrawRect(new Rect(0, y, w, 132), Panel);
+            EditorGUI.DrawRect(new Rect(0, y, w, 159), Panel);
             Text(new Rect(15, y + 4, w - 30, 35), "계산 방식", Ink, 14, true);
             Text(new Rect(15, y + 40, w - 30, 25), $"획득 영혼석     이번 생 최고층 × 계층 × {config.stoneMultiplier:G6}    (소수점 버림, 최소 1개)", Mint);
             Text(new Rect(15, y + 67, w - 30, 25), $"다음 레벨         {config.baseStones} + 현재 각인 레벨 × {config.stonesPerLevel}", Mint);
             Text(new Rect(15, y + 94, w - 30, 25), $"최종뎀 증가     이번 생 최고층 × 각인 레벨 × {config.damageCoefficient:G6}%", Mint);
+            Text(new Rect(15, y + 121, w - 30, 25), $"총 분배 포인트    첫 환생 후 각인 레벨 × {config.pointsPerLevel}", Mint);
         }
         else if (row.Group == "복리 성장")
         {

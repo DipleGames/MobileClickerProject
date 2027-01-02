@@ -80,7 +80,7 @@ public sealed partial class BalanceEditorWindow
         }
     }
 
-    /// <summary>누적 경험치가 없는 상태에서 첫 보상을 받았을 때의 결과 한 열을 그린다.</summary>
+    /// <summary>누적 경험치가 없는 상태의 첫 환생 보상과 레벨별 총 분배 포인트를 한 열에 그린다.</summary>
     private void DrawOutcome(RebirthConfig config, float x, float width, Color color)
     {
         if (_limit < config.firstStage)
@@ -92,7 +92,11 @@ public sealed partial class BalanceEditorWindow
         int level = config.CalculateLevel(reward);
         long stones = reward - (long)config.GetTotalCost(level);
         double damage = 1 + config.CalculateBonus(_limit, level) / 100;
-        string[] values = { $"+{reward:N0}", $"Lv.{level}", $"{stones}/{config.GetRequiredStones(level)}", $"×{damage:#,0.####}", $"{level}점" };
+        string[] values =
+        {
+            $"+{reward:N0}", $"Lv.{level}", $"{stones}/{config.GetRequiredStones(level)}",
+            $"×{damage:#,0.####}", $"{config.GetTotalPoints(level)}점"
+        };
         for (int i = 0; i < values.Length; i++)
         {
             Text(new Rect(x, 150 + 28 * i, width, 25), values[i], color, right: true);

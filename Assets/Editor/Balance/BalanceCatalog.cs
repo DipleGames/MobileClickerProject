@@ -199,7 +199,7 @@ internal sealed partial class BalanceBook
         }
     }
 
-    /// <summary>환생 조건과 영혼의 각인 성장, 개별 각인 비용을 연결한다.</summary>
+    /// <summary>환생 조건과 영혼의 각인 성장, 레벨당 포인트 지급량과 개별 각인 비용을 연결한다.</summary>
     private void AddRebirth()
     {
         var config = RebirthConfig.Current;
@@ -212,6 +212,7 @@ internal sealed partial class BalanceBook
         row.Add("stonesPerLevel", "레벨당 추가", Number, 1);
         row.Add("damageCoefficient", "최종뎀 계수", Multiplier);
         row = AddRow(Rebirth, "개별 각인", "분배 포인트", config);
+        row.Add("pointsPerLevel", "레벨당 지급량", Number, 1, RebirthConfig.MaxPointsPerLevel);
         row.Add("levelsPerStep", "비용 증가 주기", Level, 1);
     }
 
