@@ -88,11 +88,11 @@ public sealed class SpiritAwakeningManager
         }
     }
 
-    /// <summary>정수 한 개와 성장을 저장하고 진화가 확정되면 새 단계를 알린다.</summary>
+    /// <summary>저장 확인이 끝난 상태에서만 정수 한 개와 성장을 저장하고 진화가 확정되면 새 단계를 알린다.</summary>
     public bool TryFeed(out SpiritFeedResult result)
     {
         result = default;
-        if (!CanFeed || _isSaving || _save.CloudSaveService.RequiresLobby)
+        if (!CanFeed || _isSaving || _save.CloudSaveService.BlocksProgressChanges)
         {
             return false;
         }
@@ -132,11 +132,11 @@ public sealed class SpiritAwakeningManager
         return true;
     }
 
-    /// <summary>판정 전에 해금, 정수 등록과 잔액, 저장 가능 여부를 확인한다.</summary>
+    /// <summary>초월 판정 전에 해금, 정수 등록과 잔액, 저장 충돌 확인 여부를 검사한다.</summary>
     private bool CanChangeTranscendence(int cost)
     {
         return !_isSaving && IsMaxGrade && Catalog != null && _inventory != null && _save != null &&
-            !_save.CloudSaveService.RequiresLobby && Essence != null && EssenceCount >= cost &&
+            !_save.CloudSaveService.BlocksProgressChanges && Essence != null && EssenceCount >= cost &&
             ItemCatalog.TryGetItem(Essence.ItemId, out ItemConfig registered) && registered == Essence;
     }
 

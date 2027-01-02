@@ -10,7 +10,7 @@ internal sealed class RebirthService
     public int RewardStage => _stage.RewardStage;
     public bool IsUnlocked => Progress.count > 0 || _stage.HighestReachedStage >= RebirthConfig.Current.firstStage;
     public bool CanOpen => IsUnlocked && _stage.CanOpenRebirth;
-    public bool RequiresLobby => _saves.CloudSaveService.RequiresLobby;
+    public string SaveBlockMessage => _saves.CloudSaveService.ProgressBlockMessage; // 자동 확인 중이거나 로비 선택이 필요할 때의 안내다.
 
     /// <summary>게임 씬에 속한 진행과 스탯, 현재 프로필의 저장 경로를 연결한다.</summary>
     public RebirthService(SaveManager saves, StageManager stage, StatManager stats)
@@ -20,10 +20,10 @@ internal sealed class RebirthService
         _stats = stats;
     }
 
-    /// <summary>환생창을 열 수 있는 상태이고 확인한 현재 층과 영혼석 수량이 그대로일 때만 환생을 저장한다.</summary>
+    /// <summary>저장 충돌이 없고 확인한 현재 층과 영혼석 수량이 그대로일 때만 환생을 저장한다.</summary>
     public bool TryRebirth(int confirmedStage, long confirmedReward)
     {
-        if (!CanOpen || RequiresLobby || CurrentStage != confirmedStage ||
+        if (!CanOpen || _saves.CloudSaveService.BlocksProgressChanges || CurrentStage != confirmedStage ||
             RebirthProgress.GetReward(RewardStage) != confirmedReward)
         {
             return false;
@@ -65,10 +65,10 @@ internal sealed class RebirthService
         return true;
     }
 
-    /// <summary>투자 가능한 상태인지 확인하고 저장에 성공한 각인만 전투와 강화 행에 반영한다.</summary>
+    /// <summary>충돌 확인과 저장 선택이 끝난 뒤 저장에 성공한 각인만 전투와 강화 행에 반영한다.</summary>
     public bool TryUpgrade(Imprint type)
     {
-        if (!CanOpen || RequiresLobby)
+        if (!CanOpen || _saves.CloudSaveService.BlocksProgressChanges)
         {
             return false;
         }

@@ -12,22 +12,28 @@ public sealed class PauseMenu : MonoBehaviour
     private SaveManager _saves; // 메뉴를 열 때 선택돼 있던 전투 저장 관리자다.
     private string _playerId; // 우편 조회 도중 다른 프로필로 넘어가면 수령을 막는다.
     private Coroutine _dismiss; // 가장 최근 안내만 자동으로 닫는다.
+    private bool _rewardsBlocked; // 메뉴를 연 동안 저장 제한이 바뀔 때만 보상 화면을 갱신한다.
 
-    /// <summary>전투 중 열 때마다 현재 프로필의 수령 기록을 읽고 원격 소식과 날짜 갱신을 연결한다.</summary>
+    /// <summary>전투 중 열 때마다 수령 기록을 읽고 저장 상태와 원격 소식, 날짜 갱신을 연결한다.</summary>
     private void OnEnable()
     {
         _saves = SaveManager.Instance;
         _playerId = _saves.PlayerId;
         _feedback.SetActive(false);
         _communityMenu.Bind(TryClaimReward, RefreshProfile, ShowFeedback);
+        _saves.CloudSaveService.OnStatusChanged += HandleCloudStatusChanged;
         GameTimeService.FirstSynchronized += RefreshProfile;
         RefreshProfile();
     }
 
-    /// <summary>재개 또는 로비 이동 시 남은 요청과 안내를 취소하고 하위 창을 닫는다.</summary>
+    /// <summary>재개 또는 로비 이동 시 저장과 날짜 구독을 해제하고 남은 안내와 하위 창을 닫는다.</summary>
     private void OnDisable()
     {
         GameTimeService.FirstSynchronized -= RefreshProfile;
+        if (_saves != null)
+        {
+            _saves.CloudSaveService.OnStatusChanged -= HandleCloudStatusChanged;
+        }
         if (_communityMenu != null)
         {
             _communityMenu.Unbind();
@@ -48,16 +54,26 @@ public sealed class PauseMenu : MonoBehaviour
         }
     }
 
-    /// <summary>현재 전투가 같은 프로필로 유지되는 동안만 보상 수령을 허용한다.</summary>
+    /// <summary>저장 제한이 시작되거나 해제되면 열린 메뉴의 보상 수령 상태를 갱신한다.</summary>
+    private void HandleCloudStatusChanged(string message)
+    {
+        if (_rewardsBlocked != _saves.CloudSaveService.BlocksProgressChanges)
+        {
+            RefreshProfile();
+        }
+    }
+
+    /// <summary>같은 전투 프로필이고 저장 제한이 없는 동안만 보상 수령을 허용한다.</summary>
     private bool IsProfileCurrent()
     {
-        return _saves != null && _saves.PlayerId == _playerId && !_saves.CloudSaveService.RequiresLobby &&
+        return _saves != null && _saves.PlayerId == _playerId && _saves.CanUseBattleRewards &&
             GameManager.Instance != null && GameManager.Instance.IsGameInitialized;
     }
 
-    /// <summary>현재 전투의 보상 기록을 표시하고 프로필 재선택이 필요하면 이전 기록을 지운다.</summary>
+    /// <summary>저장 제한 상태를 기억하고 사용 가능한 전투 프로필의 보상 기록만 표시한다.</summary>
     private void RefreshProfile()
     {
+        _rewardsBlocked = _saves.CloudSaveService.BlocksProgressChanges;
         _communityMenu.SetProfile(IsProfileCurrent() ? BattleRewardService.GetProfile(_saves) : null);
     }
 

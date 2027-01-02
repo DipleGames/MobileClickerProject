@@ -111,7 +111,7 @@ public sealed class LobbyController : MonoBehaviour
         AdConsentService.ShowPrivacyOptions();
     }
 
-    /// <summary>준비된 계정은 바로 입장하고, 조회 중이면 현재 요청을 이어서 기다린다.</summary>
+    /// <summary>저장 충돌이 없는 준비된 계정은 바로 입장하고, 재확인이 필요하면 저장 선택을 먼저 진행한다.</summary>
     private void HandleStartGameRequested()
     {
         if (_isStarting || _manualLoginPending || _offlineRewardPopup.IsOpen)
@@ -124,7 +124,7 @@ public sealed class LobbyController : MonoBehaviour
         }
 
         if (_preparation == null && _cloudSaveFlow != null && _cloudSaveFlow.IsReady &&
-            !SaveManager.Instance.CloudSaveService.RequiresLobby)
+            !SaveManager.Instance.CloudSaveService.BlocksProgressChanges)
         {
             StartPreparedGame();
             return;
@@ -195,13 +195,13 @@ public sealed class LobbyController : MonoBehaviour
         StartPreparedGame();
     }
 
-    /// <summary>게스트 인증 또는 로그인 계정의 저장 선택이 끝나고 같은 프로필이 유지되는지 확인한다.</summary>
+    /// <summary>게스트 인증 또는 계정 저장 선택이 끝나고 같은 프로필에 미해결 충돌이 없는지 확인한다.</summary>
     private bool IsLobbyProfileReady()
     {
         GooglePlayManager google = GooglePlayManager.Instance;
         SaveManager saves = SaveManager.Instance;
         bool confirmedBackup = _cloudSaveFlow != null && _cloudSaveFlow.IsReady && !_cloudSaveFlow.HasAccountChanged;
-        if (_isStarting || _manualLoginPending || _preparation != null || saves.CloudSaveService.RequiresLobby ||
+        if (_isStarting || _manualLoginPending || _preparation != null || saves.CloudSaveService.BlocksProgressChanges ||
             (!google.IsAuthenticationComplete && !confirmedBackup))
         {
             return false;

@@ -9,11 +9,11 @@ public abstract class DungeonEncounter : MonoBehaviour
 
     public DungeonConfig Config => _config;
 
-    /// <summary>입장 배지와 실제 입장에서 진행 중인 도전, 저장 충돌과 사용 가능한 횟수를 같은 기준으로 판정한다.</summary>
+    /// <summary>입장 배지와 실제 입장에서 도전 중인지, 저장 확인이 끝났는지와 사용 가능한 횟수를 함께 판정한다.</summary>
     internal bool CanStartAttempt(KoreaCalendar now)
     {
         SaveManager save = SaveManager.Instance;
-        return !_enteredAt.HasValue && !save.CloudSaveService.RequiresLobby &&
+        return !_enteredAt.HasValue && !save.CloudSaveService.BlocksProgressChanges &&
             save.DungeonEntries.GetRemainingEntries(Config, now) > 0;
     }
 

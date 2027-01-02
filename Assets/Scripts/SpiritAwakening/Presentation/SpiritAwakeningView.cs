@@ -123,7 +123,7 @@ public sealed class SpiritAwakeningView : MonoBehaviour
         _feeding = false;
     }
 
-    /// <summary>저장한 정수만 흡수시키고 진화 시 다음 외형을 도착 순간에 공개한다. 저장 실패는 터치 안내 자리에 표시한다.</summary>
+    /// <summary>저장한 정수만 흡수시키고 진화 시 다음 외형을 도착 순간에 공개한다. 저장 제한이나 실패는 터치 안내 자리에 표시한다.</summary>
     private IEnumerator FeedRoutine()
     {
         float interval = _awakening.FeedInterval;
@@ -133,8 +133,7 @@ public sealed class SpiritAwakeningView : MonoBehaviour
         {
             if (!_awakening.TryFeed(out SpiritFeedResult result))
             {
-                saveError = SaveManager.Instance.CloudSaveService.RequiresLobby
-                    ? "로비에서 저장본을 선택하세요" : "저장 실패 · 정수 소모 없음";
+                saveError = SaveManager.Instance.CloudSaveService.ProgressBlockMessage ?? "저장 실패 · 정수 소모 없음";
                 break;
             }
 

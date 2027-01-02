@@ -43,6 +43,7 @@ public sealed class RebirthPopup : Popup
     private long _confirmedReward; // 확인창에 표시한 회차 정산 최고층 기준 영혼석 수량이다.
     private bool _casting; // 시전 중 중복 입력과 팝업 종료를 차단한다.
     private bool _pausedByPopup; // 직접 정지한 전투만 재개한다.
+    private string _saveBlockMessage; // 열린 탭에 마지막으로 반영한 저장 제한 안내다.
 
     /// <summary>전투 복원 후 해금 상태와 팝업 입력을 연결하고 직전 환생 지급량이 있으면 결과를 연다.</summary>
     private IEnumerator Start()
@@ -148,12 +149,29 @@ public sealed class RebirthPopup : Popup
         _pausedByPopup = false;
     }
 
-    /// <summary>전투 상태에 따라 환생창 진입을 제어하고 환생 기준과 각인 강화 가능 여부로 알림을 갱신한다.</summary>
+    /// <summary>저장 제한이 바뀌면 열린 탭을 갱신하고 전투 상태와 각인 강화 가능 여부로 진입과 알림을 제어한다.</summary>
     private void Update()
     {
         if (_service == null || !_openButton.gameObject.activeInHierarchy)
         {
             return;
+        }
+
+        if (_pausedByPopup && !_casting && _saveBlockMessage != _service.SaveBlockMessage)
+        {
+            _saveBlockMessage = _service.SaveBlockMessage;
+            if (_tree.activeSelf)
+            {
+                _treeView.RefreshSelection();
+            }
+            else
+            {
+                if (_confirmation.activeSelf)
+                {
+                    HideConfirmation();
+                }
+                ShowPreview();
+            }
         }
 
         // 계층 보스전이나 던전에서는 비활성 버튼이 뒤쪽 전투 입력까지 막지 않게 한다.
@@ -224,7 +242,7 @@ public sealed class RebirthPopup : Popup
         _treeView.ShowSoul();
     }
 
-    /// <summary>이번 생 최고층에 따른 보상과 각인 변화를 표시하고 저장 상태와 환생에 필요한 층을 안내한다.</summary>
+    /// <summary>이번 생 최고층에 따른 보상과 각인 변화를 표시하고 자동 저장 확인과 로비 선택, 층 조건을 구분한다.</summary>
     private void ShowPreview()
     {
         SetTreeVisible(false);
@@ -244,10 +262,11 @@ public sealed class RebirthPopup : Popup
         _points.text = $"{current.Points}   →   <color=#77FFDC>{next.Points}</color>";
 
         // 저장 충돌이 있으면 보상 미리보기만 허용한다.
-        _rebirth.interactable = canEarnReward && !_service.RequiresLobby;
-        if (_service.RequiresLobby)
+        _saveBlockMessage = _service.SaveBlockMessage;
+        _rebirth.interactable = canEarnReward && _saveBlockMessage == null;
+        if (_saveBlockMessage != null)
         {
-            _hint.text = "로비에서 저장 상태를 확인하세요.";
+            _hint.text = _saveBlockMessage;
         }
         else if (!canEarnReward)
         {
@@ -263,9 +282,14 @@ public sealed class RebirthPopup : Popup
         }
     }
 
-    /// <summary>이번 생 최고층을 기준으로 영혼석과 1층 복귀 안내를 표시하고 확정에 필요한 현재 층을 기록한다.</summary>
+    /// <summary>저장 제한이 없을 때 이번 생 최고층 기준 영혼석과 1층 복귀 안내를 표시하고 현재 층을 기록한다.</summary>
     private void ShowConfirmation()
     {
+        if (_service.SaveBlockMessage != null)
+        {
+            ShowPreview();
+            return;
+        }
         int rewardStage = _service.RewardStage;
         _confirmedStage = _service.CurrentStage;
         _confirmedReward = RebirthProgress.GetReward(rewardStage);
@@ -282,10 +306,10 @@ public sealed class RebirthPopup : Popup
         _confirmation.SetActive(false);
     }
 
-    /// <summary>최종 확인 시 한 번만 연출을 재생하고 현재 전투의 유효성을 다시 확인한다.</summary>
+    /// <summary>최종 확인 시 저장 제한과 전투 상태를 다시 확인하고 한 번만 연출을 재생한다.</summary>
     private void HandleConfirmClicked()
     {
-        if (!_casting && _confirmation.activeSelf && _service.CanOpen)
+        if (!_casting && _confirmation.activeSelf && _service.CanOpen && _service.SaveBlockMessage == null)
         {
             _casting = true;
             _confirmation.SetActive(false);
@@ -293,7 +317,7 @@ public sealed class RebirthPopup : Popup
         }
     }
 
-    /// <summary>시전 후 저장에 성공하면 새 씬에 영혼석 지급량을 전달하고 실패하면 현재 회차로 복귀한다.</summary>
+    /// <summary>시전 후 저장에 성공하면 지급량을 전달하고 실패하면 현재 회차에서 저장 제한이나 실패 사유를 표시한다.</summary>
     private IEnumerator PlayRebirthRoutine()
     {
         // 시전 중에는 팝업만 숨기고 전투는 계속 멈춰 둔다.
@@ -311,7 +335,7 @@ public sealed class RebirthPopup : Popup
         _cast.Hide();
         base.Open();
         ShowPreview();
-        _hint.text = "환생을 저장하지 못했습니다. 기존 진행이 유지됩니다.";
+        _hint.text = _saveBlockMessage ?? "환생을 저장하지 못했습니다. 기존 진행이 유지됩니다.";
     }
 
     /// <summary>환생 완료 안내를 닫고 열린 각인 트리에서 바로 분배할 수 있게 한다.</summary>

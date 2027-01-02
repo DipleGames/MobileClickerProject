@@ -19,17 +19,17 @@ internal sealed class CloudSaveRecovery
         _cloud = cloud;
     }
 
-    /// <summary>게임을 떠날 때 진행 중인 조회만 취소한다. 마지막 업로드는 완료될 때까지 유지한다.</summary>
+    /// <summary>씬을 떠날 때 진행 중인 조회만 취소하고 다음 프로필 확인까지 재조회 예약을 유지한다.</summary>
     public void CancelRead()
     {
         if (_readingProfile != null)
         {
             _readingProfile = null;
-            _cloud.DisableUploads();
+            _cloud.DeferSync();
         }
     }
 
-    /// <summary>연결 복구와 앱 복귀에는 바로 재시도하고 통신 실패가 반복되면 대기 간격을 늘린다.</summary>
+    /// <summary>첫 충돌은 다음 연결 확인 때 비교하고 재시도가 반복되면 대기 간격을 늘린다.</summary>
     public void CheckConnection(float now, bool connected, bool resumed, LocalSaveService playingProfile, Action refreshLobby)
     {
         bool reconnected = _offline && connected;
@@ -64,7 +64,7 @@ internal sealed class CloudSaveRecovery
             return;
         }
 
-        if (_retryAt == 0)
+        if (_retryAt == 0 && !_cloud.IsCheckingConflict)
         {
             _retryAt = now + _delay;
         }
@@ -86,14 +86,59 @@ internal sealed class CloudSaveRecovery
         _cloud.RequestLoad(HandleReadCompleted, HandleServerConflict);
     }
 
-    /// <summary>서버에 두 진행이 있으면 임의로 결정을 내리지 않고 로비의 선택 창으로 넘긴다.</summary>
+    /// <summary>두 클라우드 진행이 이어지고 현재 기기에서 계속해도 안전할 때만 원문을 보관하고 SDK 충돌을 해소한다.</summary>
     private void HandleServerConflict(string first, string second, Action<bool> resolve)
     {
-        _readingProfile = null;
-        _cloud.RequireLobbyChoice();
+        _cloud.BeginConflictCheck();
+        LocalSaveService local = _readingProfile;
+        if (local.WasRecovered || !SaveDataComparison.TryRead(local.LastJson, out SaveData data) ||
+            !SaveDataComparison.TryRead(first, out SaveData original) ||
+            !SaveDataComparison.TryRead(second, out SaveData other))
+        {
+            SaveDiagnostics.Warn("클라우드 충돌 자동 선택 중단 · 복구본 또는 읽을 수 없는 저장본");
+            _readingProfile = null;
+            _cloud.RequireLobbyChoice();
+            return;
+        }
+
+        string originalHash = SaveDataComparison.GetContentHash(original);
+        string otherHash = SaveDataComparison.GetContentHash(other);
+        int choice = SaveDataComparison.ChooseSave(original, originalHash, other, otherHash);
+        SaveData selected = choice < 0 ? original : other;
+        string selectedHash = choice < 0 ? originalHash : otherHash;
+        if (choice == 0 || !CanKeepLocal(data, SaveDataComparison.GetContentHash(data), selected, selectedHash, out _))
+        {
+            SaveDiagnostics.Log(choice == 0 ? "클라우드 두 저장본의 진행 분기" : "클라우드 선택 후보가 기기보다 앞서거나 진행 분기");
+            _readingProfile = null;
+            _cloud.RequireLobbyChoice();
+            return;
+        }
+
+        try
+        {
+            local.ArchiveCloudSnapshot(first);
+            local.ArchiveCloudSnapshot(second);
+        }
+        catch (Exception exception)
+        {
+            SaveDiagnostics.Warn($"충돌 원문 보존 실패: {exception.Message}");
+            _readingProfile = null;
+            _cloud.RequireLobbyChoice();
+            return;
+        }
+
+        // SDK가 선택한 슬롯을 다시 열면 그때까지 저장된 기기 진행과 한 번 더 비교한다.
+        resolve(choice < 0);
     }
 
-    /// <summary>응답 시점에 로컬 기록까지 성공한 최신 원문을 비교한다. 플레이 중 복구 파일이나 씬 상태는 바꾸지 않는다.</summary>
+    /// <summary>저장 내용과 메타데이터가 같거나 기존 이력 비교에서 기기 진행을 선택한 경우에만 전투를 유지한다.</summary>
+    private static bool CanKeepLocal(SaveData data, string localHash, SaveData remote, string remoteHash, out bool same)
+    {
+        same = remote != null && localHash == remoteHash && SaveDataComparison.HaveSameMetadata(data, remote);
+        return same || SaveDataComparison.ChooseSave(data, localHash, remote, remoteHash) < 0;
+    }
+
+    /// <summary>재조회 응답 시점의 최신 로컬 원문으로 동기화를 재개하고 선택이 필요한 진행만 로비로 넘긴다.</summary>
     private void HandleReadCompleted(bool success, string cloudJson)
     {
         LocalSaveService local = _readingProfile;
@@ -113,18 +158,18 @@ internal sealed class CloudSaveRecovery
         if (local.WasRecovered || !SaveDataComparison.TryRead(localJson, out SaveData data) ||
             (cloudJson != null && !SaveDataComparison.TryRead(cloudJson, out remote)))
         {
+            SaveDiagnostics.Warn("클라우드 재비교 중단 · 복구본 또는 읽을 수 없는 저장본");
             _cloud.RequireLobbyChoice();
             return;
         }
 
         string localHash = SaveDataComparison.GetContentHash(data);
         string remoteHash = SaveDataComparison.GetContentHash(remote);
-        int choice = SaveDataComparison.ChooseSave(data, localHash, remote, remoteHash);
-        bool same = remote != null && localHash == remoteHash && SaveDataComparison.HaveSameMetadata(data, remote);
 
         // 진행 중인 게임에 다른 저장을 적용하면 다음 자동 저장이 그 진행을 다시 덮어쓴다.
-        if (!same && choice >= 0)
+        if (!CanKeepLocal(data, localHash, remote, remoteHash, out bool same))
         {
+            SaveDiagnostics.Log("클라우드 재비교 중단 · 클라우드 진행이 앞서거나 이력 확인 필요");
             _cloud.RequireLobbyChoice();
             return;
         }

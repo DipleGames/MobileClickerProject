@@ -118,10 +118,10 @@ public sealed class LobbyCloudSaveFlow
         yield return SelectSaveRoutine(local, cloud);
     }
 
-    /// <summary>입장 직전에 계정을 확인하고 빈 계정은 이 시점의 동기화 여부로 복귀 기준을 정해 생성한다.</summary>
+    /// <summary>입장 직전에 계정과 저장 충돌을 확인하고 빈 계정은 이 시점의 동기화 여부로 복귀 기준을 정해 생성한다.</summary>
     public bool TryStartGame()
     {
-        if (!_active || !IsReady || !IsSameAccount() || _cloud.RequiresLobby)
+        if (!_active || !IsReady || !IsSameAccount() || _cloud.BlocksProgressChanges)
         {
             return false;
         }

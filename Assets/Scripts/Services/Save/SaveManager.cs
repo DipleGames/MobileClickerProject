@@ -30,7 +30,7 @@ public class SaveManager : SingleTon<SaveManager>
     public CloudSaveService CloudSaveService => _cloudSaveService;
     public SaveProfileService Profiles => _profiles;
     public string PlayerId { get; private set; }
-    internal bool CanUseBattleRewards => _trackedStageManager != null && !_cloudSaveService.RequiresLobby; // 현재 전투에서 보상을 조회하고 저장할 수 있는지 나타낸다.
+    internal bool CanUseBattleRewards => _trackedStageManager != null && !_cloudSaveService.BlocksProgressChanges; // 충돌 확인을 마친 전투에서만 보상을 허용한다.
     internal double LastStandardGold => _lastStandardGold; // 보상 전후 잔액이 같을 때 유지할 직전 저장의 일반 금액이다.
     public event Action LobbySyncRequested; // 로비가 활성화된 동안 재접속 시 저장 선택을 다시 요청한다.
     public event Action<SaveData> LobbyProgressSaved; // 로비에서 보상 수령이나 초기화를 기록한 뒤 화면을 갱신한다.
@@ -257,10 +257,10 @@ public class SaveManager : SingleTon<SaveManager>
         });
     }
 
-    /// <summary>전투 추적 전에 최신 저장을 다시 읽고 허용된 변경과 이력을 함께 기록한다.</summary>
+    /// <summary>전투 추적 전 저장 충돌이 없을 때 최신 저장을 다시 읽고 허용된 변경과 이력을 함께 기록한다.</summary>
     private bool TrySaveProfileChange(Func<SaveData, bool> applyChange)
     {
-        if (_trackedStageManager != null || _cloudSaveService.RequiresLobby)
+        if (_trackedStageManager != null || _cloudSaveService.BlocksProgressChanges)
         {
             return false;
         }

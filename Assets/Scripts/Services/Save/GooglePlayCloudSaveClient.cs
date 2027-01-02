@@ -134,13 +134,17 @@ public sealed class GooglePlayCloudSaveClient : ICloudSaveClient
         Action fail = () => Finish(false, false);
         RunSafely(OpenSave, fail);
 
-        /// <summary>쓰기 전 서버 슬롯을 열고 충돌이 발생하면 덮어쓰지 않고 종료한다.</summary>
+        /// <summary>쓰기 전 슬롯을 열고 SDK 충돌은 두 원문을 다시 조회하도록 쓰기를 중단한다.</summary>
         void OpenSave()
         {
             var client = PlayGamesPlatform.Instance.SavedGame;
             long opened = SaveDiagnostics.GetTimestamp();
             client.OpenWithManualConflictResolution(_fileName, DataSource.ReadNetworkOnly, true,
-                (resolver, original, originalData, unmerged, unmergedData) => Finish(false, true),
+                (resolver, original, originalData, unmerged, unmergedData) =>
+                {
+                    SaveDiagnostics.Log("클라우드 쓰기 보류 · Google Play 저장본 충돌");
+                    Finish(false, true);
+                },
                 (status, metadata) => RunSafely(() => HandleOpened(client, opened, status, metadata), fail));
         }
 
@@ -164,7 +168,7 @@ public sealed class GooglePlayCloudSaveClient : ICloudSaveClient
                 RunSafely(() => HandleRead(client, metadata, read, readStatus, bytes), fail));
         }
 
-        /// <summary>이미 같은 내용이면 성공으로 끝내고, 서버 원문이 예상과 일치할 때만 새 진행을 전송한다.</summary>
+        /// <summary>이미 같은 원문이면 성공으로 끝내고 예상 원문이 바뀌었으면 재비교 사유를 남기고 쓰기를 보류한다.</summary>
         void HandleRead(ISavedGameClient client, ISavedGameMetadata metadata, long read,
             SavedGameRequestStatus status, byte[] bytes)
         {
@@ -188,6 +192,7 @@ public sealed class GooglePlayCloudSaveClient : ICloudSaveClient
             }
             if (current != expectedJson)
             {
+                SaveDiagnostics.Log("클라우드 쓰기 보류 · 예상 저장 원문 불일치");
                 Finish(false, true);
                 return;
             }

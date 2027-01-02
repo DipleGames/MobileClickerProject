@@ -42,11 +42,11 @@ internal sealed class RebirthTreeView
         _upgrade.onClick.AddListener(HandleUpgradeClicked);
     }
 
-    /// <summary>현재 분배 포인트로 강화할 수 있는 각인이 트리에 하나라도 있는지 확인한다.</summary>
+    /// <summary>저장이 가능할 때 현재 분배 포인트로 강화할 수 있는 각인이 있는지 확인한다.</summary>
     internal bool CanUpgradeAnyImprint(RebirthProgress progress)
     {
         long points = progress.Points;
-        if (points == 0 || _service.RequiresLobby)
+        if (points == 0 || _service.SaveBlockMessage != null)
         {
             return false;
         }
@@ -67,7 +67,13 @@ internal sealed class RebirthTreeView
         SelectNode(null);
     }
 
-    /// <summary>포인트와 각인 레벨을 갱신하고 직전 생 기준의 최종 피해 또는 선택한 각인의 효과와 비용을 표시한다.</summary>
+    /// <summary>저장 상태가 바뀌어도 현재 보고 있는 각인을 유지해 표시와 강화 가능 여부를 갱신한다.</summary>
+    internal void RefreshSelection()
+    {
+        SelectNode(_selected);
+    }
+
+    /// <summary>포인트와 각인 레벨을 갱신하고 선택한 각인의 효과와 비용 또는 저장 제한 사유를 표시한다.</summary>
     private void SelectNode(Node selected)
     {
         _selected = selected;
@@ -98,15 +104,15 @@ internal sealed class RebirthTreeView
         int currentLevel = progress.GetLevel(selected.type);
         string levelText = currentLevel == 0 ? "미획득" : $"Lv.{currentLevel}";
         _detailTitle.text = $"{selected.title}   {levelText}";
-        _description.text = $"{selected.stat} 강화 레벨을 영구적으로 더한다.";
+        _description.text = _service.SaveBlockMessage ?? $"{selected.stat} 강화 레벨을 영구적으로 더한다.";
         _value.text = $"추가 레벨   +{currentLevel}   →   <color=#77FFDC>+{currentLevel + 1}</color>";
 
         int cost = progress.GetCost(selected.type);
         _price.text = $"강화   {cost} 포인트";
-        _upgrade.interactable = progress.Points >= cost && !_service.RequiresLobby;
+        _upgrade.interactable = progress.Points >= cost && _service.SaveBlockMessage == null;
     }
 
-    /// <summary>저장에 실패하면 기존 포인트를 그대로 보여 주고, 성공하면 선택한 가지의 단계를 갱신한다.</summary>
+    /// <summary>투자가 막히면 저장 상태를 안내하고 성공하면 선택한 가지의 단계를 갱신한다.</summary>
     private void HandleUpgradeClicked()
     {
         if (_selected == null)
@@ -116,11 +122,11 @@ internal sealed class RebirthTreeView
 
         if (!_service.TryUpgrade(_selected.type))
         {
-            _description.text = "저장하지 못했습니다. 로비에서 저장 상태를 확인하세요.";
+            _description.text = _service.SaveBlockMessage ?? "저장하지 못했습니다. 기존 포인트가 유지됩니다.";
             return;
         }
 
-        SelectNode(_selected);
+        RefreshSelection();
         AudioManager.Instance.PlaySoundEffect(SoundEffectId.SkillEquip);
     }
 }

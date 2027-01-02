@@ -293,10 +293,10 @@ public sealed class SpiritTranscendencePreview : MonoBehaviour
         _accept.interactable = equipped && level >= 0 && level < int.MaxValue && owned >= cost;
     }
 
-    /// <summary>저장 실패를 확률 실패와 구분해 필요한 경우에만 원인을 알린다.</summary>
+    /// <summary>저장 제한 사유가 있으면 먼저 안내하고 그 외의 저장 실패는 정수 미차감을 알린다.</summary>
     private static string GetError()
     {
-        return SaveManager.Instance.CloudSaveService.RequiresLobby ? "로비에서 저장본을 선택하세요" : "저장 실패 · 정수 소모 없음";
+        return SaveManager.Instance.CloudSaveService.ProgressBlockMessage ?? "저장 실패 · 정수 소모 없음";
     }
 
     /// <summary>정수가 부족한 동작의 가격만 붉게 표시한다.</summary>

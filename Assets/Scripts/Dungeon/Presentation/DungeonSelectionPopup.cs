@@ -266,7 +266,7 @@ public sealed class DungeonSelectionPopup : Popup
         RefreshAvailability();
     }
 
-    /// <summary>목록에서만 잔여 횟수를 표시하고 준비 화면의 입장 버튼은 실제 도전 조건에 따라 활성화한다.</summary>
+    /// <summary>저장 확인 상태와 목록의 잔여 횟수를 갱신하고 준비 화면은 실제 도전 조건에 따라 입장을 허용한다.</summary>
     private void RefreshAvailability()
     {
         _nextRefresh = Time.unscaledTimeAsDouble + 1d;
@@ -275,8 +275,8 @@ public sealed class DungeonSelectionPopup : Popup
         DungeonEntryLedger ledger = save.DungeonEntries;
         bool selecting = _selection.activeSelf;
         bool reversed = ledger.IsClockReversed(now);
-        bool requiresLobby = save.CloudSaveService.RequiresLobby;
-        RefreshResetTime(selecting ? _selectionReset : _preparationReset, now, reversed, requiresLobby);
+        string saveBlockMessage = save.CloudSaveService.ProgressBlockMessage;
+        RefreshResetTime(selecting ? _selectionReset : _preparationReset, now, reversed, saveBlockMessage);
 
         if (selecting)
         {
@@ -294,12 +294,12 @@ public sealed class DungeonSelectionPopup : Popup
             _selectedEncounter.CanStartAttempt(now) && StageManager.Instance.CanEnterDungeon;
     }
 
-    /// <summary>저장 충돌과 시간 확인 대기를 우선 표시하고 현재 날짜가 확인된 동안만 초기화 시간을 표시한다.</summary>
-    private void RefreshResetTime(TMP_Text label, KoreaCalendar now, bool reversed, bool requiresLobby)
+    /// <summary>날짜 역행과 저장 제한 사유, 시간 확인 대기를 우선 안내하고 이후에는 초기화 시간을 표시한다.</summary>
+    private void RefreshResetTime(TMP_Text label, KoreaCalendar now, bool reversed, string saveBlockMessage)
     {
-        if (reversed || requiresLobby)
+        if (reversed || saveBlockMessage != null)
         {
-            label.text = reversed ? "저장된 날짜보다 이전입니다" : "로비에서 저장본을 선택하세요";
+            label.text = reversed ? "저장된 날짜보다 이전입니다" : saveBlockMessage;
             return;
         }
         if (GameTimeService.IsDatePending)

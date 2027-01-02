@@ -20,6 +20,10 @@ public sealed class CloudSaveService
     public bool IsWriting { get; private set; }
     public bool NeedsRefresh { get; private set; }
     public bool RequiresLobby { get; private set; }
+    internal bool IsCheckingConflict { get; private set; } // 쓰기 불일치나 SDK 충돌을 최신 저장 이력으로 확인하는 중이다.
+    internal bool BlocksProgressChanges => IsCheckingConflict || RequiresLobby; // 저장 선택 전에 되돌리기 어려운 변경을 막는다.
+    internal string ProgressBlockMessage => RequiresLobby ? "로비에서 저장 상태를 확인하세요."
+        : IsCheckingConflict ? "저장 상태를 확인하고 있습니다." : null; // 자동 확인과 로비 선택을 구분하는 안내다.
 
     public event Action<string> OnStatusChanged;
 
@@ -49,10 +53,10 @@ public sealed class CloudSaveService
         _receipt?.Flush();
     }
 
-    /// <summary>로비와 재접속 시 같은 계정의 클라우드를 읽고, 선택이 끝날 때까지 쓰기를 보류한다.</summary>
+    /// <summary>같은 계정의 클라우드를 다시 읽는 동안 쓰기를 보류하고 미해결 충돌의 진행 제한을 유지한다.</summary>
     public void RequestLoad(Action<bool, string> completed, Action<string, string, Action<bool>> chooseConflict)
     {
-        DisableUploads();
+        PauseUploads();
         if (IsWriting || !IsSameAccount())
         {
             completed(false, null);
@@ -84,7 +88,7 @@ public sealed class CloudSaveService
         }, () => !finished && IsCurrentRequest(version));
     }
 
-    /// <summary>비교한 클라우드 원문을 다음 쓰기의 기준으로 확정하고 같은 계정의 업로드를 허용한다.</summary>
+    /// <summary>같은 계정에서 비교를 마친 원문으로 쓰기 기준을 갱신하고 충돌 확인을 마친다.</summary>
     public void EnableUploads(SaveData remote, string remoteHash)
     {
         if (!IsSameAccount())
@@ -99,18 +103,27 @@ public sealed class CloudSaveService
             _receipt.Record(BaseHistoryKey, remote.lastSaveTime);
         }
         UploadHistoryKey = null;
+        IsCheckingConflict = false;
+        RequiresLobby = false;
         _canUpload = true;
         SetStatus("클라우드 저장 확인 완료");
     }
 
-    /// <summary>이전 콜백과 대기본을 무효화한다. 진행 중인 쓰기의 잠금은 완료 콜백이 해제한다.</summary>
+    /// <summary>계정 전환이나 저장 선택 취소 시 이전 요청과 충돌 확인 상태를 함께 정리한다.</summary>
     public void DisableUploads()
+    {
+        PauseUploads();
+        IsCheckingConflict = false;
+        RequiresLobby = false;
+    }
+
+    /// <summary>이전 콜백과 대기본을 무효화한다. 진행 중인 쓰기의 잠금은 완료 콜백이 해제한다.</summary>
+    private void PauseUploads()
     {
         _version++;
         _canUpload = false;
         _pending = default;
         NeedsRefresh = false;
-        RequiresLobby = false;
     }
 
     /// <summary>게스트나 읽을 수 없는 클라우드는 자동 교체하지 않고 기기 저장만 사용한다.</summary>
@@ -120,10 +133,10 @@ public sealed class CloudSaveService
         SetStatus("로컬 백업 사용 중");
     }
 
-    /// <summary>전송하지 못한 저장은 계정별 로컬 파일에 유지하고 연결이 돌아오면 다시 비교한다.</summary>
+    /// <summary>전송하지 못한 저장은 로컬에 유지하고 충돌 확인 도중 통신이 끊겨도 다음 비교를 예약한다.</summary>
     public void DeferSync(SaveData backup = null)
     {
-        DisableUploads();
+        PauseUploads();
         FlushReceipt();
         NeedsRefresh = !string.IsNullOrEmpty(_playerId);
         bool pending = false;
@@ -134,10 +147,18 @@ public sealed class CloudSaveService
             // 확인 기록을 남기기 전에 종료된 경우에도 오프라인 시작 시점의 이력을 유지한다.
             BaseHistoryKey ??= key;
         }
-        SetStatus(pending ? "기기 저장 완료 · 업로드 대기 중" : "클라우드 재연결 대기 중");
+        SetStatus(IsCheckingConflict ? ProgressBlockMessage :
+            pending ? "기기 저장 완료 · 업로드 대기 중" : "클라우드 재연결 대기 중");
     }
 
-    /// <summary>플레이 중 다른 진행을 발견하면 로비에서 다시 비교할 때까지 양쪽 저장본을 유지한다.</summary>
+    /// <summary>재조회 중 SDK에서 두 저장본을 받으면 선택한 원문까지 다시 읽을 동안 진행 변경을 보류한다.</summary>
+    internal void BeginConflictCheck()
+    {
+        IsCheckingConflict = true;
+        SetStatus(ProgressBlockMessage);
+    }
+
+    /// <summary>자동으로 선택할 수 없는 진행은 로비에서 비교할 때까지 양쪽 저장본을 유지한다.</summary>
     public void RequireLobbyChoice()
     {
         DisableUploads();
@@ -151,13 +172,13 @@ public sealed class CloudSaveService
         RequestSnapshot(SaveDataComparison.Serialize(data), data, SaveDataComparison.GetContentHash(data));
     }
 
-    /// <summary>방금 로컬에 기록한 원문과 이력을 한 쌍으로 대기시키고 전송을 시작한다.</summary>
+    /// <summary>충돌 확인 중에는 안내를 유지하고, 업로드가 허용되면 최신 저장 원문과 이력을 전송한다.</summary>
     public void RequestSnapshot(string json, SaveData data, string hash)
     {
         SaveDiagnostics.Count(SaveDiagnostics.Metric.CloudRequest);
         if (!_canUpload)
         {
-            if (NeedsRefresh)
+            if (NeedsRefresh && !IsCheckingConflict)
             {
                 SetStatus("기기 저장 완료 · 업로드 대기 중");
             }
@@ -171,7 +192,7 @@ public sealed class CloudSaveService
         UploadNext();
     }
 
-    /// <summary>성공 시 접수된 저장본만 기록한다. 실패 시 다음 쓰기 전에 최신 로컬과 클라우드를 다시 읽는다.</summary>
+    /// <summary>접수된 저장본만 기록하고 쓰기 충돌은 다음 조회에서 최신 로컬과 비교하도록 예약한다.</summary>
     private void UploadNext()
     {
         if (IsWriting || !_canUpload || _pending.Json == null)
@@ -213,14 +234,8 @@ public sealed class CloudSaveService
             SaveDiagnostics.Count(success ? SaveDiagnostics.Metric.CloudSuccess : SaveDiagnostics.Metric.CloudFailure);
             if (!IsSameAccount() || !success)
             {
-                if (conflict)
-                {
-                    RequireLobbyChoice();
-                }
-                else
-                {
-                    DeferSync();
-                }
+                IsCheckingConflict = conflict;
+                DeferSync();
                 return;
             }
 
